@@ -237,7 +237,8 @@ builds them. Only the official ISA suites need a RISC-V ELF toolchain
 for a bitstream.
 
 ```sh
-make roco_tools  # build ../cc/roco_as, roco_ld and roco_cc
+make roco_tools  # build the tools in ../cc/build/
+make             # check RTL formatting, syntax, and lint
 make lint        # Verilator lint of the core, SDRAM controller and SoC
 make test_core   # directed pipeline smoke test
 make test_cpi    # run core and SoC CPI regressions
@@ -263,9 +264,10 @@ make bitstream   # nextpnr-ecp5 + ecppack (if installed)
 Directed core and SoC tests default to Verilator (`SIM=verilator`).
 The first run builds `build/vl_tb_core/tb_core_vl` and
 `build/vl_tb_soc/tb_soc_vl`; subsequent runs are compiled simulation and
-are much faster than Icarus. Unit tests, the boot/UART tests, and the
-official ISA suites stay on Icarus. Use `make test_core SIM=icarus` (or
-`SIM=icarus` on any directed target) to run the same test through Icarus.
+are much faster than Icarus. `make test_core SIM=icarus` selects Icarus
+for the directed core simulation. The full UART boot testbench always uses
+Verilator (`build/vl_tb_soc_boot/Vtb_soc_boot`); the UART restart unit test
+and the official ISA suites use Icarus.
 
 C tests compile with `ROCO_CCFLAGS`, which defaults to `-O0` so directed
 tests keep the exact unoptimized instruction pattern. Build an optimized
@@ -356,7 +358,8 @@ Simulation (2026-11, Verilator 5.054 and Icarus Verilog 13):
 | `constraints/roco.lpf` | ECP5 pin locations and clock constraint |
 | `sim/` | Testbenches and the SDRAM behavioural model |
 | `formal/` | SymbiYosys jobs, RTL checkers and RVFI harnesses |
-| `sw/` | crt0, linker script, hello/cache demo, VM tests |
+| `sw/` | Startup code, linker script, and standalone demos |
+| `sw/tests/` | Directed RV32 programs loaded by the core and SoC testbenches |
 | `tests/` | riscv-tests environment and linker script |
 | `scripts/` | ISA runner, image converter, host bootloader |
 | `docs/` | Bus, timing and formal documentation, block diagram |

@@ -16,7 +16,8 @@ make test
 ```
 
 The target build uses `roco_cc`, `roco_as`, and `roco_ld` from `../cc`; no
-RISC-V GCC or binutils are needed. Packaging uses Python 3. `make test`
+RISC-V GCC or binutils are needed. Rebuild the host tools after changing
+`cc/` before rebuilding the OS. Packaging uses Python 3. `make test`
 uses the SoC's Verilator UART boot testbench and checks that both programs
 exit successfully and print their own messages, in either order:
 
@@ -25,11 +26,24 @@ hart 0 user hello
 hart 1 user worker
 ```
 
-The same test target boots a second image where a user program on hart 1
-loads from an S-only kernel page. The test expects a load page fault
-handled by the supervisor on hart 1, rather than a successful load.
+The same target also boots an isolation image and checks that a user load
+from a supervisor-only page faults on hart 1. It then boots the console
+image, feeds it commands over UART, and checks the resulting transcript.
+The inputs and expected output are in [`tools/test_boot.py`](tools/test_boot.py).
 
 ## Simulated console
+
+The shell is a user program with four parts:
+
+| File | Responsibility |
+| --- | --- |
+| [`user/shell.c`](user/shell.c) | UART line input, command history, and dispatch |
+| [`user/shell_fs.c`](user/shell_fs.c) | File and directory commands, including the startup `/motd` read |
+| [`user/shell_jobs.c`](user/shell_jobs.c) | Job launch, display names, status, and timer commands |
+| [`user/editor.c`](user/editor.c) | Document editing, saving, and script execution |
+
+The command modules use the same user syscall wrappers as programs under
+`/bin`. They do not access kernel data directly.
 
 ```sh
 make console
@@ -74,8 +88,9 @@ printf 'run countdown &\nhart\nwait\nexit\n' | make console
 `edit` opens a single RAM-only document (12 lines of up to 79 characters).
 Type a line to append it. `.list` shows numbered lines, `.set N text`
 replaces a line, `.del N` deletes one, `.clear` empties the document, and
-`.quit` returns to the shell without discarding the document. Reset or
-exit loses the document; there is no filesystem.
+`.quit` returns to the shell without discarding the document. `.save` can
+write it to the [RAM filesystem](#filesystem), but neither the document
+nor saved changes survive a reset.
 
 Try typing this at the console:
 
@@ -276,8 +291,9 @@ address space owns one 64 KiB backing slab starting at `0x10040000`,
 `0x10050000`, and `0x10060000` (countdown in the console image), and the
 kernel stacks grow down from `0x100ff000` and `0x100fd000`.
 
-`user/syscall.h` declares wrappers for the syscall ABI: put the number in
-`a7`, arguments in `a0` and `a1`, and issue `ecall`. Results come back in `a0`.
+`user/syscall.h` declares the wrappers implemented in `user/syscall.S`.
+The syscall ABI puts the number in `a7` and up to four arguments in
+`a0`–`a3`, then issues `ecall`. The result comes back in `a0`.
 
 | Number | Call | Result |
 | --- | --- | --- |
@@ -292,7 +308,7 @@ kernel stacks grow down from `0x100ff000` and `0x100fd000`.
 | 30 | `syscall(SYS_RUN_JOB, id, hart)` | Shell only: submits a job, returns `0`, `JOB_BUSY`, or `-1` |
 | 31 | `syscall(SYS_JOB_STATUS, id, 0)` | Shell only: returns idle, `JOB_ACTIVE + hart`, or completion status |
 
-The file calls are documented under Filesystem below. Unknown calls
+The file calls are documented under [Filesystem](#filesystem). Unknown calls
 return `-1`. In the default image the system stops when both programs
 exit successfully, or immediately on a nonzero exit or an unhandled trap.
 In the console image a nonzero job exit or a delegated user-mode fault is

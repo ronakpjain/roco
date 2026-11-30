@@ -11,6 +11,7 @@ BUILD := build
 # as well as the instruction count. Override for debugging if needed.
 KERNEL_CFLAGS ?= -O2
 USER_RUNTIME := $(addprefix $(BUILD)/,user-start.o user-syscall.o user-lib.o user_layout.o)
+SHELL_OBJS := $(addprefix $(BUILD)/,user-shell.o user-shell_fs.o user-shell_jobs.o user-editor.o)
 KERNEL_OBJS := $(addprefix $(BUILD)/,boot.o supervisor.o kernel.o fs.o)
 BOOT_SIM := $(SOC_DIR)/build/vl_tb_soc_boot/Vtb_soc_boot
 
@@ -32,7 +33,7 @@ KSYM_ELFS := $(addprefix $(BUILD)/user-,$(addsuffix .elf,$(KSYM_PROGS)))
 KSYM_ARGS := $(foreach p,$(KSYM_PROGS),--program /bin/$(p)=$(BUILD)/user-$(p).map)
 
 .PHONY: all clean test console
-.SECONDARY: $(USER_RUNTIME) $(BUILD)/ksyms.o $(BUILD)/ksyms-stub.o $(BUILD)/ksym-kernel.elf $(BUILD)/ksym-kernel.map $(BUILD)/user-hello.o $(BUILD)/user-worker.o $(BUILD)/user-shell.o $(BUILD)/user-countdown.o $(BUILD)/user-editor.o $(BUILD)/user-primes.o $(BUILD)/user-chain.o $(BUILD)/user-spin.o $(BUILD)/user-alloc.o
+.SECONDARY: $(USER_RUNTIME) $(SHELL_OBJS) $(BUILD)/ksyms.o $(BUILD)/ksyms-stub.o $(BUILD)/ksym-kernel.elf $(BUILD)/ksym-kernel.map $(BUILD)/user-hello.o $(BUILD)/user-worker.o $(BUILD)/user-countdown.o $(BUILD)/user-primes.o $(BUILD)/user-chain.o $(BUILD)/user-spin.o $(BUILD)/user-alloc.o
 all: $(BUILD)/roco_os.elf $(BUILD)/roco_os.packet.hex
 
 $(BUILD):
@@ -62,10 +63,13 @@ $(BUILD)/user-%.o: user/%.c user/syscall.h $(roco_cc) | $(BUILD)
 $(BUILD)/user-%.elf: $(USER_RUNTIME) $(BUILD)/user-%.o $(roco_ld)
 	$(roco_ld) --base 0x00400000 -Map $(BUILD)/user-$*.map -o $@ $(filter %.o,$^)
 
-$(BUILD)/user-lib.o $(BUILD)/user-shell.o $(BUILD)/user-editor.o: $(BUILD)/user-%.o: user/%.c user/lib.h user/editor.h user/syscall.h $(roco_cc) | $(BUILD)
+$(BUILD)/user-lib.o $(SHELL_OBJS): $(BUILD)/user-%.o: user/%.c user/lib.h user/syscall.h $(roco_cc) | $(BUILD)
 	$(roco_cc) -O1 -c -o $@ $<
 
-$(BUILD)/user-shell.elf: $(USER_RUNTIME) $(BUILD)/user-shell.o $(BUILD)/user-editor.o $(roco_ld)
+$(BUILD)/user-shell.o $(BUILD)/user-editor.o: user/editor.h
+$(BUILD)/user-shell.o $(BUILD)/user-shell_fs.o $(BUILD)/user-shell_jobs.o: user/shell_commands.h
+
+$(BUILD)/user-shell.elf: $(USER_RUNTIME) $(SHELL_OBJS) $(roco_ld)
 	$(roco_ld) --base 0x00400000 -Map $(BUILD)/user-shell.map -o $@ $(filter %.o,$^)
 
 # First-pass link only for the map. Appending the generated table leaves

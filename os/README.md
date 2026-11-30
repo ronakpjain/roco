@@ -2,11 +2,15 @@
 
 A small freestanding RV32 operating system for the dual-hart SoC in `../soc`.
 Machine-mode startup prepares memory and releases hart 1. Each hart enters
-the same supervisor kernel, installs its own Sv32 page table, and runs a
-separately linked user program. User `ecall` traps go directly to S mode;
-they return to the calling program with `sret`.
+the same supervisor kernel, installs an Sv32 page table for its current
+process, and runs a separately linked user program. User `ecall` traps go
+directly to S mode and return to user mode with `sret`.
 
 ## Build and run
+
+With Doxygen installed, run `make docs` and open `build/docs/html/index.html`.
+The HTML includes this overview, the kernel filesystem and user syscall
+API groups, and browsable C sources. Generating it does not build the OS.
 
 ```sh
 cmake -S ../cc -B ../cc/build
@@ -29,7 +33,7 @@ hart 1 user worker
 The same target also boots an isolation image and checks that a user load
 from a supervisor-only page faults on hart 1. It then boots the console
 image, feeds it commands over UART, and checks the resulting transcript.
-The inputs and expected output are in [`tools/test_boot.py`](tools/test_boot.py).
+The inputs and expected output are in `tools/test_boot.py`.
 
 ## Simulated console
 
@@ -37,10 +41,10 @@ The shell is a user program with four parts:
 
 | File | Responsibility |
 | --- | --- |
-| [`user/shell.c`](user/shell.c) | UART line input, command history, and dispatch |
-| [`user/shell_fs.c`](user/shell_fs.c) | File and directory commands, including the startup `/motd` read |
-| [`user/shell_jobs.c`](user/shell_jobs.c) | Job launch, display names, status, and timer commands |
-| [`user/editor.c`](user/editor.c) | Document editing, saving, and script execution |
+| `user/shell.c` | UART line input, command history, and dispatch |
+| `user/shell_fs.c` | File and directory commands, including the startup `/motd` read |
+| `user/shell_jobs.c` | Job launch, display names, status, and timer commands |
+| `user/editor.c` | Document editing, saving, and script execution |
 
 The command modules use the same user syscall wrappers as programs under
 `/bin`. They do not access kernel data directly.
@@ -248,6 +252,19 @@ that `tools/mksyms.py` builds from the linker's `-Map` output: the kernel
 is linked twice, once for the map, and every user program link writes
 `build/user-<name>.map`. A corrupted frame chain falls back to listing
 stack words that point into text.
+
+## Boot and trap entry points
+
+`boot.S` runs in M mode. Hart 0 clears kernel BSS and calls `kernel_init()`
+to mount the root filesystem and prepare user mappings before releasing
+hart 1. Both harts call `supervisor_main()` in S mode with a private stack.
+
+`supervisor.S` switches to that stack with `sscratch`, saves registers and
+`sepc`, and passes the frame, `scause`, and the previous privilege bit to
+`supervisor_trap()`. The `TF_*` offsets in `kernel.c` describe the same
+frame in 32-bit words; the assembly offsets are in bytes. A syscall
+usually returns through the same frame, while a timer interrupt can
+schedule a different user context before `sret`.
 
 ## Boot artifacts
 

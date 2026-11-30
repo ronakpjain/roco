@@ -1,0 +1,21 @@
+# C declarations are indexed directly. The README covers the assembly ABI.
+PROJECT_NAME           = roco_os
+PROJECT_BRIEF          = "Freestanding supervisor kernel and user programs for Roco"
+OUTPUT_DIRECTORY       = build/docs
+INPUT                  = README.md kernel.c fs.c kernel_fs.h user
+FILE_PATTERNS          = *.md *.c *.h
+RECURSIVE              = YES
+USE_MDFILE_AS_MAINPAGE = README.md
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTRACT_STATIC         = YES
+SOURCE_BROWSER         = YES
+MARKDOWN_SUPPORT       = YES
+MARKDOWN_ID_STYLE      = GITHUB
+GENERATE_HTML          = YES
+GENERATE_TREEVIEW      = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_NO_PARAMDOC       = NO
+WARN_AS_ERROR          = FAIL_ON_WARNINGS

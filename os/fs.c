@@ -1,3 +1,8 @@
+/** @file
+ * @brief Contiguous-extent RAM filesystem and inode operations.
+ * The on-boot manifest reader imports files into the mutable arena. The
+ * rest of this file operates on in-memory metadata, not the boot image.
+ */
 #include "kernel_fs.h"
 
 /*

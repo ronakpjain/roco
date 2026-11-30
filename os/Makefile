@@ -4,6 +4,7 @@ roco_cc ?= $(roco_dir)/build/roco_cc
 roco_as ?= $(roco_dir)/build/roco_as
 roco_ld ?= $(roco_dir)/build/roco_ld
 PYTHON ?= python3
+DOXYGEN ?= doxygen
 
 BUILD := build
 # roco_cc tops out at -O2 (there is no -O3). The kernel and filesystem
@@ -32,9 +33,12 @@ KSYM_PROGS := hello worker shell countdown primes chain spin alloc probe
 KSYM_ELFS := $(addprefix $(BUILD)/user-,$(addsuffix .elf,$(KSYM_PROGS)))
 KSYM_ARGS := $(foreach p,$(KSYM_PROGS),--program /bin/$(p)=$(BUILD)/user-$(p).map)
 
-.PHONY: all clean test console
+.PHONY: all clean test console docs
 .SECONDARY: $(USER_RUNTIME) $(SHELL_OBJS) $(BUILD)/ksyms.o $(BUILD)/ksyms-stub.o $(BUILD)/ksym-kernel.elf $(BUILD)/ksym-kernel.map $(BUILD)/user-hello.o $(BUILD)/user-worker.o $(BUILD)/user-countdown.o $(BUILD)/user-primes.o $(BUILD)/user-chain.o $(BUILD)/user-spin.o $(BUILD)/user-alloc.o
 all: $(BUILD)/roco_os.elf $(BUILD)/roco_os.packet.hex
+
+docs: | $(BUILD)
+	$(DOXYGEN) Doxyfile
 
 $(BUILD):
 	mkdir -p $@

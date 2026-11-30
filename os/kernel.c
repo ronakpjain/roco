@@ -1,3 +1,9 @@
+/** @file
+ * @brief Supervisor kernel: process slots, Sv32 mappings, and trap dispatch.
+ * Machine-mode startup in `boot.S` initializes RAM and starts the harts.
+ * The C kernel shares a trap-frame layout with `supervisor.S`; keep changes
+ * to the `TF_*` offsets and to the assembly save/restore code synchronized.
+ */
 #include "user/syscall.h"
 #include "kernel_fs.h"
 
@@ -627,8 +633,10 @@ static int console_readchar(void)
     return value;
 }
 
-/* Load an mkfs executable into a slot's backing RAM: zero the whole
-   64 KiB slab, then copy text and data words after the header. */
+/** Load the packed executable from inode `ino` into a stopped process slot.
+ * Zero the 64 KiB slab, copy text and initialized data after the header,
+ * then synchronize instruction fetch before the slot can run.
+ */
 static int load_program(unsigned slot, int ino, unsigned hart)
 {
     unsigned header[4];
@@ -701,6 +709,7 @@ static int reset_data(unsigned slot, int ino)
     return 0;
 }
 
+/// Build the slot's Sv32 mappings without activating them on the current hart.
 static void setup_space(unsigned slot)
 {
     unsigned *root = page_tables + 2048u * slot;
@@ -766,6 +775,7 @@ static void fd_reset(unsigned slot)
     proc_brk[slot] = USER_HEAP_BASE;
 }
 
+/// One-time boot initialization on hart 0, before hart 1 uses shared state.
 void kernel_init(void)
 {
     unsigned slot;
@@ -839,6 +849,11 @@ static unsigned next_slot(unsigned hart)
     return MAX_PROCS;
 }
 
+/** Run the next eligible console-image task on `hart`.
+ * A saved slot resumes its register context; a fresh launch resets its
+ * writable memory, descriptors, and context. Returns to user mode through
+ * the assembly restore path rather than through its C caller.
+ */
 void worker_loop(unsigned stack_top, unsigned hart)
 {
     unsigned id;
@@ -874,6 +889,7 @@ void worker_loop(unsigned stack_top, unsigned hart)
     resume_worker(stack_top, context);
 }
 
+/// Supervisor entry from assembly; install a page table and enter user mode.
 void supervisor_main(unsigned hart, unsigned stack_top)
 {
     switch_space(hart);
@@ -890,6 +906,10 @@ static unsigned current_slot(unsigned hart)
     return console_image() ? current[hart] : hart;
 }
 
+/** Validate an entire user buffer before accessing a supervisor alias.
+ * A nonempty range must fit one permitted region. Text is read-only and
+ * crossing the guard page or wrapping the address space is invalid.
+ */
 static int user_buffer(unsigned slot, unsigned addr, unsigned len, unsigned write)
 {
     unsigned end = addr + len;
@@ -1361,6 +1381,11 @@ static void reschedule(unsigned *frame)
     arm_tick(hart);
 }
 
+/** Dispatch a supervisor trap from the assembly vector.
+ * A user `ecall` advances the saved PC and normally writes its result to
+ * saved `a0`. Scheduling can replace the frame before return. Faults in
+ * job slots retire the job; an unhandled supervisor fault halts.
+ */
 void supervisor_trap(unsigned *frame, unsigned cause, unsigned from_supervisor)
 {
     unsigned hart = frame[TF_HART];

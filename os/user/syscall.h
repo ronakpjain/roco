@@ -1,38 +1,15 @@
 #ifndef USER_SYSCALL_H
 #define USER_SYSCALL_H
 
-/*
- * roco user-mode system call ABI.
- *
- * The trap number is passed in a7, up to three arguments in a0-a2, and
- * the result comes back in a0. File descriptors 0, 1, and 2 are the
- * console unless a program redirects them.
- *
- *   1: write(fd, buffer, length)      -> bytes written, or -1
- *   2: read(fd, buffer, length)       -> bytes read, 0 at EOF, -2 if empty
- *   3: exit(status)                   -> does not return
- *   4: yield(void)                    -> 0
- *   5: gethart(void)                  -> hart id (0 or 1)
- *   6: readchar(void)                 -> next console byte, or -1
- *   7: open(path, flags)              -> fd, or -1
- *   8: close(fd)                      -> 0, or -1
- *   9: seek(fd, offset, whence)       -> new offset, or -1
- *  10: stat(path, info[4])            -> 0, or -1
- *  11: fstat(fd, info[4])             -> 0, or -1
- *  12: unlink(path)                   -> 0, or -1
- *  13: mkdir(path)                    -> 0, or -1
- *  14: rmdir(path)                    -> 0, or -1
- *  15: rename(from, to)               -> 0, or -1
- *  16: readdir(fd, index, name, cap)  -> type, 0 at end, or -1
- *  17: fsinfo(info[4])                -> 0, or -1
- *  18: chdir(path)                    -> 0, or -1
- *  19: getcwd(buffer, cap)            -> 0, or -1
- *  20: getpid(void)                   -> process id
- *  21: getppid(void)                  -> parent process id
- *  30: run_job(a0 = job ID, a1 = hart) -> 0, JOB_BUSY, or -1
- *  31: job_status(a0 = job ID)        -> idle, active, or completion
- *
- * All other trap numbers return -1.
+/** @file
+ * @brief User-mode system call numbers, wrappers, and address-space limits.
+ * @defgroup user_syscalls User syscall ABI
+ * The wrappers in `user/syscall.S` put a `SYS_*` number in `a7`, pass up
+ * to four arguments in `a0`–`a3`, and issue `ecall`. The result is in `a0`.
+ * Unknown syscall numbers return -1. Descriptors 0, 1, and 2 initially
+ * refer to the console. Buffer pointers passed from user mode must refer
+ * to the calling process's mapped user memory.
+ * @{
  */
 
 #define SYS_WRITE 1
@@ -63,8 +40,8 @@
 #define SYS_UPTIME 26
 #define SYS_SBRK 27
 #define SYS_FG 28
-#define SYS_RUN_JOB 30
-#define SYS_JOB_STATUS 31
+#define SYS_RUN_JOB 30    ///< `(job ID, hart)` → 0, `JOB_BUSY`, or -1.
+#define SYS_JOB_STATUS 31 ///< `(job ID)` → idle, active hart, or completion status.
 
 /* Job syscalls are only available to hart 0 in the console image. */
 #define JOB_IDLE 0
@@ -97,7 +74,7 @@
 #define FS_DIR 2
 #define FS_DEV 3
 
-/* read() and pipe writes use -2 for "nothing available, try again". */
+/// Nonblocking console read has no data available; retry later.
 #define SYS_AGAIN -2
 
 /*
@@ -126,38 +103,68 @@
 #define USER_HEAP_PAGES 2u
 #define USER_STACK_PAGES 3u
 
+/// Write bytes to a descriptor; return the byte count or -1.
 int write(int fd, const void *buffer, int length);
+/// Read bytes, returning a count, 0 at EOF, `SYS_AGAIN` on empty console, or -1.
 int read(int fd, void *buffer, int length);
+/// End the process with `status`. Does not return.
 void exit(int status);
+/// Return the current hart ID (0 or 1).
 int gethart(void);
+/// Voluntarily give up the remainder of the current time slice.
 int yield(void);
+/// Return a console byte, or -1 if no byte is available or access is denied.
 int readchar(void);
+/// Open a path with the given `O_*` flags; return a descriptor or -1.
 int open(const char *path, int flags);
+/// Close a descriptor; return 0 or -1.
 int close(int fd);
+/// Set the file position relative to `whence`; return the new offset or -1.
 int seek(int fd, int offset, int whence);
+/// Fill four `STAT_*` words from a path; return 0 or -1.
 int stat(const char *path, int *info);
+/// Fill four `STAT_*` words from an open descriptor; return 0 or -1.
 int fstat(int fd, int *info);
+/// Remove a file by path; return 0 or -1.
 int unlink(const char *path);
+/// Create a directory; return 0 or -1.
 int mkdir(const char *path);
+/// Remove an empty directory; return 0 or -1.
 int rmdir(const char *path);
+/// Move an entry to a new path; return 0 or -1.
 int rename(const char *from, const char *to);
+/// Copy a directory entry name; return `FS_FILE`, `FS_DIR`, 0 at end, or -1.
 int readdir(int fd, int index, char *name, int capacity);
+/// Fill four words: total blocks, free blocks, total inodes, free inodes.
 int fsinfo(int *info);
+/// Set the calling process's working directory; return 0 or -1.
 int chdir(const char *path);
+/// Copy the absolute working directory. `capacity` includes the NUL.
 int getcwd(char *buffer, int capacity);
+/// Return the calling process's PID.
 int getpid(void);
+/// Return 0; the kernel does not track parent PIDs.
 int getppid(void);
+/// Replace the current program; return -1 on failure.
 int exec(const char *path);
+/// Launch a program on a hart; return a slot, `JOB_BUSY`, or -1.
 int spawn(const char *path, int hart);
+/// Suspend the console-image task for `ticks` timer ticks.
 int sleep(unsigned ticks);
+/// Stop a scheduled job by PID; return 0 or -1.
 int kill(int pid);
+/// Return the low 32 bits of the hardware timer, in ticks.
 unsigned uptime(void);
+/// Adjust the program break within the heap region; return the old break or `(void *)-1`.
 void *sbrk(int increment);
+/// Give the console to a running job slot; return 0 or -1.
 int fg(int slot);
 
-/* Generic up-to-three-argument form, useful for exercising unknown calls. */
+/// Issue a raw syscall with two arguments.
 int syscall(int number, int arg0, int arg1);
+/// Issue a raw syscall with three arguments.
 int syscall3(int number, int arg0, int arg1, int arg2);
+/** @} */
 
 /* Prefixed aliases for callers that do not want short global names. */
 int sys_write(int fd, const void *buffer, int length);

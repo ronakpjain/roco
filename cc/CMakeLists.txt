@@ -17,6 +17,7 @@ add_library(roco_core
   src/assembler.cpp
   src/linker.cpp
   src/compiler.cpp
+  src/compiler/sequence_cost.cpp
   src/compiler/token.cpp
   src/target.cpp
 )
@@ -46,10 +47,11 @@ add_executable(roco_tests
   tests/assembler_test.cpp
   tests/linker_test.cpp
   tests/compiler_test.cpp
+  tests/sequence_cost_test.cpp
   tests/target_test.cpp
 )
 target_link_libraries(roco_tests PRIVATE roco_core GTest::gtest_main)
-target_include_directories(roco_tests PRIVATE include)
+target_include_directories(roco_tests PRIVATE src)
 target_compile_options(roco_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 
 include(GoogleTest)

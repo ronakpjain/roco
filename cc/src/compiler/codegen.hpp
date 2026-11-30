@@ -5,19 +5,19 @@
 
 #include "compiler/ast.hpp"
 #include "compiler/regalloc.hpp"
+#include "compiler/sequence_cost.hpp"
 #include "compiler/types.hpp"
 
 #include "roco/diagnostic.hpp"
 #include "roco/target.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
-#include <cstdlib>
 #include <limits>
 #include <sstream>
 #include <string>
-#include <string_view>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -1122,10 +1122,6 @@ class Codegen {
     return false;
   }
 
-  static bool fits_signed_12(std::int64_t value) {
-    return value >= -2048 && value <= 2047;
-  }
-
   static bool is_power_of_two(std::size_t value) {
     return value != 0 && (value & (value - 1)) == 0;
   }
@@ -1166,7 +1162,7 @@ class Codegen {
         pointer_divide_fallback_sequence(scale);
     if (optimizing(OptimizationLevel::O2)) {
       std::vector<std::string> best = fallback;
-      int best_cost = sequence_cost(fallback);
+      int best_cost = estimate_sequence_cost(fallback, options_.costs);
       if (is_power_of_two(scale)) {
         consider_sequence(best, best_cost,
                           {"srai a0, a0, " +
@@ -1215,118 +1211,6 @@ class Codegen {
     return true;
   }
 
-  enum class InstructionClass {
-    Alu,
-    Shift,
-    Compare,
-    Multiply,
-    Divide,
-    Load,
-    Store,
-    Branch,
-    Jump,
-  };
-
-  static std::string_view instruction_mnemonic(const std::string& line) {
-    const std::size_t begin = line.find_first_not_of(" \t");
-    if (begin == std::string::npos) {
-      return {};
-    }
-    const std::size_t end = line.find_first_of(" \t", begin);
-    return std::string_view(line).substr(
-        begin, end == std::string::npos ? std::string::npos : end - begin);
-  }
-
-  static InstructionClass classify_instruction(const std::string& line) {
-    const std::string_view mnemonic = instruction_mnemonic(line);
-    if (mnemonic == "slli" || mnemonic == "srli" || mnemonic == "srai" ||
-        mnemonic == "sll" || mnemonic == "srl" || mnemonic == "sra" ||
-        mnemonic == "andi" || mnemonic == "ori" || mnemonic == "xori") {
-      return InstructionClass::Shift;
-    }
-    if (mnemonic == "slt" || mnemonic == "sltu" || mnemonic == "slti" ||
-        mnemonic == "sltiu" || mnemonic == "seqz" || mnemonic == "snez") {
-      return InstructionClass::Compare;
-    }
-    if (mnemonic == "mul" || mnemonic == "mulh" || mnemonic == "mulhsu" ||
-        mnemonic == "mulhu") {
-      return InstructionClass::Multiply;
-    }
-    if (mnemonic == "div" || mnemonic == "divu" || mnemonic == "rem" ||
-        mnemonic == "remu") {
-      return InstructionClass::Divide;
-    }
-    if (mnemonic == "lb" || mnemonic == "lbu" || mnemonic == "lh" ||
-        mnemonic == "lhu" || mnemonic == "lw") {
-      return InstructionClass::Load;
-    }
-    if (mnemonic == "sb" || mnemonic == "sh" || mnemonic == "sw") {
-      return InstructionClass::Store;
-    }
-    if (mnemonic == "beq" || mnemonic == "bne" || mnemonic == "blt" ||
-        mnemonic == "bge" || mnemonic == "bltu" || mnemonic == "bgeu") {
-      return InstructionClass::Branch;
-    }
-    if (mnemonic == "j" || mnemonic == "jal" || mnemonic == "jalr" ||
-        mnemonic == "ret" || mnemonic == "call") {
-      return InstructionClass::Jump;
-    }
-    return InstructionClass::Alu;
-  }
-
-  static bool instruction_writes_result(InstructionClass instruction) {
-    return instruction != InstructionClass::Store &&
-           instruction != InstructionClass::Branch &&
-           instruction != InstructionClass::Jump;
-  }
-
-  int base_issue_cost() const {
-    return options_.costs.issue > 0 ? options_.costs.issue : 1;
-  }
-
-  int instruction_occupancy(InstructionClass instruction) const {
-    const int issue = base_issue_cost();
-    switch (instruction) {
-      case InstructionClass::Store:
-        return std::max(issue, options_.costs.store);
-      case InstructionClass::Branch:
-        return std::max(issue, options_.costs.branch);
-      case InstructionClass::Jump:
-        return std::max(issue, options_.costs.jump);
-      default:
-        return issue;
-    }
-  }
-
-  int instruction_latency(InstructionClass instruction) const {
-    switch (instruction) {
-      case InstructionClass::Shift:
-        return options_.costs.shift;
-      case InstructionClass::Compare:
-        return options_.costs.compare;
-      case InstructionClass::Multiply:
-        return options_.costs.multiply;
-      case InstructionClass::Divide:
-        return options_.costs.divide;
-      case InstructionClass::Load:
-        return options_.costs.load;
-      default:
-        return base_issue_cost();
-    }
-  }
-
-  static bool immediate_operand(const std::string& line,
-                                std::int64_t& value) {
-    const std::size_t comma = line.rfind(',');
-    if (comma == std::string::npos) {
-      return false;
-    }
-    const char* begin = line.c_str() + comma + 1;
-    char* end = nullptr;
-    value = std::strtoll(begin, &end, 10);
-    return end != begin;
-  }
-
   static int highest_bit(std::uint32_t value) {
     int bit = -1;
     while (value != 0) {
@@ -1343,50 +1227,6 @@ class Codegen {
       value >>= 1;
     }
     return count;
-  }
-
-  static int immediate_instruction_count(std::int64_t value) {
-    if (fits_signed_12(value)) {
-      return 1;
-    }
-    const std::uint32_t bits = static_cast<std::uint32_t>(value);
-    return (bits & 0xfffu) == 0 ? 1 : 2;
-  }
-
-  int pseudo_instruction_weight(const std::string& line,
-                                InstructionClass instruction) const {
-    if (instruction != InstructionClass::Alu) {
-      return 1;
-    }
-    const std::string_view mnemonic = instruction_mnemonic(line);
-    if (mnemonic == "la") {
-      return 2;
-    }
-    if (mnemonic != "li") {
-      return 1;
-    }
-    std::int64_t value = 0;
-    if (!immediate_operand(line, value)) {
-      return 1;
-    }
-    return immediate_instruction_count(value);
-  }
-
-  int sequence_cost(const std::vector<std::string>& sequence) const {
-    int cost = 0;
-    for (const std::string& line : sequence) {
-      const InstructionClass instruction = classify_instruction(line);
-      const int weight = pseudo_instruction_weight(line, instruction);
-      cost += instruction_occupancy(instruction) * weight;
-      if (instruction_writes_result(instruction)) {
-        const int issue = base_issue_cost();
-        const int latency = instruction_latency(instruction);
-        if (latency > issue) {
-          cost += (latency - issue) * weight;
-        }
-      }
-    }
-    return cost;
   }
 
   std::vector<std::string> temporary_push_sequence(
@@ -1434,7 +1274,7 @@ class Codegen {
 
   void consider_sequence(std::vector<std::string>& best, int& best_cost,
                          std::vector<std::string> candidate) const {
-    const int cost = sequence_cost(candidate);
+    const int cost = estimate_sequence_cost(candidate, options_.costs);
     if (cost < best_cost) {
       best_cost = cost;
       best = std::move(candidate);
@@ -1551,7 +1391,7 @@ class Codegen {
       }
     }
 
-    const int fallback_cost = sequence_cost(fallback);
+    const int fallback_cost = estimate_sequence_cost(fallback, options_.costs);
     if (best_cost < fallback_cost) {
       emit_sequence(best);
       return true;
@@ -1641,7 +1481,7 @@ class Codegen {
       }
     }
 
-    const int fallback_cost = sequence_cost(fallback);
+    const int fallback_cost = estimate_sequence_cost(fallback, options_.costs);
     if (best_cost < fallback_cost) {
       emit_sequence(best);
       return true;

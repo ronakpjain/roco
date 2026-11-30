@@ -215,13 +215,19 @@ more cycles than the alignment saved.
 ## `-O2` cost-model instruction selection
 
 `-O2` compares the hardware multiply/divide sequence with a generated
-shift/add or bias sequence. Every candidate, including its fallback, is
-scored instruction by instruction:
+shift/add or bias sequence. [`codegen.hpp`](../src/compiler/codegen.hpp)
+constructs the candidate and fallback sequences;
+[`sequence_cost.cpp`](../src/compiler/sequence_cost.cpp) scores them in
+isolation. The heuristic adds each instruction's cost without assuming
+that instructions overlap:
 
 ```text
-cost = sum(issue for result instructions, occupancy for store/branch/jump)
-     + sum(max(0, result_latency - issue) for result instructions)
+result cost     = max(issue, result latency)
+store/flow cost = max(issue, pipeline occupancy)
+sequence cost   = sum(instruction cost × expansion count)
 ```
+
+The effective issue interval is at least one cycle.
 
 Pseudo-instructions are weighted by their expansion: `li` costs one slot
 when its value is a 12-bit immediate or a 20-bit `lui` constant, and two
@@ -343,11 +349,12 @@ The defaults live in
 | `jump` | 1 | Unconditional jump/call occupancy/redirect |
 | `data_cache_line` | 32 | D-cache line size used for cache-aware global layout |
 
-All instruction values participate in sequence scoring. `compare` distinguishes
-comparison results from plain ALU results. `load` also charges the load-use
-bubble when a spilled temporary is reloaded immediately before the hardware
-operation, and `store` charges the spill itself. `branch` and `jump` are
-used for control-flow instructions, which have no register result.
+`compare` distinguishes comparison results from plain ALU operations,
+which are charged only the issue interval. `load` includes the load-use
+bubble when a spilled temporary is reloaded before the hardware operation,
+and `store` charges the spill itself. `branch` and `jump` price control-flow
+instructions. The `arithmetic` setting is used by register allocation to
+estimate savings relative to local loads and stores, not to score sequences.
 
 The file is intentionally external to the compiler so it can change with
 the SoC:

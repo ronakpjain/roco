@@ -17,7 +17,8 @@ validation coverage.
 
 ![roco_cpu block diagram](docs/roco_cpu.png)
 
-Editable source: [docs/roco_cpu.drawio](docs/roco_cpu.drawio).
+Editable source: `docs/roco_cpu.drawio`. The diagram's MSI labels predate
+exclusive fills; see the [bus architecture](docs/bus.md) for current behavior.
 
 `roco_top` contains the 24 MHz reference PLL (96 MHz SDRAM + 48 MHz core
 outputs) and per-domain reset synchronizers, and instantiates `roco_soc`.
@@ -28,8 +29,9 @@ Inside the SoC:
   Each hart contains its own Sv32 MMU and TLBs.
 - Per-hart `icache` and `dcache` are physically addressed and share the
   SDRAM controller with the UART image loader and both MMU walkers over a
-  nine-master AXI4 crossbar and a clock-domain-crossing bridge. An MSI
-  snooping hub keeps the D-caches coherent; see [the bus architecture](docs/bus.md).
+  nine-master AXI4 crossbar and a clock-domain-crossing bridge. An
+  exclusive-fill snooping hub keeps the D-caches coherent; see the
+  [bus architecture](docs/bus.md) and [RTL interface reference](docs/interfaces.md).
 - Uncached data accesses reach the UART, timers, GPIO, cache counters,
   boot status, and `tohost` through an AXI4-to-APB4 bridge.
   See [the bus architecture](docs/bus.md) for routing and protocol limits.
@@ -229,6 +231,11 @@ The SDRAM controller needs about 200 us after reset; the script waits
 
 ## Building and testing
 
+With Doxygen installed, run `make docs` and open `build/docs/html/index.html`.
+The HTML includes this overview, the RTL interfaces, the bus, timing notes,
+and formal verification. SystemVerilog ports are described in the reference
+rather than extracted by Doxygen.
+
 Requirements: Icarus Verilog, Verilator, Yosys, Verible, Python 3, CMake,
 and a C++20 compiler for the sibling `../cc` toolchain. Directed tests use `../cc/build/roco_as`, `roco_ld`, and `roco_cc`; `make roco_tools`
 builds them. Only the official ISA suites need a RISC-V ELF toolchain
@@ -318,17 +325,9 @@ Simulation (2026-11, Verilator 5.054 and Icarus Verilog 13):
   last resolved target. Changing targets and BTB conflicts still cause
   recovery.
 - The D-cache is blocking on misses and has no write buffer.
-- Coherence is MSI write-back snooping without an Exclusive-clean
-  state: every fill is shared and every store/atomic upgrade invalidates
-  the peer (dirty lines are written back first). Share writable data with
-  AMO/LR/SC or uncached MMIO; plain stores do not invalidate the peer.
-  `FENCE.I`/`SFENCE.VMA` write back only the requester's D-cache, then
-  invalidate both I-caches and, once the writeback drains, the peer's MMU.
-  Only the requester is released; a full flush of the peer's cache would
-  drop a lookup it issues during the flush window, and holding the peer's
-  TLB flush for the whole window would drop its in-flight fetch responses.
-- Each hart has a private TLB pair fed by its own walker; shootdown is the
-  broadcast above rather than per-address invalidation.
+- Each hart has a private TLB pair fed by its own walker. Remote shootdown
+  invalidates the whole peer TLB rather than one address. See the
+  [RTL interface reference](docs/interfaces.md) for fence sequencing.
 - The TLBs are 16-entry direct mapped, so a conflict or concurrent I/D
   miss costs a page-table walk.
 - A/D bits are software-managed, and `SFENCE.VMA` always flushes

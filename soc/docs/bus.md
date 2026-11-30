@@ -52,10 +52,12 @@ Both phases of a cached AMO name their MEM address. The D-cache accepts the
 operand only from a live matching line, and loss of that line before the
 store forces another operand read. Probes never wait for the AMO to commit.
 
-`FENCE.I`/`SFENCE.VMA` from either hart flushes both D-caches, invalidates both
-I-caches and both TLBs (remote shootdown), then releases only the requesting
-hart. Load-reserved/store-conditional reservations are per-hart and cleared by
-a committed store from either hart, so cross-hart `LR`/`SC` pairs order
+`FENCE.I`/`SFENCE.VMA` writes back only the requesting hart's D-cache. After
+SDRAM drains, the shared sequencer invalidates both I-caches and pulses the
+peer TLB flush before acknowledging the requester. Boot restart, unlike a
+hart fence, flushes both D-caches. See the [RTL interfaces](interfaces.md)
+for the ordering constraints. Load-reserved/store-conditional reservations are
+per-hart and cleared by a committed store from either hart, so cross-hart `LR`/`SC` pairs order
 correctly. Ordinary cached accesses use the same coherence protocol; use
 atomics and fences for synchronization and ordering, not to make stale cache
 copies visible.

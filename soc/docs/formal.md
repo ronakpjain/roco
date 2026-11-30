@@ -21,7 +21,7 @@ assertions via ABC's bit-level `bmc3` engine; use `DEPTH` to set the bound.
 
 ### Continuous integration
 
-The [SoC formal verification workflow](../../.github/workflows/formal.yml)
+The [SoC formal verification workflow](https://github.com/ronakpjain/roco/blob/main/.github/workflows/formal.yml)
 checks SoC changes on pull requests and pushes to `main` and `ci/**`. Each
 matrix job is labeled `prove` (unbounded safety), `bmc` or `bmc-fast`
 (bounded, with an explicit depth in the workflow), or `cover` (reachability of

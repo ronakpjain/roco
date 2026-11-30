@@ -1,0 +1,14 @@
+# SystemVerilog is documented in Markdown; Doxygen has no SV parser.
+PROJECT_NAME           = roco_soc
+PROJECT_BRIEF          = "Dual-hart RISC-V SoC for Lattice ECP5"
+OUTPUT_DIRECTORY       = build/docs
+INPUT                  = README.md docs/bus.md docs/interfaces.md docs/formal.md docs/timing.md
+IMAGE_PATH             = docs
+USE_MDFILE_AS_MAINPAGE = README.md
+MARKDOWN_SUPPORT       = YES
+GENERATE_HTML          = YES
+GENERATE_TREEVIEW      = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES
+WARN_AS_ERROR          = FAIL_ON_WARNINGS

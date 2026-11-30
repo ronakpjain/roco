@@ -11,6 +11,7 @@ BUILD_DIR := build
 VERIBLE_FORMAT := verible-verilog-format
 VERIBLE_SYNTAX := verible-verilog-syntax
 VERILATOR := verilator
+DOXYGEN ?= doxygen
 SIM ?= verilator
 ifeq ($(SIM),verilator)
 CORE_SIM := $(BUILD_DIR)/vl_tb_core/tb_core_vl
@@ -58,6 +59,10 @@ ALL_SV := $(RTL_SV) $(SIM_SV)
 .PHONY: all format format_check syntax lint hooks clean test_core test_isa test_mm test_vm test_muldiv test_muldiv_core test_atomic test_vector test_vector_c test_irq test_sdram test_bus test_soc test_isa_soc test_boot test_smp synth timing bitstream diamond-bitstream
 
 all: format_check syntax lint
+
+.PHONY: docs
+docs: | build
+	$(DOXYGEN) Doxyfile
 
 format:
 	$(VERIBLE_FORMAT) $(FORMAT_FLAGS) --inplace $(ALL_SV) $(RTL_SVH)

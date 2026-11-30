@@ -31,3 +31,7 @@ can load in simulation or on a board. Open the
 - [roco_cc toolchain](cc/README.md)
 - [roco_os kernel and user environment](os/README.md)
 - [Datasheets](pcb/docs/datasheets/) and [sources](pcb/docs/datasheet_sources.csv)
+
+With Doxygen installed, `make -C soc docs` and `make -C os docs` generate
+HTML at `soc/build/docs/html/index.html` and `os/build/docs/html/index.html`,
+respectively.

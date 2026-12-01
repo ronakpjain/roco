@@ -4,6 +4,7 @@
 /// @brief Stack-machine RV32 assembly generation for the supported C subset.
 
 #include "compiler/ast.hpp"
+#include "compiler/peephole.hpp"
 #include "compiler/regalloc.hpp"
 #include "compiler/sequence_cost.hpp"
 #include "compiler/types.hpp"
@@ -41,7 +42,11 @@ class Codegen {
     }
     emit_strings();
     emit_globals();
-    return output_.str();
+    std::string assembly = output_.str();
+    if (optimizing(OptimizationLevel::O1)) {
+      assembly = peephole_assembly(assembly);
+    }
+    return assembly;
   }
 
  private:
@@ -50,7 +55,13 @@ class Codegen {
                 std::to_string(token.column) + ": " + message);
   }
 
-  void emit(const std::string& line) { output_ << line << '\n'; }
+  void emit(const std::string& line) {
+    if (emitting_body_) {
+      body_output_ << line << '\n';
+    } else {
+      output_ << line << '\n';
+    }
+  }
 
   std::string new_label() { return ".L" + std::to_string(label_counter_++); }
 
@@ -60,8 +71,12 @@ class Codegen {
   };
 
   void push_register(const std::string& source) {
-    if (temp_stack_.size() < 7) {
-      const std::string reg = "t" + std::to_string(temp_stack_.size());
+    const std::size_t capacity =
+        static_cast<std::size_t>(7 - temp_register_base_);
+    if (temp_stack_.size() < capacity) {
+      const std::string reg = "t" +
+                              std::to_string(temp_register_base_ +
+                                             static_cast<int>(temp_stack_.size()));
       emit("  mv " + reg + ", " + source);
       temp_stack_.push_back({true, reg});
       return;
@@ -189,10 +204,59 @@ class Codegen {
     return false;
   }
 
+  static bool uses_register_operand(const std::string& text,
+                                    const std::string& reg) {
+    std::size_t position = 0;
+    while ((position = text.find(reg, position)) != std::string::npos) {
+      const char before = position == 0 ? ' ' : text[position - 1];
+      const std::size_t after_position = position + reg.size();
+      const char after =
+          after_position >= text.size() ? ' ' : text[after_position];
+      const bool before_identifier =
+          std::isalnum(static_cast<unsigned char>(before)) != 0 ||
+          before == '_' || before == '.';
+      const bool after_identifier =
+          std::isalnum(static_cast<unsigned char>(after)) != 0 || after == '_';
+      if (!before_identifier && !after_identifier) {
+        return true;
+      }
+      position += reg.size();
+    }
+    return false;
+  }
+
   void generate_function(const Function& function) {
     temp_stack_.clear();
+    const bool leaf = !has_call(*function.body);
+
+    // In a leaf function the argument registers are not clobbered by calls,
+    // so scalar parameters can stay in caller-saved temporaries. Reserving
+    // t0..t6 for them also shrinks the temporary-stack register range.
+    argument_registers_.clear();
+    temp_register_base_ = 0;
+    std::unordered_set<const Decl*> excluded;
+    if (optimizing(OptimizationLevel::O1) && leaf) {
+      detail::LocalRegisterUseCollector collector(function);
+      collector.run();
+      int next_register = 0;
+      for (const auto& parameter : function.params) {
+        if (next_register >= 7) {
+          break;
+        }
+        if (!is_scalar(parameter->type) || parameter->is_volatile ||
+            collector.use_of(parameter.get()).address_taken) {
+          continue;
+        }
+        argument_registers_[parameter.get()] =
+            "t" + std::to_string(next_register++);
+        excluded.insert(parameter.get());
+      }
+      temp_register_base_ = next_register;
+    }
+
     local_registers_ = optimizing(OptimizationLevel::O1)
-                           ? allocate_local_registers(function, options_.costs)
+                           ? allocate_local_registers(function, options_.costs,
+                                                       excluded)
                            : LocalRegisterPlan{};
     return_label_ = new_label();
     if (!function.is_static) {
@@ -200,22 +264,12 @@ class Codegen {
     }
     emit("  .type " + function.name + ", @function");
     emit(function.name + ":");
-    const bool leaf = !has_call(*function.body);
-    const int save_size =
-        (16 + 4 * local_registers_.used + 15) & ~15;
-    emit("  addi sp, sp, -" + std::to_string(save_size));
-    if (!leaf) {
-      emit("  sw ra, 12(sp)");
-    }
-    emit("  sw s0, 8(sp)");
-    emit("  sw s1, 4(sp)");
-    emit("  mv s0, sp");
-    for (int slot = 0; slot < local_registers_.used; ++slot) {
-      emit("  sw " + LocalRegisterPlan::register_name(slot) + ", " +
-           std::to_string(16 + 4 * slot) + "(s0)");
-    }
-    emit("  addi sp, sp, -" + std::to_string(function.frame_size));
-    emit("  addi s1, s0, -" + std::to_string(function.local_area));
+
+    // Generate the body first so the prologue can omit the frame and the
+    // temporaries' stack pointer register when the function never needs them.
+    body_output_.str(std::string());
+    body_output_.clear();
+    emitting_body_ = true;
 
     static const std::vector<std::string> arg_registers = {
         "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7"};
@@ -224,11 +278,10 @@ class Codegen {
         fail(function.params[i]->token,
              "roco_cc currently supports at most eight parameters");
       }
-      const int slot = local_register_slot(function.params[i].get());
-      if (slot >= 0) {
+      const std::string reg = local_register_name(function.params[i].get());
+      if (!reg.empty()) {
         convert_register(function.params[i]->type, arg_registers[i]);
-        emit("  mv " + LocalRegisterPlan::register_name(slot) + ", " +
-             arg_registers[i]);
+        emit("  mv " + reg + ", " + arg_registers[i]);
       } else {
         emit("  sw " + arg_registers[i] + ", " +
              std::to_string(function.params[i]->offset) + "(s0)");
@@ -240,6 +293,47 @@ class Codegen {
       emit("  li a0, 0");
     }
     emit(return_label_ + ":");
+    emitting_body_ = false;
+    const std::string body = body_output_.str();
+    const bool needs_temp_stack =
+        !optimizing(OptimizationLevel::O1) || uses_register_operand(body, "s1");
+    const bool uses_frame_pointer = uses_register_operand(body, "s0");
+    const bool needs_frame =
+        !optimizing(OptimizationLevel::O1) || !leaf ||
+        local_registers_.used > 0 || needs_temp_stack || uses_frame_pointer;
+
+    if (!needs_frame) {
+      output_ << body;
+      emit("  ret");
+      if (!temp_stack_.empty()) {
+        throw Error("internal error: unbalanced compiler expression stack");
+      }
+      return;
+    }
+
+    const int save_size =
+        (16 + 4 * local_registers_.used + 15) & ~15;
+    emit("  addi sp, sp, -" + std::to_string(save_size));
+    if (!leaf) {
+      emit("  sw ra, 12(sp)");
+    }
+    emit("  sw s0, 8(sp)");
+    if (needs_temp_stack) {
+      emit("  sw s1, 4(sp)");
+    }
+    emit("  mv s0, sp");
+    for (int slot = 0; slot < local_registers_.used; ++slot) {
+      emit("  sw " + LocalRegisterPlan::register_name(slot) + ", " +
+           std::to_string(16 + 4 * slot) + "(s0)");
+    }
+    if (needs_temp_stack) {
+      emit("  addi sp, sp, -" + std::to_string(function.frame_size));
+      emit("  addi s1, s0, -" + std::to_string(function.local_area));
+    } else if (function.local_area > 0) {
+      emit("  addi sp, sp, -" + std::to_string(function.local_area));
+    }
+    output_ << body;
+
     emit("  mv sp, s0");
     if (!leaf) {
       emit("  lw ra, 12(sp)");
@@ -249,7 +343,9 @@ class Codegen {
            std::to_string(16 + 4 * slot) + "(sp)");
     }
     emit("  lw s0, 8(sp)");
-    emit("  lw s1, 4(sp)");
+    if (needs_temp_stack) {
+      emit("  lw s1, 4(sp)");
+    }
     emit("  addi sp, sp, " + std::to_string(save_size));
     emit("  ret");
     if (!temp_stack_.empty()) {
@@ -262,6 +358,10 @@ class Codegen {
   }
 
   std::string local_register_name(const Decl* declaration) const {
+    const auto argument = argument_registers_.find(declaration);
+    if (argument != argument_registers_.end()) {
+      return argument->second;
+    }
     const int slot = local_register_slot(declaration);
     return slot < 0 ? std::string() : LocalRegisterPlan::register_name(slot);
   }
@@ -272,6 +372,34 @@ class Codegen {
       return {};
     }
     return local_register_name(expression.local);
+  }
+
+  /// True when the expression is a side-effect-free scalar variable read.
+  /// Such a read may be moved past other plain reads or loads.
+  static bool plain_scalar_read(const Expr& expression) {
+    if (expression.kind != ExprKind::Var) {
+      return false;
+    }
+    if (expression.local != nullptr) {
+      return expression.local->type->kind != TypeKind::Array &&
+             !expression.local->is_volatile &&
+             is_scalar(expression.local->type);
+    }
+    if (expression.global != nullptr) {
+      return expression.global->decl->type->kind != TypeKind::Array &&
+             !expression.global->decl->is_volatile &&
+             is_scalar(expression.global->decl->type);
+    }
+    return false;
+  }
+
+  void load_plain_scalar(const Expr& expression, const std::string& reg) {
+    if (expression.local != nullptr) {
+      load_into(expression.local->type, reg, "s0", expression.local->offset);
+      return;
+    }
+    emit("  la " + reg + ", " + expression.global->decl->name);
+    load_into(expression.global->decl->type, reg, reg, 0);
   }
 
   bool optimizing(OptimizationLevel level) const {
@@ -388,6 +516,24 @@ class Codegen {
     if (!left_register.empty() && !right_register.empty()) {
       emit_compare_branch_impl(expression.binary, when_true, left_register,
                                right_register, is_unsigned, target);
+      return;
+    }
+    if (!left_register.empty() && right_register.empty() &&
+        optimizing(OptimizationLevel::O1) &&
+        plain_scalar_read(*expression.rhs)) {
+      load_plain_scalar(*expression.rhs, "a1");
+      emit_compare_branch_impl(expression.binary, when_true, left_register,
+                               "a1", is_unsigned, target);
+      return;
+    }
+    if (left_register.empty() && right_register.empty() &&
+        optimizing(OptimizationLevel::O1) &&
+        plain_scalar_read(*expression.lhs) &&
+        plain_scalar_read(*expression.rhs)) {
+      load_plain_scalar(*expression.rhs, "a0");
+      load_plain_scalar(*expression.lhs, "a1");
+      emit_compare_branch_impl(expression.binary, when_true, "a1", "a0",
+                               is_unsigned, target);
       return;
     }
     if (!right_register.empty()) {
@@ -524,6 +670,25 @@ class Codegen {
         if (constant && condition == 0) {
           return;
         }
+        if (!(constant && condition != 0) &&
+            optimizing(OptimizationLevel::O2)) {
+          // Rotate the loop so the conditional branch at the bottom replaces
+          // the unconditional jump at the end of every iteration.
+          const std::string start = new_label();
+          const std::string test = new_label();
+          const std::string end = new_label();
+          break_labels_.push_back(end);
+          continue_labels_.push_back(test);
+          emit_branch_condition(*statement.expr, function, end, false);
+          emit(start + ":");
+          generate_statement(*statement.body, function);
+          emit(test + ":");
+          emit_branch_condition(*statement.expr, function, start, true);
+          emit(end + ":");
+          continue_labels_.pop_back();
+          break_labels_.pop_back();
+          return;
+        }
         const std::string start = new_label();
         const std::string end = new_label();
         break_labels_.push_back(end);
@@ -595,6 +760,31 @@ class Codegen {
           }
           return;
         }
+        if (statement.expr && !(constant && condition != 0) &&
+            optimizing(OptimizationLevel::O2)) {
+          const std::string start = new_label();
+          const std::string increment = new_label();
+          const std::string test = new_label();
+          const std::string end = new_label();
+          break_labels_.push_back(end);
+          continue_labels_.push_back(increment);
+          if (statement.init) {
+            generate_statement(*statement.init, function);
+          }
+          emit_branch_condition(*statement.expr, function, end, false);
+          emit(start + ":");
+          generate_statement(*statement.body, function);
+          emit(increment + ":");
+          if (statement.inc) {
+            generate_expression(*statement.inc, function, false);
+          }
+          emit(test + ":");
+          emit_branch_condition(*statement.expr, function, start, true);
+          emit(end + ":");
+          continue_labels_.pop_back();
+          break_labels_.pop_back();
+          return;
+        }
         const std::string start = new_label();
         const std::string increment = new_label();
         const std::string end = new_label();
@@ -639,9 +829,26 @@ class Codegen {
       case StmtKind::Declaration:
         for (const auto& declaration : statement.declarations) {
           if (declaration->init) {
+            const std::string reg = local_register_name(declaration.get());
+            if (!reg.empty()) {
+              std::int64_t constant = 0;
+              if (constant_int(*declaration->init, constant)) {
+                emit("  li " + reg + ", " + std::to_string(constant));
+                convert_register(declaration->type, reg);
+                continue;
+              }
+              const std::string source =
+                  simple_register_local(*declaration->init);
+              if (!source.empty()) {
+                if (source != reg) {
+                  emit("  mv " + reg + ", " + source);
+                }
+                convert_register(declaration->type, reg);
+                continue;
+              }
+            }
             generate_expression(*declaration->init, function);
             convert_value(declaration->type);
-            const std::string reg = local_register_name(declaration.get());
             if (reg.empty()) {
               emit("  sw a0, " + std::to_string(declaration->offset) +
                    "(s0)");
@@ -729,6 +936,9 @@ class Codegen {
               emit_add_to_a0(offset);
               load(expression.type);
             }
+            return;
+          }
+          if (try_fast_index_load(expression, function)) {
             return;
           }
         }
@@ -943,6 +1153,9 @@ class Codegen {
         return;
       }
       if (try_constant_index_store(expression, function, need_value)) {
+        return;
+      }
+      if (try_fast_index_store(expression, function, need_value)) {
         return;
       }
       generate_address(*expression.lhs, function);
@@ -1229,19 +1442,198 @@ class Codegen {
     return count;
   }
 
+  /// Emit `a0 = base + index * scale` for a simple register index, returning
+  /// the frame displacement that can be folded into the final load or store.
+  /// Only unit and power-of-two scales take this path; other scales keep the
+  /// cost-model-driven sequence in the general address path.
+  bool emit_index_address(const Expr& index_expression,
+                          const Function& function, int& displacement) {
+    displacement = 0;
+    const Expr& base = *index_expression.lhs;
+    const std::size_t scale = index_expression.type->size;
+    const std::string index_register =
+        simple_register_local(*index_expression.rhs);
+    if (index_register.empty() || scale == 0) {
+      return false;
+    }
+    const bool unit = scale == 1;
+    if (!unit && !is_power_of_two(scale)) {
+      return false;
+    }
+    const unsigned shift = unit ? 0u : power_of_two_shift(scale);
+    const auto scaled_into = [&](const std::string& destination) {
+      if (unit) {
+        if (destination != index_register) {
+          emit("  mv " + destination + ", " + index_register);
+        }
+      } else {
+        emit("  slli " + destination + ", " + index_register + ", " +
+             std::to_string(shift));
+      }
+    };
+
+    if (base.kind == ExprKind::Var && base.local != nullptr) {
+      if (base.local->type->kind == TypeKind::Array) {
+        if (unit) {
+          emit("  add a0, s0, " + index_register);
+        } else {
+          scaled_into("a0");
+          emit("  add a0, a0, s0");
+        }
+        displacement = base.local->offset;
+        return true;
+      }
+      const std::string base_register = local_register_name(base.local);
+      if (!base_register.empty()) {
+        if (unit) {
+          emit("  add a0, " + base_register + ", " + index_register);
+        } else {
+          scaled_into("a0");
+          emit("  add a0, " + base_register + ", a0");
+        }
+        return true;
+      }
+      const std::string offset = std::to_string(base.local->offset);
+      if (unit) {
+        emit("  lw a0, " + offset + "(s0)");
+        emit("  add a0, a0, " + index_register);
+      } else {
+        scaled_into("a0");
+        emit("  lw a1, " + offset + "(s0)");
+        emit("  add a0, a1, a0");
+      }
+      return true;
+    }
+
+    if (base.kind == ExprKind::Var && base.global != nullptr) {
+      const bool is_array = base.global->decl->type->kind == TypeKind::Array;
+      if (unit) {
+        emit("  la a0, " + base.global->decl->name);
+        if (!is_array) {
+          emit("  lw a0, 0(a0)");
+        }
+        emit("  add a0, a0, " + index_register);
+      } else {
+        scaled_into("a0");
+        emit("  la a1, " + base.global->decl->name);
+        if (!is_array) {
+          emit("  lw a1, 0(a1)");
+        }
+        emit("  add a0, a1, a0");
+      }
+      return true;
+    }
+
+    // A row address or a dereference is itself an lvalue: compute its address
+    // first and then add the scaled index, without the temporary stack.
+    const bool computed_base =
+        base.kind == ExprKind::Index ||
+        (base.kind == ExprKind::Unary &&
+         base.unary == UnaryOp::Dereference);
+    if (!computed_base) {
+      return false;
+    }
+    generate_address(base, function);
+    if (unit) {
+      emit("  add a0, a0, " + index_register);
+    } else {
+      emit("  slli a1, " + index_register + ", " + std::to_string(shift));
+      emit("  add a0, a0, a1");
+    }
+    return true;
+  }
+
+  bool try_fast_index_load(const Expr& expression, const Function& function) {
+    if (!optimizing(OptimizationLevel::O1) ||
+        expression.kind != ExprKind::Index || !is_scalar(expression.type)) {
+      return false;
+    }
+    int displacement = 0;
+    if (!emit_index_address(expression, function, displacement)) {
+      return false;
+    }
+    if (displacement != 0 && !fits_signed_12(displacement)) {
+      emit_add_to_a0(displacement);
+      displacement = 0;
+    }
+    load_into(expression.type, "a0", "a0", displacement);
+    return true;
+  }
+
+  bool try_fast_index_store(const Expr& expression,
+                            const Function& function, bool need_value) {
+    if (!optimizing(OptimizationLevel::O1) || expression.compound) {
+      return false;
+    }
+    const Expr& target = *expression.lhs;
+    if (target.kind != ExprKind::Index || !is_scalar(target.type)) {
+      return false;
+    }
+    const std::string rhs_register = simple_register_local(*expression.rhs);
+    std::int64_t constant = 0;
+    const bool constant_rhs = constant_int(*expression.rhs, constant);
+    const bool plain_rhs = plain_scalar_read(*expression.rhs);
+    if (rhs_register.empty() && !constant_rhs && !plain_rhs) {
+      return false;
+    }
+    int displacement = 0;
+    if (!emit_index_address(target, function, displacement)) {
+      return false;
+    }
+    if (displacement != 0 && !fits_signed_12(displacement)) {
+      emit_add_to_a0(displacement);
+      displacement = 0;
+    }
+    if (!rhs_register.empty()) {
+      store_register_to(target.type, rhs_register, "a0", displacement);
+      if (need_value) {
+        emit("  mv a0, " + rhs_register);
+        convert_value(target.type);
+      }
+      return true;
+    }
+    if (constant_rhs) {
+      const std::string value = constant == 0 ? "zero"
+                                               : std::string("a1");
+      if (constant != 0) {
+        emit("  li a1, " + std::to_string(constant));
+      }
+      store_register_to(target.type, value, "a0", displacement);
+      if (need_value) {
+        emit("  li a0, " + std::to_string(constant));
+        convert_value(target.type);
+      }
+      return true;
+    }
+    load_plain_scalar(*expression.rhs, "a1");
+    store_register_to(target.type, "a1", "a0", displacement);
+    if (need_value) {
+      emit("  mv a0, a1");
+      convert_value(target.type);
+    }
+    return true;
+  }
+
   std::vector<std::string> temporary_push_sequence(
       const std::string& source) const {
-    if (temp_stack_.size() < 7) {
-      return {"mv t" + std::to_string(temp_stack_.size()) + ", " + source};
+    const std::size_t capacity =
+        static_cast<std::size_t>(7 - temp_register_base_);
+    if (temp_stack_.size() < capacity) {
+      return {"mv t" + std::to_string(temp_register_base_ +
+                                      static_cast<int>(temp_stack_.size())) +
+              ", " + source};
     }
     return {"addi s1, s1, -4", "sw " + source + ", 0(s1)"};
   }
 
   std::vector<std::string> temporary_pop_sequence(
       const std::string& destination) const {
-    if (temp_stack_.size() < 7) {
+    const std::size_t capacity =
+        static_cast<std::size_t>(7 - temp_register_base_);
+    if (temp_stack_.size() < capacity) {
       return {"mv " + destination + ", t" +
-              std::to_string(temp_stack_.size())};
+              std::to_string(temp_register_base_ +
+                             static_cast<int>(temp_stack_.size()))};
     }
     return {"lw " + destination + ", 0(s1)", "addi s1, s1, 4"};
   }
@@ -1706,6 +2098,29 @@ class Codegen {
     throw Error("cannot store a value of this type");
   }
 
+  void store_register_to(const TypePtr& type, const std::string& value,
+                         const std::string& base, int offset) {
+    switch (type->kind) {
+      case TypeKind::Char:
+        emit("  sb " + value + ", " + std::to_string(offset) + "(" + base +
+             ")");
+        return;
+      case TypeKind::Short:
+        emit("  sh " + value + ", " + std::to_string(offset) + "(" + base +
+             ")");
+        return;
+      case TypeKind::Int:
+      case TypeKind::Long:
+      case TypeKind::Pointer:
+        emit("  sw " + value + ", " + std::to_string(offset) + "(" + base +
+             ")");
+        return;
+      default:
+        break;
+    }
+    throw Error("cannot store a value of this type");
+  }
+
   bool try_constant_index_load(const Expr& expression) {
     if (!optimizing(OptimizationLevel::O1) ||
         expression.kind != ExprKind::Index || expression.lhs->kind != ExprKind::Var ||
@@ -1870,6 +2285,52 @@ class Codegen {
           !scale_right) {
         apply_binary_impl(expression.binary, left_register, right_register,
                           is_unsigned, "a0");
+        if (pointer_difference) {
+          emit_pointer_difference_scale(left_type->base->size);
+        }
+        return;
+      }
+      // A plain scalar variable needs no temporary-stack round trip: load it
+      // directly into the operand register next to the value being computed.
+      const bool left_plain = optimizing(OptimizationLevel::O1) &&
+                              plain_scalar_read(*expression.lhs);
+      const bool right_plain = optimizing(OptimizationLevel::O1) &&
+                               plain_scalar_read(*expression.rhs);
+      if (left_plain && !right_register.empty()) {
+        load_plain_scalar(*expression.lhs, "a1");
+        if (scale_right) {
+          emit("  mv a0, " + right_register);
+          emit_scale_a0(left_type->base->size);
+          apply_binary_impl(expression.binary, "a1", "a0", is_unsigned,
+                            "a0");
+        } else {
+          apply_binary_impl(expression.binary, "a1", right_register,
+                            is_unsigned, "a0");
+        }
+        if (pointer_difference) {
+          emit_pointer_difference_scale(left_type->base->size);
+        }
+        return;
+      }
+      if (!left_register.empty() && right_plain) {
+        load_plain_scalar(*expression.rhs, "a0");
+        if (scale_right) {
+          emit_scale_a0(left_type->base->size);
+        }
+        apply_binary_impl(expression.binary, left_register, "a0",
+                          is_unsigned, "a0");
+        if (pointer_difference) {
+          emit_pointer_difference_scale(left_type->base->size);
+        }
+        return;
+      }
+      if (left_plain && right_plain) {
+        load_plain_scalar(*expression.rhs, "a0");
+        if (scale_right) {
+          emit_scale_a0(left_type->base->size);
+        }
+        load_plain_scalar(*expression.lhs, "a1");
+        apply_binary_impl(expression.binary, "a1", "a0", is_unsigned, "a0");
         if (pointer_difference) {
           emit_pointer_difference_scale(left_type->base->size);
         }
@@ -2043,6 +2504,13 @@ class Codegen {
           generate_expression(*expression.lhs, function);
           emit_add_to_a0(offset);
           return;
+        }
+        if (optimizing(OptimizationLevel::O1)) {
+          int displacement = 0;
+          if (emit_index_address(expression, function, displacement)) {
+            emit_add_to_a0(displacement);
+            return;
+          }
         }
         generate_expression(*expression.lhs, function);
         push_a0();
@@ -2362,8 +2830,12 @@ class Codegen {
   Program program_;
   CompilerOptions options_;
   std::ostringstream output_;
+  std::ostringstream body_output_;
+  bool emitting_body_ = false;
   std::unordered_set<Function*> reachable_;
   std::vector<TempValue> temp_stack_;
+  std::unordered_map<const Decl*, std::string> argument_registers_;
+  int temp_register_base_ = 0;
   LocalRegisterPlan local_registers_;
   std::uint64_t label_counter_ = 0;
   std::string return_label_;

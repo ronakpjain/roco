@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -248,7 +249,10 @@ class LocalRegisterUseCollector {
  * function pays one store and one load to preserve the register.
  */
 inline LocalRegisterPlan allocate_local_registers(const Function& function,
-                                                  const CostModel& costs) {
+                                                  const CostModel& costs,
+                                                  const std::unordered_set<
+                                                      const Decl*>& exclude =
+                                                      {}) {
   LocalRegisterPlan plan;
   detail::LocalRegisterUseCollector collector(function);
   collector.run();
@@ -268,7 +272,7 @@ inline LocalRegisterPlan allocate_local_registers(const Function& function,
   for (const Decl* declaration : function.locals) {
     if (declaration == nullptr || declaration->type == nullptr ||
         declaration->type->kind == TypeKind::Array ||
-        declaration->is_volatile) {
+        declaration->is_volatile || exclude.count(declaration) != 0) {
       continue;
     }
     const detail::LocalRegisterUse& use = collector.use_of(declaration);

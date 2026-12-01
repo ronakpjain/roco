@@ -584,14 +584,17 @@ and all nine AMO operations. It connects decoded operands and virtual
 addresses to the real MEM packet, then independently computes the physical
 reservation and AMO result from the accepted transaction and its read data.
 Reservations are physical, so aliases in different virtual pages reserve the
-same word, and any committed store (including a vector element) can
-invalidate them. A failed SC retires locally without starting a bus
-transaction, so an uncached SC cannot side-effect a peripheral. Misaligned
-atomics trap with the access address, and LR.W with a nonzero reserved `rs2`
-field is illegal and raises no lookup. The short pin-level cover program
-witnesses LR, successful and failed SC (including a reservation-less SC that
-stays off the bus), AMO, and the illegal LR.W encoding. This is an effect
-and reservation safety proof, not a multicore ordering or liveness proof.
+same word, and any committed store (including a vector element or a peer
+hart's store through the coherence hub) can invalidate them. A cached AMO
+consumes its EX lookup; an uncached AMO samples the old read value and retries
+only while its read window is active. A failed SC retires locally without
+starting a bus transaction, so an uncached SC cannot side-effect a peripheral.
+Misaligned atomics trap with the access address, and LR.W with a nonzero
+reserved `rs2` field is illegal and raises no lookup. The short pin-level
+cover program witnesses LR, successful and failed SC (including a
+reservation-less SC that stays off the bus), AMO, and the illegal LR.W
+encoding. This is an effect and reservation safety proof, not a multicore
+ordering or liveness proof.
 
 ## Whole-SoC vector memory effects (unbounded)
 

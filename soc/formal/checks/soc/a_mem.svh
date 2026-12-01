@@ -19,17 +19,28 @@ always_ff @(posedge clk or posedge rst) begin
     f_old_addr <= '0;
   end else begin
     if (trap_taken) f_reservation <= 1'b0;
-    else if (commit_valid && f_lr_word) begin
+    else if (res_remote_valid && f_reservation && res_remote_addr == f_reserved_word) begin
+      // A peer hart's committed store to the same physical word also revokes
+      // the reservation.
+      f_reservation <= 1'b0;
+    end else if (commit_valid && f_lr_word) begin
       f_reservation <= 1'b1;
       f_reserved_word <= dmem_addr[31:2];
-    end else if ((commit_valid && f_sc_word) || (dmem_req && dmem_we && f_sc_match)) begin
+    end else if (commit_valid && (f_sc_word || (store_now && f_sc_match))) begin
+      // A memory request is held until the cache or bus accepts it. Only
+      // the committing store may revoke the reservation; observing the
+      // request would revoke it a cycle early on every stall.
       f_reservation <= 1'b0;
     end
     if (dmem_amo_read && dmem_ready) begin
       f_old_sampled <= 1'b1;
       f_old_word <= dmem_rsp_data;
       f_old_addr <= dmem_addr;
-    end else if (commit_valid) begin
+    end else if (!halt && !fence_req && (!exmem_valid || !exmem_is_amo)) begin
+      // The sampled operand only exists while the AMO packet is in MEM.
+      f_old_sampled <= 1'b0;
+    end else if (!halt && !fence_req && (commit_valid || dmem_amo_retry)) begin
+      // A retry replaces the cached operand; commit consumes it.
       f_old_sampled <= 1'b0;
     end
   end
@@ -59,7 +70,7 @@ always_ff @(posedge clk) begin
     assert (amo_ready == f_old_sampled);
     if (f_old_sampled) begin
       assert (exmem_valid && exmem_is_amo && dmem_addr == f_old_addr);
-      assert (amo_old_q == f_old_word && !dmem_amo_read);
+      assert (amo_old_q == f_old_word && (!dmem_amo_read || dmem_amo_retry));
     end
     if (lookup_valid && lookup_sc) begin
       // An SC cannot sample before an older reservation change applies.

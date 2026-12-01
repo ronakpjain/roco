@@ -10,7 +10,7 @@ always_ff @(posedge clk or posedge rst) begin
   if (rst) begin
     {f_a_lookup, f_a_virtual, f_a_physical} <= '0;
   end else if (!halt && !mem_wait && !fence_req) begin
-    f_a_lookup <= dmem_lu_valid && idex_instr[6:0] == 7'h2f;
+    f_a_lookup <= dmem_lu_valid && !dmem_lu_stall && idex_instr[6:0] == 7'h2f;
     f_a_virtual <= ex_lu_vaddr;
     f_a_physical <= {dmem_lu_addr, dmem_lu_offset};
   end

@@ -1,16 +1,34 @@
 # Machine-mode boot entry for roco.
 #
-# The UART loader starts hart 0 at _start.  Hart 1 remains parked in reset
-# until hart 0 publishes its entry point through the SMP boot mailbox.
-# Both harts then perform the common M-mode setup and drop into S mode in
-# supervisor_main().  Page tables and payloads are prepared by hart 0 in
-# kernel_init() while paging is still disabled.
+# The UART loader starts hart 0 at _start. Hart 1 remains parked in reset
+# until hart 0 publishes its entry point through the SMP boot mailbox at
+# 0x80000110 (entry) and 0x80000114 (release). Both harts then perform the
+# common M-mode setup and drop into S mode in supervisor_main().
+#
+# Hart 0 owns the boot image: it clears .bss, calls kernel_init() with paging
+# still disabled, then fences so the page tables and loaded user images are
+# visible before releasing hart 1. The image must end below 0x10040000,
+# where the per-slot user backing RAM begins.
+#
+# Memory layout used here:
+#   0x10000000  kernel image and BSS
+#   0x10040000  first 64 KiB user backing slab (kernel.c owns the rest)
+#   0x100fd000  hart 1 supervisor stack top
+#   0x100ff000  hart 0 supervisor stack top
+#   0x80000020  hart 0 timer compare low word
+#   0x80000060  hart 1 timer compare low word
+#   0x80000110  hart 1 boot mailbox entry
+#   0x80000114  hart 1 boot mailbox release
+#   0x80001000  testbench tohost exit register
 
 .section .text.init
 .balign 4
 .globl _start
 .type _start, @function
 
+# Common M-mode entry for both harts.
+# s0 = mhartid, s1 = this hart's supervisor stack top. Hart 0 performs the
+# one-time BSS/filesystem bring-up; hart 1 joins at boot_hart1.
 _start:
   # Per-hart downward stack, 8 KiB each, taken from crash_stack_tops
   # (also the bound a crash backtrace scans).
@@ -127,6 +145,10 @@ enter_supervisor:
 
 # ------------------------------------------------------------------------
 # Forward the local hardware timer to S mode. Other M-mode traps are fatal.
+#
+# mscratch holds a per-hart two-word scratch area from timer_scratch. The
+# handler saves t1/t2 there, disarms mtimecmp, posts STIP, and returns;
+# S mode rearms the compare register on its next scheduling pass.
 .balign 4
 .type m_trap_vector, @function
 m_trap_vector:
@@ -169,6 +191,7 @@ m_fatal:
 .size m_trap_vector, . - m_trap_vector
 
 # An impossible hart id is also fatal rather than running off the image.
+# tohost codes: 0xbad00007 bad hart, 0xbad00008 image overlaps user RAM.
 .balign 4
 .type boot_bad_hart, @function
 boot_bad_hart:
@@ -184,6 +207,7 @@ boot_fail:
 1:
   j 1b
 
+# Two saved temporaries per hart for m_trap_vector, indexed by mhartid.
 .section .bss
 .balign 4
 timer_scratch:

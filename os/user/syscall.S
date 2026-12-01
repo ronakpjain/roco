@@ -1,8 +1,14 @@
 # roco user-mode system call wrappers.
 #
-# The C ABI already places the first three arguments in a0-a2, so the
-# named wrappers only need to load the trap number into a7. syscall()
-# rearranges its C arguments (number, arg0, arg1) into (a7, a0, a1).
+# The syscall ABI puts the call number in a7 and up to four arguments in
+# a0-a3, then executes ecall. The kernel returns the result in a0. The C ABI
+# already places the first three arguments in a0-a2, so the named wrappers
+# only load a7 and trap; syscall() and syscall3() additionally shuffle their
+# raw (number, arg0, ...) C arguments into the register ABI.
+#
+# Each wrapper has both a short name (write) and a sys_-prefixed alias
+# (sys_write) at the same address. exit never returns; the other wrappers
+# simply execute ret after ecall.
 
 .section .text
 

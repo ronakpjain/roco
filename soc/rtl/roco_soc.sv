@@ -200,7 +200,12 @@ module roco_soc #(
   logic core1_rst;
   // Probe, invalidate, and targeted writeback signals to each D-cache.
   logic hub_snoop0_valid, hub_snoop1_valid;
-  logic [22:0] hub_snoop0_addr, hub_snoop1_addr;
+  logic [2:0] hub_state;
+  logic hub_owner;
+  logic [22:0] hub_addr;
+  logic grant0_fill, grant1_fill;
+  logic unused_hub_state;
+  assign unused_hub_state = ^hub_state;
   logic hub_inv0, hub_inv1;
   logic hub_wb0, hub_wb1, hub_wb_done0, hub_wb_done1;
   logic dc0_amo_retry, dc1_amo_retry;
@@ -214,6 +219,8 @@ module roco_soc #(
   logic dcache_flush_done0, dcache_flush_done1;
   logic icache_flush;
   logic [1:0] fence_state;
+  logic unused_fence_state;
+  assign unused_fence_state = ^fence_state;
   logic boot_cache_maintenance, cache_rst;
   logic boot_axi_ready;
 `ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
@@ -347,20 +354,6 @@ module roco_soc #(
   logic [31:0] mdc1_rdata;
   logic mdc1_rlast;
 
-  // The hub serializes exclusive D-cache fills, not writebacks.
-  typedef enum logic [2:0] {
-    H_IDLE,
-    H_PROBE,
-    H_SAMPLE,
-    H_FLUSH,
-    H_GRANT,
-    H_FILL,
-    H_SETTLE
-  } hub_state_t;
-  hub_state_t hub_state;
-  logic hub_owner, hub_rr;
-  logic [22:0] hub_addr;
-
   // ------------------------------------------------------------- Bootloader
   logic boot_rx_ready;
   logic [7:0] boot_tx_data;
@@ -487,11 +480,9 @@ module roco_soc #(
   // Victim and probe writebacks do not acquire the hub. AW reaches the
   // SDRAM adapter before W, and the adapter drains the write before it can
   // service a later read. A peer fill cannot overtake an accepted writeback.
-  logic need0_fill, need1_fill, grant0_fill, grant1_fill;
+  logic need0_fill, need1_fill;
   assign need0_fill = dc0_mem_req && !dc0_mem_we;
   assign need1_fill = dc1_mem_req && !dc1_mem_we;
-  assign grant0_fill = hub_state == H_GRANT && !hub_owner;
-  assign grant1_fill = hub_state == H_GRANT && hub_owner;
   assign dc0_mem_ready = mdc0_ready && (!need0_fill || grant0_fill);
   assign dc1_mem_ready = mdc1_ready && (!need1_fill || grant1_fill);
   assign mdc0_req = dc0_mem_req && (!need0_fill || grant0_fill);
@@ -516,62 +507,36 @@ module roco_soc #(
   assign dc1_mem_rvalid = mdc1_rvalid;
   assign dc1_mem_rdata = mdc1_rdata;
   assign dc1_mem_rlast = mdc1_rlast;
-  // Sample a clean invalidate and the dirty decision on the same edge.
-  assign hub_snoop0_valid = hub_owner && (hub_state == H_PROBE || hub_state == H_SAMPLE);
-  assign hub_snoop1_valid = !hub_owner && (hub_state == H_PROBE || hub_state == H_SAMPLE);
-  assign hub_snoop0_addr = hub_addr;
-  assign hub_snoop1_addr = hub_addr;
-  assign hub_inv0 = hub_owner && hub_state == H_SAMPLE;
-  assign hub_inv1 = !hub_owner && hub_state == H_SAMPLE;
-  assign hub_wb0 = hub_owner && hub_state == H_FLUSH;
-  assign hub_wb1 = !hub_owner && hub_state == H_FLUSH;
   logic owner_accept, owner_rlast, peer_dirty, peer_wb_done;
   assign owner_accept = hub_owner ? (need1_fill && mdc1_ready) : (need0_fill && mdc0_ready);
   assign owner_rlast = hub_owner ?
       (dc1_mem_rvalid && dc1_mem_rlast) : (dc0_mem_rvalid && dc0_mem_rlast);
   assign peer_dirty = hub_owner ? dc0_snoop_dirty : dc1_snoop_dirty;
   assign peer_wb_done = hub_owner ? hub_wb_done0 : hub_wb_done1;
-  always_ff @(posedge clk or posedge rst) begin
-    if (rst) begin
-      hub_state <= H_IDLE;
-      hub_owner <= 1'b0;
-      hub_addr <= '0;
-      hub_rr <= 1'b0;
-    end else begin
-      case (hub_state)
-        H_IDLE: begin
-          if (need0_fill || need1_fill) begin
-            if (need0_fill && (!need1_fill || !hub_rr)) begin
-              hub_owner <= 1'b0;
-              hub_addr <= dc0_miss_line;
-            end else begin
-              hub_owner <= 1'b1;
-              hub_addr <= dc1_miss_line;
-            end
-            hub_state <= H_PROBE;
-          end
-        end
-        H_PROBE: hub_state <= H_SAMPLE;
-        H_SAMPLE: begin
-          if (peer_dirty) hub_state <= H_FLUSH;
-          else hub_state <= H_GRANT;
-        end
-        H_FLUSH: begin
-          if (peer_wb_done) hub_state <= H_PROBE;
-        end
-        H_GRANT: if (owner_accept) hub_state <= H_FILL;
-        H_FILL: if (owner_rlast) hub_state <= H_SETTLE;
-        // Allow the owner's registered RAM read to land before starting
-        // another probe. A waiting AMO can then read in IDLE and store in
-        // PROBE. This is a fixed delay, never a wait on CPU progress.
-        H_SETTLE: begin
-          hub_rr <= !hub_owner;
-          hub_state <= H_IDLE;
-        end
-        default: hub_state <= H_IDLE;
-      endcase
-    end
-  end
+
+  roco_soc_coherence_hub u_hub (
+      .clk(clk),
+      .rst(rst),
+      .need0_fill(need0_fill),
+      .need1_fill(need1_fill),
+      .miss_line0(dc0_miss_line),
+      .miss_line1(dc1_miss_line),
+      .owner_accept(owner_accept),
+      .owner_rlast(owner_rlast),
+      .peer_dirty(peer_dirty),
+      .peer_wb_done(peer_wb_done),
+      .hub_state(hub_state),
+      .hub_owner(hub_owner),
+      .hub_addr(hub_addr),
+      .grant0_fill(grant0_fill),
+      .grant1_fill(grant1_fill),
+      .snoop0_valid(hub_snoop0_valid),
+      .snoop1_valid(hub_snoop1_valid),
+      .invalidate0(hub_inv0),
+      .invalidate1(hub_inv1),
+      .writeback0(hub_wb0),
+      .writeback1(hub_wb1)
+  );
 
   // ---------------------------------------------------------------- CPU
 `ifdef ROCO_SOC_GPR_FORMAL
@@ -737,7 +702,7 @@ module roco_soc #(
       .hit_pulse(dc0_hit),
       .miss_pulse(dc0_miss),
       .snoop_valid(hub_snoop0_valid),
-      .snoop_addr(hub_snoop0_addr),
+      .snoop_addr(hub_addr),
       .snoop_dirty(dc0_snoop_dirty),
       .snoop_invalidate(hub_inv0),
       .snoop_writeback(hub_wb0),
@@ -867,7 +832,7 @@ module roco_soc #(
       .hit_pulse(dc1_hit),
       .miss_pulse(dc1_miss),
       .snoop_valid(hub_snoop1_valid),
-      .snoop_addr(hub_snoop1_addr),
+      .snoop_addr(hub_addr),
       .snoop_dirty(dc1_snoop_dirty),
       .snoop_invalidate(hub_inv1),
       .snoop_writeback(hub_wb1),
@@ -1557,10 +1522,12 @@ module roco_soc #(
   // core holds IF/ID/EX until its fence_done; the other hart keeps running.
   // SFENCE.VMA rides the same window and invalidates the peer's MMU after
   // the drain, when the updated PTEs are already in memory.
+`ifdef ROCO_SOC_FENCE_FORMAL
   localparam logic [1:0] F_IDLE   = 2'd0;
   localparam logic [1:0] F_DCACHE = 2'd1;
   localparam logic [1:0] F_DRAIN  = 2'd2;
   localparam logic [1:0] F_ICACHE = 2'd3;
+`endif
 
   // Only the requesting hart's D-cache has to be written back: FENCE.I
   // orders that hart's own prior stores before later instruction fetch.
@@ -1579,65 +1546,25 @@ module roco_soc #(
   assign remote_tlb_flush0 = peer_tlb_pulse && fence_owner == 1'b1;
   assign remote_tlb_flush1 = peer_tlb_pulse && fence_owner == 1'b0;
 
-  always_ff @(posedge clk or posedge rst) begin
-    if (rst) begin
-      fence_state <= F_IDLE;
-      fence_owner <= 1'b0;
-      dcache_flush <= 1'b0;
-      icache_flush <= 1'b0;
-      peer_tlb_pulse <= 1'b0;
-      fence_done0 <= 1'b0;
-      fence_done1 <= 1'b0;
-      boot_cache_maintenance <= 1'b0;
-    end else begin
-      icache_flush <= 1'b0;
-      peer_tlb_pulse <= 1'b0;
-      if (boot_restart && !BOOT_OVERRIDE) begin
-        boot_cache_maintenance <= 1'b1;
-        dcache_flush <= 1'b1;
-        fence_done0 <= 1'b0;
-        fence_done1 <= 1'b0;
-        fence_state <= F_DCACHE;
-      end else
-        case (fence_state)
-          F_IDLE: begin
-            fence_done0 <= 1'b0;
-            fence_done1 <= 1'b0;
-            if (core0_fence_req || core1_fence_req) begin
-              // Hart0 wins ties; the loser stays asserted and is served next.
-              fence_owner <= core0_fence_req ? 1'b0 : 1'b1;
-              dcache_flush <= 1'b1;
-              fence_state <= F_DCACHE;
-            end
-          end
-          F_DCACHE: begin
-            if (boot_cache_maintenance
-                    ? (dcache_flush_done0 && dcache_flush_done1)
-                    : (fence_owner == 1'b0 ? dcache_flush_done0
-                                           : dcache_flush_done1)) begin
-              dcache_flush <= 1'b0;
-              fence_state <= F_DRAIN;
-            end
-          end
-          F_DRAIN: begin
-            if (c_ready_synced) begin
-              icache_flush <= 1'b1;
-              peer_tlb_pulse <= 1'b1;
-              fence_state <= F_ICACHE;
-            end
-          end
-          F_ICACHE: begin
-            if (fence_owner == 1'b0) fence_done0 <= 1'b1;
-            else fence_done1 <= 1'b1;
-            fence_state <= F_IDLE;
-            boot_cache_maintenance <= 1'b0;
-          end
-          default: begin
-            fence_state <= F_IDLE;
-          end
-        endcase
-    end
-  end
+  roco_soc_fence u_fence (
+      .clk(clk),
+      .rst(rst),
+      .boot_restart(boot_restart),
+      .boot_override(BOOT_OVERRIDE),
+      .core0_fence_req(core0_fence_req),
+      .core1_fence_req(core1_fence_req),
+      .dcache_flush_done0(dcache_flush_done0),
+      .dcache_flush_done1(dcache_flush_done1),
+      .mem_idle(c_ready_synced),
+      .fence_state(fence_state),
+      .fence_owner(fence_owner),
+      .dcache_flush(dcache_flush),
+      .icache_flush(icache_flush),
+      .peer_tlb_pulse(peer_tlb_pulse),
+      .fence_done0(fence_done0),
+      .fence_done1(fence_done1),
+      .boot_cache_maintenance(boot_cache_maintenance)
+  );
 
   // ------------------------------------------------------- Response muxing
   // Both paths reply to the previous cycle's lookup. A new speculative

@@ -262,7 +262,7 @@ case "$job" in
   soc-control|soc-fence|soc-ram|soc-dcache-client|soc-sdram-memory|soc-dcache-memory|soc-fence-memory|soc-fetch-memory|soc-retire-memory|soc-isa-memory)
     top=roco_soc
     depth=8
-    sources=(rtl/core/*.sv rtl/bus/*.sv rtl/mem/*.sv rtl/periph/*.sv rtl/roco_soc.sv)
+    sources=(rtl/core/*.sv rtl/bus/*.sv rtl/mem/*.sv rtl/periph/*.sv rtl/soc/*.sv rtl/roco_soc.sv)
     defines='-DROCO_SOC_CONTROL_FORMAL'
     if [[ "$job" == soc-fence ]]; then defines='-DROCO_SOC_FENCE_FORMAL'; fi
     if [[ "$job" == soc-dcache-client ]]; then defines='-DROCO_SOC_RAM_FORMAL -DROCO_SOC_DC_CLIENT_FORMAL -DROCO_SOC_FENCE_FORMAL'; fi
@@ -316,7 +316,7 @@ case "$job" in
   soc-gpr|soc-gpr-forward|soc-a|soc-v|soc-m|soc-pc|soc-trap)
     top=roco_soc
     depth=12
-    sources=(rtl/core/*.sv rtl/bus/*.sv rtl/mem/*.sv rtl/periph/*.sv rtl/roco_soc.sv)
+    sources=(rtl/core/*.sv rtl/bus/*.sv rtl/mem/*.sv rtl/periph/*.sv rtl/soc/*.sv rtl/roco_soc.sv)
     defines='-DROCO_SOC_CONTROL_FORMAL -DROCO_RVFI'
     if [[ "$job" != soc-trap ]]; then defines+=' -DROCO_RVFI_GPR_STATE -DROCO_SOC_GPR_FORMAL'; fi
     if [[ "$job" =~ ^soc-(gpr-forward|a|v|m|pc)$ ]]; then
@@ -350,7 +350,7 @@ case "$job" in
   soc-mmio)
     top=roco_soc
     depth=12
-    sources=(rtl/core/*.sv rtl/bus/*.sv rtl/mem/*.sv rtl/periph/*.sv rtl/roco_soc.sv)
+    sources=(rtl/core/*.sv rtl/bus/*.sv rtl/mem/*.sv rtl/periph/*.sv rtl/soc/*.sv rtl/roco_soc.sv)
     defines='-DROCO_SOC_CONTROL_FORMAL -DROCO_SOC_MMIO_FORMAL'
     if [[ "$mode" != cover ]]; then
       # Reuse the actual fabric ownership and physical-address invariants.
@@ -371,8 +371,8 @@ case "$job" in
   soc-mmio-memory)
     top=soc_mmio_memory
     depth=422
-    sources=(rtl/core/*.sv rtl/bus/*.sv rtl/mem/*.sv rtl/periph/*.sv rtl/roco_soc.sv
-      formal/soc_mmio_memory.sv)
+    sources=(rtl/core/*.sv rtl/bus/*.sv rtl/mem/*.sv rtl/periph/*.sv rtl/soc/*.sv
+      rtl/roco_soc.sv formal/soc_mmio_memory.sv)
     defines=''
     ;;
   dcache-memory|dcache-snoop)

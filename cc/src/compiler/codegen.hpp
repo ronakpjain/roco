@@ -258,6 +258,7 @@ class Codegen {
                            ? allocate_local_registers(function, options_.costs,
                                                        excluded)
                            : LocalRegisterPlan{};
+    unroll_budget_ = 64;
     return_label_ = new_label();
     if (!function.is_static) {
       emit("  .globl " + function.name);
@@ -1222,6 +1223,39 @@ class Codegen {
     return false;
   }
 
+  static bool expression_breaks_unroll(const Expr& expression,
+                                       const Decl* index) {
+    if (expression.kind == ExprKind::Assign &&
+        expression.lhs->kind == ExprKind::Var &&
+        expression.lhs->local == index) {
+      return true;
+    }
+    if (expression.kind == ExprKind::Unary &&
+        (expression.unary == UnaryOp::PreIncrement ||
+         expression.unary == UnaryOp::PreDecrement ||
+         expression.unary == UnaryOp::PostIncrement ||
+         expression.unary == UnaryOp::PostDecrement) &&
+        expression.lhs->kind == ExprKind::Var &&
+        expression.lhs->local == index) {
+      return true;
+    }
+    if (expression.lhs && expression_breaks_unroll(*expression.lhs, index)) {
+      return true;
+    }
+    if (expression.rhs && expression_breaks_unroll(*expression.rhs, index)) {
+      return true;
+    }
+    if (expression.third && expression_breaks_unroll(*expression.third, index)) {
+      return true;
+    }
+    for (const auto& argument : expression.args) {
+      if (expression_breaks_unroll(*argument, index)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   static bool statement_breaks_unroll(const Stmt& statement,
                                       const Decl* index) {
     if (statement.kind == StmtKind::Break ||
@@ -1229,22 +1263,11 @@ class Codegen {
         statement.kind == StmtKind::Declaration) {
       return true;
     }
-    if (statement.expr) {
-      const Expr& expression = *statement.expr;
-      if (expression.kind == ExprKind::Assign &&
-          expression.lhs->kind == ExprKind::Var &&
-          expression.lhs->local == index) {
-        return true;
-      }
-      if (expression.kind == ExprKind::Unary &&
-          (expression.unary == UnaryOp::PreIncrement ||
-           expression.unary == UnaryOp::PreDecrement ||
-           expression.unary == UnaryOp::PostIncrement ||
-           expression.unary == UnaryOp::PostDecrement) &&
-          expression.lhs->kind == ExprKind::Var &&
-          expression.lhs->local == index) {
-        return true;
-      }
+    if (statement.expr && expression_breaks_unroll(*statement.expr, index)) {
+      return true;
+    }
+    if (statement.inc && expression_breaks_unroll(*statement.inc, index)) {
+      return true;
     }
     if (statement.init && statement_breaks_unroll(*statement.init, index)) {
       return true;
@@ -1425,6 +1448,10 @@ class Codegen {
     if (!analyze_unroll_loop(statement, plan)) {
       return false;
     }
+    if (plan.count > unroll_budget_) {
+      return false;
+    }
+    unroll_budget_ -= plan.count;
     for (std::int64_t offset = 0; offset < plan.count; ++offset) {
       StmtPtr body = substitute_constant_statement(
           *statement.body, plan.index, plan.start + offset);
@@ -4067,6 +4094,7 @@ class Codegen {
   std::vector<TempValue> temp_stack_;
   std::unordered_map<const Decl*, std::string> argument_registers_;
   int temp_register_base_ = 0;
+  int unroll_budget_ = 0;
   LocalRegisterPlan local_registers_;
   std::uint64_t label_counter_ = 0;
   std::string return_label_;

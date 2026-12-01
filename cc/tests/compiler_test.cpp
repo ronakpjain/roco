@@ -636,6 +636,31 @@ TEST(CompilerTest, KeepsCallsWithSideEffectingArguments) {
   EXPECT_NO_THROW(roco::assemble(assembly, "compiler-output.S"));
 }
 
+TEST(CompilerTest, PreservesVolatileStoreLoadPairs) {
+  const std::string assembly = compile(R"(
+    int f(void) {
+      volatile int value = 0;
+      value = 1;
+      return value;
+    }
+  )", roco::OptimizationLevel::O2);
+  EXPECT_NE(assembly.find("sw a0, -4(s0)"), std::string::npos);
+  EXPECT_NE(assembly.find("lw a0, -4(s0)"), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(assembly, "compiler-output.S"));
+}
+
+TEST(CompilerTest, KeepsVolatileVectorBasesScalar) {
+  const std::string assembly = compile(R"(
+    int sum(volatile const int *values, unsigned n) {
+      int total = 0;
+      for (unsigned i = 0; i < n; i++) total += values[i];
+      return total;
+    }
+  )", roco::OptimizationLevel::O2);
+  EXPECT_EQ(assembly.find("vsetvli"), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(assembly, "compiler-output.S"));
+}
+
 TEST(CompilerTest, ReportsUnsupportedConstructs) {
   EXPECT_THROW(compile("#include <stdio.h>\n"), roco::Error);
   EXPECT_THROW(compile("struct point { int x; };\n"), roco::Error);

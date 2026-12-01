@@ -100,6 +100,7 @@ class Job:
     depth: int = 12
     engine: str = DEFAULT_ENGINE
     proof_depth: int = DEFAULT_PROOF_DEPTH
+    proof_timeout: int | None = None
     lowering: str = DEFAULT_LOWERING
     family: str = "component"
     riscv_formal: RiscvFormal | None = None
@@ -122,6 +123,7 @@ class RunSpec:
     depth: int
     engine: str
     lowering: str
+    timeout: int = DEFAULT_TIMEOUT
     cover_select: str = ""
     description: str = ""
 
@@ -134,7 +136,7 @@ class RunEnv:
     build_dir: Path = DEFAULT_BUILD_DIR
     depth: int | None = None
     solver: str = "bitwuzla"
-    timeout: int = DEFAULT_TIMEOUT
+    timeout: int | None = None
     sby: str = "sby"
     yosys: str = "yosys"
     smtbmc: str = "yosys-smtbmc"
@@ -151,7 +153,7 @@ class RunEnv:
             build_dir=Path(build_dir).resolve() if build_dir else DEFAULT_BUILD_DIR,
             depth=int(env["DEPTH"]) if env.get("DEPTH") else None,
             solver=env.get("SOLVER", "bitwuzla"),
-            timeout=int(env.get("PROOF_TIMEOUT", DEFAULT_TIMEOUT)),
+            timeout=int(env["PROOF_TIMEOUT"]) if env.get("PROOF_TIMEOUT") else None,
             sby=env.get("SBY", "sby"),
             yosys=env.get("YOSYS", "yosys"),
             smtbmc=env.get("SMTBMC", "yosys-smtbmc"),
@@ -297,6 +299,7 @@ def resolve(job: Job, mode: str, env: RunEnv) -> RunSpec:
         depth=depth,
         engine=engine,
         lowering=lowering,
+        timeout=env.timeout or job.proof_timeout or DEFAULT_TIMEOUT,
         cover_select=cover_select,
         description=job.description,
     )
@@ -342,7 +345,7 @@ def _sby_config(spec: RunSpec, env: RunEnv) -> tuple[str, str]:
     config = f"""[options]
 mode {sby_mode}
 depth {depth}
-timeout {env.timeout}
+timeout {spec.timeout}
 aigsmt {env.solver}
 
 [engines]

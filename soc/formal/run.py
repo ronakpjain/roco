@@ -9,6 +9,7 @@ executes this script.  New conveniences are `--list`, `--check`,
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
 import sys
 from dataclasses import replace
@@ -168,6 +169,13 @@ def _parser() -> argparse.ArgumentParser:
         choices=MODES,
         help="verification mode (default: bmc)",
     )
+    parser.add_argument(
+        "--mode",
+        dest="mode_option",
+        choices=MODES,
+        default=None,
+        help="mode for --all (same values as the positional mode)",
+    )
     parser.add_argument("--list", action="store_true", help="list jobs and suites")
     parser.add_argument(
         "--list-json", action="store_true", help="list jobs as JSON"
@@ -185,6 +193,18 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="print the generated sby/Yosys commands without running them",
     )
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="run every job (not suites) in the selected mode",
+    )
+    parser.add_argument(
+        "--parallel",
+        type=int,
+        default=1,
+        metavar="N",
+        help="run N jobs concurrently with --all (default: 1)",
+    )
     return parser
 
 
@@ -200,13 +220,37 @@ def main(argv: list[str] | None = None) -> int:
     if args.ci_matrix:
         _ci_matrix()
         return 0
+    if args.all:
+        env = RunEnv.from_environ()
+        names = sorted(jobs.JOBS)
+        mode = args.mode_option or args.mode
+        results: list[tuple[str, int]] = []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.parallel) as pool:
+            futures = {
+                pool.submit(_run_one, name, mode, env, args.dry_run): name
+                for name in names
+            }
+            for future in concurrent.futures.as_completed(futures):
+                name = futures[future]
+                try:
+                    status = future.result()
+                except FormalError as exc:
+                    print(f"error: {name}: {exc}", file=sys.stderr)
+                    status = 2
+                results.append((name, status))
+        failed = [name for name, status in sorted(results) if status != 0]
+        print(f"\n{len(results) - len(failed)}/{len(results)} jobs passed")
+        if failed:
+            print("failed:", " ".join(failed), file=sys.stderr)
+            return 1
+        return 0
     if not args.job:
         parser.print_help()
         return 2
 
     env = RunEnv.from_environ()
     try:
-        return _run_one(args.job, args.mode, env, args.dry_run)
+        return _run_one(args.job, args.mode_option or args.mode, env, args.dry_run)
     except FormalError as exc:
         print(f"error: {exc}", file=sys.stderr)
         if str(exc).startswith("unknown job"):

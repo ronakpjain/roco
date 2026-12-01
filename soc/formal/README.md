@@ -61,6 +61,7 @@ bash formal/run.sh core bmc
 COVER_FAST=1 DEPTH=80 bash formal/run.sh soc-fence cover
 python3 formal/run.py --list
 python3 formal/run.py --check
+python3 formal/run.py --all --mode prove --parallel 4
 ```
 
 Modes are `bmc`, `bmc-fast`, `cover` and `prove`. `DEPTH` overrides bounded

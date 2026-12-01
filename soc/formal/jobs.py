@@ -696,6 +696,7 @@ _add(
             "formal/harness/bus/axi_xbar_contract.sv",
         ),
         depth=12,
+        proof_timeout=900,
         description="five-master, two-slave AXI4 crossbar routing",
     )
 )

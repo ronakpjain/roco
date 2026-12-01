@@ -1,8 +1,21 @@
-# SystemVerilog is documented in Markdown; Doxygen has no SV parser.
+# Doxygen configuration for the roco SoC.
+#
+# SystemVerilog is not parsed by Doxygen. The RTL reference is generated
+# from module doc comments by scripts/gen_rtl_docs.py, then rendered here
+# as Markdown together with the architecture notes.
 PROJECT_NAME           = roco_soc
 PROJECT_BRIEF          = "Dual-hart RISC-V SoC for Lattice ECP5"
 OUTPUT_DIRECTORY       = build/docs
-INPUT                  = README.md docs/bus.md docs/interfaces.md docs/formal.md docs/timing.md
+INPUT                  = README.md \
+                         docs/bus.md \
+                         docs/interfaces.md \
+                         docs/formal.md \
+                         docs/rtl_style.md \
+                         docs/timing.md \
+                         build/docs/rtl
+FILE_PATTERNS          = *.md
+RECURSIVE              = YES
+EXCLUDE                = build/docs/html
 IMAGE_PATH             = docs
 USE_MDFILE_AS_MAINPAGE = README.md
 MARKDOWN_SUPPORT       = YES

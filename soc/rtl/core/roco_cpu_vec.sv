@@ -1,42 +1,65 @@
-// Vector register file and element ALU for Zve32x.
-//
-// VLEN is fixed at 128 bits and only LMUL=m1 is implemented, which is
-// what the compiler selects by default. Element-wise operations cover
-// the whole register in one cycle at the current SEW, using a separate
-// datapath per element width selected by vtype.
-//
-// Two logical write ports share one physical write port: complete
-// register results and loaded elements both commit in MEM. The pipeline
-// supplies at most one kind of write per cycle.
+/// @file roco_cpu_vec.sv
+/// @brief Zve32x vector register file.
+///
+/// @details
+/// VLEN is fixed at 128 bits and only LMUL=m1 is implemented, which is
+/// what the compiler selects by default. Two logical write ports share
+/// one physical write port: complete register results and loaded
+/// elements both commit in MEM, and the pipeline supplies at most one
+/// kind of write per cycle.
+///
+/// The storage is split into 16 byte banks so ECP5 distributed RAM can
+/// implement it. A validity bit per register distinguishes reset-to-zero
+/// from an explicit write; the first partial write to an invalid register
+/// clears its untouched bytes so the architectural value stays zero.
+///
+/// @see roco_cpu_vec_execute
+/// @see roco_cpu_ex_stage
 
 `default_nettype none
 `include "roco_cpu_defs.svh"
 
+/// @brief 32 x 128-bit vector register file with write forwarding.
+///
+/// @details
+/// Read ports infer the pending write from the registered write stage,
+/// so a MEM commit is visible to all three EX read ports. The element
+/// write port is used by vector loads and updates only the lane selected
+/// by `mem_elem` at `mem_sew`.
 module roco_cpu_vec (
 `ifdef ROCO_VECTOR_REG_STATE
+  /// @name Formal verification hooks
+  /// @{
   input logic [4:0] formal_vec_reg,
   input logic [3:0] formal_vec_byte,
   output logic [7:0] formal_vec_stored,
+  /// @}
 `endif
-  input logic clk,
-  input logic rst,
-  /* Operand read ports (EX). */
-  input logic [4:0] vs1,
-  input logic [4:0] vs2,
-  input logic [4:0] vd,
-  output logic [127:0] vs1_data,
-  output logic [127:0] vs2_data,
-  output logic [127:0] vd_data,
-  /* Whole-register write port (MEM; ex_* names retain the unit interface). */
-  input logic ex_we,
-  input logic [4:0] ex_wd,
-  input logic [127:0] ex_wdata,
-  /* Element write port (MEM, vector load). */
-  input logic mem_we,
-  input logic [4:0] mem_wd,
-  input logic [3:0] mem_elem,
-  input logic [2:0] mem_sew,
-  input logic [31:0] mem_wdata
+  input logic clk,  ///< Core clock.
+  input logic rst,  ///< Synchronous reset; clears the validity bits.
+  /// @name EX operand read ports
+  /// @{
+  input logic [4:0] vs1,  ///< First source register index.
+  input logic [4:0] vs2,  ///< Second source register index.
+  input logic [4:0] vd,  ///< Destination register index.
+  output logic [127:0] vs1_data,  ///< vs1 data with pending-write bypass.
+  output logic [127:0] vs2_data,  ///< vs2 data with pending-write bypass.
+  output logic [127:0] vd_data,  ///< vd data with pending-write bypass.
+  /// @}
+  /// @name Whole-register write port (MEM)
+  /// @{
+  input logic ex_we,  ///< Commit a complete vector result.
+  input logic [4:0] ex_wd,  ///< Destination register.
+  input logic [127:0] ex_wdata,  ///< Complete register value.
+  /// @}
+  /// @name Element write port (MEM, vector load)
+  /// @{
+  input logic mem_we,  ///< Commit one loaded element.
+  input logic [4:0] mem_wd,  ///< Destination register.
+  input logic [3:0] mem_elem,  ///< Element lane index.
+  input logic [2:0] mem_sew,  ///< Element width: 0=e8, 1=e16, 2=e32.
+  input logic [31:0] mem_wdata  ///< Element data, right-aligned.
+  /// @}
 );
 
   // Stage the physical write while bypassing the pending packet to all
@@ -159,4 +182,4 @@ module roco_cpu_vec (
     end
   end
 
-endmodule
+endmodule : roco_cpu_vec

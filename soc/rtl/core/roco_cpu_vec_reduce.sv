@@ -1,13 +1,31 @@
-// SEW-specific carry-save trees keep reductions within one EX cycle.
-// Arithmetic is modulo SEW, so unused high bits never enter the tree.
+/// @file roco_cpu_vec_reduce.sv
+/// @brief Vector reduction tree.
+///
+/// @details
+/// Builds an SEW-specific carry-save tree for the reduction forms. All
+/// arithmetic is modulo the selected element width, so unused high bits
+/// never enter the tree. The tree is combinational and designed to fit a
+/// single EX cycle; the formal checks in `formal/vector_regs_contract.sv`
+/// and the `ROCO_VECTOR_REDUCE_FORMAL` assertions verify that every
+/// compression level conserves the partial sum.
+///
+/// @see roco_cpu_vec_execute
+
 `default_nettype none
 
+/// @brief Carry-save reduction tree for e8, e16 and e32 lanes.
+///
+/// @details
+/// The seed is inserted as one additional term. A three-to-two compressor
+/// reduces the lane values in six levels; the final two terms are added
+/// in the selected width. The reduction is only meaningful when `vl`
+/// elements are active; inactive lanes contribute zero.
 module roco_cpu_vec_reduce (
-  input logic [127:0] source,
-  input logic [31:0] seed,
-  input logic [4:0] vl,
-  input logic [2:0] sew,
-  output logic [31:0] result
+  input logic [127:0] source,  ///< Register bytes to reduce.
+  input logic [31:0] seed,  ///< Initial scalar value (vs1[31:0]).
+  input logic [4:0] vl,  ///< Number of active elements, 0..16.
+  input logic [2:0] sew,  ///< Selected element width: 0=e8, 1=e16, 2=e32.
+  output logic [31:0] result  ///< Reduction result, zero-extended.
 );
   function automatic integer term_count(input integer initial_count, input integer level);
     integer count;
@@ -71,4 +89,4 @@ module roco_cpu_vec_reduce (
 `endif
   end
   assign result = (sew == 3'd0) ? sums[0] : (sew == 3'd1) ? sums[1] : sums[2];
-endmodule
+endmodule : roco_cpu_vec_reduce

@@ -1,18 +1,30 @@
+/// @file roco_cpu_vec_alu.sv
+/// @brief Vector element arithmetic unit.
+///
+/// @details
+/// Applies one operation to every element of a 128-bit operand pair at
+/// the configured SEW. The same operation is evaluated in parallel for
+/// e8, e16 and e32 lanes; the select at the end chooses the configured
+/// width. Tail handling is performed by `roco_cpu_vec_execute`, which
+/// masks lanes beyond vl.
+///
+/// @see roco_cpu_vec_execute
+/// @see roco_cpu_vec_reduce
+
 `default_nettype none
 `include "roco_cpu_defs.svh"
 
-// Vector element ALU.
-//
-// Applies one operation to every element of a 128-bit operand pair at
-// the configured SEW, then forces elements beyond vl to the tail
-// policy: agnostic lanes become all ones, undisturbed lanes keep the
-// destination value.
+/// @brief Vector element ALU for e8, e16 and e32.
+///
+/// @details
+/// Integer add, subtract, AND, OR and XOR are supported. The default case
+/// is XOR, matching the decoder's operation encoding.
 module roco_cpu_vec_alu (
-  input logic [127:0] a,
-  input logic [127:0] b,
-  input logic [2:0] sew,
-  input logic [5:0] op,
-  output logic [127:0] result
+  input logic [127:0] a,  ///< Left operand (vs2).
+  input logic [127:0] b,  ///< Right operand (vs1 or a broadcast scalar).
+  input logic [2:0] sew,  ///< Selected element width: 0=e8, 1=e16, 2=e32.
+  input logic [5:0] op,  ///< `RV32_VOP_*` operation selector.
+  output logic [127:0] result  ///< Element-wise result at `sew`.
 );
 
   logic [127:0] r8;
@@ -94,4 +106,4 @@ module roco_cpu_vec_alu (
     endcase
   end
 
-endmodule
+endmodule : roco_cpu_vec_alu

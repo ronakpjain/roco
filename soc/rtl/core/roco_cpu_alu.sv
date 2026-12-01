@@ -1,16 +1,29 @@
-// RV32I arithmetic/logic unit.
-//
-// One combinational opcode selects a 32-bit result. The execute stage
-// compares branch operands independently of this result-selection path.
+/// @file roco_cpu_alu.sv
+/// @brief RV32I arithmetic/logic unit.
+///
+/// @details
+/// A combinational opcode selects a 32-bit result. Addition and
+/// subtraction share the byte carry-select datapath; signed and unsigned
+/// comparisons share the parallel comparator. The execute stage compares
+/// branch operands independently of this result-selection path.
+///
+/// @see roco_cpu_addsub
+/// @see roco_cpu_compare
 
 `default_nettype none
 `include "roco_cpu_defs.svh"
 
+/// @brief RV32I arithmetic/logic unit.
+///
+/// @details
+/// One combinational opcode drives the result mux. `RV32_ALU_PASS_B`
+/// exposes the immediate path used by LUI and AUIPC. Unsupported opcodes
+/// return zero; the decoder never issues them.
 module roco_cpu_alu (
-  input logic [31:0] a,
-  input logic [31:0] b,
-  input logic [3:0] op,
-  output logic [31:0] result
+  input logic [31:0] a,  ///< Operand A, normally rs1 or the PC.
+  input logic [31:0] b,  ///< Operand B, normally rs2 or the immediate.
+  input logic [3:0] op,  ///< `RV32_ALU_*` operation selector.
+  output logic [31:0] result  ///< Selected operation result.
 );
 
   logic [31:0] addsub_result;
@@ -72,4 +85,4 @@ module roco_cpu_alu (
     endcase
   end
 
-endmodule
+endmodule : roco_cpu_alu

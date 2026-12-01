@@ -56,12 +56,22 @@ RTL_SVH := $(shell find $(RTL_DIR) -name '*.svh')
 SIM_SV := $(shell find $(SIM_DIR) -name '*.sv')
 ALL_SV := $(RTL_SV) $(SIM_SV)
 
-.PHONY: all format format_check syntax lint hooks clean test_core test_isa test_mm test_vm test_muldiv test_muldiv_core test_atomic test_vector test_vector_c test_irq test_sdram test_bus test_soc test_isa_soc test_boot test_smp synth timing bitstream diamond-bitstream
+.PHONY: all format format_check syntax lint docs rtl_docs docs_check hooks clean test_core test_isa test_mm test_vm test_muldiv test_muldiv_core test_atomic test_vector test_vector_c test_irq test_sdram test_bus test_soc test_isa_soc test_boot test_smp synth timing bitstream diamond-bitstream
 
-all: format_check syntax lint
+all: format_check syntax lint docs_check
+
+# Regenerate the RTL reference before Doxygen renders it. The generated
+# Markdown lives under build/ and is never checked in.
+.PHONY: rtl_docs
+rtl_docs: | build
+	$(PYTHON) scripts/gen_rtl_docs.py
+
+.PHONY: docs_check
+docs_check:
+	$(PYTHON) scripts/gen_rtl_docs.py --check
 
 .PHONY: docs
-docs: | build
+docs: rtl_docs
 	$(DOXYGEN) Doxyfile
 
 format:

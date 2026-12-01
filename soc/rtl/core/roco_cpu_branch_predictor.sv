@@ -1,40 +1,61 @@
-// Bimodal 2-bit branch predictor with a branch target buffer.
-//
-// 32 entries indexed by pc[6:2]. Each entry has a 2-bit saturating
-// counter (00 strongly not-taken .. 11 strongly taken) and a BTB tag
-// and target. The IF stage predicts taken only when the counter says
-// taken and a matching BTB target exists. The prediction is carried
-// through the fetch queue and ID/EX so EX compares it with the real
-// outcome without re-reading a table that may have changed.
-//
-// Resolution updates the counter (increment on taken, decrement on
-// not-taken), and installs the target on taken branches, JALs and JALRs.
-// Indirect jumps predict their most recently resolved target;
-// EX verifies that target before allowing younger instructions to commit.
+/// @file roco_cpu_branch_predictor.sv
+/// @brief Bimodal branch predictor with a branch target buffer.
+///
+/// @details
+/// 32 entries are indexed by `pc[6:2]`. Each entry holds a two-bit
+/// saturating counter (00 strongly not-taken through 11 strongly taken)
+/// plus a BTB tag, target, and direct-branch metadata. The IF stage
+/// predicts taken only when the counter says taken and a matching BTB
+/// entry exists. The prediction travels through the fetch queue and ID/EX
+/// so EX compares it with the resolved outcome without rereading a table
+/// that younger updates may already have changed.
+///
+/// Resolution increments the counter on taken and decrements it on
+/// not-taken. Taken branches, JALs, and JALRs install their target.
+/// Indirect jumps predict their most recently resolved target; EX
+/// verifies that target before younger instructions may commit.
+///
+/// @note The tag, target, and immediate arrays are not reset so they stay
+/// out of the asynchronous reset cone and map to distributed RAM. Only
+/// the valid and counter arrays are cleared on reset or flush.
+///
+/// @see roco_cpu_if_stage
+/// @see roco_cpu_ex_stage
 
 `default_nettype none
 
+/// @brief Bimodal BTB predictor with a direct-target fast path.
+///
+/// @details
+/// A direct prediction carries the branch immediate so the fetch queue can
+/// verify the target without another address adder. `if_pred_direct` is
+/// only meaningful while `if_pred_taken` is high.
 module roco_cpu_branch_predictor #(
+    /// Number of predictor entries; must be a power of two.
     parameter int ENTRIES = 32
 ) (
-  input logic clk,
-  input logic rst,
-  input logic flush,
-  /* Fetch-side prediction. */
-  input logic [31:0] if_pc,
-  output logic if_pred_taken,
-  output logic [31:0] if_pred_target,
-  output logic if_pred_direct,
-  output logic [20:0] if_pred_imm,
-  /* Execute-side update. The byte offset inside a word is never used. */
-  input logic [31:2] ex_pc,
-  input logic ex_update,
-  input logic ex_is_branch,
-  input logic ex_is_jal,
-  input logic ex_is_jalr,
-  input logic ex_taken,
-  input logic [20:0] ex_imm,
-  input logic [31:0] ex_target
+  input logic clk,  ///< Core clock.
+  input logic rst,  ///< Asynchronous reset; clears valid and counters.
+  input logic flush,  ///< Clear all predictions after a redirect.
+  /// @name Fetch-side prediction
+  /// @{
+  input logic [31:0] if_pc,  ///< Fetch PC being looked up.
+  output logic if_pred_taken,  ///< Predict taken for this PC.
+  output logic [31:0] if_pred_target,  ///< Predicted target address.
+  output logic if_pred_direct,  ///< Entry describes a direct branch.
+  output logic [20:0] if_pred_imm,  ///< Trained branch immediate.
+  /// @}
+  /// @name Execute-side update
+  /// @{
+  input logic [31:2] ex_pc,  ///< Resolved PC, word-aligned.
+  input logic ex_update,  ///< Commit this resolution into the table.
+  input logic ex_is_branch,  ///< Resolved instruction is a conditional branch.
+  input logic ex_is_jal,  ///< Resolved instruction is JAL.
+  input logic ex_is_jalr,  ///< Resolved instruction is JALR.
+  input logic ex_taken,  ///< Resolved branch was taken.
+  input logic [20:0] ex_imm,  ///< Resolved branch immediate.
+  input logic [31:0] ex_target  ///< Resolved target address.
+  /// @}
 );
 
   localparam int IDX_BITS = $clog2(ENTRIES);
@@ -149,4 +170,4 @@ module roco_cpu_branch_predictor #(
   end
 `endif
   `undef ROCO_BTB_FORMAL
-endmodule
+endmodule : roco_cpu_branch_predictor

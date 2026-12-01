@@ -1,34 +1,51 @@
-// Decoupled iterative divider for the M extension.
-//
-// The execute stage starts the divide and moves on; the scoreboard in
-// the core holds only an instruction that needs the pending destination
-// register. Radix-four quotient digits use parallel subtracts against
-// registered divisor multiples. Magnitude setup and final sign correction
-// have separate cycles; independent instructions can continue to issue.
-//
-// The start cycle only latches the raw operands, so the operand
-// forwarding path does not include the magnitude negation. The sign
-// fixup and the final quotient and remainder are registered before
-// `done` is asserted, which keeps the result independent of the
-// execute-stage contents.
+/// @file roco_cpu_divider.sv
+/// @brief Decoupled iterative divider for the M extension.
+///
+/// @details
+/// The execute stage starts the divide and moves on; the core scoreboard
+/// holds only an instruction that needs the pending destination register.
+/// Sixteen two-bit quotient digits use parallel subtracts against
+/// registered divisor multiples. Magnitude setup and final sign
+/// correction each take a cycle, so independent instructions continue to
+/// issue while the divider runs.
+///
+/// The start cycle only latches the raw operands, which keeps the operand
+/// forwarding path free of the magnitude negation. The sign fixup and the
+/// final quotient and remainder are registered before `done` is asserted,
+/// so the result does not depend on later execute-stage contents.
+///
+/// @note The sign-correction result is visible for one cycle with `done`;
+/// `busy` stays high on that cycle so the core cannot restart the unit
+/// before the result is consumed.
+///
+/// @see roco_cpu_ex_stage
 
 `default_nettype none
 `include "roco_cpu_defs.svh"
 
+/// @brief Iterative radix-four RV32M divide and remainder unit.
+///
+/// @details
+/// `op` selects DIV, DIVU, REM, or REMU using the `RV32_MD_*` encodings.
+/// Division by zero returns all ones for the quotient and the dividend for
+/// the remainder, matching the RISC-V specification.
 module roco_cpu_divider (
-  input logic clk,
-  input logic rst,
-  input logic halt,
-  /* Execute stage operands. */
-  input logic [2:0] op,
-  input logic [31:0] a,
-  input logic [31:0] b,
-  /* Pulse: latch the operands and start a divide. */
-  input logic start,
-  /* Divide status and registered result. */
-  output logic busy,
-  output logic done,
-  output logic [31:0] div_result
+  input logic clk,  ///< Core clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  input logic halt,  ///< Freeze the state machine; the result holds.
+  /// @name Execute-stage operands
+  /// @{
+  input logic [2:0] op,  ///< `RV32_MD_*` operation selector.
+  input logic [31:0] a,  ///< Dividend, latched on `start`.
+  input logic [31:0] b,  ///< Divisor, latched on `start`.
+  /// @}
+  input logic start,  ///< Pulse: latch operands and begin a divide.
+  /// @name Status and result
+  /// @{
+  output logic busy,  ///< Operation in progress or result pending.
+  output logic done,  ///< One-cycle pulse with `div_result` valid.
+  output logic [31:0] div_result  ///< Registered quotient or remainder.
+  /// @}
 );
 
   localparam int CHUNK_BITS = 2;
@@ -192,4 +209,4 @@ module roco_cpu_divider (
 `ifdef ROCO_DIVIDER_FORMAL
   `include "rv32m_divider_checks.svh"
 `endif
-endmodule
+endmodule : roco_cpu_divider

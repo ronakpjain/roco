@@ -1,29 +1,55 @@
-// 32 x 32-bit RISC-V register file.
-//
-// x0 is hardwired to zero. The read port bypasses a write in the same
-// cycle, which lets the decoder read a value produced by the instruction
-// currently committing in writeback.
+/// @file roco_cpu_regfile.sv
+/// @brief 32 x 32-bit RISC-V integer register file.
+///
+/// @details
+/// x0 is hardwired to zero. The combinational read ports bypass a
+/// writeback write in the same cycle, so the decoder can read a value
+/// produced by the instruction currently committing. The single physical
+/// write port serves both the scalar writeback path and the decoupled
+/// divider; the divider wins when both request a write.
+///
+/// The data array has no reset so it can map to distributed RAM. A
+/// separate validity bitmap remembers which registers have been written,
+/// and unread or unwritten registers read as zero.
+///
+/// @see roco_cpu_id_stage
 
 `default_nettype none
 
+/// @brief Dual-read, dual-writer integer register file.
+///
+/// @details
+/// The divider port deliberately has no read bypass: the scoreboard holds
+/// a dependent instruction until the divider write has landed.
 module roco_cpu_regfile (
 `ifdef ROCO_RVFI_GPR_STATE
+  /// @name Formal verification hooks
+  /// @{
   input logic [4:0] rvfi_gpr_watch_addr,
   output logic [31:0] rvfi_gpr_watch_value,
+  /// @}
 `endif
-  input logic clk,
-  input logic rst,
-  input logic [4:0] rs1,
-  input logic [4:0] rs2,
-  input logic we,
-  input logic [4:0] rd,
-  input logic [31:0] wdata,
-  /* Decoupled divider write port. */
-  input logic dwe,
-  input logic [4:0] drd,
-  input logic [31:0] ddata,
-  output logic [31:0] rdata1,
-  output logic [31:0] rdata2
+  input logic clk,  ///< Core clock.
+  input logic rst,  ///< Asynchronous reset; clears the validity bitmap.
+  /// @name Read ports
+  /// @{
+  input logic [4:0] rs1,  ///< First source register index.
+  input logic [4:0] rs2,  ///< Second source register index.
+  output logic [31:0] rdata1,  ///< rs1 value with writeback bypass.
+  output logic [31:0] rdata2,  ///< rs2 value with writeback bypass.
+  /// @}
+  /// @name Writeback write port
+  /// @{
+  input logic we,  ///< Write enable from WB.
+  input logic [4:0] rd,  ///< Destination register index.
+  input logic [31:0] wdata,  ///< Write data.
+  /// @}
+  /// @name Decoupled divider write port
+  /// @{
+  input logic dwe,  ///< Divider result valid; has priority over `we`.
+  input logic [4:0] drd,  ///< Divider destination index.
+  input logic [31:0] ddata  ///< Divider result.
+  /// @}
 );
 
   // A single physical write port can serve both writers. Keep reset
@@ -74,4 +100,4 @@ module roco_cpu_regfile (
 `ifdef ROCO_REGFILE_FORMAL
   `include "scalar_regs_checks.svh"
 `endif
-endmodule
+endmodule : roco_cpu_regfile

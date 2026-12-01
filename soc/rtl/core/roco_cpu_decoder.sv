@@ -1,52 +1,94 @@
-// RV32I instruction decoder.
-//
-// Pure combinational logic: instruction word in, control bundle out.
-// CSR existence and write permission are checked in EX, where the
-// architectural CSR read data is available.
+/// @file roco_cpu_decoder.sv
+/// @brief RV32I instruction decoder.
+///
+/// @details
+/// Pure combinational logic: an instruction word in, a control bundle out.
+/// The decoder also recognizes the implemented Zve32x vector, RV32M,
+/// atomic, privileged, and fence encodings. CSR existence and write
+/// permission are checked in EX, where the architectural CSR read data
+/// and current privilege are available.
+///
+/// @note Only unmasked unit-stride vector memory operations and LMUL=m1
+/// are accepted. Any encoding outside the implemented subset sets
+/// `illegal` so EX raises an illegal-instruction trap.
+///
+/// @see roco_cpu_id_stage
+/// @see roco_cpu_csr
 
 `default_nettype none
 `include "roco_cpu_defs.svh"
 
+/// @brief Combinational RV32 instruction decoder.
+///
+/// @details
+/// Outputs are defaults unless the case branch for `instr[6:0]` overrides
+/// them. `imm` is sign-extended and formatted for the selected instruction
+/// class. `illegal` is a sticky classification for this instruction and is
+/// consumed by EX together with the CSR permission checks.
 module roco_cpu_decoder (
-  input logic [31:0] instr,
-  output logic [4:0] rs1,
-  output logic [4:0] rs2,
-  output logic [4:0] rd,
-  output logic [2:0] funct3,
-  output logic [31:0] imm,
-  output logic use_rs1,
-  output logic use_rs2,
-  output logic alu_b_imm,
-  output logic alu_a_pc,
-  output logic [3:0] alu_op,
-  output logic is_muldiv,
-  output logic [2:0] md_op,
-  output logic regwrite,
-  output logic is_load,
-  output logic is_store,
-  output logic is_amo,
-  output logic is_lr,
-  output logic is_sc,
-  output logic [4:0] amo_op,
-  output logic is_vec,
-  output logic is_vset,
-  output logic is_vload,
-  output logic is_vstore,
-  output logic [5:0] vec_funct6,
-  output logic is_branch,
-  output logic is_jal,
-  output logic is_jalr,
-  output logic is_csr,
-  output logic csr_uimm,
-  output logic [1:0] csr_op,
-  output logic [11:0] csr_addr,
-  output logic illegal,
-  output logic ecall,
-  output logic ebreak,
-  output logic mret,
-  output logic sret,
-  output logic is_sfence,
-  output logic is_fence_i
+  input logic [31:0] instr,  ///< Instruction word.
+  /// @name Instruction fields
+  /// @{
+  output logic [4:0] rs1,  ///< `instr[19:15]`.
+  output logic [4:0] rs2,  ///< `instr[24:20]`.
+  output logic [4:0] rd,  ///< `instr[11:7]`.
+  output logic [2:0] funct3,  ///< `instr[14:12]`.
+  output logic [31:0] imm,  ///< Decoded and sign-extended immediate.
+  /// @}
+  /// @name ALU control
+  /// @{
+  output logic use_rs1,  ///< Instruction reads the first source register.
+  output logic use_rs2,  ///< Instruction reads the second source register.
+  output logic alu_b_imm,  ///< ALU operand B is `imm` rather than rs2.
+  output logic alu_a_pc,  ///< ALU operand A is the PC rather than rs1.
+  output logic [3:0] alu_op,  ///< `RV32_ALU_*` operation selector.
+  /// @}
+  /// @name Multiply/divide control
+  /// @{
+  output logic is_muldiv,  ///< OP instruction from the M extension.
+  output logic [2:0] md_op,  ///< `RV32_MD_*` operation selector.
+  /// @}
+  /// @name Register writeback
+  /// @{
+  output logic regwrite,  ///< Instruction writes `rd`.
+  /// @}
+  /// @name Memory and atomics
+  /// @{
+  output logic is_load,  ///< Scalar load.
+  output logic is_store,  ///< Scalar store.
+  output logic is_amo,  ///< AMO read-modify-write.
+  output logic is_lr,  ///< Load-reserved.
+  output logic is_sc,  ///< Store-conditional.
+  output logic [4:0] amo_op,  ///< `instr[31:27]` AMO selector.
+  /// @}
+  /// @name Vector operations
+  /// @{
+  output logic is_vec,  ///< OP-V instruction.
+  output logic is_vset,  ///< vsetvli/vsetivli/vsetvl.
+  output logic is_vload,  ///< Unit-stride vector load.
+  output logic is_vstore,  ///< Unit-stride vector store.
+  output logic [5:0] vec_funct6,  ///< `instr[31:26]` vector operation.
+  /// @}
+  /// @name Control transfer
+  /// @{
+  output logic is_branch,  ///< Conditional branch.
+  output logic is_jal,  ///< JAL.
+  output logic is_jalr,  ///< JALR with a valid funct3.
+  /// @}
+  /// @name CSR and system
+  /// @{
+  output logic is_csr,  ///< CSR read/modify/write instruction.
+  output logic csr_uimm,  ///< CSR source is a five-bit immediate.
+  output logic [1:0] csr_op,  ///< `RV32_CSR_*` operation selector.
+  output logic [11:0] csr_addr,  ///< `instr[31:20]` CSR address.
+  output logic illegal,  ///< Encoding is not implemented.
+  output logic ecall,  ///< ECALL.
+  output logic ebreak,  ///< EBREAK.
+  output logic mret,  ///< MRET.
+  output logic sret,  ///< SRET.
+  output logic is_sfence,  ///< SFENCE.VMA.
+  output logic is_fence_i  ///< FENCE.I.
+  /// @}
 );
 
   always_comb begin
@@ -399,4 +441,4 @@ module roco_cpu_decoder (
     endcase
   end
 
-endmodule
+endmodule : roco_cpu_decoder

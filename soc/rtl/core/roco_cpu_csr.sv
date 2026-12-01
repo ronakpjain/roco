@@ -1,75 +1,101 @@
-// Machine/supervisor CSR file for the RV32 core.
-//
-// Implements machine mode plus the supervisor and user privilege levels
-// needed by Sv32 virtual memory: trap delegation, supervisor trap CSRs,
-// sstatus/satp and the MPRV/SUM/MXR/TVM/TSR status bits. Accesses that
-// are not permitted in the current privilege mode are reported through
-// read_ok/write_ok so EX can raise an illegal-instruction trap.
-//
-// Write ordering within one cycle is architectural: the software write
-// lands first, then trap entry overrides it, then MRET/SRET updates the
-// privilege state.
+/// @file roco_cpu_csr.sv
+/// @brief Machine/supervisor control and status registers.
+///
+/// @details
+/// Implements machine mode plus the supervisor and user privilege levels
+/// needed by Sv32 virtual memory: trap delegation, supervisor trap CSRs,
+/// sstatus/satp, and the MPRV/SUM/MXR/TVM/TSR status bits. Accesses that
+/// are not permitted in the current privilege mode are reported through
+/// `read_ok`/`write_ok` so EX can raise an illegal-instruction trap.
+///
+/// Write ordering within one cycle is architectural: the software write
+/// lands first, trap entry overrides it, then MRET/SRET updates the
+/// privilege state. The counters are placed after the software write so a
+/// write to mcycle/minstret wins over the same-cycle increment.
+///
+/// @note The counter write and retire events are retimed by one cycle; the
+/// decode interlock drains those events before the next counter access.
+///
+/// @see roco_cpu_ex_stage
+/// @see roco_cpu_mmu
 
 `default_nettype none
 `include "roco_cpu_defs.svh"
 
+/// @brief Privileged CSR file with interrupt selection and trap state.
+///
+/// @details
+/// `trap_vector` combines the selected `mtvec`/`stvec` base with the
+/// vectored-interrupt offset. Interrupt candidates are filtered by
+/// privilege and delegation before priority selection, so a nondelegated
+/// machine interrupt always outranks a delegated supervisor interrupt.
 module roco_cpu_csr #(
+    /// Value returned for mhartid.
     parameter int HART_ID = 0
 ) (
-  input logic clk,
-  input logic rst,
-  // Architectural read port (used in EX).
-  input logic [11:0] raddr,
-  output logic [31:0] rdata,
-  output logic exists,
-  output logic read_ok,
-  output logic write_ok,
-  // Software write port (committed in EX so the next instruction sees it).
-  input logic wr_en,
-  input logic [11:0] wr_addr,
-  input logic [31:0] wr_data,
-  /* Platform interrupt inputs. */
-  input logic irq_timer,
-  input logic irq_external,
-  input logic irq_software,
-  /* Highest-priority enabled interrupt, offered to EX. */
-  output logic irq_req,
-  output logic [4:0] irq_code,
-  /* vsetvl writes the vector configuration CSRs. */
-  input logic vset_en,
-  input logic [4:0] vset_vl,
-  input logic [31:0] vset_vtype,
-  input logic vstart_we,
-  input logic [4:0] vstart_data,
-  /* Vector configuration state for the vector unit. */
-  output logic [4:0] vl,
-  output logic vtype_vta,
-  output logic [2:0] vtype_sew,
-  output logic [31:0] vstart_out,
-  /* Trap entry and return (used in EX, highest priority). */
-  input logic trap_en,
-  input logic [31:0] trap_pc,
-  input logic [31:0] trap_cause,
-  input logic [31:0] trap_tval,
-  input logic mret_en,
-  input logic sret_en,
-  // One instruction retiring in WB, for minstret.
-  input logic retire,
-  // Privilege and translation state.
-  output logic [1:0] priv,
-  output logic [31:0] mtvec,
-  output logic [31:0] stvec,
-  output logic [31:0] trap_vector,
-  output logic [31:0] mepc,
-  output logic [31:0] sepc,
-  output logic [31:0] satp,
-  output logic satp_write,
-  output logic mstatus_mprv,
-  output logic mstatus_sum,
-  output logic mstatus_mxr,
-  output logic mstatus_tvm,
-  output logic mstatus_tsr,
-  output logic [1:0] mstatus_mpp
+  input logic clk,  ///< Core clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  /// @name Architectural read port (EX)
+  /// @{
+  input logic [11:0] raddr,  ///< CSR address.
+  output logic [31:0] rdata,  ///< CSR value read data.
+  output logic exists,  ///< The address maps to a CSR.
+  output logic read_ok,  ///< Read is permitted in the current mode.
+  output logic write_ok,  ///< Write is permitted in the current mode.
+  /// @}
+  /// @name Software write port (EX)
+  /// @{
+  input logic wr_en,  ///< Commit a CSR write this cycle.
+  input logic [11:0] wr_addr,  ///< CSR write address.
+  input logic [31:0] wr_data,  ///< CSR write data.
+  /// @}
+  /// @name Platform interrupts
+  /// @{
+  input logic irq_timer,  ///< Timer interrupt (MTIP/STIP source).
+  input logic irq_external,  ///< External interrupt (MEIP/SEIP source).
+  input logic irq_software,  ///< Software interrupt (MSIP/SSIP source).
+  output logic irq_req,  ///< At least one enabled interrupt is pending.
+  output logic [4:0] irq_code,  ///< Highest-priority cause code.
+  /// @}
+  /// @name Vector configuration
+  /// @{
+  input logic vset_en,  ///< vset instruction commits a configuration.
+  input logic [4:0] vset_vl,  ///< New vector length.
+  input logic [31:0] vset_vtype,  ///< New vtype value.
+  input logic vstart_we,  ///< Write vstart from the vector unit.
+  input logic [4:0] vstart_data,  ///< New vstart value.
+  output logic [4:0] vl,  ///< Current vector length.
+  output logic vtype_vta,  ///< Tail elements use agnostic policy.
+  output logic [2:0] vtype_sew,  ///< Selected element width.
+  output logic [31:0] vstart_out,  ///< Current element start index.
+  /// @}
+  /// @name Trap entry and return (EX)
+  /// @{
+  input logic trap_en,  ///< Take a trap this cycle.
+  input logic [31:0] trap_pc,  ///< PC saved to mepc/sepc.
+  input logic [31:0] trap_cause,  ///< mcause/scause value.
+  input logic [31:0] trap_tval,  ///< mtval/stval value.
+  input logic mret_en,  ///< MRET executes.
+  input logic sret_en,  ///< SRET executes.
+  /// @}
+  input logic retire,  ///< One instruction retires in WB, for minstret.
+  /// @name Privilege and translation state
+  /// @{
+  output logic [1:0] priv,  ///< Current privilege mode.
+  output logic [31:0] mtvec,  ///< Machine trap vector.
+  output logic [31:0] stvec,  ///< Supervisor trap vector.
+  output logic [31:0] trap_vector,  ///< Trap base plus vector offset.
+  output logic [31:0] mepc,  ///< Machine exception PC.
+  output logic [31:0] sepc,  ///< Supervisor exception PC.
+  output logic [31:0] satp,  ///< Sv32 translation configuration.
+  output logic satp_write,  ///< satp was written; flush the TLB.
+  output logic mstatus_mprv,  ///< MPRV data-access override.
+  output logic mstatus_sum,  ///< Permit supervisor user-memory access.
+  output logic mstatus_mxr,  ///< Make executable pages readable.
+  output logic mstatus_tvm,  ///< Trap satp access in supervisor mode.
+  output logic mstatus_tsr,  ///< Trap SRET in supervisor mode.
+  output logic [1:0] mstatus_mpp  ///< Previous privilege for MRET.
+  /// @}
 );
 
   localparam logic [1:0] PRIV_U = `RV32_PRIV_U;
@@ -617,4 +643,4 @@ module roco_cpu_csr #(
     end
   end
 `endif
-endmodule
+endmodule : roco_cpu_csr

@@ -250,9 +250,9 @@ $(BUILD_DIR)/tb_muldiv.vvp: rtl/core/roco_cpu_divider.sv rtl/core/roco_cpu_mul_p
 test_muldiv: $(BUILD_DIR)/tb_muldiv.vvp
 	$(VVP) $(BUILD_DIR)/tb_muldiv.vvp
 
-$(BUILD_DIR)/tb_sdram_ctrl.vvp: rtl/mem/sdram_ctrl.sv sim/sdram_model.sv sim/tb_sdram_ctrl.sv | build
+$(BUILD_DIR)/tb_sdram_ctrl.vvp: rtl/mem/sdram_ctrl.sv rtl/mem/sdram_cmd_decode.sv sim/sdram_model.sv sim/tb_sdram_ctrl.sv | build
 	$(IVERILOG) -g2012 -I$(RTL_DIR)/common -o $@ \
-		sim/tb_sdram_ctrl.sv rtl/mem/sdram_ctrl.sv sim/sdram_model.sv
+		sim/tb_sdram_ctrl.sv rtl/mem/sdram_ctrl.sv rtl/mem/sdram_cmd_decode.sv sim/sdram_model.sv
 
 $(BUILD_DIR)/tb_mem_arbiter.vvp: rtl/mem/mem_arbiter.sv sim/tb_mem_arbiter.sv | build
 	$(IVERILOG) -g2012 -s tb_mem_arbiter -o $@ $^
@@ -260,7 +260,7 @@ $(BUILD_DIR)/tb_mem_arbiter.vvp: rtl/mem/mem_arbiter.sv sim/tb_mem_arbiter.sv | 
 $(BUILD_DIR)/vl_tb_axi4_xbar/Vtb_axi4_xbar: rtl/bus/axi4_xbar.sv rtl/bus/axi4_register_slice.sv sim/tb_axi4_xbar.sv rtl/common/axi4_defs.svh | build
 	$(VERILATOR) $(VL_FLAGS) --top-module tb_axi4_xbar -Mdir $(BUILD_DIR)/vl_tb_axi4_xbar $(filter %.sv,$^)
 
-$(BUILD_DIR)/vl_tb_axi4_sdram_adapter/Vtb_axi4_sdram_adapter: rtl/bus/axi4_sdram_adapter.sv rtl/mem/sdram_ctrl.sv sim/sdram_model.sv sim/tb_axi4_sdram_adapter.sv rtl/common/axi4_defs.svh | build
+$(BUILD_DIR)/vl_tb_axi4_sdram_adapter/Vtb_axi4_sdram_adapter: rtl/bus/axi4_sdram_adapter.sv rtl/mem/sdram_ctrl.sv rtl/mem/sdram_cmd_decode.sv sim/sdram_model.sv sim/tb_axi4_sdram_adapter.sv rtl/common/axi4_defs.svh | build
 	$(VERILATOR) $(VL_FLAGS) --top-module tb_axi4_sdram_adapter -Mdir $(BUILD_DIR)/vl_tb_axi4_sdram_adapter $(filter %.sv,$^)
 
 $(BUILD_DIR)/vl_tb_axi4_apb_bridge/Vtb_axi4_apb_bridge: rtl/bus/axi4_apb_bridge.sv sim/tb_axi4_apb_bridge.sv rtl/common/axi4_defs.svh | build

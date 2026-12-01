@@ -397,7 +397,7 @@ case "$job" in
       depth=120
       parameters="chparam -set T_POWERUP 8 -set REFRESH_CYCLES 64 $top;"
     fi
-    sources=(rtl/mem/sdram_ctrl.sv)
+    sources=(rtl/mem/sdram_ctrl.sv rtl/mem/sdram_cmd_decode.sv)
     defines='-DROCO_SDRAM_PIN_FORMAL'
     proof_engine="smtbmc ${SOLVER:-bitwuzla}"
     proof_depth=8
@@ -423,7 +423,7 @@ case "$job" in
       depth=260
     fi
     if [[ "$job" != sdram-adapter ]]; then
-      sources+=(rtl/mem/sdram_ctrl.sv)
+      sources+=(rtl/mem/sdram_ctrl.sv rtl/mem/sdram_cmd_decode.sv)
       defines+=' -DROCO_SDRAM_PIN_FORMAL -DROCO_SDRAM_LINK_FORMAL'
       proof_depth=8
       if [[ "$mode" == cover ]]; then

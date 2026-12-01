@@ -166,78 +166,34 @@ module sdram_ctrl #(
   end
 
   // --------------------------------------------------------- Command decode
-  always_comb begin
-    sd_cs_n = 1'b1;
-    sd_ras_n = 1'b1;
-    sd_cas_n = 1'b1;
-    sd_we_n = 1'b1;
-    sd_a = 13'd0;
-    sd_ba = cmd_bank;
-    sd_dqm = 2'b00;
-    sd_dq_out = 16'd0;
-    sd_dq_oe = 1'b0;
-    case (state)
-      S_INIT_PRE, S_PRECHARGE: begin
-        sd_cs_n = 1'b0;
-        sd_ras_n = 1'b0;
-        sd_cas_n = 1'b1;
-        sd_we_n = 1'b0;
-        sd_a[10] = 1'b1;  // precharge all banks
-      end
-      S_INIT_REF, S_REFRESH: begin
-        sd_cs_n = 1'b0;
-        sd_ras_n = 1'b0;
-        sd_cas_n = 1'b0;
-        sd_we_n = 1'b1;
-      end
-      S_INIT_MRS: begin
-        sd_cs_n = 1'b0;
-        sd_ras_n = 1'b0;
-        sd_cas_n = 1'b0;
-        sd_we_n = 1'b0;
-        sd_ba = 2'b00;
-        sd_a = MRS_VALUE;
-      end
-      S_ACT: begin
-        sd_cs_n = 1'b0;
-        sd_ras_n = 1'b0;
-        sd_cas_n = 1'b1;
-        sd_we_n = 1'b1;
-        sd_ba = cmd_bank;
-        sd_a = cmd_row;
-      end
-      S_READ: begin
-        if ((rd_t[0] == 1'b0) && (rd_issue <= {1'b0, cmd_len})) begin
-          sd_cs_n = 1'b0;
-          sd_ras_n = 1'b1;
-          sd_cas_n = 1'b0;
-          sd_we_n = 1'b1;
-          sd_ba = cmd_bank;
-          sd_a[8:0] = {cmd_col + {3'b0, rd_issue}, 1'b0};
-        end
-      end
-      S_WRITE: begin
-        sd_ba = cmd_bank;
-        if (wr_phase == 2'd1) begin
-          sd_cs_n = 1'b0;
-          sd_ras_n = 1'b1;
-          sd_cas_n = 1'b0;
-          sd_we_n = 1'b0;
-          sd_a[8:0] = {cmd_col + {4'b0, wr_beat}, 1'b0};
-          sd_dq_out = wr_word[15:0];
-          sd_dq_oe = 1'b1;
-          sd_dqm = ~wr_be[1:0];
-        end else if (wr_phase == 2'd2) begin
-          // Second half of the BL=2 write; no new command.
-          sd_dq_out = wr_word[31:16];
-          sd_dq_oe = 1'b1;
-          sd_dqm = ~wr_be[3:2];
-        end
-      end
-      default: begin
-      end
-    endcase
-  end
+  sdram_cmd_decode u_cmd_decode (
+      .precharge_phase(state == S_INIT_PRE || state == S_PRECHARGE),
+      .refresh_phase(state == S_INIT_REF || state == S_REFRESH),
+      .mrs_phase(state == S_INIT_MRS),
+      .act_phase(state == S_ACT),
+      .read_phase(state == S_READ),
+      .write_phase(state == S_WRITE),
+      .cmd_bank(cmd_bank),
+      .cmd_row(cmd_row),
+      .cmd_col(cmd_col),
+      .rd_t(rd_t),
+      .rd_issue(rd_issue),
+      .cmd_len(cmd_len),
+      .wr_phase(wr_phase),
+      .wr_beat(wr_beat),
+      .wr_word(wr_word),
+      .wr_be(wr_be),
+      .mrs_value(MRS_VALUE),
+      .sd_a(sd_a),
+      .sd_ba(sd_ba),
+      .sd_cs_n(sd_cs_n),
+      .sd_ras_n(sd_ras_n),
+      .sd_cas_n(sd_cas_n),
+      .sd_we_n(sd_we_n),
+      .sd_dqm(sd_dqm),
+      .sd_dq_out(sd_dq_out),
+      .sd_dq_oe(sd_dq_oe)
+  );
 
   assign req_ready = (state == S_IDLE) && init_done && !refresh_pending;
   assign wready = (state == S_WRITE) && (wr_phase == 2'd0);

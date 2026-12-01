@@ -524,6 +524,7 @@ module dcache #(
         S_IDLE: begin
           if (full_flush_entry) begin
             flush_active <= 1'b1;
+            flush_done <= 1'b0;
             flush_idx <= '0;
             state <= S_FLUSH;
           end else if (start_miss) begin
@@ -604,6 +605,7 @@ module dcache #(
               if (probe_writeback_active) begin
                 valid_ram[flush_idx] <= 1'b0;
                 probe_writeback_active <= 1'b0;
+                flush_done <= 1'b0;
                 snoop_writeback_done <= 1'b1;
                 if (resume_fill) state <= S_FILL_REQ;
                 else state <= S_IDLE;
@@ -683,12 +685,16 @@ module dcache #(
   (* anyconst *) logic [IDX_BITS-1:0] f_flush_index;
   always_ff @(posedge clk) begin
     if (!rst) begin
-      if (!probe_writeback_active && (state == S_FLUSH || state == S_FLUSH_REQ ||
-                                     state == S_FLUSH_RD || state == S_FLUSH_WR)) begin
-        assert (flush && flush_active && !flush_done);
+      // The standalone `dcache-memory` job owns the cache's caller contract
+      // and active-flush state checks.  The SoC job composes the real caller
+      // and only needs the scanned-index invariant plus completion.
+      if (flush_active && (state == S_FLUSH || state == S_FLUSH_REQ ||
+                           state == S_FLUSH_RD || state == S_FLUSH_WR)) begin
         if (f_flush_index < flush_idx) assert (!dirty_ram[f_flush_index]);
       end
-      if (flush_done && flush) assert (!dirty_ram[f_flush_index]);
+      // A new full flush must not inherit the previous completion pulse.
+      if (flush_done && $past(flush_active && flush && !flush_done && !probe_writeback_active))
+        assert (!dirty_ram[f_flush_index]);
     end
   end
 `endif

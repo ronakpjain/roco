@@ -223,7 +223,7 @@ always_ff @(posedge clk) begin
       assert (flush_active && flush && !flush_done && (!f_pending || f_abandoned));
       if (f_index < flush_idx) assert (!dirty_ram[f_index]);
     end
-    if (flush_done && flush) assert (!dirty_ram[f_index]);
+    if (flush_done && $past(flush_active && flush && !flush_done)) assert (!dirty_ram[f_index]);
 
     if (flush_done && f_mem_word != f_initial) f_watch_flush <= 1'b1;
     cover (f_watch_flush && cm_valid && !cm_we &&

@@ -1,99 +1,139 @@
-// Memory access stage.
-//
-// Issues the single blocking data-memory request, extracts the requested
-// lane from the returned word, and owns the MEM/WB pipeline register.
-// Stores are complete when the response returns, so a store miss in the
-// D-cache simply stretches mem_wait. FENCE.I and SFENCE.VMA hold the
-// pipeline here while the SoC flushes the caches and the MMU.
+/// @file roco_cpu_mem_stage.sv
+/// @brief Blocking data-memory and commit stage.
+///
+/// @details
+/// Issues the single blocking data-memory request, extracts the requested
+/// lane from the returned word, completes atomics and multiplies, and
+/// owns the MEM/WB pipeline register. Stores complete when the response
+/// returns, so a store miss in the D-cache simply stretches `mem_wait`.
+/// FENCE.I and SFENCE.VMA hold the pipeline here while the SoC flushes the
+/// caches and the MMU.
+///
+/// Requests become observable only at in-order commit: a pending memory
+/// operation holds EX, including cache lookups, until it completes. There
+/// is no posted store buffer, so acquire and release ordering are
+/// enforced uniformly and aq/rl bits need no extra stalls.
+///
+/// @note Multiply carry propagation intentionally lives in this stage; an
+/// ECP5 carry chain cannot cross a PFU column, so completing it in EX made
+/// the multiply the longest path.
+///
+/// @see roco_cpu_ex_stage
+/// @see roco_cpu_wb_stage
 
 `default_nettype none
 
+/// @brief Memory access, atomic RMW, and retirement stage.
+///
+/// @details
+/// The LR/SC reservation is one word wide. Any local or remote store to
+/// the reserved word, any store-conditional, or any trap clears it. A
+/// failed SC still completes its lookup so the cache state is well
+/// defined, but it does not start a bus transaction.
 module roco_cpu_mem_stage (
-  input logic clk,
-  input logic rst,
-  input logic halt,
-  input logic fence_done,
-  input logic lookup_valid,
-  input logic [29:0] lookup_addr,
-  input logic lookup_sc,
-  /* EX/MEM pipeline register. */
-  input logic exmem_valid,
-  input logic [31:0] exmem_pc,
-  input logic [31:0] exmem_instr,
-  input logic [31:0] exmem_alu,
-  input logic [31:0] exmem_wbval,
-  input logic [31:0] exmem_store_data,
-  input logic [3:0] exmem_be,
-  input logic [4:0] exmem_rd,
-  input logic [2:0] exmem_funct3,
-  input logic exmem_regwrite,
-  input logic exmem_is_load,
-  input logic exmem_forward_cache,
-  input logic exmem_forward_wbval,
-  input logic exmem_is_store,
-  input logic exmem_is_amo,
-  input logic exmem_is_lr,
-  input logic exmem_is_sc,
-  input logic [4:0] exmem_amo_op,
-  input logic exmem_is_vload,
-  input logic exmem_is_vstore,
-  input logic [3:0] exmem_vec_elem,
-  input logic exmem_vec_last,
-  input logic [2:0] exmem_vec_sew,
-  /* Element write port into the vector register file. */
-  output logic vec_mem_we,
-  output logic [4:0] vec_mem_wd,
-  output logic [3:0] vec_mem_elem,
-  output logic [2:0] vec_mem_sew,
-  output logic [31:0] vec_mem_wdata,
-  output logic vec_element_commit,
+  /// @name Clock, reset, and fence control
+  /// @{
+  input logic clk,  ///< Core clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  input logic halt,  ///< Freeze the stage after the test harness stops.
+  input logic fence_done,  ///< SoC cache/MMU fence has completed.
+  input logic lookup_valid,  ///< EX issued a cache lookup for this packet.
+  input logic [29:0] lookup_addr,  ///< Word address of that lookup.
+  input logic lookup_sc,  ///< Lookup belongs to a store-conditional.
+  /// @}
+  /// @name EX/MEM pipeline register
+  /// @{
+  input logic exmem_valid,  ///< EX/MEM holds a live instruction.
+  input logic [31:0] exmem_pc,  ///< Instruction PC.
+  input logic [31:0] exmem_instr,  ///< Instruction word.
+  input logic [31:0] exmem_alu,  ///< Physical address.
+  input logic [31:0] exmem_wbval,  ///< Scalar result selected in EX.
+  input logic [31:0] exmem_store_data,  ///< Store data, lane-aligned.
+  input logic [3:0] exmem_be,  ///< Store byte enables.
+  input logic [4:0] exmem_rd,  ///< Destination register.
+  input logic [2:0] exmem_funct3,  ///< Load/store size.
+  input logic exmem_regwrite,  ///< Instruction writes a register.
+  input logic exmem_is_load,  ///< Scalar load.
+  input logic exmem_forward_cache,  ///< Result comes from the cache.
+  input logic exmem_forward_wbval,  ///< EX result is available for forwarding.
+  input logic exmem_is_store,  ///< Scalar store.
+  input logic exmem_is_amo,  ///< Atomic read-modify-write.
+  input logic exmem_is_lr,  ///< Load-reserved.
+  input logic exmem_is_sc,  ///< Store-conditional.
+  input logic [4:0] exmem_amo_op,  ///< AMO operation selector.
+  input logic exmem_is_vload,  ///< Vector element load.
+  input logic exmem_is_vstore,  ///< Vector element store.
+  input logic [3:0] exmem_vec_elem,  ///< Vector element lane.
+  input logic exmem_vec_last,  ///< Final element of the vector operation.
+  input logic [2:0] exmem_vec_sew,  ///< Vector element width.
+  /// @}
+  /// @name Vector element write port
+  /// @{
+  output logic vec_mem_we,  ///< Commit one loaded element.
+  output logic [4:0] vec_mem_wd,  ///< Destination vector register.
+  output logic [3:0] vec_mem_elem,  ///< Element lane index.
+  output logic [2:0] vec_mem_sew,  ///< Element width.
+  output logic [31:0] vec_mem_wdata,  ///< Loaded element data.
+  output logic vec_element_commit,  ///< Non-final element retired.
+  /// @}
 `ifdef ROCO_ATOMIC_STREAM_CHECKS
+  /// @name Formal verification hooks
+  /// @{
   output logic formal_res_valid,
   output logic [29:0] formal_res_word,
   output logic formal_amo_ready,
+  /// @}
 `endif
-  /* Any trap this cycle cancels a reservation. */
-  input logic trap_taken,
-  /* SMP coherence: remote hart's committed store/AMO/SC clears this hart. */
-  input logic res_remote_valid,
-  input logic [29:0] res_remote_addr,
-  output logic res_store_valid,
-  output logic [29:0] res_store_addr,
-  input logic exmem_is_sfence,
-  input logic exmem_is_fence_i,
-  /* Multiply carry-save terms registered at EX/MEM. */
-  input logic exmem_is_mul,
-  input logic exmem_mul_hi,
-  input logic [63:0] exmem_mul_sum,
-  input logic [63:0] exmem_mul_carry,
-  /* Data memory: request held until rsp_valid. */
-  output logic dmem_req,
-  output logic dmem_valid,
-  /* Atomic operand read and revocation from the cached target. */
-  output logic dmem_amo_read,
-  input logic dmem_amo_retry,
-  output logic dmem_we,
-  output logic [31:0] dmem_addr,
-  output logic [31:0] dmem_wdata,
-  output logic [3:0] dmem_be,
-  input logic [31:0] dmem_rsp_data,
-  input logic [31:0] dmem_forward_data,
-  input logic dmem_ready,
-  output logic mem_wait,
-  output logic fence_req,
-  output logic mem_redirect,
-  /* One-cycle commit strobe for minstret and the retire trace. */
-  output logic commit_valid,
-  output logic [31:0] commit_pc,
-  output logic [31:0] commit_instr,
-  output logic [4:0] commit_rd,
-  output logic [31:0] commit_wdata,
-  output logic [31:0] forward_data,
-  /* MEM/WB pipeline register. */
-  output logic memwb_valid,
-  output logic [31:0] memwb_data,
-  output logic [4:0] memwb_rd,
-  output logic memwb_regwrite
+  /// @name Reservations and SMP coherence
+  /// @{
+  input logic trap_taken,  ///< A trap cancels the reservation.
+  input logic res_remote_valid,  ///< Remote hart committed a store.
+  input logic [29:0] res_remote_addr,  ///< Remote store word address.
+  output logic res_store_valid,  ///< This hart commits a store.
+  output logic [29:0] res_store_addr,  ///< Committed store word address.
+  input logic exmem_is_sfence,  ///< SFENCE.VMA in MEM.
+  input logic exmem_is_fence_i,  ///< FENCE.I in MEM.
+  /// @}
+  /// @name Multiply completion
+  /// @{
+  input logic exmem_is_mul,  ///< Complete a multiply.
+  input logic exmem_mul_hi,  ///< Select the high product word.
+  input logic [63:0] exmem_mul_sum,  ///< Carry-save sum term.
+  input logic [63:0] exmem_mul_carry,  ///< Carry-save carry term.
+  /// @}
+  /// @name Data memory interface
+  /// @{
+  output logic dmem_req,  ///< Request held until `dmem_ready`.
+  output logic dmem_valid,  ///< A data transaction should complete.
+  output logic dmem_amo_read,  ///< Atomic operand-read request.
+  input logic dmem_amo_retry,  ///< Cache revoked the operand; read again.
+  output logic dmem_we,  ///< Write enable for the data request.
+  output logic [31:0] dmem_addr,  ///< Physical byte address.
+  output logic [31:0] dmem_wdata,  ///< Write data, lane-aligned.
+  output logic [3:0] dmem_be,  ///< Write byte enables.
+  input logic [31:0] dmem_rsp_data,  ///< Read response word.
+  input logic [31:0] dmem_forward_data,  ///< Legacy forwarding input.
+  input logic dmem_ready,  ///< Request completed.
+  output logic mem_wait,  ///< MEM is waiting for the transaction.
+  output logic fence_req,  ///< Hold MEM for a fence.
+  output logic mem_redirect,  ///< Fence completed; redirect fetch.
+  /// @}
+  /// @name Retirement and forwarding
+  /// @{
+  output logic commit_valid,  ///< One-cycle commit strobe.
+  output logic [31:0] commit_pc,  ///< Retiring PC.
+  output logic [31:0] commit_instr,  ///< Retiring instruction.
+  output logic [4:0] commit_rd,  ///< Retiring destination.
+  output logic [31:0] commit_wdata,  ///< Retiring result.
+  output logic [31:0] forward_data,  ///< EX forwarding source.
+  /// @}
+  /// @name MEM/WB pipeline register
+  /// @{
+  output logic memwb_valid,  ///< MEM/WB holds a live instruction.
+  output logic [31:0] memwb_data,  ///< Registered result.
+  output logic [4:0] memwb_rd,  ///< Destination register.
+  output logic memwb_regwrite  ///< Instruction writes a register.
+  /// @}
 );
 
   logic [31:0] load_data;
@@ -355,4 +395,4 @@ module roco_cpu_mem_stage (
   // Legacy forwarding inputs; MEM now consumes the committed response path.
   logic unused_forwarding;
   assign unused_forwarding = ^{exmem_forward_cache, exmem_forward_wbval, dmem_forward_data};
-endmodule
+endmodule : roco_cpu_mem_stage

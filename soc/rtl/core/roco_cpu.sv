@@ -1,34 +1,51 @@
-// roco_cpu: pipelined RV32I processor core.
-//
-// Five stages, each in its own module:
-//   roco_cpu_if_stage   program counter, fetch handshake, IF/ID register
-//   roco_cpu_id_stage   decode, register file, ID/EX register
-//   roco_cpu_ex_stage   ALU, forwarding, branches, traps, CSR file, EX/MEM
-//   roco_cpu_mem_stage  data memory request, load alignment, MEM/WB register
-//   roco_cpu_wb_stage   register-file write data and retire trace
-//   roco_cpu_branch_predictor  bimodal predictor and BTB
-//   roco_cpu_mmu        Sv32 TLBs and hardware page-table walker
-//
-// Branches and jumps resolve in EX. A registered redirect reaches fetch
-// one cycle later and cancels the younger EX instruction. Full EX/MEM
-// and MEM/WB forwarding is used. Data lookups occur in EX and commit in
-// MEM; cache misses hold MEM until the requested word is ready. Fetch
-// responses carry addresses so redirected stale responses are ignored.
-//
-// Implemented: RV32I base integer instructions, Zicsr, M/S/U privilege
-// modes, trap delegation, Sv32 virtual memory, and traps for illegal
-// instructions, ECALL/EBREAK, misaligned addresses and page faults.
-// Machine timer/external and software interrupts are supported.
+/// @file roco_cpu.sv
+/// @brief Pipelined RV32 core with M, A, Zve32x, privilege, and Sv32.
+///
+/// @details
+/// Five pipeline stages, each in its own module:
+/// - `roco_cpu_if_stage`: PC, fetch handshake, and IF/ID queue
+/// - `roco_cpu_id_stage`: decode, register file, and ID/EX register
+/// - `roco_cpu_ex_stage`: ALU, forwarding, branches, traps, CSR, EX/MEM
+/// - `roco_cpu_mem_stage`: data request, load alignment, MEM/WB register
+/// - `roco_cpu_wb_stage`: register-file write data and the retire trace
+///
+/// The branch predictor and MMU sit alongside the pipeline. Branches and
+/// jumps resolve in EX. A registered redirect reaches fetch one cycle
+/// later and cancels the younger EX instruction. Full EX/MEM and MEM/WB
+/// forwarding is used. Data lookups occur in EX and commit in MEM; cache
+/// misses hold MEM until the requested word is ready. Fetch responses
+/// carry addresses so redirected stale responses are ignored.
+///
+/// Implemented: RV32I, Zicsr, Zve32x vector (LMUL=m1), M/S/U privilege,
+/// trap delegation, Sv32 virtual memory, and traps for illegal
+/// instructions, ECALL/EBREAK, misaligned addresses, and page faults.
+/// Machine timer, external, and software interrupts are supported.
+///
+/// @note An EX translation token separates TLB lookup from cache lookup.
+/// EX retains its request until consuming the token, so no wide address
+/// comparator is needed on the front-end hold path.
+///
+/// @see roco_soc
 
 `include "axi4_defs.svh"
 `include "roco_cpu_defs.svh"
 `include "roco_rvfi.svh"
 `default_nettype none
 
+/// @brief Top-level core integration.
+///
+/// @details
+/// The core owns physical instruction fetch, physical data lookup and
+/// commit, the page-table walker AXI port, reservation snooping for SMP,
+/// and the retire trace. `fence_req`/`fence_done` handshake with the SoC
+/// for FENCE.I and SFENCE.VMA cache/MMU maintenance.
 module roco_cpu #(
+    /// Value returned for mhartid.
     parameter int HART_ID = 0
 ) (
 `ifdef ROCO_SOC_FETCH_MEMORY_FORMAL
+  /// @name Formal verification and RVFI hooks
+  /// @{
   input logic [22:0] formal_watch_word,
   input logic [31:0] formal_watch_data,
   input logic formal_instruction_coherent,
@@ -94,66 +111,81 @@ module roco_cpu #(
   rvfi_fwd_exc_instr,
 `endif
 `endif
-  input logic clk,
-  input logic rst,
-  input logic [31:0] boot_addr,
-  input logic halt,
-  /* Platform interrupt lines: machine timer, external and software (IPI). */
-  input logic irq_timer,
-  input logic irq_external,
-  input logic irq_software,
-  /* Physical instruction memory port: hold req/addr until rsp_valid. */
-  output logic imem_req,
-  output logic [31:0] imem_addr,
-  input logic imem_rsp_valid,
-  input logic [31:0] imem_rsp_addr,
-  input logic [31:0] imem_rsp_data,
-  input logic imem_miss,
-  input logic imem_busy,
-  /* Physical data memory: lookup in EX, commit in MEM. */
-  output logic dmem_lu_valid,
-  output logic [31:2] dmem_lu_addr,
-  output logic [1:0] dmem_lu_offset,
-  output logic [2:0] dmem_lu_funct3,
-  input logic dmem_ready,
-  /* D-cache is flushing (FENCE.I or coherence): hold EX lookups until it
-     drains, otherwise a lookup issued into the flush is dropped. */
-  input logic dmem_busy,
-  output logic dmem_req,  // Ready-qualified commit strobe.
-  output logic dmem_valid,  // In-order read/write validity, excluding failed SC.
-  output logic dmem_amo_read,
-  input logic dmem_amo_retry,
+  /// @}
+  /// @name Clock, reset, and halt
+  /// @{
+  input logic clk,  ///< Core clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  input logic [31:0] boot_addr,  ///< First fetch address after reset.
+  input logic halt,  ///< Freeze the core; state is retained.
+  /// @}
+  /// @name Platform interrupts
+  /// @{
+  input logic irq_timer,  ///< Machine timer interrupt.
+  input logic irq_external,  ///< Machine external interrupt.
+  input logic irq_software,  ///< Machine software interrupt (IPI).
+  /// @}
+  /// @name Physical instruction memory port
+  /// @{
+  output logic imem_req,  ///< Hold a request until `imem_rsp_valid`.
+  output logic [31:0] imem_addr,  ///< Physical fetch address.
+  input logic imem_rsp_valid,  ///< Response data is valid.
+  input logic [31:0] imem_rsp_addr,  ///< Address the response belongs to.
+  input logic [31:0] imem_rsp_data,  ///< Fetched instruction word.
+  input logic imem_miss,  ///< Request missed; retry later.
+  input logic imem_busy,  ///< Cache cannot accept a request this cycle.
+  /// @}
+  /// @name Physical data lookup (EX)
+  /// @{
+  output logic dmem_lu_valid,  ///< Lookup request is valid.
+  output logic [31:2] dmem_lu_addr,  ///< Physical word address.
+  output logic [1:0] dmem_lu_offset,  ///< Byte offset within the word.
+  output logic [2:0] dmem_lu_funct3,  ///< Access size.
+  input logic dmem_ready,  ///< Lookup completed.
+  input logic dmem_busy,  ///< Cache is flushing; hold EX lookups.
+  /// @}
+  /// @name Physical data transaction (MEM)
+  /// @{
+  output logic dmem_req,  ///< Ready-qualified commit strobe.
+  output logic dmem_valid,  ///< In-order read/write, excluding failed SC.
+  output logic dmem_amo_read,  ///< Atomic operand-read request.
+  input logic dmem_amo_retry,  ///< Cache revoked the atomic operand.
 `ifdef ROCO_SOC_RAM_FORMAL
-  output logic f_mem_packet,
+  output logic f_mem_packet,  ///< Formal: a MEM memory packet is live.
 `endif
-  output logic dmem_we,
-  output logic [31:0] dmem_addr,
-  output logic [31:0] dmem_wdata,
-  output logic [3:0] dmem_be,
-  input logic [31:0] dmem_rsp_data,
-  /* Already aligned cached-load value, registered with the EX lookup. */
-  input logic [31:0] dmem_forward_data,
-  /* Physical page-table walker port. */
-  input logic ptw_bus_rst,
-  output axi4_ar_t ptw_ar,
-  input logic ptw_ready,
-  input axi4_r_t ptw_r,
-  output logic ptw_r_ready,
-  /* Retire trace, for simulation only. */
-  output logic trace_valid,
-  output logic [31:0] trace_pc,
-  output logic [31:0] trace_instr,
-  output logic [4:0] trace_rd,
-  output logic [31:0] trace_wdata,
-  output logic fence_req,
-  input logic fence_done,
-  /* SMP reservation snooping: publish committed stores, accept remote clear. */
-  output logic res_store_valid,
-  output logic [29:0] res_store_addr,
-  input logic res_remote_valid,
-  input logic [29:0] res_remote_addr,
-  /* SMP TLB shootdown: remote hart's SFENCE/satp write flushes this MMU. */
-  input logic remote_tlb_flush
+  output logic dmem_we,  ///< Transaction is a write.
+  output logic [31:0] dmem_addr,  ///< Physical byte address.
+  output logic [31:0] dmem_wdata,  ///< Write data, lane-aligned.
+  output logic [3:0] dmem_be,  ///< Write byte enables.
+  input logic [31:0] dmem_rsp_data,  ///< Read response word.
+  input logic [31:0] dmem_forward_data,  ///< Cached-load value from EX.
+  /// @}
+  /// @name Physical page-table walker port
+  /// @{
+  input logic ptw_bus_rst,  ///< Shared fabric reset for the walker AXI port.
+  output axi4_ar_t ptw_ar,  ///< AXI4 read-address request for a PTE.
+  input logic ptw_ready,  ///< Page-walker request accepted.
+  input axi4_r_t ptw_r,  ///< AXI4 read-data response for a PTE.
+  output logic ptw_r_ready,  ///< Page-walker response accepted.
+  /// @}
+  /// @name Retire trace (simulation)
+  /// @{
+  output logic trace_valid,  ///< One instruction retired.
+  output logic [31:0] trace_pc,  ///< Retiring PC.
+  output logic [31:0] trace_instr,  ///< Retiring instruction.
+  output logic [4:0] trace_rd,  ///< Retiring destination.
+  output logic [31:0] trace_wdata,  ///< Retiring result.
+  /// @}
+  /// @name SoC fence and coherency interfaces
+  /// @{
+  output logic fence_req,  ///< Request cache/MMU maintenance.
+  input logic fence_done,  ///< Maintenance completed.
+  output logic res_store_valid,  ///< Publish a committed store.
+  output logic [29:0] res_store_addr,  ///< Committed store word address.
+  input logic res_remote_valid,  ///< Remote hart committed a store.
+  input logic [29:0] res_remote_addr,  ///< Remote store word address.
+  input logic remote_tlb_flush  ///< Remote SFENCE/satp write; flush TLBs.
+  /// @}
 );
 
   logic if_valid;

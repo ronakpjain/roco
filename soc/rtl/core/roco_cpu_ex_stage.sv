@@ -1,22 +1,48 @@
-// Execute stage.
-//
-// Owns operand forwarding, the ALU, branch/jump resolution, trap
-// detection, the machine/supervisor CSR file and the EX/MEM pipeline
-// register. A redirect is emitted only when the pipeline is not stalled,
-// so older instructions always commit first. Software CSR writes occur in
-// EX; registered trap entry, MRET and SRET use redirects from this stage.
-// Data-cache lookup addresses come from the MMU translation of the
-// virtual address computed here; a page fault is resolved as a trap.
+/// @file roco_cpu_ex_stage.sv
+/// @brief RV32 execute stage with forwarding, CSRs, and vector control.
+///
+/// @details
+/// Owns operand forwarding, the ALU, branch/jump resolution, trap
+/// detection, the machine/supervisor CSR file, the vector execute
+/// pipeline, and the EX/MEM pipeline register. A redirect is emitted
+/// only while the pipeline is not stalled, so older instructions commit
+/// first. Software CSR writes occur in EX; registered trap entry, MRET,
+/// and SRET redirect fetch from here.
+///
+/// Scalar memory operations use a setup cycle to register the address,
+/// store data, and byte enables before the MMU and cache lookup network.
+/// Vector memory operations issue one element per cycle and hold the
+/// front end until the final element. Multiply products are compressed to
+/// carry-save terms in EX and completed in MEM.
+///
+/// @note The EX/MEM payload advances every cycle; only its valid bit is
+/// qualified by traps, stalls, and cancellation. FENCE.I and SFENCE hold
+/// both the payload and the front end.
+///
+/// @see roco_cpu_id_stage
+/// @see roco_cpu_mem_stage
+/// @see roco_cpu_csr
+/// @see roco_cpu_mmu
 
 `default_nettype none
 `include "roco_cpu_defs.svh"
 
 `include "roco_rvfi.svh"
 
+/// @brief Execute, commit, and redirect stage.
+///
+/// @details
+/// The CSR bank is written through a one-cycle commit register, so a
+/// captured trap enters after the older CSR write applies. Interrupts are
+/// only taken between instructions with no outstanding divide, CSR write,
+/// memory operation, or vector preparation.
 module roco_cpu_ex_stage #(
+    /// Value returned for mhartid.
     parameter int HART_ID = 0
 ) (
 `ifdef ROCO_SOC_RETIRE_MEMORY_FORMAL
+  /// @name Formal verification and RVFI hooks
+  /// @{
   output logic formal_sync_capture,
   output logic formal_sync_pending,
 `endif
@@ -57,154 +83,184 @@ module roco_cpu_ex_stage #(
   rvfi_div_b,
 `endif
 `endif
-  input logic clk,
-  input logic rst,
-  input logic halt,
-  input logic lu_stall,
-  input logic retire,
-  /* Decoupled divide scoreboard and writeback port. */
-  output logic div_busy,
-  output logic [4:0] div_rd,
-  output logic div_wb_en,
-  output logic [4:0] div_wb_rd,
-  output logic [31:0] div_wb_data,
-  /* ID/EX pipeline register. */
-  input logic idex_valid,
-  input logic [3:0] idex_wb_select,
-  input logic [31:0] idex_pc,
-  input logic [31:0] idex_instr,
-  input logic [31:0] idex_rs1_val,
-  input logic [31:0] idex_rs2_val,
-  input logic idex_rs1_from_mem,
-  input logic idex_rs2_from_mem,
-  input logic idex_rs1_from_wb,
-  input logic idex_rs1_from_rf,
-  input logic [31:0] idex_imm,
-  input logic [4:0] idex_rs1,
-  input logic [4:0] idex_rd,
-  input logic [2:0] idex_funct3,
-  input logic [3:0] idex_alu_op,
-  input logic idex_is_muldiv,
-  input logic [2:0] idex_md_op,
-  input logic [31:0] idex_alu_a_val,
-  input logic [31:0] idex_alu_b_val,
-  input logic idex_alu_a_from_mem,
-  input logic idex_alu_b_from_mem,
-  input logic idex_regwrite,
-  input logic idex_is_load,
-  input logic idex_is_store,
-  input logic idex_is_amo,
-  input logic idex_is_lr,
-  input logic idex_is_sc,
-  input logic [4:0] idex_amo_op,
-  input logic idex_is_vec,
-  input logic idex_is_vset,
-  input logic idex_is_vload,
-  input logic idex_is_vstore,
-  input logic [5:0] idex_vec_funct6,
-  /* Vector unit read data and configuration. */
-  input logic [127:0] vec_vs1_data,
-  input logic [127:0] vec_vs2_data,
-  input logic [127:0] vec_vd_data,
-
-  input logic idex_is_branch,
-  input logic idex_is_jal,
-  input logic idex_is_jalr,
-  input logic idex_is_csr,
-  input logic idex_csr_uimm,
-  input logic [1:0] idex_csr_op,
-  input logic [11:0] idex_csr_addr,
-  input logic idex_illegal,
-  input logic idex_ecall,
-  input logic idex_ebreak,
-  input logic idex_ifault,
-  input logic idex_mret,
-  input logic idex_sret,
-  input logic idex_is_sfence,
-  input logic idex_is_fence_i,
-  input logic fence_hold,
-  input logic idex_pred_taken,
-  input logic idex_pred_target_match,
-  input logic [30:0] idex_pred_jalr_base,
-  input logic [30:0] idex_pred_jalr_carry,
-  input logic idex_pred_jalr_aligned,
-  /* Final MEM result and registered WB forwarding. */
-  input logic [31:0] mem_data,
-  input logic [31:0] wb_data,
-  input logic wb_we,
-  /* Data translation result from the MMU. */
-  input logic dmem_lu_fault,
-  input logic [3:0] dmem_lu_fault_cause,
-  input logic [31:0] dmem_lu_paddr,
-  /* Interrupt request from the CSR file. */
-  input logic [31:0] irq_next_pc,
-  input logic irq_timer,
-  input logic irq_external,
-  input logic irq_software,
-  input logic redirect_from_mem,
-  /* Trap entry this cycle, used to drop a reservation. */
-  output logic ex_trap_taken,
-  /* Vector memory sequencing holds the front end. */
-  output logic vec_mem_hold,
-  /* Redirect to fetch. */
-  output logic ex_redirect_en,
-  output logic [31:0] ex_redirect_base,
-  output logic [31:0] ex_redirect_offset,
-  output logic ex_redirect_fallthrough,
-  output logic ex_redirect_mask_lsb,
-  output logic btb_update,
-  output logic btb_is_branch,
-  output logic btb_is_jal,
-  output logic btb_is_jalr,
-  output logic btb_taken,
-  output logic [31:0] btb_target,
-  output logic ex_lu_valid,
-  output logic ex_lu_present,
-  output logic [31:0] ex_lu_vaddr,
-  output logic ex_lu_we,
-  /* Privilege and translation state. */
-  output logic [1:0] priv,
-  output logic [31:0] satp,
-  output logic satp_write,
-  output logic mstatus_mprv,
-  output logic mstatus_sum,
-  output logic mstatus_mxr,
-  output logic mstatus_tvm,
-  output logic mstatus_tsr,
-  output logic [1:0] mstatus_mpp,
-  /* EX/MEM pipeline register. */
-  output logic exmem_vec_we,
-  output logic [127:0] exmem_vec_data,
-  output logic exmem_valid,
-  output logic [31:0] exmem_pc,
-  output logic [31:0] exmem_instr,
-  output logic [31:0] exmem_alu,
-  output logic [31:0] exmem_wbval,
-  output logic [31:0] exmem_store_data,
-  output logic [3:0] exmem_be,
-  output logic [4:0] exmem_rd,
-  output logic [2:0] exmem_funct3,
-  output logic exmem_regwrite,
-  output logic exmem_is_load,
-  output logic exmem_forward_cache,
-  output logic exmem_forward_wbval,
-  output logic exmem_is_store,
-  output logic exmem_is_amo,
-  output logic exmem_is_lr,
-  output logic exmem_is_sc,
-  output logic [4:0] exmem_amo_op,
-  output logic exmem_is_vload,
-  output logic exmem_is_vstore,
-  output logic [3:0] exmem_vec_elem,
-  output logic exmem_vec_last,
-  output logic [2:0] exmem_vec_sew,
-  output logic exmem_is_sfence,
-  output logic exmem_is_fence_i,
-  /* Multiply carry-save terms complete in MEM. */
-  output logic exmem_is_mul,
-  output logic exmem_mul_hi,
-  output logic [63:0] exmem_mul_sum,
-  output logic [63:0] exmem_mul_carry
+  /// @}
+  /// @name Clock, reset, and pipeline control
+  /// @{
+  input logic clk,  ///< Core clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  input logic halt,  ///< Freeze execution after the test harness stops.
+  input logic lu_stall,  ///< MMU/cache lookup has not completed.
+  input logic retire,  ///< One instruction retires in WB.
+  /// @}
+  /// @name Decoupled divide scoreboard and writeback
+  /// @{
+  output logic div_busy,  ///< Divider engine or pending write is active.
+  output logic [4:0] div_rd,  ///< In-flight divide destination.
+  output logic div_wb_en,  ///< Write `div_wb_data` to the register file.
+  output logic [4:0] div_wb_rd,  ///< Divider write destination.
+  output logic [31:0] div_wb_data,  ///< Completed divide result.
+  /// @}
+  /// @name ID/EX scalar payload
+  /// @{
+  input logic idex_valid,  ///< ID/EX holds a live instruction.
+  input logic [3:0] idex_wb_select,  ///< Writeback source, one-hot.
+  input logic [31:0] idex_pc,  ///< Instruction PC.
+  input logic [31:0] idex_instr,  ///< Instruction word.
+  input logic [31:0] idex_rs1_val,  ///< rs1 value captured in ID.
+  input logic [31:0] idex_rs2_val,  ///< rs2 value captured in ID.
+  input logic idex_rs1_from_mem,  ///< rs1 must merge the current MEM result.
+  input logic idex_rs2_from_mem,  ///< rs2 must merge the current MEM result.
+  input logic idex_rs1_from_wb,  ///< rs1 came from the MEM/WB register.
+  input logic idex_rs1_from_rf,  ///< rs1 came from the register file.
+  input logic [31:0] idex_imm,  ///< Decoded immediate.
+  input logic [4:0] idex_rs1,  ///< rs1 index.
+  input logic [4:0] idex_rd,  ///< Destination index.
+  input logic [2:0] idex_funct3,  ///< Instruction funct3.
+  input logic [3:0] idex_alu_op,  ///< ALU operation.
+  input logic idex_is_muldiv,  ///< M-extension operation.
+  input logic [2:0] idex_md_op,  ///< Multiply/divide selector.
+  input logic [31:0] idex_alu_a_val,  ///< Operand A before MEM merge.
+  input logic [31:0] idex_alu_b_val,  ///< Operand B before MEM merge.
+  input logic idex_alu_a_from_mem,  ///< Operand A must merge the MEM result.
+  input logic idex_alu_b_from_mem,  ///< Operand B must merge the MEM result.
+  input logic idex_regwrite,  ///< Instruction writes `idex_rd`.
+  input logic idex_is_load,  ///< Scalar load.
+  input logic idex_is_store,  ///< Scalar store.
+  input logic idex_is_amo,  ///< Atomic read-modify-write.
+  input logic idex_is_lr,  ///< Load-reserved.
+  input logic idex_is_sc,  ///< Store-conditional.
+  input logic [4:0] idex_amo_op,  ///< AMO operation selector.
+  input logic idex_is_vec,  ///< Vector instruction.
+  input logic idex_is_vset,  ///< Vector configuration instruction.
+  input logic idex_is_vload,  ///< Vector load.
+  input logic idex_is_vstore,  ///< Vector store.
+  input logic [5:0] idex_vec_funct6,  ///< Vector operation field.
+  /// @}
+  /// @name Vector operand read data
+  /// @{
+  input logic [127:0] vec_vs1_data,  ///< First vector source.
+  input logic [127:0] vec_vs2_data,  ///< Second vector source.
+  input logic [127:0] vec_vd_data,  ///< Current destination value.
+  /// @}
+  /// @name Control, CSR, and trap classification
+  /// @{
+  input logic idex_is_branch,  ///< Conditional branch.
+  input logic idex_is_jal,  ///< JAL.
+  input logic idex_is_jalr,  ///< JALR.
+  input logic idex_is_csr,  ///< CSR instruction.
+  input logic idex_csr_uimm,  ///< CSR source is a five-bit immediate.
+  input logic [1:0] idex_csr_op,  ///< CSR read/modify/write operation.
+  input logic [11:0] idex_csr_addr,  ///< CSR address.
+  input logic idex_illegal,  ///< Decoder rejected the encoding.
+  input logic idex_ecall,  ///< ECALL.
+  input logic idex_ebreak,  ///< EBREAK.
+  input logic idex_ifault,  ///< Fetched instruction raised a page fault.
+  input logic idex_mret,  ///< MRET.
+  input logic idex_sret,  ///< SRET.
+  input logic idex_is_sfence,  ///< SFENCE.VMA.
+  input logic idex_is_fence_i,  ///< FENCE.I.
+  input logic fence_hold,  ///< Instruction-cache fence is draining.
+  input logic idex_pred_taken,  ///< Prediction attached to the instruction.
+  input logic idex_pred_target_match,  ///< Direct prediction matches the immediate.
+  input logic [30:0] idex_pred_jalr_base,  ///< Predicted JALR target, no carry.
+  input logic [30:0] idex_pred_jalr_carry,  ///< Predicted JALR target, with carry.
+  input logic idex_pred_jalr_aligned,  ///< Predicted JALR target is aligned.
+  /// @}
+  /// @name Operand forwarding and memory results
+  /// @{
+  input logic [31:0] mem_data,  ///< Final result from MEM.
+  input logic [31:0] wb_data,  ///< Registered writeback data.
+  input logic wb_we,  ///< Writeback writes the register file this cycle.
+  /// @}
+  /// @name Data translation result from the MMU
+  /// @{
+  input logic dmem_lu_fault,  ///< Data lookup raised a page fault.
+  input logic [3:0] dmem_lu_fault_cause,  ///< Page-fault cause code.
+  input logic [31:0] dmem_lu_paddr,  ///< Translated physical address.
+  /// @}
+  /// @name Interrupts
+  /// @{
+  input logic [31:0] irq_next_pc,  ///< PC to save when an interrupt is taken.
+  input logic irq_timer,  ///< Timer interrupt pending.
+  input logic irq_external,  ///< External interrupt pending.
+  input logic irq_software,  ///< Software interrupt pending.
+  input logic redirect_from_mem,  ///< MEM cancels this EX packet.
+  /// @}
+  /// @name Trap and redirect outputs
+  /// @{
+  output logic ex_trap_taken,  ///< Trap entry commits this cycle.
+  output logic vec_mem_hold,  ///< Vector memory sequencing holds fetch.
+  output logic ex_redirect_en,  ///< Redirect fetch this cycle.
+  output logic [31:0] ex_redirect_base,  ///< Redirect base address.
+  output logic [31:0] ex_redirect_offset,  ///< Redirect addend.
+  output logic ex_redirect_fallthrough,  ///< Redirect to PC+4.
+  output logic ex_redirect_mask_lsb,  ///< Clear bit 0 for JALR targets.
+  /// @}
+  /// @name Branch target buffer update
+  /// @{
+  output logic btb_update,  ///< Commit a control-transfer resolution.
+  output logic btb_is_branch,  ///< Resolved instruction is a branch.
+  output logic btb_is_jal,  ///< Resolved instruction is JAL.
+  output logic btb_is_jalr,  ///< Resolved instruction is JALR.
+  output logic btb_taken,  ///< Resolved branch was taken.
+  output logic [31:0] btb_target,  ///< Resolved target address.
+  /// @}
+  /// @name MMU/cache lookup request
+  /// @{
+  output logic ex_lu_valid,  ///< Lookup request is valid.
+  output logic ex_lu_present,  ///< Instruction is a memory operation.
+  output logic [31:0] ex_lu_vaddr,  ///< Virtual address to translate.
+  output logic ex_lu_we,  ///< Lookup is for a store or atomic.
+  /// @}
+  /// @name Privilege and translation state
+  /// @{
+  output logic [1:0] priv,  ///< Current privilege mode.
+  output logic [31:0] satp,  ///< Sv32 translation configuration.
+  output logic satp_write,  ///< satp changed; flush the TLB.
+  output logic mstatus_mprv,  ///< MPRV data-access override.
+  output logic mstatus_sum,  ///< Permit supervisor user-memory access.
+  output logic mstatus_mxr,  ///< Make executable pages readable.
+  output logic mstatus_tvm,  ///< Trap satp access in supervisor mode.
+  output logic mstatus_tsr,  ///< Trap SRET in supervisor mode.
+  output logic [1:0] mstatus_mpp,  ///< Previous privilege for MRET.
+  /// @}
+  /// @name EX/MEM pipeline register
+  /// @{
+  output logic exmem_vec_we,  ///< Commit a vector register result.
+  output logic [127:0] exmem_vec_data,  ///< Vector result payload.
+  output logic exmem_valid,  ///< EX/MEM holds a live instruction.
+  output logic [31:0] exmem_pc,  ///< Instruction PC.
+  output logic [31:0] exmem_instr,  ///< Instruction word.
+  output logic [31:0] exmem_alu,  ///< Translated address or ALU result.
+  output logic [31:0] exmem_wbval,  ///< Scalar result selected in EX.
+  output logic [31:0] exmem_store_data,  ///< Store data, lane-aligned.
+  output logic [3:0] exmem_be,  ///< Store byte enables.
+  output logic [4:0] exmem_rd,  ///< Destination register.
+  output logic [2:0] exmem_funct3,  ///< Memory access size.
+  output logic exmem_regwrite,  ///< Instruction writes a register.
+  output logic exmem_is_load,  ///< Scalar load.
+  output logic exmem_forward_cache,  ///< Result comes from the cache.
+  output logic exmem_forward_wbval,  ///< EX result is available for forwarding.
+  output logic exmem_is_store,  ///< Scalar store.
+  output logic exmem_is_amo,  ///< Atomic read-modify-write.
+  output logic exmem_is_lr,  ///< Load-reserved.
+  output logic exmem_is_sc,  ///< Store-conditional.
+  output logic [4:0] exmem_amo_op,  ///< AMO operation selector.
+  output logic exmem_is_vload,  ///< Vector element load.
+  output logic exmem_is_vstore,  ///< Vector element store.
+  output logic [3:0] exmem_vec_elem,  ///< Vector element lane.
+  output logic exmem_vec_last,  ///< Final element of a vector memory operation.
+  output logic [2:0] exmem_vec_sew,  ///< Vector element width.
+  output logic exmem_is_sfence,  ///< SFENCE.VMA.
+  output logic exmem_is_fence_i,  ///< FENCE.I.
+  /// @}
+  /// @name Multiply carry-save terms
+  /// @{
+  output logic exmem_is_mul,  ///< MEM must complete a multiply.
+  output logic exmem_mul_hi,  ///< Select the high product word.
+  output logic [63:0] exmem_mul_sum,  ///< Carry-save sum term.
+  output logic [63:0] exmem_mul_carry  ///< Carry-save carry term.
+  /// @}
 );
 
   logic vec_ex_we;
@@ -1397,4 +1453,4 @@ module roco_cpu_ex_stage #(
   end
 `endif
 
-endmodule
+endmodule : roco_cpu_ex_stage

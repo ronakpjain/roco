@@ -1,9 +1,23 @@
-// Instruction decode stage.
-//
-// Owns the register file and the ID/EX pipeline register. Decode is
-// combinational; the register file read port bypasses the writeback
-// write in the same cycle. The hazard unit consumes the combinational
-// source-register information even while this stage is held.
+/// @file roco_cpu_id_stage.sv
+/// @brief Instruction decode, register file, and ID/EX register.
+///
+/// @details
+/// Owns the register file and the ID/EX pipeline register. Decode is
+/// combinational; the register file read port bypasses the writeback
+/// write in the same cycle. The hazard unit consumes the combinational
+/// source-register information even while this stage is held.
+///
+/// Operands are captured with a forwarding decision already made: a
+/// producer currently in EX/MEM zeroes the captured operand and sets a
+/// `from_mem` flag, so EX merges the final MEM result into its operand
+/// without adding a mux ahead of the multiplier or address adders. A
+/// producer in MEM is folded into the captured value directly.
+///
+/// @note The ID/EX payload advances every cycle except during `hold` or
+/// `halt`; only its valid bit is qualified by `flush` and `bubble`.
+///
+/// @see roco_cpu_decoder
+/// @see roco_cpu_ex_stage
 
 `default_nettype none
 `include "roco_cpu_defs.svh"
@@ -20,8 +34,17 @@
 `ifdef ROCO_SOC_GPR_FORWARD_FORMAL
 `define ROCO_ID_OPERAND_CHECKS
 `endif
+/// @brief Decode stage with register file and operand forwarding.
+///
+/// @details
+/// A direct BTB prediction is verified by matching the decoded immediate
+/// against the trained immediate. Indirect predictions carry the JALR
+/// base and carry values so EX can validate the target without redoing
+/// the address sum.
 module roco_cpu_id_stage (
 `ifdef ROCO_ID_OPERAND_CHECKS
+  /// @name Formal verification and RVFI hooks
+  /// @{
   input logic [4:0] rvfi_idex_rs1,
   rvfi_idex_rs2,
 `endif
@@ -29,94 +52,115 @@ module roco_cpu_id_stage (
   input logic [4:0] rvfi_gpr_watch_addr,
   output logic [31:0] rvfi_gpr_watch_value,
 `endif
-  input logic clk,
-  input logic rst,
-  input logic halt,
-  input logic if_valid,
-  input logic [31:0] if_pc,
-  input logic [31:0] if_instr,
-  input logic if_fault,
-  input logic if_pred_taken,
-  input logic [31:0] if_pred_target,
-  input logic if_pred_direct,
-  input logic [20:0] if_pred_imm,
-  input logic hold,
-  input logic flush,
-  input logic bubble,
-  input logic exmem_valid,
-  input logic exmem_regwrite,
-  input logic [4:0] exmem_rd,
-  input logic [31:0] mem_wb_data,
-  /* Writeback port into the register file. */
-  input logic wb_we,
-  input logic [4:0] wb_rd,
-  input logic [31:0] wb_data,
-  /* Decoupled divider write port. */
-  input logic div_we,
-  input logic [4:0] div_rd,
-  input logic [31:0] div_data,
-  /* Combinational decode, for the hazard unit. */
-  output logic [4:0] dec_rs1,
-  output logic [4:0] dec_rs2,
-  output logic [4:0] dec_rd,
-  output logic dec_use_rs1,
-  output logic dec_use_rs2,
-  output logic dec_regwrite,
-  output logic dec_is_div,
-  /* ID/EX pipeline register. */
-  output logic idex_valid,
-  output logic [3:0] idex_wb_select,
-  output logic [31:0] idex_pc,
-  output logic [31:0] idex_instr,
-  output logic idex_ifault,
-  output logic idex_pred_taken,
-  output logic idex_pred_target_match,
-  output logic [30:0] idex_pred_jalr_base,
-  output logic [30:0] idex_pred_jalr_carry,
-  output logic idex_pred_jalr_aligned,
-  output logic [31:0] idex_rs1_val,
-  output logic [31:0] idex_rs2_val,
-  output logic idex_rs1_from_mem,
-  output logic idex_rs2_from_mem,
-  output logic idex_rs1_from_wb,
-  output logic idex_rs1_from_rf,
-  output logic [31:0] idex_imm,
-  output logic [4:0] idex_rs1,
-  output logic [4:0] idex_rd,
-  output logic [2:0] idex_funct3,
-  output logic [3:0] idex_alu_op,
-  output logic idex_is_muldiv,
-  output logic [2:0] idex_md_op,
-  output logic [31:0] idex_alu_a_val,
-  output logic [31:0] idex_alu_b_val,
-  output logic idex_alu_a_from_mem,
-  output logic idex_alu_b_from_mem,
-  output logic idex_regwrite,
-  output logic idex_is_load,
-  output logic idex_is_store,
-  output logic idex_is_amo,
-  output logic idex_is_lr,
-  output logic idex_is_sc,
-  output logic [4:0] idex_amo_op,
-  output logic idex_is_vec,
-  output logic idex_is_vset,
-  output logic idex_is_vload,
-  output logic idex_is_vstore,
-  output logic [5:0] idex_vec_funct6,
-  output logic idex_is_branch,
-  output logic idex_is_jal,
-  output logic idex_is_jalr,
-  output logic idex_is_csr,
-  output logic idex_csr_uimm,
-  output logic [1:0] idex_csr_op,
-  output logic [11:0] idex_csr_addr,
-  output logic idex_illegal,
-  output logic idex_ecall,
-  output logic idex_ebreak,
-  output logic idex_mret,
-  output logic idex_sret,
-  output logic idex_is_sfence,
-  output logic idex_is_fence_i
+  /// @}
+  /// @name Clock, reset, and pipeline control
+  /// @{
+  input logic clk,  ///< Core clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  input logic halt,  ///< Freeze the pipeline.
+  input logic hold,  ///< MEM or a fence holds this stage.
+  input logic flush,  ///< Cancel the younger instruction.
+  input logic bubble,  ///< Insert one bubble; payload still advances.
+  /// @}
+  /// @name IF/ID queue head
+  /// @{
+  input logic if_valid,  ///< Head entry is live.
+  input logic [31:0] if_pc,  ///< Head PC.
+  input logic [31:0] if_instr,  ///< Head instruction.
+  input logic if_fault,  ///< Head entry is a fetch page-fault marker.
+  input logic if_pred_taken,  ///< Prediction carried by the entry.
+  input logic [31:0] if_pred_target,  ///< Predicted target.
+  input logic if_pred_direct,  ///< Prediction is from a direct branch.
+  input logic [20:0] if_pred_imm,  ///< Trained direct-branch immediate.
+  /// @}
+  /// @name Forwarding sources
+  /// @{
+  input logic exmem_valid,  ///< EX/MEM holds a live producer.
+  input logic exmem_regwrite,  ///< EX/MEM producer writes a register.
+  input logic [4:0] exmem_rd,  ///< EX/MEM destination.
+  input logic [31:0] mem_wb_data,  ///< Final MEM result.
+  /// @}
+  /// @name Writeback ports
+  /// @{
+  input logic wb_we,  ///< Scalar writeback write enable.
+  input logic [4:0] wb_rd,  ///< Writeback destination.
+  input logic [31:0] wb_data,  ///< Writeback data.
+  input logic div_we,  ///< Divider result write enable.
+  input logic [4:0] div_rd,  ///< Divider destination.
+  input logic [31:0] div_data,  ///< Divider result.
+  /// @}
+  /// @name Combinational decode for the hazard unit
+  /// @{
+  output logic [4:0] dec_rs1,  ///< Decoded rs1 index.
+  output logic [4:0] dec_rs2,  ///< Decoded rs2 index.
+  output logic [4:0] dec_rd,  ///< Decoded destination.
+  output logic dec_use_rs1,  ///< Instruction reads rs1.
+  output logic dec_use_rs2,  ///< Instruction reads rs2.
+  output logic dec_regwrite,  ///< Instruction writes a register.
+  output logic dec_is_div,  ///< Instruction is a divide.
+  /// @}
+  /// @name ID/EX payload: instruction identity and prediction
+  /// @{
+  output logic idex_valid,  ///< ID/EX holds a live instruction.
+  output logic [3:0] idex_wb_select,  ///< Writeback source, one-hot.
+  output logic [31:0] idex_pc,  ///< Instruction PC.
+  output logic [31:0] idex_instr,  ///< Instruction word.
+  output logic idex_ifault,  ///< Instruction fetch raised a page fault.
+  output logic idex_pred_taken,  ///< Prediction attached to the instruction.
+  output logic idex_pred_target_match,  ///< Direct prediction matches the immediate.
+  output logic [30:0] idex_pred_jalr_base,  ///< Predicted JALR target, no carry.
+  output logic [30:0] idex_pred_jalr_carry,  ///< Predicted JALR target, with carry.
+  output logic idex_pred_jalr_aligned,  ///< Predicted JALR target is aligned.
+  /// @}
+  /// @name ID/EX payload: operands and ALU controls
+  /// @{
+  output logic [31:0] idex_rs1_val,  ///< rs1 value, MEM source zeroed.
+  output logic [31:0] idex_rs2_val,  ///< rs2 value, MEM source zeroed.
+  output logic idex_rs1_from_mem,  ///< rs1 must merge the MEM result.
+  output logic idex_rs2_from_mem,  ///< rs2 must merge the MEM result.
+  output logic idex_rs1_from_wb,  ///< rs1 came from the MEM/WB register.
+  output logic idex_rs1_from_rf,  ///< rs1 came from the register file.
+  output logic [31:0] idex_imm,  ///< Decoded immediate.
+  output logic [4:0] idex_rs1,  ///< rs1 index.
+  output logic [4:0] idex_rd,  ///< Destination index.
+  output logic [2:0] idex_funct3,  ///< Instruction funct3.
+  output logic [3:0] idex_alu_op,  ///< ALU operation.
+  output logic idex_is_muldiv,  ///< M-extension operation.
+  output logic [2:0] idex_md_op,  ///< Multiply/divide selector.
+  output logic [31:0] idex_alu_a_val,  ///< Operand A before MEM merge.
+  output logic [31:0] idex_alu_b_val,  ///< Operand B before MEM merge.
+  output logic idex_alu_a_from_mem,  ///< Operand A must merge the MEM result.
+  output logic idex_alu_b_from_mem,  ///< Operand B must merge the MEM result.
+  /// @}
+  /// @name ID/EX payload: decode classes
+  /// @{
+  output logic idex_regwrite,  ///< Instruction writes `idex_rd`.
+  output logic idex_is_load,  ///< Scalar load.
+  output logic idex_is_store,  ///< Scalar store.
+  output logic idex_is_amo,  ///< Atomic read-modify-write.
+  output logic idex_is_lr,  ///< Load-reserved.
+  output logic idex_is_sc,  ///< Store-conditional.
+  output logic [4:0] idex_amo_op,  ///< AMO operation selector.
+  output logic idex_is_vec,  ///< Vector instruction.
+  output logic idex_is_vset,  ///< Vector configuration instruction.
+  output logic idex_is_vload,  ///< Vector load.
+  output logic idex_is_vstore,  ///< Vector store.
+  output logic [5:0] idex_vec_funct6,  ///< Vector operation field.
+  output logic idex_is_branch,  ///< Conditional branch.
+  output logic idex_is_jal,  ///< JAL.
+  output logic idex_is_jalr,  ///< JALR.
+  output logic idex_is_csr,  ///< CSR instruction.
+  output logic idex_csr_uimm,  ///< CSR source is a five-bit immediate.
+  output logic [1:0] idex_csr_op,  ///< CSR read/modify/write operation.
+  output logic [11:0] idex_csr_addr,  ///< CSR address.
+  output logic idex_illegal,  ///< Decoder rejected the encoding.
+  output logic idex_ecall,  ///< ECALL.
+  output logic idex_ebreak,  ///< EBREAK.
+  output logic idex_mret,  ///< MRET.
+  output logic idex_sret,  ///< SRET.
+  output logic idex_is_sfence,  ///< SFENCE.VMA.
+  output logic idex_is_fence_i  ///< FENCE.I.
+  /// @}
 );
 
   logic [31:0] dec_imm;
@@ -552,4 +596,4 @@ module roco_cpu_id_stage (
   `undef ROCO_ID_REPLAY_ATOMICS
   `undef ROCO_ID_OPERAND_CHECKS
 
-endmodule
+endmodule : roco_cpu_id_stage

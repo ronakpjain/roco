@@ -1,71 +1,87 @@
-// Sv32 memory management unit.
-//
-// Two direct-mapped TLBs translate instruction and data virtual addresses.
-// A miss starts a shared hardware page-table walker that reads two PTEs
-// through the physical page-walker port, checks the Sv32 permission
-// rules, and fills the TLB. Page faults are reported to the pipeline with
-// the faulting virtual address; software-managed A/D bits are required to
-// be set in the PTE.
-//
-// Translation is active only when satp.MODE is Sv32 and the effective
-// privilege is S or U. M-mode fetches bypass translation; M-mode data
-// accesses translate only when mstatus.MPRV selects an S/U mode. SUM and
-// MXR are applied at lookup time. sfence.vma and any satp write invalidate
-// all entries, so ASIDs are accepted but do not have to tag the fast lookup
-// path. A 4 MiB superpage is cached as the specific 4 KiB translation that
-// caused the walk.
-//
-// Physical addresses are the 32-bit subset of the 34-bit Sv32 physical
-// address space used by the SoC: PPN bits 21:20 are ignored. Page tables
-// must live in the SDRAM window because the walker reads through the
-// SDRAM arbiter.
+/// @file roco_cpu_mmu.sv
+/// @brief Sv32 memory management unit with a shared page-table walker.
+///
+/// @details
+/// Two direct-mapped TLBs translate instruction and data virtual
+/// addresses. A miss starts a shared hardware page-table walker that
+/// reads two PTEs through the physical page-walker port, checks the Sv32
+/// permission rules, and fills the TLB. Page faults are reported to the
+/// pipeline with the faulting virtual address; software-managed A/D bits
+/// must already be set in the PTE.
+///
+/// Translation is active only when satp.MODE selects Sv32 and the
+/// effective privilege is S or U. M-mode fetches bypass translation;
+/// M-mode data accesses translate only when mstatus.MPRV selects an S/U
+/// mode. SUM and MXR are applied at lookup time. sfence.vma and any satp
+/// write invalidate all entries, so ASIDs are accepted but do not tag the
+/// fast lookup path. A 4 MiB superpage is cached as the specific 4 KiB
+/// translation that caused the walk.
+///
+/// @note Physical addresses are the 32-bit subset of the 34-bit Sv32
+/// address space used by the SoC: PPN bits 21:20 are ignored. Page tables
+/// must live in the SDRAM window because the walker reads through the
+/// SDRAM arbiter.
+///
+/// @see roco_cpu_ex_stage
+/// @see roco_cpu_csr
 
 `default_nettype none
 `include "roco_cpu_defs.svh"
 `include "axi4_defs.svh"
 
+/// @brief Dual TLB plus Sv32 hardware page-table walker.
+///
+/// @details
+/// The two TLBs share one walker. A fetch redirect discards a pending
+/// instruction walk without dropping an accepted AXI request, because AXI
+/// VALID must remain asserted until the response is drained.
 module roco_cpu_mmu #(
+    /// Number of entries in each direct-mapped TLB.
     parameter int TLB_ENTRIES = 16
 ) (
-  input logic clk,
-  input logic rst,
-  /* sfence.vma or a satp write: invalidate all translations. */
-  input logic flush,
-  /* Fetch redirect: discard a pending fetch walk/fault. */
-  input logic iflush,
-  input logic [31:0] satp,
-  input logic [1:0] priv_fetch,
-  input logic [1:0] priv_data,
-  input logic mstatus_sum,
-  input logic mstatus_mxr,
-  /* Instruction fetch side. */
-  input logic i_req,
-  input logic [31:0] i_vaddr,
-  output logic i_hit,
-  output logic i_miss,
-  output logic i_busy,
-  output logic i_fault,
-  output logic [31:0] i_fault_addr,
-  output logic ic_req,
-  output logic [31:0] ic_addr,
-  input logic ic_rsp_valid,
-  input logic [31:0] ic_rsp_data,
-  output logic i_rsp_valid,
-  output logic [31:0] i_rsp_addr,
-  output logic [31:0] i_rsp_data,
-  /* Data side. */
-  input logic d_req,
-  input logic [31:0] d_vaddr,
-  input logic d_we,
-  output logic d_hit,
-  output logic d_fault,
-  output logic [3:0] d_fault_cause,
-  output logic [31:0] d_paddr,
-  /* Physical page-table walker port. */
-  output axi4_ar_t ptw_ar,
-  input logic p_ready,
-  input axi4_r_t ptw_r,
-  output logic ptw_r_ready
+  input logic clk,  ///< Core clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  input logic flush,  ///< sfence.vma or satp write; drop all entries.
+  input logic iflush,  ///< Fetch redirect; discard a pending fetch walk.
+  input logic [31:0] satp,  ///< Sv32 root PPN and translation mode.
+  input logic [1:0] priv_fetch,  ///< Effective privilege for fetch.
+  input logic [1:0] priv_data,  ///< Effective privilege for data.
+  input logic mstatus_sum,  ///< Permit supervisor user-memory access.
+  input logic mstatus_mxr,  ///< Make executable pages readable.
+  /// @name Instruction fetch side
+  /// @{
+  input logic i_req,  ///< Fetch lookup request.
+  input logic [31:0] i_vaddr,  ///< Virtual fetch address.
+  output logic i_hit,  ///< Translation is available or bypassed.
+  output logic i_miss,  ///< TLB miss; a walk is needed.
+  output logic i_busy,  ///< Fetch must wait for the walk.
+  output logic i_fault,  ///< Instruction page fault.
+  output logic [31:0] i_fault_addr,  ///< Faulting virtual address.
+  output logic ic_req,  ///< Physical instruction-cache lookup request.
+  output logic [31:0] ic_addr,  ///< Physical fetch address.
+  input logic ic_rsp_valid,  ///< Instruction-cache response valid.
+  input logic [31:0] ic_rsp_data,  ///< Fetched instruction word.
+  output logic i_rsp_valid,  ///< Tagged fetch response valid.
+  output logic [31:0] i_rsp_addr,  ///< Virtual address for the response.
+  output logic [31:0] i_rsp_data,  ///< Fetched instruction word.
+  /// @}
+  /// @name Data side
+  /// @{
+  input logic d_req,  ///< Data lookup request.
+  input logic [31:0] d_vaddr,  ///< Virtual data address.
+  input logic d_we,  ///< Access is a store.
+  output logic d_hit,  ///< Translation is available or bypassed.
+  output logic d_fault,  ///< Data page fault.
+  output logic [3:0] d_fault_cause,  ///< Page-fault cause code.
+  output logic [31:0] d_paddr,  ///< Physical data address.
+  /// @}
+  /// @name Physical page-table walker port
+  /// @{
+  output axi4_ar_t ptw_ar,  ///< AXI4 read-address request for a PTE.
+  input logic p_ready,  ///< Page-walker request accepted.
+  input axi4_r_t ptw_r,  ///< AXI4 read-data response for a PTE.
+  output logic ptw_r_ready  ///< Page-walker response accepted.
+  /// @}
 );
 
   // Break the SDRAM/arbiter route before interpreting a PTE. Flush
@@ -679,4 +695,4 @@ module roco_cpu_mmu #(
     end
   end
 `endif
-endmodule
+endmodule : roco_cpu_mmu

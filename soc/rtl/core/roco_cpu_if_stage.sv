@@ -1,22 +1,41 @@
-// Instruction fetch stage with a streaming cache port and a fetch queue.
-//
-// The PC advances every cycle unless the cache is filling, the pipeline
-// stalls, or a redirect occurs. Cache responses arrive one cycle after
-// the request and are written into a four-entry queue; the queue output
-// is the IF/ID interface. The queue absorbs fetch latency and lets the
-// decoder consume one instruction per cycle, which is what allows a
-// cache-hit stream to run at one instruction per cycle.
-//
-// Each queue entry carries the branch prediction that was made when it
-// was fetched, so EX can verify it against the resolved branch. A queued
-// entry can also carry an instruction-page-fault marker: the fault is
-// raised only when the entry reaches EX, so wrong-path fetches that are
-// flushed before reaching EX never trap.
+/// @file roco_cpu_if_stage.sv
+/// @brief Instruction fetch stage with a streaming cache port and queue.
+///
+/// @details
+/// The PC advances every cycle unless the cache is filling, the pipeline
+/// stalls, or a redirect occurs. Cache responses arrive one cycle after
+/// the request and are written into a four-entry queue; the queue output
+/// is the IF/ID interface. The queue absorbs fetch latency and lets the
+/// decoder consume one instruction per cycle, which sustains a cache-hit
+/// stream at one instruction per cycle.
+///
+/// Each queue entry carries the branch prediction made when it was
+/// fetched, so EX can verify it against the resolved branch. A queued
+/// entry can also carry an instruction-page-fault marker; the fault is
+/// raised only when the entry reaches EX, so wrong-path fetches flushed
+/// before EX never trap.
+///
+/// @note The async-reset state can only clear to a constant. The boot PC
+/// is loaded on the first cycle after reset, and fetch stays idle across
+/// that cycle so no request uses the zero PC left by reset.
+///
+/// @see roco_cpu_branch_predictor
+/// @see roco_cpu_id_stage
 
 `default_nettype none
 
+/// @brief Four-entry fetch queue and streaming I-cache requester.
+///
+/// @details
+/// A request may be issued on a redirect cycle; flush discards its
+/// response and overrides the PC and queue updates. Busy or miss feedback
+/// controls a single retry-valid flop rather than the wide PC enable, so
+/// requests may repeat while the cache is busy and the response address
+/// still validates each push.
 module roco_cpu_if_stage (
 `ifdef ROCO_SOC_RETIRE_MEMORY_FORMAL
+  /// @name Formal verification hooks
+  /// @{
   output logic formal_head_watch,
 `endif
 `ifdef ROCO_SOC_FETCH_MEMORY_FORMAL
@@ -31,45 +50,56 @@ module roco_cpu_if_stage (
   input logic [29:0] formal_watch_word,
   input logic [31:0] formal_watch_data,
 `endif
-  output logic [31:0] oldest_pc,
+  output logic [31:0] oldest_pc,  ///< Oldest live PC in the queue.
 `ifdef ROCO_RVFI_INSN_CHECKS
   output logic [3:0] rvfi_queue_live,
   output logic [127:0] rvfi_queue_insn,
 `endif
-  input logic clk,
-  input logic rst,
-  input logic halt,
-  input logic [31:0] boot_addr,
-  input logic stall,
-  input logic flush,
-  input logic [31:0] redirect_pc,
-  input logic pred_taken,
-  input logic [31:0] pred_target,
-  input logic pred_direct,
-  input logic [20:0] pred_imm,
-  /* Streaming instruction memory port. */
-  output logic imem_req,
-  output logic [31:0] imem_addr,
-  input logic imem_rsp_valid,
-  input logic [31:0] imem_rsp_addr,
-  input logic [31:0] imem_rsp_data,
-  input logic imem_miss,
-  input logic imem_retry_previous,
-  input logic [31:0] imem_miss_addr,
-  input logic imem_busy,
-  input logic imem_fault,
-  input logic [31:0] imem_fault_addr,
-  /* IF/ID queue head. */
-  output logic if_valid,
-  output logic [31:0] if_pc,
-  output logic [31:0] if_instr,
-  output logic if_fault,
-  output logic if_pred_taken,
-  output logic [31:0] if_pred_target,
-  output logic if_pred_direct,
-  output logic [20:0] if_pred_imm,
-  output logic [31:0] fetch_pc,
-  input logic if_consume
+  /// @}
+  /// @name Clock, reset, and pipeline control
+  /// @{
+  input logic clk,  ///< Core clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  input logic halt,  ///< Freeze the PC after the test harness stops.
+  input logic [31:0] boot_addr,  ///< First PC loaded after reset.
+  input logic stall,  ///< Hold fetch and the IF/ID queue.
+  input logic flush,  ///< Discard queued entries and redirect.
+  input logic [31:0] redirect_pc,  ///< Restart PC after a redirect.
+  /// @}
+  /// @name Branch prediction from the fetch-side BTB
+  /// @{
+  input logic pred_taken,  ///< Predict taken for the request PC.
+  input logic [31:0] pred_target,  ///< Predicted target.
+  input logic pred_direct,  ///< Prediction came from a direct branch.
+  input logic [20:0] pred_imm,  ///< Trained immediate for a direct branch.
+  /// @}
+  /// @name Streaming instruction memory port
+  /// @{
+  output logic imem_req,  ///< Issue a lookup for `imem_addr`.
+  output logic [31:0] imem_addr,  ///< Byte address of the fetch request.
+  input logic imem_rsp_valid,  ///< Response data is valid.
+  input logic [31:0] imem_rsp_addr,  ///< Address the response belongs to.
+  input logic [31:0] imem_rsp_data,  ///< Fetched instruction word.
+  input logic imem_miss,  ///< Request missed; retry later.
+  input logic imem_retry_previous,  ///< Replay the previous lookup address.
+  input logic [31:0] imem_miss_addr,  ///< Address that missed.
+  input logic imem_busy,  ///< Cache is not ready to accept a request.
+  input logic imem_fault,  ///< Request raised an instruction page fault.
+  input logic [31:0] imem_fault_addr,  ///< Address that faulted.
+  /// @}
+  /// @name IF/ID queue head
+  /// @{
+  output logic if_valid,  ///< Head entry is live.
+  output logic [31:0] if_pc,  ///< Head PC.
+  output logic [31:0] if_instr,  ///< Head instruction word.
+  output logic if_fault,  ///< Head entry is a page-fault marker.
+  output logic if_pred_taken,  ///< Prediction carried by the head entry.
+  output logic [31:0] if_pred_target,  ///< Predicted target for the head.
+  output logic if_pred_direct,  ///< Head prediction is direct.
+  output logic [20:0] if_pred_imm,  ///< Head prediction immediate.
+  output logic [31:0] fetch_pc,  ///< Next PC the request logic will use.
+  input logic if_consume  ///< ID consumes the head entry this cycle.
+  /// @}
 );
 
   localparam int DEPTH = 4;
@@ -413,4 +443,4 @@ module roco_cpu_if_stage (
         assert (q_instr[slot] == 32'h0000_0013);
   end
 `endif
-endmodule
+endmodule : roco_cpu_if_stage

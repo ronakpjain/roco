@@ -349,7 +349,6 @@ module roco_cpu #(
   logic [63:0] exmem_mul_sum;
   logic [63:0] exmem_mul_carry;
   logic idex_is_mul;
-  logic mul_conflict;
   logic exmem_vec_we;
   logic [127:0] exmem_vec_data;
   logic vec_full_write;
@@ -384,8 +383,15 @@ module roco_cpu #(
   logic div_conflict;
   logic bubble;
   logic load_dependency;
+  logic mul_conflict;
+  logic csr_write_conflict;
+  logic instret_conflict;
+  logic mem_result_late;
+  logic mem_result_dependency;
+  logic unused_scoreboard;
+  assign unused_scoreboard = ^{div_conflict, load_dependency, mul_conflict,
+                               csr_write_conflict, instret_conflict, mem_result_dependency};
   logic [4:0] div_rd;
-  logic [4:0] div_pending_rd;
   logic div_wb_en;
   logic [4:0] div_wb_rd;
   logic [31:0] div_wb_data;
@@ -518,52 +524,46 @@ module roco_cpu #(
       d_fault_cause_q <= mmu_d_fault_cause;
     end
   end
-  // The divider runs decoupled: only an instruction that needs the
-  // pending destination register waits for it, and a second divide waits
-  // in ID so the execute stage never has to stall on the divider.
-  assign div_pending_rd = div_busy ? div_rd : idex_rd;
-  assign div_conflict = if_valid && (div_busy || (idex_valid && idex_is_div)) &&
-                        (dec_is_div ||
-                         ((div_pending_rd != 5'd0) &&
-                          ((dec_use_rs1 && (dec_rs1 == div_pending_rd)) ||
-                           (dec_use_rs2 && (dec_rs2 == div_pending_rd)) ||
-                           (dec_regwrite && (dec_rd == div_pending_rd)))));
-  // Wait one cycle for memory producers before decoding a dependent
-  // instruction. ID captures the final MEM value; EX forwarding then
-  // starts at EX/MEM flops instead of the cache read and alignment muxes.
-  assign load_dependency = idex_valid &&
-                               (idex_is_load || idex_is_lr || idex_is_amo || idex_is_sc) &&
-                               (idex_rd != 5'd0) && if_valid &&
-                               ((dec_use_rs1 && dec_rs1 == idex_rd) ||
-                                (dec_use_rs2 && dec_rs2 == idex_rd));
-  // A multiply keeps only the carry-save terms in EX; the 64-bit carry
-  // propagation completes in MEM. A dependent instruction therefore waits
-  // one cycle and then bypasses the MEM result from ID. Only an immediate
-  // dependency needs the bubble.
-  assign mul_conflict = if_valid && idex_valid && idex_is_mul && (idex_rd != 5'd0) &&
-                        ((dec_use_rs1 && (dec_rs1 == idex_rd)) ||
-                         (dec_use_rs2 && (dec_rs2 == idex_rd)));
-  // CSR writes apply with their MEM packet. Leave one bubble before a
-  // younger instruction can consume privilege/vector/CSR state.
-  logic csr_write_conflict;
-  assign csr_write_conflict = if_valid && idex_valid && idex_is_csr &&
-                              ((idex_csr_op == 2'd0) || (idex_rs1 != 5'd0));
-  logic instret_decode, instret_conflict;
-  assign instret_decode = (if_instr[6:0] == 7'b1110011) && (if_instr[14:12] != 3'd0) &&
-                           ((if_instr[31:20] == 12'hb02) ||
-                            (if_instr[31:20] == 12'hb82) ||
-                            (if_instr[31:20] == 12'hc02));
-  // Read the retirement counter only after all older MEM events have
-  // updated it. Other CSR accesses retain their normal issue timing.
-  assign instret_conflict = if_valid && instret_decode && (idex_valid || exmem_valid);
-  logic mem_result_late, mem_result_dependency;
-  assign mem_result_late = exmem_is_load || exmem_is_lr || exmem_is_amo || exmem_is_sc || exmem_is_mul;
-  assign mem_result_dependency = if_valid && exmem_valid && exmem_regwrite &&
-                                  mem_result_late && (exmem_rd != 5'd0) &&
-                                  ((dec_use_rs1 && dec_rs1 == exmem_rd) ||
-                                   (dec_use_rs2 && dec_rs2 == exmem_rd));
-  assign bubble = div_conflict || load_dependency || mul_conflict || csr_write_conflict ||
-                  instret_conflict || mem_result_dependency;
+  roco_cpu_scoreboard u_scoreboard (
+      .if_valid(if_valid),
+      .if_instr(if_instr),
+      .idex_valid(idex_valid),
+      .idex_is_div(idex_is_div),
+      .idex_is_mul(idex_is_mul),
+      .idex_is_load(idex_is_load),
+      .idex_is_lr(idex_is_lr),
+      .idex_is_amo(idex_is_amo),
+      .idex_is_sc(idex_is_sc),
+      .idex_rd(idex_rd),
+      .idex_is_csr(idex_is_csr),
+      .idex_csr_op(idex_csr_op),
+      .idex_rs1(idex_rs1),
+      .dec_use_rs1(dec_use_rs1),
+      .dec_use_rs2(dec_use_rs2),
+      .dec_rs1(dec_rs1),
+      .dec_rs2(dec_rs2),
+      .dec_regwrite(dec_regwrite),
+      .dec_is_div(dec_is_div),
+      .dec_rd(dec_rd),
+      .div_busy(div_busy),
+      .div_rd(div_rd),
+      .exmem_valid(exmem_valid),
+      .exmem_regwrite(exmem_regwrite),
+      .exmem_rd(exmem_rd),
+      .exmem_is_load(exmem_is_load),
+      .exmem_is_lr(exmem_is_lr),
+      .exmem_is_amo(exmem_is_amo),
+      .exmem_is_sc(exmem_is_sc),
+      .exmem_is_mul(exmem_is_mul),
+      .div_conflict(div_conflict),
+      .load_dependency(load_dependency),
+      .mul_conflict(mul_conflict),
+      .csr_write_conflict(csr_write_conflict),
+      .instret_conflict(instret_conflict),
+      .mem_result_late(mem_result_late),
+      .mem_result_dependency(mem_result_dependency),
+      .bubble(bubble)
+  );
   assign stall = dmem_lu_stall || fence_req || mem_wait || vec_mem_hold;
   assign priv_data = mstatus_mprv ? mstatus_mpp : priv;
   assign idex_is_div = idex_is_muldiv && idex_md_op[2];

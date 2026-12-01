@@ -8,8 +8,9 @@ Manifest lines (blank lines and ``#`` comments are ignored):
     txt /path <host-file>
     exe /path <host-elf>
 
-Paths are absolute and parent directories must be declared before their
-children. ``include`` is resolved relative to the including manifest.
+Paths are absolute and every parent directory must be declared. Entries
+are sorted so directories are created before their children. ``include`` is
+resolved relative to the including manifest.
 
 ``exe`` files are packed into the flat roco executable format used by the
 kernel loader: a four-word header (magic, text words, data words, flags)

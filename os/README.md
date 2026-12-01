@@ -154,10 +154,11 @@ manifest declares `/bin`, `/dev`, `/examples`, `/home`, `/home/user`, and
 | `rootfs/console.manifest` | `shell`, `worker`, `countdown`, `primes`, `chain`, `spin`, `alloc` | Shell plus two job slots |
 
 Manifest entries are `dir /path`, `txt /path host-file`, `exe /path
-host-elf`, or `include another.manifest`. Paths are absolute, parents must
-be declared before children, and the packer rejects duplicate paths,
-recursive includes, and oversized images. The kernel admits at most 63
-non-root entries, 8192 bytes of packed names, and a 192 KiB data arena.
+host-elf`, or `include another.manifest`. Paths are absolute and every
+parent directory must be declared; the packer sorts entries so directories
+are created first. It rejects duplicate paths, recursive includes, and
+oversized images. The kernel admits at most 63 non-root entries, 8192 bytes
+of packed names, and a 192 KiB data arena.
 
 An `exe` entry is a four-word header followed by word-aligned text and
 initialized data. The packer requires `.text` to start at `0x00400000` and

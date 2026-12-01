@@ -1,9 +1,9 @@
 # Base root filesystem shared by every image.
 #
-# Paths must be absolute and are created in the order listed; every parent
-# directory must appear before its children. `include` is resolved relative
-# to this file. The kernel allows at most 63 non-root entries, 8192 bytes of
-# packed names, and a 192 KiB data arena.
+# Paths must be absolute. Every parent directory must be declared somewhere
+# in the image; mkfs.py sorts entries so directories are created first.
+# `include` is resolved relative to this file. The kernel allows at most 63
+# non-root entries, 8192 bytes of packed names, and a 192 KiB data arena.
 dir /bin
 dir /dev
 dir /examples

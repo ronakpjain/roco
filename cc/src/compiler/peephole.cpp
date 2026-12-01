@@ -208,107 +208,6 @@ bool reads_register(const Item& item, const std::string& reg) {
   return std::find(reads.begin(), reads.end(), reg) != reads.end();
 }
 
-struct MemoryOperand {
-  bool valid = false;
-  std::string base;
-  std::string offset;
-};
-
-MemoryOperand parse_memory_operand(const std::string& operand) {
-  MemoryOperand result;
-  const std::size_t open = operand.find('(');
-  if (open == std::string::npos || operand.back() != ')') {
-    return result;
-  }
-  const std::string base =
-      operand.substr(open + 1, operand.size() - open - 2);
-  if (!is_register(base)) {
-    return result;
-  }
-  result.valid = true;
-  result.base = base;
-  result.offset = operand.substr(0, open);
-  if (result.offset.empty()) {
-    result.offset = "0";
-  }
-  return result;
-}
-
-bool is_store(const std::string& mnemonic) {
-  return mnemonic == "sw" || mnemonic == "sh" || mnemonic == "sb" ||
-         mnemonic == "fence" || mnemonic == "vse8.v" ||
-         mnemonic == "vse16.v" || mnemonic == "vse32.v";
-}
-
-/// Forward a 32-bit store to a later load of the same address in the same
-/// basic block. Any other store or a call clears the cache because it could
-/// alias through another base register.
-void forward_memory(std::vector<Item>& block) {
-  struct CachedWord {
-    std::string base;
-    std::string offset;
-    std::string value;
-  };
-  std::vector<CachedWord> cache;
-  for (Item& item : block) {
-    if (!item.keep || !item.is_instruction()) {
-      continue;
-    }
-    if (item.mnemonic == "call") {
-      cache.clear();
-      continue;
-    }
-    if (is_store(item.mnemonic)) {
-      // A store through one base can update an address cached through
-      // another, so start a fresh cache containing only this word.
-      cache.clear();
-      if (item.mnemonic == "sw" && item.operands.size() == 2) {
-        const MemoryOperand memory =
-            parse_memory_operand(item.operands[1]);
-        if (memory.valid) {
-          cache.push_back(
-              CachedWord{memory.base, memory.offset, item.operands[0]});
-        }
-      }
-      continue;
-    }
-    if (item.mnemonic == "lw" && item.operands.size() == 2) {
-      const MemoryOperand memory = parse_memory_operand(item.operands[1]);
-      if (memory.valid) {
-        const auto found =
-            std::find_if(cache.rbegin(), cache.rend(),
-                         [&](const CachedWord& word) {
-                           return word.base == memory.base &&
-                                  word.offset == memory.offset;
-                         });
-        if (found != cache.rend()) {
-          const std::string destination = item.operands[0];
-          if (destination == found->value) {
-            item.keep = false;
-          } else {
-            item.mnemonic = "mv";
-            item.operands = {destination, found->value};
-            cache.push_back(
-                CachedWord{memory.base, memory.offset, destination});
-          }
-          // The load cannot have changed memory, and the copying move keeps
-          // the cached value valid.
-          continue;
-        }
-      }
-    }
-    std::string written;
-    if (writes_destination(item, written)) {
-      cache.erase(std::remove_if(cache.begin(), cache.end(),
-                                 [&](const CachedWord& word) {
-                                   return word.value == written ||
-                                          word.base == written;
-                                 }),
-                  cache.end());
-    }
-  }
-}
-
 void forget_register(std::unordered_map<std::string, std::string>& copies,
                      const std::string& reg) {
   copies.erase(reg);
@@ -405,7 +304,6 @@ void optimize_block(std::vector<Item>& block) {
         std::count_if(block.begin(), block.end(),
                       [](const Item& item) { return item.keep; }));
     propagate_copies(block);
-    forward_memory(block);
     remove_dead_moves(block);
     const std::size_t after = static_cast<std::size_t>(
         std::count_if(block.begin(), block.end(),

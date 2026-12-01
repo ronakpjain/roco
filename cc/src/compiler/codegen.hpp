@@ -715,10 +715,18 @@ class Codegen {
     const bool comparison_unsigned =
         index->type->is_unsigned || bound_type->is_unsigned;
     const auto base_is_pointer = [](const Expr& base) {
-      return base.kind == ExprKind::Var &&
-             (base.local != nullptr || base.global != nullptr) &&
-             (base.type->kind == TypeKind::Pointer ||
-              base.type->kind == TypeKind::Array);
+      if (base.kind != ExprKind::Var ||
+          (base.type->kind != TypeKind::Pointer &&
+           base.type->kind != TypeKind::Array)) {
+        return false;
+      }
+      if (base.local != nullptr) {
+        return !base.local->is_volatile;
+      }
+      if (base.global != nullptr) {
+        return !base.global->decl->is_volatile;
+      }
+      return false;
     };
     const auto base_is_restrict_pointer = [](const Expr& base) {
       return base.kind == ExprKind::Var && base.local != nullptr &&

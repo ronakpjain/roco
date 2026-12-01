@@ -1,0 +1,59 @@
+/// @file roco_soc_boot.sv
+/// @brief Boot release, core reset, and boot-window memory gating.
+///
+/// @details
+/// After reset both cores stay in reset until the boot loader reports a
+/// valid image or `BOOT_OVERRIDE` selects the SDRAM entry directly. One
+/// extra cycle is inserted after `boot_done` so the fetch PC samples the
+/// image base rather than the pre-boot zero value.
+///
+/// Hart1 additionally waits for its release mailbox write from hart0. A
+/// boot-image maintenance window holds both cores and the boot memory port
+/// while the caches are written back and invalidated.
+///
+/// @note The AXI masters keep running through core reset so accepted
+/// transactions always drain. Only the core-side reset is asserted here.
+///
+/// @see roco_soc
+/// @see roco_soc_fence
+
+`default_nettype none
+
+/// @brief Core release and reset controller.
+///
+/// @details
+/// `cache_rst` resets the D-caches during a boot maintenance window. The
+/// boot memory port is blocked while that window is active so the new image
+/// cannot pass an in-flight cache drain.
+module roco_soc_boot (
+  input logic clk,  ///< SoC clock.
+  input logic rst,  ///< SoC asynchronous reset.
+  input logic boot_override,  ///< Skip the UART image load.
+  input logic boot_done,  ///< Boot loader verified an image.
+  input logic hart1_release,  ///< Hart0 released hart1 from reset.
+  input logic boot_cache_maintenance,  ///< Boot-image cache drain is active.
+  input logic icache_flush,  ///< I-cache invalidate pulse.
+  input logic boot_axi_ready,  ///< Boot loader's AXI write was accepted.
+  output logic boot_done_eff,  ///< Effective boot completion.
+  output logic boot_release,  ///< Registered core release.
+  output logic core0_rst,  ///< Hart0 reset.
+  output logic core1_rst,  ///< Hart1 reset.
+  output logic cache_rst,  ///< D-cache reset during boot maintenance.
+  output logic boot_mem_ready  ///< Boot loader may write memory.
+);
+
+  always_ff @(posedge clk or posedge rst) begin
+    if (rst) begin
+      boot_release <= 1'b0;
+    end else begin
+      boot_release <= boot_done_eff;
+    end
+  end
+
+  assign boot_done_eff = boot_override ? 1'b1 : boot_done;
+  assign core0_rst = rst || !boot_release || boot_cache_maintenance;
+  assign core1_rst = rst || !boot_release || !hart1_release || boot_cache_maintenance;
+  assign cache_rst = rst || (boot_cache_maintenance && icache_flush);
+  assign boot_mem_ready = boot_axi_ready && !boot_cache_maintenance;
+
+endmodule : roco_soc_boot

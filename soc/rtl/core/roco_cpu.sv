@@ -320,9 +320,7 @@ module roco_cpu #(
 
   logic ex_redirect_en, ex_redirect_raw;
   logic [31:0] ex_redirect_pc, redirect_base_raw, redirect_offset_raw;
-  logic [31:0] redirect_base_q, redirect_offset_q, redirect_sum;
   logic redirect_fallthrough_raw, redirect_mask_raw;
-  logic redirect_fallthrough_q, redirect_mask_q;
 
 
   logic exmem_valid;
@@ -415,29 +413,18 @@ module roco_cpu #(
   // in ID so cache read and alignment routing end at the ID/EX register.
   // Register EX redirects before distributing them through the front end.
   // The pending redirect cancels the one younger EX instruction below.
-  always_ff @(posedge clk) begin
-    redirect_base_q <= redirect_base_raw;
-    redirect_offset_q <= redirect_offset_raw;
-    redirect_fallthrough_q <= redirect_fallthrough_raw;
-    redirect_mask_q <= redirect_mask_raw;
-  end
-  roco_cpu_addsub u_redirect_add (
-      .a(redirect_base_q),
-      .b(redirect_fallthrough_q ? 32'd4 : redirect_offset_q),
-      .subtract(1'b0),
-      .result(redirect_sum)
+  roco_cpu_redirect u_redirect (
+      .clk(clk),
+      .rst(rst),
+      .mem_redirect(mem_redirect),
+      .ex_redirect_raw(ex_redirect_raw),
+      .redirect_base_raw(redirect_base_raw),
+      .redirect_offset_raw(redirect_offset_raw),
+      .redirect_fallthrough_raw(redirect_fallthrough_raw),
+      .redirect_mask_raw(redirect_mask_raw),
+      .ex_redirect_en(ex_redirect_en),
+      .ex_redirect_pc(ex_redirect_pc)
   );
-  assign ex_redirect_pc = {redirect_sum[31:1], redirect_sum[0] && !redirect_mask_q};
-
-  always_ff @(posedge clk or posedge rst) begin
-    if (rst) begin
-      ex_redirect_en <= 1'b0;
-    end else if (mem_redirect) begin
-      ex_redirect_en <= 1'b0;
-    end else begin
-      ex_redirect_en <= ex_redirect_raw;
-    end
-  end
 
   assign if_consume = if_valid && !stall && !bubble && !ex_redirect_en && !mem_redirect;
   // One translation token separates TLB lookup from cache lookup. EX

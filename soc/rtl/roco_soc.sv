@@ -373,6 +373,8 @@ module roco_soc #(
   logic boot_restart;
   logic boot_done_eff;
   logic boot_release;
+  logic unused_boot_release;
+  assign unused_boot_release = ^boot_release;
   logic core0_rst;
 
   // ---------------------------------------------------------------- UART
@@ -426,22 +428,22 @@ module roco_soc #(
   // still waits for its lookup to drain, without committing a write.
   assign dmem0_ready = dmem0_in_sdram ? dc0_cm_ready : (!(dmem0_valid || dmem0_amo_read) || mmio0_done);
 
-  assign boot_done_eff = BOOT_OVERRIDE ? 1'b1 : boot_done;
-  // Hold the core in reset for one extra cycle after boot_done so that
-  // pc_if samples the image base address, not the pre-boot zero value.
-  always_ff @(posedge clk or posedge rst) begin
-    if (rst) begin
-      boot_release <= 1'b0;
-    end else begin
-      boot_release <= boot_done_eff;
-    end
-  end
-  assign core0_rst = rst || !boot_release || boot_cache_maintenance;
-  // A replacement image may overwrite cached instructions and data. Drain
-  // committed dirty stores first, then cancel old lookup/refill metadata.
-  // The AXI masters keep running so accepted transactions always drain.
-  assign cache_rst = rst || (boot_cache_maintenance && icache_flush);
-  assign boot_mem_ready = boot_axi_ready && !boot_cache_maintenance;
+  roco_soc_boot u_boot_ctrl (
+      .clk(clk),
+      .rst(rst),
+      .boot_override(BOOT_OVERRIDE),
+      .boot_done(boot_done),
+      .hart1_release(hart1_release),
+      .boot_cache_maintenance(boot_cache_maintenance),
+      .icache_flush(icache_flush),
+      .boot_axi_ready(boot_axi_ready),
+      .boot_done_eff(boot_done_eff),
+      .boot_release(boot_release),
+      .core0_rst(core0_rst),
+      .core1_rst(core1_rst),
+      .cache_rst(cache_rst),
+      .boot_mem_ready(boot_mem_ready)
+  );
 
   // ------------------------------------------------- Hart1 fetch/data path
   assign imem1_in_sdram = (imem1_addr[31:25] == 7'd8);
@@ -457,7 +459,6 @@ module roco_soc #(
   assign dmem1_ready = dmem1_in_sdram ? dc1_cm_ready : (!(dmem1_valid || dmem1_amo_read) || mmio1_done);
   // Hart1 spins in reset until hart0 publishes an entry point and releases
   // it through the SMP boot mailbox.
-  assign core1_rst = rst || !boot_release || !hart1_release || boot_cache_maintenance;
   always_ff @(posedge clk) begin
     i1_unc_rsp_addr <= imem1_addr;
     imem1_rsp_in_sdram <= imem1_in_sdram;

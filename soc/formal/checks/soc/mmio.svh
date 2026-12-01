@@ -41,22 +41,35 @@ always_ff @(posedge clk) begin
     // Check the response on the CPU side of the crossbar too, not just
     // the peripheral decoder's PRDATA before it crosses the bridge.
     assert (!(mmio0_read_done && mmio0_write_done));
+    assert (!(mmio1_read_done && mmio1_write_done));
     if (mmio0_rready) assert (!dmem0_in_sdram && (dmem0_amo_read || (dmem0_valid && !dmem0_we)));
     if (mmio0_w.valid || mmio0_bready) assert (!dmem0_in_sdram && dmem0_valid && dmem0_we);
-    if (psel) assert (pwrite ? mmio0_bready : mmio0_rready);
+    if (mmio1_rready) assert (!dmem1_in_sdram && (dmem1_amo_read || (dmem1_valid && !dmem1_we)));
+    if (mmio1_w.valid || mmio1_bready) assert (!dmem1_in_sdram && dmem1_valid && dmem1_we);
+    if (psel) assert (pwrite ? (mmio0_bready || mmio1_bready) : (mmio0_rready || mmio1_rready));
     if (mmio0_read_done && mmio0_r.resp == `AXI4_RESP_OKAY) begin
       assert (periph_r.valid && periph_r.resp == `AXI4_RESP_OKAY);
       assert (mmio0_rsp_data == periph_r.data);
     end
-    // dmem0_req is level-held through stalls; the transfer must be done
-    // by the retire cycle (mmio0_done), not while the request is pending.
+    if (mmio1_read_done && mmio1_r.resp == `AXI4_RESP_OKAY) begin
+      assert (periph_r.valid && periph_r.resp == `AXI4_RESP_OKAY);
+      assert (mmio1_rsp_data == periph_r.data);
+    end
+    // dmem*_req is level-held through stalls; the transfer must be done
+    // by the retire cycle (mmio*_done), not while the request is pending.
     if (dmem0_req && !dmem0_in_sdram && dmem0_valid && mmio0_done)
       assert (dmem0_we ? mmio0_write_done : mmio0_read_done);
+    if (dmem1_req && !dmem1_in_sdram && dmem1_valid && mmio1_done)
+      assert (dmem1_we ? mmio1_write_done : mmio1_read_done);
     if (dmem0_req && !dmem0_in_sdram && !dmem0_valid) begin
       // A failed SC retires locally. It neither issues an AXI request
       // nor inherits a pending APB transfer from an earlier packet.
       assert (!dmem0_we && !dmem0_amo_read && !mmio0_done);
-      assert (!(mmio0_ar.valid || mmio0_aw.valid || mmio0_w.valid || psel));
+      assert (!(mmio0_ar.valid || mmio0_aw.valid || mmio0_w.valid));
+    end
+    if (dmem1_req && !dmem1_in_sdram && !dmem1_valid) begin
+      assert (!dmem1_we && !dmem1_amo_read && !mmio1_done);
+      assert (!(mmio1_ar.valid || mmio1_aw.valid || mmio1_w.valid));
     end
   end
 

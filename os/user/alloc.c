@@ -1,11 +1,15 @@
 #include "syscall.h"
 #include "lib.h"
 
-/*
- * Exercise the heap: allocate, fill with patterns, verify, free, and
- * reuse. Any failure returns nonzero; success records /tmp/alloc.ok.
+/** @file
+ * @brief Console-image heap test.
+ * Allocates, fills, verifies, frees, reuses, and zero-fills blocks, then
+ * records `/tmp/alloc.ok`. Any mismatch returns a distinct failure code.
  */
 
+/** Exercise malloc(), free(), and calloc().
+ * @return 0 on success, or a nonzero failure code.
+ */
 int main(void)
 {
     char *text;

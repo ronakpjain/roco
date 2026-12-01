@@ -1,10 +1,13 @@
 #include "syscall.h"
 
-/*
- * A job that never finishes on its own: it yields forever until the
- * shell kills it. Exercises kill and wait without a timing race.
+/** @file
+ * @brief Console-image job that yields forever.
+ * Exercises `kill` and `wait` without a timing race.
  */
 
+/** Yield until killed.
+ * @return Never returns.
+ */
 int main(void)
 {
     for (;;)

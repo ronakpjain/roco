@@ -1,6 +1,15 @@
 #include "syscall.h"
 
+/** @file
+ * @brief Console-image countdown job.
+ * Burns CPU between steps without syscalls so the timer must preempt it for
+ * another job to run. Prints to the console only when it owns the console.
+ */
+
 /* Deliberately make no syscalls here: another job needs a timer tick to run. */
+/** Burn a fixed amount of CPU work.
+ * @return 1 when the arithmetic completed as expected.
+ */
 static int pause(void)
 {
     unsigned i;
@@ -10,6 +19,9 @@ static int pause(void)
     return sum == 4498500u;
 }
 
+/** Print 3, 2, 1, done with CPU burns between steps.
+ * @return 0 on success, or 2 when the arithmetic check fails.
+ */
 int main(void)
 {
     if (gethart() == 0)

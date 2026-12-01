@@ -1,10 +1,14 @@
 #include "syscall.h"
 
-/*
- * Prove exec() by replacing this job with /bin/worker. The marker file
- * shows this program ran; the completed job is the worker's.
+/** @file
+ * @brief Console-image exec() test.
+ * Records a marker file, then replaces itself with `/bin/worker`, keeping
+ * the job slot and descriptors.
  */
 
+/** Write the marker and exec `/bin/worker`.
+ * @return 0 only if exec unexpectedly returns; otherwise a failure code.
+ */
 int main(void)
 {
     int fd = open("/tmp/chained.txt", O_WRONLY | O_CREAT | O_TRUNC);

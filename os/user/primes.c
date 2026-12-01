@@ -1,11 +1,15 @@
 #include "syscall.h"
 
-/*
- * Print primes up to 100 and record them in /tmp/primes.txt so the shell
- * can show them after the job completes. Background jobs cannot write to
- * the console unless they own it, so the file is the visible result.
+/** @file
+ * @brief Console-image job that writes primes to a file and the console.
+ * Background jobs cannot write to the console unless they own it, so the
+ * file is the visible result after the job completes.
  */
 
+/** Write a decimal value and newline to a descriptor.
+ * @param fd Destination descriptor.
+ * @param value Nonnegative value to print.
+ */
 static void put_num(int fd, int value)
 {
     char digits[12];
@@ -20,6 +24,10 @@ static void put_num(int fd, int value)
     write(fd, "\n", 1);
 }
 
+/** Record primes up to 100 in `/tmp/primes.txt` and print them to fd 1.
+ * @return 0 on success, 1 when the file cannot be opened, or 2 when close()
+ * fails.
+ */
 int main(void)
 {
     int fd;

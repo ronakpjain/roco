@@ -107,6 +107,7 @@ class Job:
     cover: CoverConfig | None = None
     prove: ProveConfig | None = None
     ci: tuple[CiCase, ...] = ()
+    local: tuple[CiCase, ...] = ()
     description: str = ""
 
 

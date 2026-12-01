@@ -954,7 +954,7 @@ _add(
         "soc-mmio",
         "roco_soc",
         SOC_RTL,
-        defines=SOC_MMIO + SOC_DC_CLIENT,
+        defines=SOC_MMIO + SOC_RAM,
         depth=12,
         engine="smtbmc bitwuzla",
         proof_depth=8,
@@ -1173,6 +1173,41 @@ CI_CASES: dict[str, tuple[CiCase, ...]] = {
     "dcache-memory": (CiCase("prove"), CiCase("cover")),
     "xbar": (CiCase("cover"),),
 }
+
+# Jobs that are not in the automatic gate but are expected to run locally.
+# The case list uses the same mode/depth tuple as CI; `--local` selects the
+# cases matching the requested mode.
+LOCAL_CASES: dict[str, tuple[CiCase, ...]] = {
+    "core-memory": (CiCase("bmc"), CiCase("cover")),
+    "core-multiply": (CiCase("bmc"), CiCase("cover")),
+    "core-divide-cutpoint": (CiCase("bmc-fast"),),
+    "dcache-snoop": (CiCase("prove"),),
+    "xbar": (CiCase("prove"),),
+    "soc-control": (CiCase("prove"),),
+    "soc-fence": (CiCase("prove"),),
+    "soc-gpr": (CiCase("prove"),),
+    "soc-gpr-forward": (CiCase("prove"),),
+    "soc-trap": (CiCase("prove"),),
+    "soc-a": (CiCase("prove"),),
+    "soc-v": (CiCase("prove"),),
+    "soc-m": (CiCase("prove"),),
+    "soc-pc": (CiCase("prove"),),
+    "soc-ram": (CiCase("prove"),),
+    "soc-dcache-client": (CiCase("prove"),),
+    "soc-sdram-memory": (CiCase("prove"),),
+    "soc-dcache-memory": (CiCase("prove"),),
+    "soc-fence-memory": (CiCase("prove"),),
+    "soc-fetch-memory": (CiCase("prove"),),
+    "soc-retire-memory": (CiCase("prove"),),
+    "soc-isa-memory": (CiCase("prove"),),
+    "soc-mmio": (CiCase("prove"),),
+    "soc-mmio-memory": (CiCase("bmc-fast"),),
+}
+
+for _name, _cases in LOCAL_CASES.items():
+    if _name not in JOBS:
+        raise SystemExit(f"local case references unknown job: {_name}")
+    JOBS[_name] = replace(JOBS[_name], local=_cases)
 
 for _name, _cases in CI_CASES.items():
     if _name not in JOBS:

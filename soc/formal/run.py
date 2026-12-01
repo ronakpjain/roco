@@ -204,6 +204,11 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="run only jobs with a CI case in the selected mode",
     )
+    group.add_argument(
+        "--local",
+        action="store_true",
+        help="run only documented local-only cases in the selected mode",
+    )
     parser.add_argument(
         "--parallel",
         type=int,
@@ -226,7 +231,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.ci_matrix:
         _ci_matrix()
         return 0
-    if args.all or args.ci:
+    if args.all or args.ci or args.local:
         env = RunEnv.from_environ()
         mode = args.mode_option or args.mode
         if args.ci:
@@ -234,6 +239,12 @@ def main(argv: list[str] | None = None) -> int:
                 name
                 for name, job in jobs.JOBS.items()
                 if any(case.mode == mode for case in job.ci)
+            )
+        elif args.local:
+            names = sorted(
+                name
+                for name, job in jobs.JOBS.items()
+                if any(case.mode == mode for case in job.local)
             )
         else:
             names = sorted(jobs.JOBS)

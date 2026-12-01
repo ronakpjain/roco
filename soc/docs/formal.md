@@ -28,9 +28,10 @@ sources, preprocessor defines, parameters, bounds and CI coverage.
 Yosys/SMTBMC invocation. `formal/run.py` is the CLI and `formal/run.sh` is a
 compatibility wrapper. Use `python3 formal/run.py --list` to inspect jobs,
 `--check` to validate the manifest, `--ci-matrix` for the workflow gate,
-`--ci --parallel 4` to replay exactly the gated jobs, and `--all --parallel 4`
-to sweep every job. A job can set its own `proof_timeout`; `PROOF_TIMEOUT`
-still overrides it for a local run.
+`--ci --parallel 4` to replay exactly the gated jobs, `--local --parallel 4`
+for the documented local-only set, and `--all --parallel 4` to sweep every
+job. A job can set its own `proof_timeout`; `PROOF_TIMEOUT` still overrides it
+for a local run.
 
 Standalone tops live in `formal/harness/<domain>/` as `.sv` modules. Monitor
 fragments live in `formal/checks/<domain>/` as `.svh` files and are included

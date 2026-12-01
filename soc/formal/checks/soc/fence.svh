@@ -20,7 +20,6 @@ assign f_fence_done = fence_done0 || fence_done1;
 
 always_ff @(posedge clk) begin
   f_fence_history <= 1'b1;
-  if (f_fence_history && !$past(f_fence_history)) assume ($past(rst));
   if (rst) begin
     {f_boot_epoch, f_boot_clean, f_boot_invalidated} <= '0;
   end else begin

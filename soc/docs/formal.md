@@ -104,11 +104,7 @@ reconstruction for PDR, not the PDR engine itself. `SBY` can override the SymbiY
 
 A `PASS` proves the harness assertions for all reachable states under its
 assumptions. It does not widen the instruction or protocol scope, or prove
-forward progress under arbitrary stalls. Whole-SoC k-induction jobs pin the
-induction boundary to a real reset state with a one-shot monitor assumption:
-at the first post-initial edge the preceding cycle must have been reset.
-Subsequent resets and inputs remain free, so this is the induction counterpart
-of `initial assume(rst)`, not an ongoing reset constraint.
+forward progress under arbitrary stalls.
 
 ### Cover reachability
 
@@ -477,13 +473,15 @@ bash formal/run.sh soc-mmio cover
 ```
 
 The proof uses the production `roco_soc`, with no internal cutpoints and only
-initial reset assumed. It includes the SoC control, fabric ownership, RAM
-routing and FENCE.I invariants. It checks that SDRAM addresses never reach APB,
-accepted GPIO reads return LEDs or buttons, and only a completed LED write
-with byte lane zero enabled changes the LEDs. It also checks UART enqueue,
-RX pop and overflow-clear qualification, APB-to-AXI response data and ordering,
-and read-data agreement on the CPU side of the crossbar. The inherited control
-assertions cover byte-masked syscon exit-code writes and halt ordering.
+initial reset plus the ingress interface contracts documented for `soc-ram`.
+It includes the SoC control, RAM routing and FENCE.I invariants. It checks that
+SDRAM addresses never reach APB, accepted GPIO reads return LEDs or buttons, and
+only a completed LED write with byte lane zero enabled changes the LEDs. It also
+checks UART enqueue, RX pop and overflow-clear qualification, APB-to-AXI
+response data and ordering, and read-data agreement on the CPU side of the
+crossbar. D-cache caller ownership is the separate `soc-dcache-client` job. The
+inherited control assertions cover byte-masked syscon exit-code writes and halt
+ordering.
 
 The 160-step cover run reuses the pin-level harness below with a five-instruction
 GPIO/exit program and shorter SDRAM startup. The checker observes three witnesses:

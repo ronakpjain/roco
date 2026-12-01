@@ -17,10 +17,6 @@ initial f_ram_past = 1'b0;
 
 always_ff @(posedge clk) begin
   f_ram_past <= 1'b1;
-  // `initial assume(rst)` applies to the basecase only.  Pin the induction
-  // boundary to a real reset state: at the first post-initial edge, require
-  // the preceding cycle to have been reset.  Nothing after that is assumed.
-  if (f_ram_past && !$past(f_ram_past)) assume ($past(rst));
   f_instruction_addr <= imem0_addr;
   f_instruction_sdram <= imem0_in_sdram;
   f_instruction1_addr <= imem1_addr;

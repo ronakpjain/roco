@@ -1,34 +1,52 @@
-// roco board top level.
-//
-// 24 MHz reference on ball A4 -> EHXPLLL -> 96 MHz SDRAM clock (CLKOP) and
-// a phase-aligned 48 MHz core clock (CLKOS, CLKOS_DIV = 2 x CLKOP_DIV).
-// The SoC drives the 16-bit SDRAM, the FT2232H UART, the four user LEDs
-// and samples the two user buttons. app_reset_n is the active-low board
-// reset; an unsynchronized release is filtered into each clock domain.
-//
-// The SDRAM clock is the 96 MHz output routed to ball C13. Its
-// clock-to-pin delay and the board skew must be checked against the
-// IS42S16160J timing at 96 MHz; the clock is not phase shifted.
+/// @file roco_top.sv
+/// @brief ECP5 board top level for the roco SoC.
+///
+/// @details
+/// A 24 MHz reference on ball A4 drives an EHXPLLL that produces a 96 MHz
+/// SDRAM clock (CLKOP) and a phase-aligned 48 MHz core clock (CLKOS with
+/// `CLKOS_DIV = 2 * CLKOP_DIV`). The SoC drives the 16-bit SDRAM, the
+/// FT2232H UART, and four user LEDs, and samples two user buttons.
+///
+/// `app_reset_n` is the active-low board reset. Its unsynchronized release
+/// is filtered in each clock domain by a three-flop synchronizer, and the
+/// PLL lock is required before either domain leaves reset.
+///
+/// @note The SDRAM clock is the 96 MHz output routed to ball C13. Its
+/// clock-to-pin delay and board skew must be checked against the
+/// IS42S16160J timing at 96 MHz; the clock is not phase shifted. This file
+/// contains the ECP5 PLL primitive and is excluded from simulation.
+///
+/// @see roco_soc
 
 `default_nettype none
 
+/// @brief Board wrapper: PLL, reset synchronization, and pin mapping.
+///
+/// @details
+/// CLKOS is shifted by one CLKOP period so Diamond relates coincident
+/// active edges instead of imposing a full CLKOP cycle of hold skew.
+/// A halted program displays `1xxx` on the LEDs, where the low three bits
+/// are the exit code.
 module roco_top (
-  input logic clk_24,
-  input logic app_reset_n,
-  input logic [1:0] user_button_n,
-  input logic uart_rx,
-  output logic uart_tx,
-  output logic [3:0] user_led,
-  output logic [12:0] sdram_a,
-  output logic [1:0] sdram_ba,
-  output logic [1:0] sdram_dqm,
-  output logic sdram_cs_n,
-  output logic sdram_ras_n,
-  output logic sdram_cas_n,
-  output logic sdram_we_n,
-  output logic sdram_cke,
-  output logic sdram_clk,
-  inout wire [15:0] sdram_dq
+  input logic clk_24,  ///< 24 MHz board reference clock.
+  input logic app_reset_n,  ///< Active-low board reset.
+  input logic [1:0] user_button_n,  ///< Active-low user buttons.
+  input logic uart_rx,  ///< UART receive line.
+  output logic uart_tx,  ///< UART transmit line.
+  output logic [3:0] user_led,  ///< User LEDs.
+  /// @name SDRAM device pins
+  /// @{
+  output logic [12:0] sdram_a,  ///< Address and command bits.
+  output logic [1:0] sdram_ba,  ///< Bank address.
+  output logic [1:0] sdram_dqm,  ///< Byte data masks.
+  output logic sdram_cs_n,  ///< Chip select, active low.
+  output logic sdram_ras_n,  ///< Row address strobe, active low.
+  output logic sdram_cas_n,  ///< Column address strobe, active low.
+  output logic sdram_we_n,  ///< Write enable, active low.
+  output logic sdram_cke,  ///< Clock enable.
+  output logic sdram_clk,  ///< SDRAM clock output.
+  inout wire [15:0] sdram_dq  ///< Bidirectional SDRAM data bus.
+  /// @}
 );
 
   localparam int CORE_CLK_HZ = 48_000_000;
@@ -183,4 +201,4 @@ module roco_top (
   // the low three bits are the exit code (001 for the usual PASS value).
   assign user_led = soc_halted ? {1'b1, soc_exit_code} : soc_leds;
 
-endmodule
+endmodule : roco_top

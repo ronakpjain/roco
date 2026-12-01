@@ -1,90 +1,120 @@
-// roco dual-hart system-on-chip.
-//
-// Two RV32I cores (mhartid 0/1) with Sv32 MMUs + I/D caches + SDRAM
-// controller (96 MHz memory clock behind an AXI CDC bridge) + UART +
-// bootloader + memory-mapped timer, LEDs, buttons, cache counters and
-// boot status. AXI4 connects the caches, bootloader, walkers and MMIO
-// ports; a snooping hub serializes exclusive D-cache fills (see docs/bus.md).
-//
-// Hart1 spins in reset until hart0 publishes its entry point at 0x110 and
-// writes the release register at 0x114. A boot restart re-parks hart1.
-//
-// Memory map
-//   0x1000_0000  SDRAM, 32 MiB (cached)
-//   0x8000_0000  UART data (R: RX pop, W: TX push)
-//   0x8000_0004  UART status: [0] tx_ready [1] rx_valid [3] rx_overflow
-//   0x8000_0010  LEDs
-//   0x8000_0014  buttons
-//   0x8000_0018  mtime low            0x8000_001c  mtime high
-//   0x8000_0020  hart0 mtimecmp low   0x8000_0024  hart0 mtimecmp high
-//   0x8000_0028  hart0 timer pending  0x8000_002c  hart1 timer pending
-//   0x8000_0030  I-cache hits         0x8000_0034  I-cache misses
-//   0x8000_0038  D-cache hits         0x8000_003c  D-cache misses
-//   0x8000_0050  hart0 software IRQ   0x8000_0054  hart1 software IRQ (IPI)
-//   0x8000_0060  hart1 mtimecmp low   0x8000_0064  hart1 mtimecmp high
-//   0x8000_0100  boot status: [0] done [1] busy [2] error
-//   0x8000_0104  loaded image base
-//   0x8000_0108  write to restart the bootloader
-//   0x8000_0110  hart1 boot address (R/W)
-//   0x8000_0114  hart1 release (W releases, R shows status)
-//   0x8000_1000  tohost: write halts both cores, value is the exit code
-//
-// Instruction fetch outside SDRAM returns an illegal instruction, which
-// traps through mtvec.
+/// @file roco_soc.sv
+/// @brief Dual-hart RISC-V SoC with caches, Sv32, and SDRAM.
+///
+/// @details
+/// Two RV32 cores (mhartid 0/1) with Sv32 MMUs, I/D caches, an SDRAM
+/// controller in a faster memory clock domain behind an AXI CDC bridge, a
+/// UART, a boot loader, and memory-mapped timer, LEDs, buttons, cache
+/// counters, and boot status. AXI4 connects the caches, boot loader,
+/// walkers, and MMIO ports; a snooping hub serializes exclusive D-cache
+/// fills (see `docs/bus.md`).
+///
+/// Hart1 spins in reset until hart0 publishes its entry point at `0x110`
+/// and writes the release register at `0x114`. A boot restart re-parks
+/// hart1 and drains both caches before the new image runs.
+///
+/// Memory map:
+/// - `0x1000_0000`: SDRAM, 32 MiB (cached)
+/// - `0x8000_0000`: UART data (read pops RX, write pushes TX)
+/// - `0x8000_0004`: UART status `[0] tx_ready [1] rx_valid [3] rx_overflow`
+/// - `0x8000_0010`: LEDs
+/// - `0x8000_0014`: buttons
+/// - `0x8000_0018`/`0x8000_001c`: mtime low/high
+/// - `0x8000_0020`/`0x8000_0024`: hart0 mtimecmp low/high
+/// - `0x8000_0028`/`0x8000_002c`: hart0/hart1 timer pending
+/// - `0x8000_0030`..`0x8000_003c`: cache hit/miss counters
+/// - `0x8000_0050`/`0x8000_0054`: hart0/hart1 software interrupt
+/// - `0x8000_0060`/`0x8000_0064`: hart1 mtimecmp low/high
+/// - `0x8000_0100`: boot status `[0] done [1] busy [2] error`
+/// - `0x8000_0104`: loaded image base
+/// - `0x8000_0108`: write to restart the boot loader
+/// - `0x8000_0110`: hart1 boot address
+/// - `0x8000_0114`: hart1 release (write releases, read shows status)
+/// - `0x8000_1000`: tohost; write halts both cores and records the exit code
+///
+/// @note Instruction fetch outside SDRAM returns an illegal instruction,
+/// which traps through mtvec. The caches and SDRAM controller keep running
+/// through CPU reset so accepted AXI transactions always drain.
+///
+/// @see roco_top
+/// @see docs/bus.md
 
 `include "axi4_defs.svh"
 `default_nettype none
 
+/// @brief Board-independent dual-core SoC.
+///
+/// @details
+/// FENCE.I/SFENCE.VMA is serialized by one fence engine: the requester's
+/// D-cache writes back and drains, then both I-caches are invalidated and
+/// the peer's MMU receives a single shootdown pulse. A boot restart performs
+/// the same maintenance before releasing either core.
 module roco_soc #(
+    /// Core clock frequency in Hz.
     parameter int CLK_HZ = 48_000_000,
-    /* Memory clock for the SDRAM controller/adapter (e.g. 96 MHz while
-       cores run at 48 MHz). An AXI handshake CDC bridges the two. */
+    /// Memory clock for the SDRAM controller and adapter.
     parameter int MEM_CLK_HZ = 96_000_000,
-    /* Power-up delay for the SDRAM controller, in memory-clock cycles.
-       Shortened by formal cover runs so the CPU reaches running traffic
-       inside the bound. */
+    /// SDRAM power-up delay in memory-clock cycles.
     parameter int SDRAM_POWERUP = MEM_CLK_HZ / 5000,
+    /// UART line rate in bits per second.
     parameter int BAUD = 115200,
+    /// Skip the UART image load and boot directly from SDRAM.
     parameter bit BOOT_OVERRIDE = 1'b0,
+    /// Number of instruction-cache lines per hart.
     parameter int ICACHE_LINES = 128,
+    /// Number of data-cache lines per hart.
     parameter int DCACHE_LINES = 128
 ) (
-  input logic clk,
-  input logic rst,
-  /* Memory-domain clock/reset for the SDRAM adapter and controller. Tie to
-     clk/rst for single-clock simulation and formal. */
-  input logic clk_mem,
-  input logic rst_mem,
-  input logic [1:0] buttons,
-  output logic [3:0] leds,
-  input logic uart_rx,
-  output logic uart_tx,
-  output logic [12:0] sdram_a,
-  output logic [1:0] sdram_ba,
-  output logic [1:0] sdram_dqm,
-  output logic sdram_cs_n,
-  output logic sdram_ras_n,
-  output logic sdram_cas_n,
-  output logic sdram_we_n,
-  output logic sdram_cke,
-  output logic sdram_clk,
-  output logic [15:0] sdram_dq_out,
-  output logic sdram_dq_oe,
-  input logic [15:0] sdram_dq_in,
-  output logic halted,
-  output logic [31:0] exit_code,
-  /* Retire trace: simulation and debug only, not pinned out on the board. */
+  /// @name Clocks and resets
+  /// @{
+  input logic clk,  ///< Core and fabric clock.
+  input logic rst,  ///< Core-domain asynchronous reset.
+  input logic clk_mem,  ///< Memory-domain clock; tie to `clk` in simulation.
+  input logic rst_mem,  ///< Memory-domain asynchronous reset.
+  /// @}
+  /// @name Board I/O
+  /// @{
+  input logic [1:0] buttons,  ///< Board buttons.
+  output logic [3:0] leds,  ///< Board LEDs.
+  input logic uart_rx,  ///< UART receive line.
+  output logic uart_tx,  ///< UART transmit line.
+  /// @}
+  /// @name SDRAM device pins
+  /// @{
+  output logic [12:0] sdram_a,  ///< Address and command bits.
+  output logic [1:0] sdram_ba,  ///< Bank address.
+  output logic [1:0] sdram_dqm,  ///< Byte data masks.
+  output logic sdram_cs_n,  ///< Chip select, active low.
+  output logic sdram_ras_n,  ///< Row address strobe, active low.
+  output logic sdram_cas_n,  ///< Column address strobe, active low.
+  output logic sdram_we_n,  ///< Write enable, active low.
+  output logic sdram_cke,  ///< Clock enable.
+  output logic sdram_clk,  ///< SDRAM clock.
+  output logic [15:0] sdram_dq_out,  ///< Write data.
+  output logic sdram_dq_oe,  ///< Data output enable.
+  input logic [15:0] sdram_dq_in,  ///< Read data.
+  /// @}
+  /// @name Test and debug status
+  /// @{
+  output logic halted,  ///< A core wrote tohost.
+  output logic [31:0] exit_code,  ///< Value written to tohost.
+  /// @}
+  /// @name Hart0 retire trace (simulation and debug)
+  /// @{
   output logic trace0_valid,
   output logic [31:0] trace0_pc,
   output logic [31:0] trace0_instr,
   output logic [4:0] trace0_rd,
   output logic [31:0] trace0_wdata,
-  /* Hart1 retire trace (same). */
+  /// @}
+  /// @name Hart1 retire trace (simulation and debug)
+  /// @{
   output logic trace1_valid,
   output logic [31:0] trace1_pc,
   output logic [31:0] trace1_instr,
   output logic [4:0] trace1_rd,
   output logic [31:0] trace1_wdata
+  /// @}
 );
 `ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
   `include "axi_sdram_state.svh"
@@ -1636,4 +1666,4 @@ module roco_soc #(
   `include "soc_sdram_memory_checks.svh"
 `endif
 
-endmodule
+endmodule : roco_soc

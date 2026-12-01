@@ -117,7 +117,7 @@ module roco_soc #(
   /// @}
 );
 `ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
-  `include "axi_sdram_state.svh"
+  `include "checks/bus/axi_sdram_state.svh"
   logic f_ctrl_busy, f_ctrl_read_owned, f_ctrl_we;
   logic [22:0] f_ctrl_addr;
   logic [3:0] f_ctrl_len;
@@ -1579,19 +1579,19 @@ module roco_soc #(
   assign dmem0_forward_data = dc0_forward_data;
 
 `ifdef ROCO_SOC_CONTROL_FORMAL
-  `include "soc_control_checks.svh"
+  `include "checks/soc/control.svh"
 `endif
 `ifdef ROCO_SOC_MMIO_FORMAL
-  `include "soc_mmio_checks.svh"
+  `include "checks/soc/mmio.svh"
 `endif
 `ifdef ROCO_SOC_FENCE_FORMAL
-  `include "soc_fence_checks.svh"
+  `include "checks/soc/fence.svh"
 `endif
 `ifdef ROCO_SOC_RAM_FORMAL
-  `include "soc_ram_checks.svh"
+  `include "checks/soc/ram.svh"
 `endif
 `ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
-  `include "soc_sdram_memory_checks.svh"
+  `include "checks/soc/sdram_memory.svh"
 `endif
 
 endmodule : roco_soc

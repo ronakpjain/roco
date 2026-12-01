@@ -1,5 +1,5 @@
 // verilog_syntax: parse-as-module-body
-`include "soc_mem_decode_checks.svh"
+`include "checks/common/mem_decode.svh"
 
 // Observe one arbitrary VRF byte. Its value after a load comes from the
 // accepted memory response and the element's independently checked lane.

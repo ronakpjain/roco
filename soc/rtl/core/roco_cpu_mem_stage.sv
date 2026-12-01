@@ -313,7 +313,7 @@ module roco_cpu_mem_stage (
   end
 `endif
 `ifdef ROCO_SOC_A_FORMAL
-  `include "soc_a_mem_checks.svh"
+  `include "checks/soc/a_mem.svh"
 `endif
 `ifdef ROCO_RVFI_RV32A_CHECKS
   // Discharge the SC lookup precondition used by the standalone MEM proof

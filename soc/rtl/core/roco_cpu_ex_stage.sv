@@ -1306,17 +1306,17 @@ module roco_cpu_ex_stage #(
 `endif
 
 `ifdef ROCO_VECTOR_MEM_STREAM
-  `include "vector_mem_ex_checks.svh"
+  `include "checks/core/vector_mem_ex.svh"
 `endif
 `ifdef ROCO_SOC_VECTOR_MEMORY_FORMAL
-  `include "soc_vector_memory_ex_checks.svh"
-  `include "soc_vector_arith_checks.svh"
+  `include "checks/soc/vector_memory_ex.svh"
+  `include "checks/soc/vector_arith.svh"
 `endif
 `ifdef ROCO_M_STREAM_CHECKS
-  `include "m_ex_checks.svh"
+  `include "checks/core/m_ex.svh"
 `endif
 `ifdef ROCO_SOC_M_FORMAL
-  `include "soc_m_ex_checks.svh"
+  `include "checks/soc/m_ex.svh"
 `endif
 `ifdef ROCO_RVFI_IRQ_METADATA
   assign formal_trap_pending = trap_pending;
@@ -1325,19 +1325,19 @@ module roco_cpu_ex_stage #(
   assign formal_trap_cause = csr_trap_cause;
 `endif
 `ifdef ROCO_IRQ_PIPELINE_CHECKS
-  `include "irq_ex_checks.svh"
+  `include "checks/core/irq_ex.svh"
 `endif
 `ifdef ROCO_SOC_PC_FORMAL
-  `include "soc_pc_ex_checks.svh"
+  `include "checks/soc/pc_ex.svh"
 `endif
 `ifdef ROCO_SOC_A_FORMAL
-  `include "soc_a_ex_checks.svh"
+  `include "checks/soc/a_ex.svh"
 `endif
   assign rvfi_trap_entry = trap_commit && !halt;
   assign rvfi_sync_exception = rvfi_trap_entry && !trap_is_irq_q;
   assign rvfi_trap_vector = csr_trap_vector;
 `ifdef ROCO_SOC_TRAP_FORMAL
-  `include "soc_trap_ex_checks.svh"
+  `include "checks/soc/trap_ex.svh"
 `endif
 `ifdef ROCO_RVFI_PC_CHECKS
   always @(posedge clk) begin

@@ -1,5 +1,5 @@
 // verilog_syntax: parse-as-module-body
-`include "soc_mem_decode_checks.svh"
+`include "checks/common/mem_decode.svh"
 
 // Connect decoded operands and virtual addresses to the real MEM packet.
 // The MEM checker independently computes the reservation and AMO result

@@ -306,7 +306,7 @@ module roco_cpu_if_stage (
 `endif
 `ifdef ROCO_IRQ_PIPELINE_CHECKS
   `define ROCO_ONE_CYCLE_FETCH_PC
-  `include "irq_fetch_filter.svh"
+  `include "checks/core/irq_fetch_filter.svh"
 `endif
 `ifdef ROCO_ONE_CYCLE_FETCH_PC
   // In the one-cycle hit environment, the response in flight is the next
@@ -405,7 +405,7 @@ module roco_cpu_if_stage (
   end
 `endif
 `ifdef ROCO_VECTOR_MEM_STREAM
-  `include "vector_mem_filter.svh"
+  `include "checks/core/vector_mem_filter.svh"
   always @(posedge clk) begin
     if (!rst) begin
       assert (q_count <= 3'(DEPTH) && q_tail == q_head + q_count[1:0]);
@@ -423,13 +423,13 @@ module roco_cpu_if_stage (
   end
 `endif
 `ifdef ROCO_FETCH_PROTOCOL_CHECKS
-  `include "if_cache_pc_checks.svh"
+  `include "checks/core/if_cache_pc.svh"
 `endif
 `ifdef ROCO_SOC_FETCH_MEMORY_FORMAL
-  `include "soc_fetch_queue_checks.svh"
+  `include "checks/soc/fetch_queue.svh"
 `endif
 `ifdef ROCO_SOC_PC_FORMAL
-  `include "soc_fetch_pc_checks.svh"
+  `include "checks/soc/fetch_pc.svh"
 `endif
 `ifdef ROCO_SOC_GPR_FORWARD_FORMAL
   always_ff @(posedge clk)

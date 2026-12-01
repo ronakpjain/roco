@@ -244,12 +244,12 @@ module icache #(
 `endif
 
 `ifdef ROCO_FETCH_PROTOCOL_CHECKS
-  `include "icache_backing_checks.svh"
+  `include "checks/mem/icache_backing.svh"
 `endif
 `ifdef ROCO_ICACHE_FORMAL
-  `include "icache_checks.svh"
+  `include "checks/mem/icache.svh"
 `endif
 `ifdef ROCO_SOC_ICACHE_MEMORY_FORMAL
-  `include "soc_icache_memory_checks.svh"
+  `include "checks/soc/icache_memory.svh"
 `endif
 endmodule : icache

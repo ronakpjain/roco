@@ -437,6 +437,6 @@ module sdram_ctrl #(
   end
 
 `ifdef ROCO_SDRAM_PIN_FORMAL
-  `include "sdram_pin_checks.svh"
+  `include "checks/mem/sdram_pin.svh"
 `endif
 endmodule : sdram_ctrl

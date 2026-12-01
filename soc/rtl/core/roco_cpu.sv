@@ -915,7 +915,7 @@ module roco_cpu #(
 `ifdef ROCO_M_STREAM_CHECKS
   logic fwd_div_write;
   assign fwd_div_write = div_wb_en && div_wb_rd == rvfi_gpr_watch_addr;
-  `include "m_stream_checks.svh"
+  `include "checks/core/m_stream.svh"
 `endif
   always_ff @(posedge clk or posedge rst) begin
     if (rst) begin
@@ -1091,16 +1091,16 @@ module roco_cpu #(
   logic [31:0] formal_irq_epc, formal_trap_cause;
 `endif
 `ifdef ROCO_IRQ_PIPELINE_CHECKS
-  `include "irq_pipeline_checks.svh"
+  `include "checks/core/irq_pipeline.svh"
 `endif
 `ifdef ROCO_SOC_PC_FORMAL
-  `include "soc_pc_checks.svh"
+  `include "checks/soc/pc.svh"
 `endif
 `ifdef ROCO_VECTOR_MEM_STREAM
-  `include "vector_mem_commit_checks.svh"
+  `include "checks/core/vector_mem_commit.svh"
 `endif
 `ifdef ROCO_SOC_VECTOR_MEMORY_FORMAL
-  `include "soc_vector_memory_checks.svh"
+  `include "checks/soc/vector_memory.svh"
 `endif
   roco_cpu_ex_stage #(
       .HART_ID(HART_ID)
@@ -1374,28 +1374,28 @@ module roco_cpu #(
   assign if_imem_rsp_addr = mmu_i_rsp_addr;
   assign if_imem_rsp_data = mmu_i_rsp_data;
 `ifdef ROCO_SOC_FETCH_MEMORY_FORMAL
-  `include "soc_fetch_link_checks.svh"
+  `include "checks/soc/fetch_link.svh"
 `endif
 `ifdef ROCO_SOC_RETIRE_MEMORY_FORMAL
-  `include "soc_retire_memory_checks.svh"
+  `include "checks/soc/retire_memory.svh"
 `endif
 `ifdef ROCO_SOC_ISA_MEMORY_FORMAL
-  `include "soc_isa_memory_checks.svh"
+  `include "checks/soc/isa_memory.svh"
 `endif
 `ifdef ROCO_SOC_GPR_FORMAL
-  `include "soc_gpr_checks.svh"
+  `include "checks/soc/gpr.svh"
 `endif
 `ifdef ROCO_SOC_GPR_FORWARD_FORMAL
-  `include "soc_gpr_forward_checks.svh"
+  `include "checks/soc/gpr_forward.svh"
 `endif
 `ifdef ROCO_SOC_M_FORMAL
-  `include "soc_m_checks.svh"
+  `include "checks/soc/m.svh"
 `endif
 `ifdef ROCO_SOC_A_FORMAL
-  `include "soc_a_checks.svh"
+  `include "checks/soc/a.svh"
 `endif
 `ifdef ROCO_SOC_TRAP_FORMAL
-  `include "soc_trap_checks.svh"
+  `include "checks/soc/trap.svh"
 `endif
   always_ff @(posedge clk or posedge rst) begin
     if (rst) cache_request_live_q <= 1'b0;

@@ -1,4 +1,4 @@
-`include "vector_mem_filter.svh"
+`include "checks/core/vector_mem_filter.svh"
 // Track one arbitrary byte of one arbitrary vector register. Update it
 // from the bus handshake, not the DUT's vector write port.
 (* anyconst *) logic [4:0] formal_vec_reg;

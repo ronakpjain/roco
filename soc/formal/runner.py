@@ -302,16 +302,24 @@ def resolve(job: Job, mode: str, env: RunEnv) -> RunSpec:
     )
 
 
-def _common_headers(root: Path) -> tuple[str, ...]:
+def _sby_headers(root: Path) -> tuple[tuple[str, str], ...]:
     """Headers copied into the sby work directory.
 
-    Every header is copied rather than maintaining a hand-written dependency
-    list: a new checker include should never require a matching runner edit.
+    Checker fragments keep their domain path so relative includes resolve;
+    shared RTL headers stay flat because production sources include them by
+    bare name.  Every header is copied, so adding a checker include never
+    requires a matching runner edit.
     """
 
-    headers = sorted(root.glob("formal/*.svh"))
-    headers += sorted(root.glob("rtl/common/*.svh"))
-    return tuple(str(p.relative_to(root)) for p in headers)
+    headers: list[tuple[str, str]] = []
+    for path in sorted(root.glob("formal/checks/**/*.svh")):
+        source = str(path.relative_to(root))
+        destination = str(path.relative_to(root / "formal"))
+        headers.append((destination, source))
+    for path in sorted(root.glob("rtl/common/*.svh")):
+        relative = str(path.relative_to(root))
+        headers.append((path.name, relative))
+    return tuple(headers)
 
 
 def _sby_config(spec: RunSpec, env: RunEnv) -> tuple[str, str]:
@@ -328,7 +336,9 @@ def _sby_config(spec: RunSpec, env: RunEnv) -> tuple[str, str]:
 
     absolute_sources = tuple(str((env.root / s).resolve()) if not s.startswith("/") else s for s in spec.sources)
     files = _quoted(absolute_sources)
-    headers = "\n".join(_common_headers(env.root))
+    headers = "\n".join(
+        f"{destination} {source}" for destination, source in _sby_headers(env.root)
+    )
     config = f"""[options]
 mode {sby_mode}
 depth {depth}

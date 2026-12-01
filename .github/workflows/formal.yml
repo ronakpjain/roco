@@ -22,76 +22,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  plan:
+    name: Plan formal jobs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Build the matrix from the job manifest
+        id: matrix
+        run: |
+          {
+            echo 'matrix<<FORMAL_MATRIX'
+            python3 soc/formal/run.py --ci-matrix
+            echo 'FORMAL_MATRIX'
+          } >> "$GITHUB_OUTPUT"
+
   verify:
     name: ${{ matrix.job }} (${{ matrix.mode }})
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        # Keep the automatic gate on jobs that close within the runner budget.
-        # Deferred jobs remain runnable via soc/formal/run.sh; see soc/docs/formal.md.
-        include:
-          - {job: bridge, mode: prove}
-          - {job: icache, mode: prove}
-          - {job: if-cache, mode: prove}
-          - {job: sv32, mode: prove}
-          - {job: core-accounting, mode: prove, riscv-formal: true}
-          - {job: core-gpr-writeback, mode: prove, riscv-formal: true}
-          - {job: core-no-divide, mode: prove, riscv-formal: true}
-          - {job: core-forward, mode: prove, riscv-formal: true}
-          - {job: csr-trap, mode: prove}
-          - {job: core-irq, mode: prove, riscv-formal: true}
-          - {job: divider, mode: prove}
-          - {job: core-m-stream, mode: prove, riscv-formal: true}
-          - {job: atomic-mem, mode: prove}
-          - {job: core-vector-mem-stream, mode: prove, riscv-formal: true}
-          - {job: scalar-regs, mode: prove}
-          - {job: vector-regs, mode: prove}
-          - {job: vector-execute, mode: prove}
-          - {job: mul-prod, mode: prove}
-          - {job: mul-recombine, mode: prove}
-          - {job: core, mode: bmc-fast, depth: 9, riscv-formal: true}
-          - {job: core-gpr, mode: bmc-fast, depth: 12, riscv-formal: true}
-          - {job: core-memory-port, mode: bmc-fast, depth: 11, riscv-formal: true}
-          - {job: core-atomic, mode: bmc-fast, depth: 12, riscv-formal: true}
-          - {job: core-vector-copy, mode: bmc-fast, depth: 20}
-          - {job: core-divide-interlock, mode: bmc, depth: 45}
-          - {job: core-csr-trap, mode: bmc-fast, depth: 48}
-          - {job: core-sv32-load, mode: bmc-fast, depth: 55}
-          - {job: axi-mem-master, mode: prove}
-          - {job: sdram-adapter, mode: prove}
-          - {job: sdram-pins, mode: prove}
-          - {job: sdram-link, mode: prove}
-          - {job: sdram-memory, mode: prove}
-          - {job: dcache-memory, mode: prove}
-          # Every selected cover statement must be reached; an unreachable
-          # witness fails the job rather than silently passing.
-          - {job: bridge, mode: cover}
-          - {job: xbar, mode: cover}
-          - {job: axi-mem-master, mode: cover}
-          - {job: icache, mode: cover}
-          - {job: if-cache, mode: cover}
-          - {job: sv32, mode: cover}
-          - {job: scalar-regs, mode: cover}
-          - {job: vector-regs, mode: cover}
-          - {job: vector-execute, mode: cover}
-          - {job: mul-prod, mode: cover}
-          - {job: mul-recombine, mode: cover}
-          - {job: divider, mode: cover}
-          - {job: atomic-mem, mode: cover}
-          - {job: csr-trap, mode: cover}
-          - {job: dcache-memory, mode: cover}
-          - {job: sdram-adapter, mode: cover}
-          - {job: sdram-memory, mode: cover}
-          - {job: sdram-pins, mode: cover}
-          - {job: core, mode: cover, riscv-formal: true}
-          - {job: core-accounting, mode: cover, riscv-formal: true}
-          - {job: core-gpr, mode: cover, riscv-formal: true}
-          - {job: core-gpr-writeback, mode: cover, riscv-formal: true}
-          - {job: core-vector-copy, mode: cover, riscv-formal: true}
-          - {job: core-vector-mem-stream, mode: cover, riscv-formal: true}
-          - {job: core-forward, mode: cover, riscv-formal: true}
+        # Generated from CI_CASES in soc/formal/jobs.py.  Jobs omitted there
+        # remain runnable locally through soc/formal/run.sh.
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       OSS_CAD_SUITE_VERSION: "2026-11-16"
       RISCV_FORMAL_DIR: third_party/riscv-formal

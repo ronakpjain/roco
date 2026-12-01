@@ -54,11 +54,14 @@ RTL_SV := $(shell find $(RTL_DIR) -name '*.sv')
 SIM_RTL := $(filter-out $(RTL_DIR)/roco_top.sv,$(RTL_SV))
 RTL_SVH := $(shell find $(RTL_DIR) -name '*.svh')
 SIM_SV := $(shell find $(SIM_DIR) -name '*.sv')
-ALL_SV := $(RTL_SV) $(SIM_SV)
+FORMAL_SV := $(shell find formal -name '*.sv')
+FORMAL_SVH := $(shell find formal -name '*.svh')
+ALL_SV := $(RTL_SV) $(SIM_SV) $(FORMAL_SV)
+ALL_SVH := $(RTL_SVH) $(FORMAL_SVH)
 
-.PHONY: all format format_check syntax lint docs rtl_docs docs_check hooks clean test_core test_isa test_mm test_vm test_muldiv test_muldiv_core test_atomic test_vector test_vector_c test_irq test_sdram test_bus test_soc test_isa_soc test_boot test_smp synth timing bitstream diamond-bitstream
+.PHONY: all format format_check syntax lint docs rtl_docs docs_check hooks clean test_core test_isa test_mm test_vm test_muldiv test_muldiv_core test_atomic test_vector test_vector_c test_irq test_sdram test_bus test_soc test_isa_soc test_boot test_smp synth timing bitstream diamond-bitstream formal_check formal_list
 
-all: format_check syntax lint docs_check
+all: format_check syntax lint docs_check formal_check
 
 # Regenerate the RTL reference before Doxygen renders it. The generated
 # Markdown lives under build/ and is never checked in.
@@ -75,17 +78,24 @@ docs: rtl_docs
 	$(DOXYGEN) Doxyfile
 
 format:
-	$(VERIBLE_FORMAT) $(FORMAT_FLAGS) --inplace $(ALL_SV) $(RTL_SVH)
+	$(VERIBLE_FORMAT) $(FORMAT_FLAGS) --inplace $(ALL_SV) $(ALL_SVH)
 
 format_check:
 	@status=0; \
-	for f in $(ALL_SV) $(RTL_SVH); do \
+	for f in $(ALL_SV) $(ALL_SVH); do \
 		$(VERIBLE_FORMAT) $(FORMAT_FLAGS) --verify $$f || status=1; \
 	done; \
 	exit $$status
 
 syntax:
 	$(VERIBLE_SYNTAX) --error_limit=20 $(ALL_SV) $(RTL_SVH)
+
+formal_check:
+	$(PYTHON) formal/run.py --check
+	$(VERIBLE_SYNTAX) --error_limit=20 $(FORMAL_SV)
+
+formal_list:
+	$(PYTHON) formal/run.py --list
 
 # Treat all enabled lint warnings as errors; also check unconnected pins.
 LINT_FLAGS := --lint-only --Wall -Werror-PINNOCONNECT

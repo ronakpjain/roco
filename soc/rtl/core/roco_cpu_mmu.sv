@@ -681,7 +681,7 @@ module roco_cpu_mmu #(
   end
 
 `ifdef ROCO_SV32_FORMAL
-  `include "sv32_checks.svh"
+  `include "checks/core/sv32.svh"
 `endif
 `ifdef ROCO_SOC_PC_FORMAL
   logic [TLB_W-1:0] f_hot_entry;

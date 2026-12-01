@@ -285,10 +285,10 @@ module rvfi_rv32i #(
 
   logic fetch_supported;
 `ifdef ROCO_VECTOR_MEM_STREAM
-  `include "vector_mem_filter.svh"
+  `include "checks/core/vector_mem_filter.svh"
   assign fetch_supported = stream_vector_word(fetch_word, formal_vec_width);
 `elsif ROCO_IRQ_PIPELINE_CHECKS
-  `include "irq_fetch_filter.svh"
+  `include "checks/core/irq_fetch_filter.svh"
   assign fetch_supported = irq_fetch_allowed(fetch_word);
 `elsif ROCO_FORMAL_SIMPLE_FETCH
   // A syntactic RV32I restriction for jobs that need no instruction

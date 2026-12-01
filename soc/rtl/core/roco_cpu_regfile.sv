@@ -98,6 +98,6 @@ module roco_cpu_regfile (
 `endif
 
 `ifdef ROCO_REGFILE_FORMAL
-  `include "scalar_regs_checks.svh"
+  `include "checks/core/scalar_regs.svh"
 `endif
 endmodule : roco_cpu_regfile

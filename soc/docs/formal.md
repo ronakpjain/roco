@@ -13,29 +13,51 @@ bash formal/run.sh core cover
 
 `DEPTH` sets the number of solver time steps; `SOLVER` selects another
 SMT solver. Logs,
-SMT models, and counterexample/cover VCDs are under `build/formal/` by default.
+SMT models, and counterexample/cover VCDs are under
+`build/formal/<job>/<mode>/` by default.
 BMC checks the selected number of steps from reset, not arbitrary execution
 length. Cover checks that interesting cases are reachable; it does not prove
 correctness. With SymbiYosys installed, `bmc-fast` runs the same bounded
 assertions via ABC's bit-level `bmc3` engine; use `DEPTH` to set the bound.
+
+### Runner and harness layout
+
+`formal/jobs.py` is the single source of truth for every job: top module,
+sources, preprocessor defines, parameters, bounds and CI coverage.
+`formal/runner.py` turns a job into an `sby` configuration or a direct
+Yosys/SMTBMC invocation. `formal/run.py` is the CLI and `formal/run.sh` is a
+compatibility wrapper. Use `python3 formal/run.py --list` to inspect jobs,
+`--check` to validate the manifest, and `--ci-matrix` for the workflow gate.
+
+Standalone tops live in `formal/harness/<domain>/` as `.sv` modules. Monitor
+fragments live in `formal/checks/<domain>/` as `.svh` files and are included
+inside an RTL module under an `ROCO_*_FORMAL` define, because they observe
+internal signals that are not part of the module ports. See
+[`formal/README.md`](../formal/README.md) for the model and for the checklist
+to add a job or a checker. This keeps the job table declarative and stops
+checker names, include paths and CI entries from drifting apart.
 
 ### Continuous integration
 
 The [SoC formal verification workflow](https://github.com/ronakpjain/roco/blob/main/.github/workflows/formal.yml)
 checks SoC changes on pull requests and pushes to `main` and `ci/**`. Each
 matrix job is labeled `prove` (unbounded safety), `bmc` or `bmc-fast`
-(bounded, with an explicit depth in the workflow), or `cover` (reachability of
-the states its assertions need). CI pins OSS CAD Suite and the upstream
-ISA model revision, and uploads solver logs and any counterexample VCDs.
-The workflow matrix is the source of truth for the automatic gate. It runs
-component proofs, bounded core checks, and selected covers. Whole-SoC `soc-*`
-formal jobs are temporarily local-only while their harnesses are updated for
-SMP and the SDRAM clock crossing. `xbar prove`, `core-isa prove`,
-`core-isa-stall prove`, and `core-atomic-stream prove` are also local-only
-because they have not reliably closed within the proof budget. The gated
-`xbar cover`, `core-atomic bmc-fast`, and `core bmc-fast` checks remain bounded
-checks, not replacements for those proofs. No jobs or assertions have been
-removed from the local runner; use the commands below to reproduce them.
+(bounded, with an explicit depth), or `cover` (reachability of the states its
+assertions need). CI pins OSS CAD Suite and the upstream ISA model revision,
+and uploads solver logs and any counterexample VCDs.
+
+The automatic gate is the `CI_CASES` table in `soc/formal/jobs.py`. A planning
+job runs `python3 soc/formal/run.py --ci-matrix` and feeds that JSON to the
+verification matrix, so adding or moving a gated job is a one-file change. The
+gate runs component proofs, bounded core checks, and selected covers.
+Whole-SoC `soc-*` formal jobs are temporarily local-only while their harnesses
+are updated for SMP and the SDRAM clock crossing. `xbar prove`,
+`core-isa prove`, `core-isa-stall prove`, and `core-atomic-stream prove` are
+also local-only because they have not reliably closed within the proof budget.
+The gated `xbar cover`, `core-atomic bmc-fast`, and `core bmc-fast` checks
+remain bounded checks, not replacements for those proofs. No jobs or assertions
+have been removed from the local runner; use the commands below to reproduce
+them.
 
 The workflow also runs a simulation matrix for `test_core`, `test_soc`,
 `test_boot`, `test_dcache` and `test_atomic_mmio`, building the sibling `cc`
@@ -664,7 +686,7 @@ instruction carries `rvfi_intr`. The existing simulation trace is unchanged.
 Memory uses the `RISCV_FORMAL_ALIGNED_MEM` convention (aligned virtual address,
 native little-endian byte lanes). External `halt` is a pause, not `rvfi_halt`.
 
-`formal/rvfi_rv32i.sv` checks RV32I instruction results against the upstream
+`formal/harness/core/rvfi_rv32i.sv` checks RV32I instruction results against the upstream
 model, plus GPR consistency, PC continuity, order, and synchronous traps.
 The default `core` job assumes one-cycle fetch replies, always-ready data memory
 with unconstrained read data, M-mode, and no interrupts. It limits fetched words
@@ -1151,7 +1173,7 @@ bash formal/run.sh bridge bmc
 bash formal/run.sh bridge cover
 ```
 
-`formal/axi_apb_contract.sv` assumes the master holds AXI AR/AW/W payloads
+`formal/harness/bus/axi_apb_contract.sv` assumes the master holds AXI AR/AW/W payloads
 and `VALID` stable while stalled; it asserts the same for the bridge's R/B
 channels. APB can stall and return arbitrary data or errors. The harness checks
 setup/access sequencing and payload stability, then uses an independent
@@ -1167,7 +1189,7 @@ bash formal/run.sh xbar bmc
 bash formal/run.sh xbar cover
 ```
 
-`formal/axi_xbar_contract.sv` checks all five master ports and both slave ports.
+`formal/harness/bus/axi_xbar_contract.sv` checks all five master ports and both slave ports.
 It assumes upstream requests and downstream responses are held stable under
 backpressure, and asserts that on the corresponding crossbar outputs. It
 checks address decode, payload preservation, and one-to-one handshakes on all

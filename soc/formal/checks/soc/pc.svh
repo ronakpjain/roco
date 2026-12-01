@@ -1,5 +1,5 @@
 // verilog_syntax: parse-as-module-body
-`include "soc_mem_decode_checks.svh"
+`include "checks/common/mem_decode.svh"
 
 // Track the next architectural PC using only reset, RVFI events, and trap
 // entry. IRQ entry overrides the next PC but is not a retirement event.

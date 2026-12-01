@@ -355,7 +355,7 @@ module dcache #(
   // The forwarding mirror is never used for writeback or flush reads.
   assign forward_raddr = read_addr[IDX_HI:2];
 `ifdef ROCO_DCACHE_MEMORY_FORMAL
-  `include "dcache_memory_checks.svh"
+  `include "checks/mem/dcache_memory.svh"
 `endif
   // Read and align small banks in parallel. Select one bank before the
   // register; MEM merges the resulting one-hot data with an OR tree.

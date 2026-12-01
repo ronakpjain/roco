@@ -207,6 +207,6 @@ module roco_cpu_divider (
   end
 
 `ifdef ROCO_DIVIDER_FORMAL
-  `include "rv32m_divider_checks.svh"
+  `include "checks/core/rv32m_divider.svh"
 `endif
 endmodule : roco_cpu_divider

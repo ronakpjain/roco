@@ -1,4 +1,4 @@
-`include "vector_mem_filter.svh"
+`include "checks/core/vector_mem_filter.svh"
 logic [4:0] model_vl, max_vl, avl;
 logic model_active, want_mem, want_set, load_insn, advance;
 logic [4:0] elem;

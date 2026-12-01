@@ -38,7 +38,7 @@ module axi_sdram_contract #(
   logic [3:0] req_len, wbe;
   logic [31:0] wdata;
 
-  `include "axi_sdram_state.svh"
+  `include "checks/bus/axi_sdram_state.svh"
 axi4_sdram_adapter dut (.*);
 `ifdef ROCO_SDRAM_LINK_FORMAL
   sdram_ctrl #(
@@ -94,8 +94,8 @@ axi4_sdram_adapter dut (.*);
 `endif
 
 `ifdef ROCO_SDRAM_MEMORY_FORMAL
-  `include "sdram_memory_checks.svh"
+  `include "checks/mem/sdram_memory.svh"
 `endif
 
-  `include "axi_sdram_checks.svh"
+  `include "checks/bus/axi_sdram.svh"
 endmodule

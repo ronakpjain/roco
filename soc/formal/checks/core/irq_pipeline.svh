@@ -1,6 +1,6 @@
 // The checker advances with retirement, not IF issue. Interrupt entry
 // changes the next PC without consuming an RVFI order number.
-`include "irq_fetch_filter.svh"
+`include "checks/core/irq_fetch_filter.svh"
 logic [31:0] architectural_pc, next_after_mem, oldest_live;
 logic [31:0] irq_pred_target;
 logic handler_expected, irq_handler_expected;

@@ -48,7 +48,7 @@ def _add(job: Job) -> None:
 
 CORE_RTL = glob_sources("rtl/core/*.sv")
 SOC_RTL = default_soc_sources()
-RVFI_SOURCES = CORE_RTL + ("formal/rvfi_rv32i.sv", "formal/rvfi_rv32a_model.sv")
+RVFI_SOURCES = CORE_RTL + ("formal/harness/core/rvfi_rv32i.sv", "formal/harness/core/rvfi_rv32a_model.sv")
 
 RVFI_BASE = (
     "ROCO_RVFI",
@@ -122,7 +122,7 @@ def _scripted_cover(
         params += ((program, "1"),)
     return CoverConfig(
         top="soc_mmio_memory",
-        add_sources=("formal/soc_mmio_memory.sv",),
+        add_sources=("formal/harness/soc/soc_mmio_memory.sv",),
         parameters=params,
         depth=160,
         keep_checkers=keep,
@@ -362,7 +362,7 @@ _add(
         depth=9,
         family="core",
         riscv_formal=RiscvFormal(
-            extra_models=("formal/rvfi_isa_rv32i_mul.sv",),
+            extra_models=("formal/harness/core/rvfi_isa_rv32i_mul.sv",),
             extra_insns=("mul", "mulh", "mulhsu", "mulhu"),
         ),
         description="mixed streams with real upstream RV32M multiply models",
@@ -422,7 +422,7 @@ _add(
     _job(
         "core-csr-trap",
         "core_csr_trap",
-        CORE_RTL + ("formal/core_csr_trap.sv",),
+        CORE_RTL + ("formal/harness/core/core_csr_trap.sv",),
         defines=("ROCO_RVFI",),
         depth=48,
         description="fixed CSR/ECALL/MRET program",
@@ -432,7 +432,7 @@ _add(
     _job(
         "core-sv32-load",
         "core_sv32_load",
-        CORE_RTL + ("formal/core_sv32_load.sv",),
+        CORE_RTL + ("formal/harness/core/core_sv32_load.sv",),
         defines=("ROCO_RVFI",),
         depth=55,
         description="fixed Sv32 load with MPRV and MXR",
@@ -442,7 +442,7 @@ _add(
     _job(
         "core-vector-copy",
         "core_vector_copy",
-        CORE_RTL + ("formal/core_vector_copy.sv",),
+        CORE_RTL + ("formal/harness/core/core_vector_copy.sv",),
         defines=("ROCO_RVFI",),
         depth=20,
         description="fixed vector load/copy/store program at all EEWs",
@@ -452,7 +452,7 @@ _add(
     _job(
         "core-divide-interlock",
         "core_divide_interlock",
-        CORE_RTL + ("formal/core_divide_interlock.sv",),
+        CORE_RTL + ("formal/harness/core/core_divide_interlock.sv",),
         defines=("ROCO_RVFI", "ROCO_RVFI_DIV_CHECKS"),
         depth=45,
         description="fixed divide program against the real divider",
@@ -463,7 +463,7 @@ _add(
         "core-divide-cutpoint",
         "core_divide_interlock",
         tuple(s for s in CORE_RTL if not s.endswith("roco_cpu_divider.sv"))
-        + ("formal/divider_cutpoint.sv", "formal/core_divide_interlock.sv"),
+        + ("formal/harness/core/divider_cutpoint.sv", "formal/harness/core/core_divide_interlock.sv"),
         defines=("ROCO_RVFI", "ROCO_RVFI_DIV_CHECKS", "ROCO_FORMAL_DIV_CUTPOINT"),
         depth=45,
         description="fixed divide program with a proved divider cutpoint",
@@ -475,7 +475,7 @@ _add(
     _job(
         "csr-trap",
         "csr_trap_contract",
-        ("rtl/core/roco_cpu_csr.sv", "formal/csr_trap_contract.sv"),
+        ("rtl/core/roco_cpu_csr.sv", "formal/harness/units/csr_trap_contract.sv"),
         depth=12,
         description="CSR trap, delegation and interrupt priority contract",
     )
@@ -484,7 +484,7 @@ _add(
     _job(
         "mul-prod",
         "mul_prod_contract",
-        ("rtl/core/roco_cpu_mul_prod.sv", "formal/mul_prod_contract.sv"),
+        ("rtl/core/roco_cpu_mul_prod.sv", "formal/harness/units/mul_prod_contract.sv"),
         depth=2,
         description="signed partial products from the four DSP multipliers",
     )
@@ -496,7 +496,7 @@ _add(
         (
             "rtl/core/roco_cpu_mul_term.sv",
             "rtl/core/roco_cpu_mul_sum.sv",
-            "formal/mul_recombine_contract.sv",
+            "formal/harness/units/mul_recombine_contract.sv",
         ),
         depth=2,
         description="carry-save recombination and low/high selection",
@@ -506,7 +506,7 @@ _add(
     _job(
         "divider",
         "rv32m_divider_contract",
-        ("rtl/core/roco_cpu_divider.sv", "formal/rv32m_divider_contract.sv"),
+        ("rtl/core/roco_cpu_divider.sv", "formal/harness/units/rv32m_divider_contract.sv"),
         defines=("ROCO_DIVIDER_FORMAL",),
         depth=24,
         engine="smtbmc bitwuzla",
@@ -525,7 +525,7 @@ _add(
             "rtl/core/roco_cpu_amo.sv",
             "rtl/core/roco_cpu_reservation.sv",
             "rtl/core/roco_cpu_mul_sum.sv",
-            "formal/rv32a_mem_contract.sv",
+            "formal/harness/units/rv32a_mem_contract.sv",
         ),
         depth=12,
         description="MEM-stage atomics against a coherent two-word model",
@@ -548,7 +548,7 @@ _add(
     _job(
         "vector-regs",
         "vector_regs_contract",
-        ("rtl/core/roco_cpu_vec.sv", "formal/vector_regs_contract.sv"),
+        ("rtl/core/roco_cpu_vec.sv", "formal/harness/units/vector_regs_contract.sv"),
         depth=9,
         engine="smtbmc bitwuzla",
         proof_depth=4,
@@ -606,7 +606,7 @@ _add(
         (
             "rtl/mem/icache.sv",
             "rtl/core/roco_cpu_if_stage.sv",
-            "formal/if_cache_contract.sv",
+            "formal/harness/mem/if_cache_contract.sv",
         ),
         defines=("ROCO_FETCH_PROTOCOL_CHECKS",),
         depth=27,
@@ -667,7 +667,7 @@ _add(
     _job(
         "axi-mem-master",
         "axi_mem_master_contract",
-        ("rtl/bus/axi4_mem_master.sv", "formal/axi_mem_master_contract.sv"),
+        ("rtl/bus/axi4_mem_master.sv", "formal/harness/bus/axi_mem_master_contract.sv"),
         depth=12,
         description="AXI memory master handshake and response conversion",
     )
@@ -676,7 +676,7 @@ _add(
     _job(
         "bridge",
         "axi_apb_contract",
-        ("rtl/bus/axi4_apb_bridge.sv", "formal/axi_apb_contract.sv"),
+        ("rtl/bus/axi4_apb_bridge.sv", "formal/harness/bus/axi_apb_contract.sv"),
         depth=10,
         description="AXI4 to APB4 bridge protocol and scoreboard",
     )
@@ -688,7 +688,7 @@ _add(
         (
             "rtl/bus/axi4_xbar.sv",
             "rtl/bus/axi4_register_slice.sv",
-            "formal/axi_xbar_contract.sv",
+            "formal/harness/bus/axi_xbar_contract.sv",
         ),
         depth=12,
         description="five-master, two-slave AXI4 crossbar routing",
@@ -698,7 +698,7 @@ _add(
     _job(
         "sdram-adapter",
         "axi_sdram_contract",
-        ("rtl/bus/axi4_sdram_adapter.sv", "formal/axi_sdram_contract.sv"),
+        ("rtl/bus/axi4_sdram_adapter.sv", "formal/harness/bus/axi_sdram_contract.sv"),
         defines=("ROCO_SDRAM_ADAPTER_FORMAL",),
         depth=36,
         engine="smtbmc bitwuzla",
@@ -719,7 +719,7 @@ _add(
             "rtl/bus/axi4_sdram_adapter.sv",
             "rtl/mem/sdram_ctrl.sv",
             "rtl/mem/sdram_cmd_decode.sv",
-            "formal/axi_sdram_contract.sv",
+            "formal/harness/bus/axi_sdram_contract.sv",
         ),
         defines=(
             "ROCO_SDRAM_ADAPTER_FORMAL",
@@ -742,7 +742,7 @@ _add(
             "rtl/bus/axi4_sdram_adapter.sv",
             "rtl/mem/sdram_ctrl.sv",
             "rtl/mem/sdram_cmd_decode.sv",
-            "formal/axi_sdram_contract.sv",
+            "formal/harness/bus/axi_sdram_contract.sv",
         ),
         defines=(
             "ROCO_SDRAM_ADAPTER_FORMAL",
@@ -884,7 +884,7 @@ _add(
         lowering="opt_clean",
         cover=CoverConfig(
             add_defines=("ROCO_SOC_RETIRE_COVER",),
-            keep_checkers=("soc_retire_memory_checks.svh",),
+            keep_checkers=("checks/soc/retire_memory.svh",),
             fast_parameters=FAST_COVER,
             fast_depth=80,
         ),
@@ -913,8 +913,8 @@ _add(
         cover=CoverConfig(
             add_defines=("ROCO_SOC_RETIRE_COVER",),
             keep_checkers=(
-                "soc_retire_memory_checks.svh",
-                "soc_isa_memory_checks.svh",
+                "checks/soc/retire_memory.svh",
+                "checks/soc/isa_memory.svh",
             ),
             fast_parameters=FAST_COVER,
             fast_depth=80,
@@ -936,11 +936,11 @@ _add(
         prove=ProveConfig(lowering="memory_map -rom-only; opt_clean"),
         cover=CoverConfig(
             top="soc_mmio_memory",
-            add_sources=("formal/soc_mmio_memory.sv",),
+            add_sources=("formal/harness/soc/soc_mmio_memory.sv",),
             defines=SOC_MMIO,
             parameters=_p(SdramPowerup=8, MmioOnly=1),
             depth=160,
-            keep_checkers=("soc_mmio_checks.svh",),
+            keep_checkers=("checks/soc/mmio.svh",),
         ),
         description="MMIO decode, UART/GPIO/syscon data and APB ordering",
     )
@@ -949,7 +949,7 @@ _add(
     _job(
         "soc-mmio-memory",
         "soc_mmio_memory",
-        SOC_RTL + ("formal/soc_mmio_memory.sv",),
+        SOC_RTL + ("formal/harness/soc/soc_mmio_memory.sv",),
         depth=422,
         description="bounded end-to-end GPIO/store/FENCE.I/refetch program",
     )
@@ -989,7 +989,7 @@ _add(
     _soc_rvfi_job(
         "soc-gpr",
         extra_defines=SOC_GPR_DEFINES,
-        cover=_scripted_cover(keep=("soc_gpr_checks.svh",)),
+        cover=_scripted_cover(keep=("checks/soc/gpr.svh",)),
         description="scalar register storage across halt, reset and fences",
     )
 )
@@ -998,7 +998,7 @@ _add(
         "soc-gpr-forward",
         extra_defines=SOC_FORWARD_DEFINES,
         cover=_scripted_cover(
-            program="ForwardProgram", keep=("soc_gpr_forward_checks.svh",)
+            program="ForwardProgram", keep=("checks/soc/gpr_forward.svh",)
         ),
         description="scalar operand forwarding on the production SoC",
     )
@@ -1008,7 +1008,7 @@ _add(
         "soc-trap",
         extra_defines=SOC_TRAP_DEFINES,
         cover=_scripted_cover(
-            program="TrapProgram", keep=("soc_trap_ex_checks.svh",)
+            program="TrapProgram", keep=("checks/soc/trap_ex.svh",)
         ),
         description="synchronous trap entry and retirement ordering",
     )
@@ -1017,7 +1017,7 @@ _add(
     _soc_rvfi_job(
         "soc-a",
         extra_defines=SOC_FORWARD_DEFINES + SOC_TRAP_DEFINES + ("ROCO_SOC_A_FORMAL",),
-        cover=_scripted_cover(program="AProgram", keep=("soc_a_checks.svh",)),
+        cover=_scripted_cover(program="AProgram", keep=("checks/soc/a.svh",)),
         description="LR/SC and AMO effects and physical reservations",
     )
 )
@@ -1030,8 +1030,8 @@ _add(
         cover=_scripted_cover(
             program="VProgram",
             keep=(
-                "soc_vector_memory_checks.svh",
-                "soc_vector_memory_ex_checks.svh",
+                "checks/soc/vector_memory.svh",
+                "checks/soc/vector_memory_ex.svh",
             ),
         ),
         description="vector unit-stride memory effects and arithmetic",
@@ -1050,7 +1050,7 @@ _add(
         ),
         cover=_scripted_cover(
             program="MProgram",
-            keep=("soc_m_checks.svh", "soc_m_ex_checks.svh"),
+            keep=("checks/soc/m.svh", "checks/soc/m_ex.svh"),
         ),
         description="RV32M multiplier and divider effects on the SoC",
     )
@@ -1064,7 +1064,7 @@ _add(
         proof_depth=6,
         cover=_scripted_cover(
             program="PcProgram",
-            keep=("soc_pc_checks.svh", "soc_pc_ex_checks.svh"),
+            keep=("checks/soc/pc.svh", "checks/soc/pc_ex.svh"),
         ),
         description="retirement PC chain and interrupt entry",
     )

@@ -105,7 +105,7 @@ def _check_manifest() -> int:
         )
         if source.startswith("formal/") and source.endswith(".sv")
     }
-    for harness in sorted((root / "formal").glob("*.sv")):
+    for harness in sorted((root / "formal" / "harness").rglob("*.sv")):
         relative = str(harness.relative_to(root))
         if relative not in referenced:
             errors.append(f"unreferenced harness: {relative}")

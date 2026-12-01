@@ -988,6 +988,7 @@ def _soc_rvfi_job(
     extra_defines: tuple[str, ...],
     cover: CoverConfig,
     proof_depth: int = 8,
+    proof_timeout: int | None = None,
     description: str,
 ) -> Job:
     return _job(
@@ -998,6 +999,7 @@ def _soc_rvfi_job(
         depth=12,
         engine="smtbmc bitwuzla",
         proof_depth=proof_depth,
+        proof_timeout=proof_timeout,
         lowering="memory_map -rom-only; opt_clean",
         cover=cover,
         description=description,

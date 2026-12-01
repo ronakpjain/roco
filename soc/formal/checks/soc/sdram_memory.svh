@@ -1,25 +1,25 @@
 // Observe the real slave and controller; only the external SDRAM pins
 // are constrained to the sparse BL2/CL3 memory device model.
 axi4_ar_t ar;
-assign ar = ram_ar;
+assign ar = mem_ram_ar;
 axi4_aw_t aw;
-assign aw = ram_aw;
+assign aw = mem_ram_aw;
 axi4_w_t w;
-assign w = ram_w;
+assign w = mem_ram_w;
 axi4_r_t r;
-assign r = ram_r;
+assign r = mem_ram_r;
 axi4_b_t b;
-assign b = ram_b;
+assign b = mem_ram_b;
 logic ar_ready;
-assign ar_ready = ram_arready;
+assign ar_ready = mem_ram_arready;
 logic aw_ready;
-assign aw_ready = ram_awready;
+assign aw_ready = mem_ram_awready;
 logic w_ready;
-assign w_ready = ram_wready;
+assign w_ready = mem_ram_wready;
 logic r_ready;
-assign r_ready = ram_rready;
+assign r_ready = mem_ram_rready;
 logic b_ready;
-assign b_ready = ram_bready;
+assign b_ready = mem_ram_bready;
 logic req_valid;
 assign req_valid = c_req;
 logic req_ready;

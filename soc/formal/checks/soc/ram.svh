@@ -12,6 +12,8 @@ logic f_instruction_sdram, f_instruction1_sdram;
 `ifdef ROCO_SOC_DC_CLIENT_FORMAL
 logic f_dc_pending, f_dc1_pending;
 logic [22:0] f_dc_word, f_dc1_word;
+logic [4:0] f_dc_read_left, f_dc1_read_left;
+logic [2:0] f_ic_read_left, f_ic1_read_left;
 `endif
 initial f_ram_past = 1'b0;
 
@@ -24,7 +26,23 @@ always_ff @(posedge clk) begin
   if (rst) begin
     {f_ram_write_left, f_ram_write_is_d0, f_ram_write_is_d1, f_ram_write_is_boot,
      f_last_lookup_word, f_last_lookup_word1} <= '0;
+`ifdef ROCO_SOC_DC_CLIENT_FORMAL
+    {f_dc_read_left, f_dc1_read_left, f_ic_read_left, f_ic1_read_left} <= '0;
+`endif
   end else begin
+`ifdef ROCO_SOC_DC_CLIENT_FORMAL
+    // Native burst counters used by the D-cache memory cross-checks.  The
+    // beat-order assertions live in the cache unit jobs; the counters remain
+    // accurate for the memory composition.
+    if (ic0_mem_req && ic0_mem_ready) f_ic_read_left <= 3'(ic0_mem_len) + 3'd1;
+    if (ic0_mem_rvalid && f_ic_read_left != 0) f_ic_read_left <= f_ic_read_left - 3'd1;
+    if (ic1_mem_req && ic1_mem_ready) f_ic1_read_left <= 3'(ic1_mem_len) + 3'd1;
+    if (ic1_mem_rvalid && f_ic1_read_left != 0) f_ic1_read_left <= f_ic1_read_left - 3'd1;
+    if (dc0_mem_req && dc0_mem_ready && !dc0_mem_we) f_dc_read_left <= 5'(dc0_mem_len) + 5'd1;
+    if (dc0_mem_rvalid && f_dc_read_left != 0) f_dc_read_left <= f_dc_read_left - 5'd1;
+    if (dc1_mem_req && dc1_mem_ready && !dc1_mem_we) f_dc1_read_left <= 5'(dc1_mem_len) + 5'd1;
+    if (dc1_mem_rvalid && f_dc1_read_left != 0) f_dc1_read_left <= f_dc1_read_left - 5'd1;
+`endif
     assert (f_boot_write_left == (f_boot_write_owned ? 5'd1 : 5'd0));
     if (boot_cache_maintenance) assert (!f_boot_write_owned);
     if (f_ram_past && !$past(rst)) begin

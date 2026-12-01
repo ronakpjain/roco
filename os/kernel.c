@@ -118,24 +118,21 @@ static int valid_job(unsigned id)
     return id == JOB_WORKER || id == JOB_COUNTDOWN;
 }
 
-static void disarm_tick(unsigned hart)
+/* A slot stays busy until it completes, faults, or is killed. A sleeping
+   job is still active and must not be reused for a new launch. */
+static int job_active(unsigned id)
 {
-    volatile unsigned *cmp = (volatile unsigned *)(0x80000020u + hart * 0x40u);
-    cmp[1] = 0xffffffffu;
+    return job_state[id] == JOB_ACTIVE || job_state[id] == JOB_ACTIVE + 1u;
 }
 
 /*
- * Fence the instruction cache after loading new code. FENCE.I hits both
- * harts (remote shootdown), so first disarm both timer interrupts: that
- * guarantees no hart can be inside its M-mode timer handler, which must
- * never observe a shootdown in flight. A short settle covers an already
- * entered handler, then the fence runs with no M-mode activity possible.
+ * Fence the instruction cache after loading new code. FENCE.I is a remote
+ * shootdown: it writes back the requesting hart's D-cache and invalidates
+ * both harts' I-caches and TLBs. fence_lock serializes those maintenance
+ * windows so two loads cannot overlap their fences.
  */
-static void load_fence(unsigned hart)
+static void load_fence(void)
 {
-    unsigned start;
-
-    (void)start;
     spin_lock(&fence_lock);
     flush_icache();
     spin_unlock(&fence_lock);
@@ -637,7 +634,7 @@ static int console_readchar(void)
  * Zero the 64 KiB slab, copy text and initialized data after the header,
  * then synchronize instruction fetch before the slot can run.
  */
-static int load_program(unsigned slot, int ino, unsigned hart)
+static int load_program(unsigned slot, int ino)
 {
     unsigned header[4];
     unsigned text_words;
@@ -678,7 +675,7 @@ static int load_program(unsigned slot, int ino, unsigned hart)
         }
     }
     loaded_ino[slot] = (unsigned)ino;
-    load_fence(hart);
+    load_fence();
     return 0;
 }
 
@@ -749,7 +746,7 @@ static int setup_user(unsigned slot, const char *first, const char *fallback)
     if (ino < 0)
         return -1;
     setup_space(slot);
-    if (load_program(slot, ino, 0) != 0)
+    if (load_program(slot, ino) != 0)
         return -1;
     proc_ino[slot] = (unsigned)ino;
     return 0;
@@ -871,7 +868,7 @@ void worker_loop(unsigned stack_top, unsigned hart)
     if (!saved[id]) {
         int ino = (int)proc_ino[id];
         int ok = ((unsigned)ino == loaded_ino[id]) ?
-            reset_data(id, ino) : load_program(id, ino, hart);
+            reset_data(id, ino) : load_program(id, ino);
         if (ok != 0) {
             job_state[id] = JOB_FAULT;
             saved[id] = 0;
@@ -1281,7 +1278,7 @@ static int submit_job(unsigned id, unsigned hart)
 
     if (!valid_job(id) || hart > 1)
         return -1;
-    if (runnable(id, 0) || runnable(id, 1))
+    if (job_active(id))
         return JOB_BUSY;
     ino = fs_lookup_path(0, id == JOB_WORKER ? "/bin/worker" : "/bin/countdown");
     if (ino < 0)
@@ -1314,7 +1311,7 @@ static int sys_fg(unsigned hart, unsigned slot)
     (void)hart;
     if (slot < 1u || slot >= MAX_PROCS)
         return -1;
-    if (job_state[slot] != JOB_ACTIVE && job_state[slot] != JOB_ACTIVE + 1u)
+    if (!job_active(slot))
         return -1;
     console_owner = slot + 1u;
     return 0;
@@ -1328,7 +1325,7 @@ static int spawn_job(unsigned hart, const char *path)
     if (ino < 0 || fs_type(ino) != FS_TYPE_FILE)
         return -1;
     for (slot = 1; slot < MAX_PROCS; ++slot) {
-        if (runnable(slot, 0) || runnable(slot, 1))
+        if (job_active(slot))
             continue;
         proc_ino[slot] = (unsigned)ino;
         saved[slot] = 0;
@@ -1347,7 +1344,7 @@ static void exec_self(unsigned hart, unsigned slot, const char *path,
     unsigned *context;
     unsigned i;
 
-    if (ino < 0 || fs_type(ino) != FS_TYPE_FILE || load_program(slot, ino, hart) != 0) {
+    if (ino < 0 || fs_type(ino) != FS_TYPE_FILE || load_program(slot, ino) != 0) {
         frame[TF_A0] = (unsigned)-1;
         return;
     }

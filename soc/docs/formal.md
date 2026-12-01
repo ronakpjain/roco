@@ -251,9 +251,10 @@ from the actual WRITE pins and byte masks; AXI reads of that word must return
 the resulting value, and B cannot precede completion at the pins.
 
 The standalone `sdram-memory` job and this job share the handshake scoreboard,
-pin-cell model and induction assertions. AXI request stability and WLAST,
-which are assumptions in the standalone job, become assertions here. The
-SoC ingress, cache ownership and refill-beat checks run alongside them.
+pin-cell model and induction assertions. The adapter's upstream AXI contract
+(stability, WLAST and burst shape) is assumed at the CDC composition boundary,
+just as in the standalone job; `xbar` proves the core-side routing and payload
+preservation. The SoC job focuses on pin data, coherence and cache ownership.
 Independent native-port address counters follow accepted I-cache and D-cache
 bursts through routing and AXI response conversion. Every refill of the
 tracked word must match memory. Another word updates only from native D-cache

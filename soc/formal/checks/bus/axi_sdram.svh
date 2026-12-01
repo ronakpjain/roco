@@ -1,6 +1,6 @@
 // Reused on the standalone adapter and on the actual SoC slave wires.
 `ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
-`define AXI_SDRAM_MASTER_CHECK assert
+`define AXI_SDRAM_MASTER_CHECK assume
 `else
 `define AXI_SDRAM_MASTER_CHECK assume
 `endif

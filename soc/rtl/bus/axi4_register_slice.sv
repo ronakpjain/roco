@@ -1,25 +1,38 @@
-// AXI register slice: 2-deep FIFO on {VALID, payload}.
-//
-// VALID (MSB of V, per axi4_defs.svh field order with `valid` declared
-// first) and READY are both flopped, so combinational paths are cut in
-// both directions while sustaining one beat per cycle. Adds one cycle of
-// forward latency per slice.
-//
-// Used on the axi4_xbar slave ports (AR/AW/W) and per-master return paths
-// (R/B) so the 9:1 owner muxes and the CDC/APB READY returns terminate in
-// flops instead of spanning hart0 <-> fabric <-> hart1 in one cycle.
+/// @file axi4_register_slice.sv
+/// @brief Two-entry AXI channel register slice.
+///
+/// @details
+/// A 2-deep FIFO on `{VALID, payload}`. VALID is the MSB of the channel
+/// vector, matching the `axi4_defs.svh` field order where `valid` is
+/// declared first. READY is flopped as well, so combinational paths are
+/// cut in both directions while sustaining one beat per cycle. Each slice
+/// adds one cycle of forward latency.
+///
+/// The crossbar places slices on its slave AR/AW/W ports and per-master
+/// R/B returns, so the 9:1 owner muxes and the CDC/APB READY returns
+/// terminate in flops instead of spanning both harts and the fabric in
+/// one cycle.
+///
+/// @see axi4_xbar
 
 `default_nettype none
 
+/// @brief Generic skid buffer for one AXI channel.
+///
+/// @details
+/// `m_data` is gated to zero while the FIFO is empty, because `e0` keeps
+/// its last beat after drain and its embedded VALID would otherwise read
+/// as a phantom beat downstream.
 module axi4_register_slice #(
-    parameter int WIDTH = 8  // $bits(channel) including VALID as MSB
+    /// `$bits(channel)`, including the VALID bit as the MSB.
+    parameter int WIDTH = 8
 ) (
-  input logic clk,
-  input logic rst,
-  input logic [WIDTH-1:0] s_data,  // {valid, payload} from upstream
-  output logic s_ready,  // flopped: low only when full
-  output logic [WIDTH-1:0] m_data,  // {valid, payload} to downstream
-  input logic m_ready
+  input logic clk,  ///< Channel clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  input logic [WIDTH-1:0] s_data,  ///< `{valid, payload}` from upstream.
+  output logic s_ready,  ///< Upstream may push; low only when full.
+  output logic [WIDTH-1:0] m_data,  ///< `{valid, payload}` downstream.
+  input logic m_ready  ///< Downstream accepts the current beat.
 );
 
   logic [WIDTH-1:0] e0, e1;
@@ -67,4 +80,4 @@ module axi4_register_slice #(
     end
   end
 
-endmodule
+endmodule : axi4_register_slice

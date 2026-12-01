@@ -1,32 +1,63 @@
-// AXI4 slave adapter for the non-backpressurable SDRAM controller.
-// Supports aligned 32-bit INCR bursts of up to 16 beats within one SDRAM
-// row. Unsupported requests complete with SLVERR without touching SDRAM.
+/// @file axi4_sdram_adapter.sv
+/// @brief AXI4 slave adapter for the SDRAM controller.
+///
+/// @details
+/// Supports aligned 32-bit INCR bursts of up to 16 beats within one SDRAM
+/// row. The SDRAM controller cannot backpressure, so the adapter captures
+/// its read burst into a 16-word buffer and exposes only the words that
+/// have already arrived. Unsupported requests complete with SLVERR without
+/// touching SDRAM.
+///
+/// A write is complete from the client's point of view at the final W
+/// beat, but the controller may still be draining the second halfword.
+/// WriteDrain waits for controller completion before returning B.
+///
+/// @see sdram_ctrl
+/// @see axi_cdc_bridge
+
 `include "axi4_defs.svh"
 `default_nettype none
 
+/// @brief Burst-buffering AXI4 slave for the SDRAM controller.
+///
+/// @details
+/// A request is supported only in the SDRAM region when it is 32-bit,
+/// word-aligned, INCR, shorter than 16 beats, and fully contained in one
+/// 256-word row.
 module axi4_sdram_adapter (
-  input logic clk,
-  rst,
-  input axi4_ar_t ar,
-  output logic ar_ready,
-  output axi4_r_t r,
-  input logic r_ready,
-  input axi4_aw_t aw,
-  output logic aw_ready,
-  input axi4_w_t w,
-  output logic w_ready,
-  output axi4_b_t b,
-  input logic b_ready,
-  output logic req_valid,
-  input logic req_ready,
-  output logic req_we,
-  output logic [22:0] req_word_addr,
-  output logic [3:0] req_len,
-  output logic wvalid,
-  input logic wready,
-  output logic [31:0] wdata,
-  output logic [3:0] wbe,
+  input logic clk,  ///< Fabric clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  /// @name AXI4 slave ports
+  /// @{
+  input axi4_ar_t ar,  ///< Read address.
+  output logic ar_ready,  ///< Read address accepted.
+  output axi4_r_t r,  ///< Read data and response.
+  input logic r_ready,  ///< Read data accepted.
+  input axi4_aw_t aw,  ///< Write address.
+  output logic aw_ready,  ///< Write address accepted.
+  input axi4_w_t w,  ///< Write data.
+  output logic w_ready,  ///< Write data accepted.
+  output axi4_b_t b,  ///< Write response.
+  input logic b_ready,  ///< Write response accepted.
+  /// @}
+  /// @name SDRAM controller request port
+  /// @{
+  output logic req_valid,  ///< Controller request is valid.
+  input logic req_ready,  ///< Controller accepted or completed.
+  output logic req_we,  ///< Request is a write.
+  output logic [22:0] req_word_addr,  ///< Word address in SDRAM.
+  output logic [3:0] req_len,  ///< Number of beats minus one.
+  /// @}
+  /// @name SDRAM controller write port
+  /// @{
+  output logic wvalid,  ///< Write beat is valid.
+  input logic wready,  ///< Controller accepted the beat.
+  output logic [31:0] wdata,  ///< Write data.
+  output logic [3:0] wbe,  ///< Write byte enables.
+  /// @}
 `ifdef ROCO_SOC_DC_CLIENT_FORMAL
+  /// @name Formal verification hooks
+  /// @{
   output logic [8:0] f_read_left,
 `endif
 `ifdef ROCO_SDRAM_ADAPTER_FORMAL
@@ -41,8 +72,12 @@ module axi4_sdram_adapter (
   f_error,
   output logic [31:0] f_read_word,
 `endif
-  input logic rvalid,
-  input logic [31:0] rdata
+  /// @}
+  /// @name SDRAM controller read port
+  /// @{
+  input logic rvalid,  ///< Read word is valid.
+  input logic [31:0] rdata  ///< Read word.
+  /// @}
 );
   typedef enum logic [2:0] {
     Idle,
@@ -190,4 +225,4 @@ module axi4_sdram_adapter (
       endcase
     end
   end
-endmodule
+endmodule : axi4_sdram_adapter

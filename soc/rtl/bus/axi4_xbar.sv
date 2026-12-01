@@ -1,17 +1,48 @@
-// Nine-master, two-slave AXI4 crossbar for the dual-hart SoC's AXI subset.
-// Slave 0: 0x1000_0000–0x11FF_FFFF (SDRAM); slave 1: all other addresses.
-// Bursts must stay within one window. Each master can have one read and
-// one write outstanding, independently; IDs are passed through unchanged.
-//
-// Master map (hart0, shared, hart1):
-//   m0: hart0 I$  m1: hart0 D$  m2: boot  m3: hart0 PTW  m4: hart0 MMIO
-//   m5: hart1 I$  m6: hart1 D$  m7: hart1 PTW  m8: hart1 MMIO
+/// @file axi4_xbar.sv
+/// @brief Nine-master, two-slave AXI4 crossbar.
+///
+/// @details
+/// Slave 0 covers the SDRAM window `0x1000_0000`-`0x11FF_FFFF`; slave 1
+/// covers every other address. Bursts must stay within one window. Each
+/// master may have one read and one write outstanding independently; IDs
+/// pass through unchanged.
+///
+/// Master map (hart0, shared, hart1):
+/// - m0: hart0 I-cache
+/// - m1: hart0 D-cache
+/// - m2: boot ROM
+/// - m3: hart0 page-table walker
+/// - m4: hart0 MMIO
+/// - m5: hart1 I-cache
+/// - m6: hart1 D-cache
+/// - m7: hart1 page-table walker
+/// - m8: hart1 MMIO
+///
+/// The slave-side AR/AW/W muxes and the per-master R/B muxes terminate in
+/// register slices, so a request path never spans both harts and the
+/// fabric in one cycle. Round-robin arbitration is registered before an
+/// owner is locked; the selected live request is rechecked before use.
+///
+/// @note Slaves observe AW before W because the W slice handshake uses its
+/// drain side. AR uses the push side; R has no ordering constraint and the
+/// earlier advance shortens miss latency.
+///
+/// @see axi4_register_slice
+
 `include "axi4_defs.svh"
 `default_nettype none
 
+/// @brief Dual-hart AXI4 crossbar with registered returns.
+///
+/// @details
+/// Each slave has an independent read and write owner FSM. A new AW is
+/// admitted only into an empty AW slice, so at most one address is
+/// outstanding ahead of the drain-side FSM.
 module axi4_xbar (
-  input logic clk,
-  rst,
+  input logic clk,  ///< Fabric clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  /// @name Master 0: hart0 I-cache
+  /// @{
   input axi4_aw_t m0_aw,
   output logic m0_aw_ready,
   input axi4_w_t m0_w,
@@ -22,6 +53,9 @@ module axi4_xbar (
   output logic m0_ar_ready,
   input logic m0_r_ready,
   output axi4_r_t m0_r,
+  /// @}
+  /// @name Master 1: hart0 D-cache
+  /// @{
   input axi4_aw_t m1_aw,
   output logic m1_aw_ready,
   input axi4_w_t m1_w,
@@ -32,6 +66,9 @@ module axi4_xbar (
   output logic m1_ar_ready,
   input logic m1_r_ready,
   output axi4_r_t m1_r,
+  /// @}
+  /// @name Master 2: boot ROM
+  /// @{
   input axi4_aw_t m2_aw,
   output logic m2_aw_ready,
   input axi4_w_t m2_w,
@@ -42,6 +79,9 @@ module axi4_xbar (
   output logic m2_ar_ready,
   input logic m2_r_ready,
   output axi4_r_t m2_r,
+  /// @}
+  /// @name Master 3: hart0 page-table walker
+  /// @{
   input axi4_aw_t m3_aw,
   output logic m3_aw_ready,
   input axi4_w_t m3_w,
@@ -52,6 +92,9 @@ module axi4_xbar (
   output logic m3_ar_ready,
   input logic m3_r_ready,
   output axi4_r_t m3_r,
+  /// @}
+  /// @name Master 4: hart0 MMIO
+  /// @{
   input axi4_aw_t m4_aw,
   output logic m4_aw_ready,
   input axi4_w_t m4_w,
@@ -62,6 +105,9 @@ module axi4_xbar (
   output logic m4_ar_ready,
   input logic m4_r_ready,
   output axi4_r_t m4_r,
+  /// @}
+  /// @name Master 5: hart1 I-cache
+  /// @{
   input axi4_aw_t m5_aw,
   output logic m5_aw_ready,
   input axi4_w_t m5_w,
@@ -72,6 +118,9 @@ module axi4_xbar (
   output logic m5_ar_ready,
   input logic m5_r_ready,
   output axi4_r_t m5_r,
+  /// @}
+  /// @name Master 6: hart1 D-cache
+  /// @{
   input axi4_aw_t m6_aw,
   output logic m6_aw_ready,
   input axi4_w_t m6_w,
@@ -82,6 +131,9 @@ module axi4_xbar (
   output logic m6_ar_ready,
   input logic m6_r_ready,
   output axi4_r_t m6_r,
+  /// @}
+  /// @name Master 7: hart1 page-table walker
+  /// @{
   input axi4_aw_t m7_aw,
   output logic m7_aw_ready,
   input axi4_w_t m7_w,
@@ -92,6 +144,9 @@ module axi4_xbar (
   output logic m7_ar_ready,
   input logic m7_r_ready,
   output axi4_r_t m7_r,
+  /// @}
+  /// @name Master 8: hart1 MMIO
+  /// @{
   input axi4_aw_t m8_aw,
   output logic m8_aw_ready,
   input axi4_w_t m8_w,
@@ -102,6 +157,9 @@ module axi4_xbar (
   output logic m8_ar_ready,
   input logic m8_r_ready,
   output axi4_r_t m8_r,
+  /// @}
+  /// @name Slave 0: SDRAM window
+  /// @{
   output axi4_aw_t s0_aw,
   input logic s0_aw_ready,
   output axi4_w_t s0_w,
@@ -112,6 +170,9 @@ module axi4_xbar (
   input logic s0_ar_ready,
   output logic s0_r_ready,
   input axi4_r_t s0_r,
+  /// @}
+  /// @name Slave 1: peripheral window
+  /// @{
   output axi4_aw_t s1_aw,
   input logic s1_aw_ready,
   output axi4_w_t s1_w,
@@ -121,7 +182,10 @@ module axi4_xbar (
   output axi4_ar_t s1_ar,
   input logic s1_ar_ready,
   output logic s1_r_ready,
+  /// @}
 `ifdef ROCO_SOC_RAM_FORMAL
+  /// @name Formal verification hooks
+  /// @{
   output logic f_ram_wphase,
   output logic f_ram_wowner_boot,
 `endif
@@ -129,7 +193,8 @@ module axi4_xbar (
   output logic f_ram_read_d,
   output logic f_ram_read_i,
 `endif
-  input axi4_r_t s1_r
+  /// @}
+  input axi4_r_t s1_r  ///< Slave 1 read-data channel.
 );
   localparam logic [3:0] NO_OWNER = 4'd9;
   typedef enum logic [1:0] {
@@ -456,4 +521,4 @@ module axi4_xbar (
         .m_ready(mbr[m])
     );
   end
-endmodule
+endmodule : axi4_xbar

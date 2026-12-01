@@ -1,32 +1,59 @@
-// Single-transfer AXI4-to-APB4 bridge for the peripheral window.
-// Narrow transfers retain AXI byte lanes; APB sees a word-aligned address.
-// Bursts are rejected with SLVERR and completed on AXI without APB activity.
+/// @file axi4_apb_bridge.sv
+/// @brief Single-transfer AXI4-to-APB4 bridge.
+///
+/// @details
+/// Bridges the peripheral window. Narrow transfers retain their AXI byte
+/// lanes while APB sees a word-aligned address. Bursts and oversized
+/// transfers are rejected with SLVERR and completed on the AXI side
+/// without any APB activity.
+///
+/// Reads and writes are arbitrated with a toggling preference so neither
+/// side can starve. APB setup and access phases are the standard two-cycle
+/// sequence; the response is held until the AXI master accepts it.
+///
+/// @see roco_apb_peripherals
+
 `include "axi4_defs.svh"
 `default_nettype none
 
+/// @brief AXI4 slave front end for the APB peripheral bus.
+///
+/// @details
+/// Only `len == 0` (single beat), FIXED/INCR bursts, and 8/16/32-bit
+/// aligned transfers are supported. An unsupported request returns SLVERR
+/// without asserting `psel`.
 module axi4_apb_bridge (
-  input logic clk,
-  rst,
-  input axi4_ar_t ar,
-  output logic ar_ready,
-  output axi4_r_t r,
-  input logic r_ready,
-  input axi4_aw_t aw,
-  output logic aw_ready,
-  input axi4_w_t w,
-  output logic w_ready,
-  output axi4_b_t b,
-  input logic b_ready,
-  output logic psel,
-  penable,
-  pwrite,
-  output logic [31:0] paddr,
-  pwdata,
-  output logic [3:0] pstrb,
-  output logic [2:0] pprot,
-  input logic pready,
-  pslverr,
-  input logic [31:0] prdata
+  input logic clk,  ///< AXI/APB clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  /// @name AXI4 read channel
+  /// @{
+  input axi4_ar_t ar,  ///< Read address.
+  output logic ar_ready,  ///< Read address accepted.
+  output axi4_r_t r,  ///< Read data and response.
+  input logic r_ready,  ///< Read data accepted.
+  /// @}
+  /// @name AXI4 write channels
+  /// @{
+  input axi4_aw_t aw,  ///< Write address.
+  output logic aw_ready,  ///< Write address accepted.
+  input axi4_w_t w,  ///< Write data.
+  output logic w_ready,  ///< Write data accepted.
+  output axi4_b_t b,  ///< Write response.
+  input logic b_ready,  ///< Write response accepted.
+  /// @}
+  /// @name APB4 master port
+  /// @{
+  output logic psel,  ///< Peripheral select.
+  output logic penable,  ///< Access phase enable.
+  output logic pwrite,  ///< Transfer is a write.
+  output logic [31:0] paddr,  ///< Word-aligned peripheral address.
+  output logic [31:0] pwdata,  ///< Write data.
+  output logic [3:0] pstrb,  ///< Write byte strobes.
+  output logic [2:0] pprot,  ///< Protection attributes.
+  input logic pready,  ///< Peripheral completed the access.
+  input logic pslverr,  ///< Peripheral reported an error.
+  input logic [31:0] prdata  ///< Read data.
+  /// @}
 );
   typedef enum logic [2:0] {
     Idle,
@@ -152,4 +179,4 @@ module axi4_apb_bridge (
       endcase
     end
   end
-endmodule
+endmodule : axi4_apb_bridge

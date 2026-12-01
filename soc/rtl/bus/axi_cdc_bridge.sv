@@ -1,45 +1,60 @@
-// Single-outstanding AXI4 clock-domain-crossing bridge.
-//
-// Carries the SDRAM slave port from the core clock (slow, e.g. 48 MHz) to
-// the memory clock (fast, e.g. 96 MHz). The upstream crossbar guarantees
-// at most one read owner and one write owner per slave, so one handshake
-// slot per AXI channel is sufficient; multi-beat W/R bursts cross one
-// beat per handshake. IDs, bursts and responses pass through unchanged.
-//
-// Handshake: the source holds its payload and toggles REQ; the sink
-// double-flops REQ, consumes the stable payload, then toggles ACK back.
-// Both toggles reset to zero so no edge is invented across reset. The two
-// clocks may be phase-aligned 2:1 or fully asynchronous.
+/// @file axi_cdc_bridge.sv
+/// @brief Single-outstanding AXI4 clock-domain-crossing bridge.
+///
+/// @details
+/// Carries the SDRAM slave port from the core clock (slow, for example
+/// 48 MHz) to the memory clock (fast, for example 96 MHz). The upstream
+/// crossbar guarantees at most one read owner and one write owner per
+/// slave, so one handshake slot per AXI channel is sufficient; multi-beat
+/// W/R bursts cross one beat per handshake. IDs, bursts, and responses
+/// pass through unchanged.
+///
+/// Handshake: the source holds its payload and toggles REQ; the sink
+/// double-flops REQ, consumes the stable payload, then toggles ACK back.
+/// Both toggles reset to zero so no edge is invented across reset. The two
+/// clocks may be phase-aligned 2:1 or fully asynchronous.
+///
+/// @note Each direction has independent AR, AW, W, R, and B slots. A slow
+/// side can therefore have one address and one data beat in flight while
+/// the fast side drains the previous response.
+///
+/// @see axi4_sdram_adapter
+/// @see axi4_xbar
+
 `include "axi4_defs.svh"
 `default_nettype none
 
 module axi_cdc_bridge (
-  // Slow (core) side: slave facing the crossbar.
-  input logic clk_s,
-  input logic rst_s,
-  input axi4_ar_t s_ar,
-  output logic s_ar_ready,
-  output axi4_r_t s_r,
-  input logic s_r_ready,
-  input axi4_aw_t s_aw,
-  output logic s_aw_ready,
-  input axi4_w_t s_w,
-  output logic s_w_ready,
-  output axi4_b_t s_b,
-  input logic s_b_ready,
-  // Fast (memory) side: master facing the SDRAM adapter.
-  input logic clk_f,
-  input logic rst_f,
-  output axi4_ar_t m_ar,
-  input logic m_ar_ready,
-  input axi4_r_t m_r,
-  output logic m_r_ready,
-  output axi4_aw_t m_aw,
-  input logic m_aw_ready,
-  output axi4_w_t m_w,
-  input logic m_w_ready,
-  input axi4_b_t m_b,
-  output logic m_b_ready
+  /// @name Slow (core) side: slave facing the crossbar
+  /// @{
+  input logic clk_s,  ///< Core clock.
+  input logic rst_s,  ///< Core-domain asynchronous reset.
+  input axi4_ar_t s_ar,  ///< Read address.
+  output logic s_ar_ready,  ///< Read address accepted.
+  output axi4_r_t s_r,  ///< Read data and response.
+  input logic s_r_ready,  ///< Read data accepted.
+  input axi4_aw_t s_aw,  ///< Write address.
+  output logic s_aw_ready,  ///< Write address accepted.
+  input axi4_w_t s_w,  ///< Write data.
+  output logic s_w_ready,  ///< Write data accepted.
+  output axi4_b_t s_b,  ///< Write response.
+  input logic s_b_ready,  ///< Write response accepted.
+  /// @}
+  /// @name Fast (memory) side: master facing the SDRAM adapter
+  /// @{
+  input logic clk_f,  ///< Memory clock.
+  input logic rst_f,  ///< Memory-domain asynchronous reset.
+  output axi4_ar_t m_ar,  ///< Read address.
+  input logic m_ar_ready,  ///< Read address accepted.
+  input axi4_r_t m_r,  ///< Read data and response.
+  output logic m_r_ready,  ///< Read data accepted.
+  output axi4_aw_t m_aw,  ///< Write address.
+  input logic m_aw_ready,  ///< Write address accepted.
+  output axi4_w_t m_w,  ///< Write data.
+  input logic m_w_ready,  ///< Write data accepted.
+  input axi4_b_t m_b,  ///< Write response.
+  output logic m_b_ready  ///< Write response accepted.
+  /// @}
 );
   // Slow->fast request channels (AR/AW): payload latched in slow domain,
   // toggled across, presented in fast domain until accepted.
@@ -309,4 +324,4 @@ module axi_cdc_bridge (
     end
   end
 
-endmodule
+endmodule : axi_cdc_bridge

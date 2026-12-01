@@ -1,39 +1,70 @@
-// Connect a cache/boot memory port to AXI4. The client holds its request
-// through address acceptance and consumes read data without backpressure.
-// The client considers writes done on the final W beat; keep the port
-// reserved until B so its next transaction cannot overtake that write.
+/// @file axi4_mem_master.sv
+/// @brief Adapter from a cache/boot memory port to AXI4.
+///
+/// @details
+/// The client holds its request through address acceptance and consumes
+/// read data without backpressure. A read burst is forwarded beat by beat
+/// with `rlast` from the AXI response. The client considers writes done on
+/// the final W beat, so the port stays reserved until B; otherwise the next
+/// transaction could overtake the write response.
+///
+/// All transactions are 32-bit INCR bursts with an explicit `len` count.
+/// A non-OKAY read response is converted to zero data.
+///
+/// @see axi4_xbar
+/// @see dcache
+/// @see icache
+
 `include "axi4_defs.svh"
 `default_nettype none
 
+/// @brief One-outstanding-transaction AXI4 memory master.
+///
+/// @details
+/// `ready` is asserted only in Idle and is qualified by the selected
+/// address-channel ready, so the client sees acceptance at the same edge
+/// that the address handshake completes.
 module axi4_mem_master (
-  input logic clk,
-  rst,
-  input logic req,
-  we,
-  input logic [31:0] addr,
-  input logic [3:0] len,
-  output logic ready,
-  input logic wvalid,
-  output logic wready,
-  input logic [31:0] wdata,
-  input logic [3:0] wbe,
-  output logic rvalid,
-  output logic [31:0] rdata,
-  output logic rlast,
-  output logic write_done,
+  input logic clk,  ///< Fabric clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  /// @name Client request and write data
+  /// @{
+  input logic req,  ///< Start a read or write transaction.
+  input logic we,  ///< Transaction is a write.
+  input logic [31:0] addr,  ///< Byte address.
+  input logic [3:0] len,  ///< Number of beats minus one.
+  output logic ready,  ///< Request accepted this cycle.
+  input logic wvalid,  ///< Write beat is valid.
+  output logic wready,  ///< Write beat accepted.
+  input logic [31:0] wdata,  ///< Write data.
+  input logic [3:0] wbe,  ///< Write byte enables.
+  /// @}
+  /// @name Client read response and completion
+  /// @{
+  output logic rvalid,  ///< Read beat is valid.
+  output logic [31:0] rdata,  ///< Read data, zero on error.
+  output logic rlast,  ///< Final read beat.
+  output logic write_done,  ///< Write response received.
+  /// @}
 `ifdef ROCO_SOC_RAM_FORMAL
+  /// @name Formal verification hook
+  /// @{
   output logic [4:0] f_write_left,
+  /// @}
 `endif
-  output axi4_ar_t ar,
-  input logic ar_ready,
-  input axi4_r_t r,
-  output logic r_ready,
-  output axi4_aw_t aw,
-  input logic aw_ready,
-  output axi4_w_t w,
-  input logic w_ready,
-  input axi4_b_t b,
-  output logic b_ready
+  /// @name AXI4 master ports
+  /// @{
+  output axi4_ar_t ar,  ///< Read address.
+  input logic ar_ready,  ///< Read address accepted.
+  input axi4_r_t r,  ///< Read data.
+  output logic r_ready,  ///< Read data accepted.
+  output axi4_aw_t aw,  ///< Write address.
+  input logic aw_ready,  ///< Write address accepted.
+  output axi4_w_t w,  ///< Write data.
+  input logic w_ready,  ///< Write data accepted.
+  input axi4_b_t b,  ///< Write response.
+  output logic b_ready  ///< Write response accepted.
+  /// @}
 );
   typedef enum logic [1:0] {
     Idle,
@@ -94,4 +125,4 @@ module axi4_mem_master (
       endcase
     end
   end
-endmodule
+endmodule : axi4_mem_master

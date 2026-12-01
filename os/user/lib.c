@@ -1,11 +1,15 @@
 #include "lib.h"
 
-/*
- * A tiny freestanding runtime. roco_cc supports plain C without structs,
- * varargs, or switch statements, so everything here is deliberately
- * simple and explicit.
+/** @file
+ * @brief Freestanding user runtime implementation.
+ * roco_cc supports plain C without structs, varargs, or switch statements,
+ * so everything here is deliberately simple and explicit.
+ *
+ * @ingroup user_runtime
  */
 
+/** @brief Return the length of a string.
+ */
 unsigned strlen(const char *s)
 {
     unsigned n = 0;
@@ -14,6 +18,8 @@ unsigned strlen(const char *s)
     return n;
 }
 
+/** @brief Compare two strings.
+ */
 int strcmp(const char *a, const char *b)
 {
     while (*a == *b) {
@@ -25,6 +31,8 @@ int strcmp(const char *a, const char *b)
     return (int)(unsigned char)*a - (int)(unsigned char)*b;
 }
 
+/** @brief Compare up to `n` bytes of two strings.
+ */
 int strncmp(const char *a, const char *b, unsigned n)
 {
     while (n != 0 && *a == *b) {
@@ -39,6 +47,12 @@ int strncmp(const char *a, const char *b, unsigned n)
     return (int)(unsigned char)*a - (int)(unsigned char)*b;
 }
 
+/** @brief Copy a string.
+ *
+ * @param dst Destination buffer.
+ * @param src Source string.
+ * @return Destination pointer.
+ */
 char *strcpy(char *dst, const char *src)
 {
     char *start = dst;
@@ -48,6 +62,13 @@ char *strcpy(char *dst, const char *src)
     return start;
 }
 
+/** @brief Copy a string and zero-pad to `n` bytes.
+ *
+ * @param dst Destination buffer.
+ * @param src Source string.
+ * @param n Destination byte count.
+ * @return Destination pointer.
+ */
 char *strncpy(char *dst, const char *src, unsigned n)
 {
     char *start = dst;
@@ -62,6 +83,12 @@ char *strncpy(char *dst, const char *src, unsigned n)
     return start;
 }
 
+/** @brief Append a string.
+ *
+ * @param dst Destination buffer.
+ * @param src String to append.
+ * @return Destination pointer.
+ */
 char *strcat(char *dst, const char *src)
 {
     char *end = dst + strlen(dst);
@@ -69,6 +96,12 @@ char *strcat(char *dst, const char *src)
     return dst;
 }
 
+/** @brief Find a byte in a string.
+ *
+ * @param s NUL-terminated string.
+ * @param c Byte to find.
+ * @return Pointer to the byte, or 0 when absent.
+ */
 char *strchr(const char *s, int c)
 {
     while (*s != 0) {
@@ -81,6 +114,13 @@ char *strchr(const char *s, int c)
     return (char *)0;
 }
 
+/** @brief Copy bytes.
+ *
+ * @param dst Destination buffer.
+ * @param src Source buffer.
+ * @param n Byte count.
+ * @return Destination pointer.
+ */
 void *memcpy(void *dst, const void *src, unsigned n)
 {
     char *d = (char *)dst;
@@ -92,6 +132,13 @@ void *memcpy(void *dst, const void *src, unsigned n)
     return dst;
 }
 
+/** @brief Fill bytes.
+ *
+ * @param dst Destination buffer.
+ * @param value Byte value.
+ * @param n Byte count.
+ * @return Destination pointer.
+ */
 void *memset(void *dst, int value, unsigned n)
 {
     char *d = (char *)dst;
@@ -102,6 +149,8 @@ void *memset(void *dst, int value, unsigned n)
     return dst;
 }
 
+/** @brief Parse a decimal integer from a bounded span.
+ */
 int atoi_span(const char *s, unsigned n)
 {
     int sign = 1;
@@ -119,16 +168,22 @@ int atoi_span(const char *s, unsigned n)
     return sign * value;
 }
 
+/** @brief Parse a decimal integer.
+ */
 int atoi(const char *s)
 {
     return atoi_span(s, strlen(s));
 }
 
+/** @brief Write a string to descriptor 1.
+ */
 int print(const char *s)
 {
     return write(1, s, (int)strlen(s));
 }
 
+/** @brief Write an unsigned decimal integer.
+ */
 int print_unum(unsigned value)
 {
     char digits[12];
@@ -141,6 +196,8 @@ int print_unum(unsigned value)
     return write(1, digits + at, 12 - at);
 }
 
+/** @brief Write a signed decimal integer.
+ */
 int print_num(int value)
 {
     if (value < 0) {
@@ -150,6 +207,8 @@ int print_num(int value)
     return print_unum((unsigned)value);
 }
 
+/** @brief Write a 32-bit value in hexadecimal.
+ */
 int print_hex(unsigned value)
 {
     char digits[10];
@@ -163,6 +222,8 @@ int print_hex(unsigned value)
     return write(1, digits, 10);
 }
 
+/** @brief Write all bytes, retrying SYS_AGAIN.
+ */
 int write_all(int fd, const void *buffer, unsigned length)
 {
     const char *p = (const char *)buffer;
@@ -181,6 +242,8 @@ int write_all(int fd, const void *buffer, unsigned length)
     return (int)done;
 }
 
+/** @brief Read one byte, retrying SYS_AGAIN.
+ */
 int read_byte(int fd)
 {
     unsigned char c;
@@ -205,11 +268,21 @@ int read_byte(int fd)
 static unsigned free_head;
 static unsigned heap_base;
 
+/** @brief Round a byte count up to a word boundary.
+ *
+ * @param n Byte count.
+ * @return Rounded byte count.
+ */
 static unsigned align4(unsigned n)
 {
     return (n + 3u) & ~3u;
 }
 
+/** @brief Allocate a block from the 8 KiB heap.
+ *
+ * @param n Requested byte count.
+ * @return Aligned pointer, or 0 on failure.
+ */
 void *malloc(unsigned n)
 {
     unsigned need = align4(n) + 8u;
@@ -250,6 +323,8 @@ void *malloc(unsigned n)
     }
 }
 
+/** @brief Return a block to the heap free list.
+ */
 void free(void *p)
 {
     unsigned cur;
@@ -265,6 +340,12 @@ void free(void *p)
     free_head = cur;
 }
 
+/** @brief Allocate and zero an array.
+ *
+ * @param elements Element count.
+ * @param size Element size in bytes.
+ * @return Zeroed pointer, or 0 on failure.
+ */
 void *calloc(unsigned elements, unsigned size)
 {
     unsigned total;
@@ -282,6 +363,8 @@ void *calloc(unsigned elements, unsigned size)
     return (void *)p;
 }
 
+/** @brief Read one line into a buffer.
+ */
 int read_line(int fd, char *buffer, int capacity)
 {
     int n = 0;

@@ -103,66 +103,195 @@
 #define USER_HEAP_PAGES 2u
 #define USER_STACK_PAGES 3u
 
-/// Write bytes to a descriptor; return the byte count or -1.
+/** @brief Write bytes to a descriptor.
+ *
+ * @param fd File descriptor.
+ * @param buffer Source buffer.
+ * @param length Byte count.
+ * @return Bytes written, or -1 on failure.
+ */
 int write(int fd, const void *buffer, int length);
-/// Read bytes, returning a count, 0 at EOF, `SYS_AGAIN` on empty console, or -1.
+/** @brief Read bytes from a descriptor.
+ *
+ * @param fd File descriptor.
+ * @param buffer Destination buffer.
+ * @param length Byte count.
+ * @return Bytes read, 0 at EOF, SYS_AGAIN for empty console input, or -1 on failure.
+ */
 int read(int fd, void *buffer, int length);
-/// End the process with `status`. Does not return.
+/** @brief End the process with a status. Does not return.
+ *
+ * @param status Exit status.
+ */
 void exit(int status);
-/// Return the current hart ID (0 or 1).
+/** @brief Return the current hart id.
+ *
+ * @return 0 or 1.
+ */
 int gethart(void);
-/// Voluntarily give up the remainder of the current time slice.
+/** @brief Give up the rest of the current time slice.
+ *
+ * @return 0.
+ */
 int yield(void);
-/// Return a console byte, or -1 if no byte is available or access is denied.
+/** @brief Read one console byte without blocking.
+ *
+ * @return Next byte, or -1 when none is available or access is denied.
+ */
 int readchar(void);
-/// Open a path with the given `O_*` flags; return a descriptor or -1.
+/** @brief Open a path with O_* flags.
+ *
+ * @param path Path resolved from the working directory.
+ * @param flags O_* open flags.
+ * @return Descriptor, or -1 on failure.
+ */
 int open(const char *path, int flags);
-/// Close a descriptor; return 0 or -1.
+/** @brief Close a descriptor.
+ *
+ * @param fd File descriptor.
+ * @return 0 on success, or -1 on failure.
+ */
 int close(int fd);
-/// Set the file position relative to `whence`; return the new offset or -1.
+/** @brief Set a file position.
+ *
+ * @param fd File descriptor.
+ * @param offset Signed offset.
+ * @param whence SEEK_SET, SEEK_CUR, or SEEK_END.
+ * @return New offset, or -1 on failure.
+ */
 int seek(int fd, int offset, int whence);
-/// Fill four `STAT_*` words from a path; return 0 or -1.
+/** @brief Fill stat words from a path.
+ *
+ * @param path Path to query.
+ * @param info Destination for four STAT_* words.
+ * @return 0 on success, or -1 on failure.
+ */
 int stat(const char *path, int *info);
-/// Fill four `STAT_*` words from an open descriptor; return 0 or -1.
+/** @brief Fill stat words from an open descriptor.
+ *
+ * @param fd File descriptor.
+ * @param info Destination for four STAT_* words.
+ * @return 0 on success, or -1 on failure.
+ */
 int fstat(int fd, int *info);
-/// Remove a file by path; return 0 or -1.
+/** @brief Remove a file by path.
+ *
+ * @param path File path.
+ * @return 0 on success, or -1 on failure.
+ */
 int unlink(const char *path);
-/// Create a directory; return 0 or -1.
+/** @brief Create a directory.
+ *
+ * @param path New directory path.
+ * @return 0 on success, or -1 on failure.
+ */
 int mkdir(const char *path);
-/// Remove an empty directory; return 0 or -1.
+/** @brief Remove an empty directory.
+ *
+ * @param path Directory path.
+ * @return 0 on success, or -1 on failure.
+ */
 int rmdir(const char *path);
-/// Move an entry to a new path; return 0 or -1.
+/** @brief Move an entry to a new path.
+ *
+ * @param from Existing path.
+ * @param to Destination path.
+ * @return 0 on success, or -1 on failure.
+ */
 int rename(const char *from, const char *to);
-/// Copy a directory entry name; return `FS_FILE`, `FS_DIR`, 0 at end, or -1.
+/** @brief Read one directory entry by index.
+ *
+ * @param fd Directory descriptor.
+ * @param index Zero-based entry index.
+ * @param name Destination name buffer.
+ * @param capacity Destination capacity.
+ * @return Entry type, 0 at the end, or -1 on failure.
+ */
 int readdir(int fd, int index, char *name, int capacity);
-/// Fill four words: total blocks, free blocks, total inodes, free inodes.
+/** @brief Query filesystem capacity.
+ *
+ * @param info Destination for total/free block and inode words.
+ * @return 0 on success, or -1 on failure.
+ */
 int fsinfo(int *info);
-/// Set the calling process's working directory; return 0 or -1.
+/** @brief Set the working directory.
+ *
+ * @param path Directory path.
+ * @return 0 on success, or -1 on failure.
+ */
 int chdir(const char *path);
-/// Copy the absolute working directory. `capacity` includes the NUL.
+/** @brief Copy the absolute working directory.
+ *
+ * @param buffer Destination buffer.
+ * @param capacity Destination capacity including the NUL.
+ * @return 0 on success, or -1 on failure.
+ */
 int getcwd(char *buffer, int capacity);
-/// Return the calling process's PID.
+/** @brief Return the calling process id.
+ *
+ * @return Process id.
+ */
 int getpid(void);
-/// Return 0; the kernel does not track parent PIDs.
+/** @brief Return the parent process id.
+ *
+ * @return 0; parent ids are not tracked.
+ */
 int getppid(void);
-/// Replace the current program; return -1 on failure.
+/** @brief Replace the current program.
+ *
+ * @param path Executable path.
+ * @return -1 on failure; success does not return.
+ */
 int exec(const char *path);
-/// Launch a program on a hart; return a slot, `JOB_BUSY`, or -1.
+/** @brief Launch a program on a hart.
+ *
+ * @param path Executable path.
+ * @param hart Target hart (0 or 1).
+ * @return Job slot, JOB_BUSY, or -1.
+ */
 int spawn(const char *path, int hart);
-/// Suspend the console-image task for `ticks` timer ticks.
+/** @brief Suspend the calling task for a number of timer ticks.
+ *
+ * @param ticks Minimum sleep in mtime ticks.
+ * @return 0.
+ */
 int sleep(unsigned ticks);
-/// Stop a scheduled job by PID; return 0 or -1.
+/** @brief Stop a job by process id.
+ *
+ * @param pid Process id (2 or 3).
+ * @return 0 on success, or -1 on failure.
+ */
 int kill(int pid);
-/// Return the low 32 bits of the hardware timer, in ticks.
+/** @brief Return the low 32 bits of the hardware timer.
+ *
+ * @return Ticks since reset.
+ */
 unsigned uptime(void);
 /// Adjust the program break within the heap region; return the old break or `(void *)-1`.
 void *sbrk(int increment);
-/// Give the console to a running job slot; return 0 or -1.
+/** @brief Give the console to a running job slot.
+ *
+ * @param slot Job slot index.
+ * @return 0 on success, or -1 on failure.
+ */
 int fg(int slot);
 
-/// Issue a raw syscall with two arguments.
+/** @brief Issue a raw two-argument syscall.
+ *
+ * @param number Syscall number.
+ * @param arg0 First argument.
+ * @param arg1 Second argument.
+ * @return Raw result from a0.
+ */
 int syscall(int number, int arg0, int arg1);
-/// Issue a raw syscall with three arguments.
+/** @brief Issue a raw three-argument syscall.
+ *
+ * @param number Syscall number.
+ * @param arg0 First argument.
+ * @param arg1 Second argument.
+ * @param arg2 Third argument.
+ * @return Raw result from a0.
+ */
 int syscall3(int number, int arg0, int arg1, int arg2);
 /** @} */
 

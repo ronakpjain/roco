@@ -40,69 +40,184 @@
 #define FS_O_APPEND 0x100u
 #endif
 
-/** Mount a packed rootfs before starting either user program.
+/** @brief Mount a packed rootfs before starting either user program.
  * Each entry has four words: byte offset into `names`, type, byte size,
  * and word-aligned byte offset into `data`. Entries are visited in order,
  * so each parent directory must precede its children.
+ *
+ * @param count Number of packed entries.
+ * @param entries Four words per entry.
+ * @param names Packed NUL-terminated paths.
+ * @param data Packed file payloads.
  * @return 0 on success, or the 1-based index where the mount stopped.
  */
 int fs_init(const unsigned *count, const unsigned *entries,
             const char *names, const unsigned *data);
-/// Resolve a path to an inode number.
+/** @brief Resolve a path to an inode number.
+ *
+ * @param cwd Working directory inode.
+ * @param path Absolute or relative path.
+ * @return Inode number, or a negative FS_E* value.
+ */
 int fs_lookup_path(int cwd, const char *path);
-/// Resolve a path and apply create or truncate flags; return the inode, not an fd.
+/** @brief Resolve a path and apply open flags.
+ *
+ * @param cwd Working directory inode.
+ * @param path Absolute or relative path.
+ * @param flags FS_O_* open flags.
+ * @return Inode number, or a negative FS_E* value.
+ */
 int fs_open_path(int cwd, const char *path, unsigned flags);
 /// Create an inode at an unused path, optionally with a file payload.
 int fs_create_path(int cwd, const char *path, int type,
                    const void *data, unsigned len);
-/// Remove a file and release its blocks.
+/** @brief Remove a file and release its blocks.
+ *
+ * @param cwd Working directory inode.
+ * @param path File path.
+ * @return 0 on success, or a negative FS_E* value.
+ */
 int fs_unlink_path(int cwd, const char *path);
-/// Remove an empty directory other than the root.
+/** @brief Remove an empty directory other than the root.
+ *
+ * @param cwd Working directory inode.
+ * @param path Directory path.
+ * @return 0 on success, or a negative FS_E* value.
+ */
 int fs_rmdir_path(int cwd, const char *path);
-/// Move an inode to an unused destination path without changing its number.
+/** @brief Move an inode to an unused destination path.
+ *
+ * @param cwd Working directory inode.
+ * @param from Existing path.
+ * @param to Destination path.
+ * @return 0 on success, or a negative FS_E* value.
+ */
 int fs_rename_path(int cwd, const char *from, const char *to);
-/// Read from byte offset `off`. Return bytes copied, or zero at EOF.
+/** @brief Read bytes from a file.
+ *
+ * @param ino File inode.
+ * @param off Byte offset.
+ * @param buffer Destination buffer.
+ * @param len Byte count.
+ * @return Bytes copied, 0 at EOF, or a negative FS_E* value.
+ */
 int fs_read(int ino, unsigned off, void *buffer, unsigned len);
-/// Write `len` bytes at byte offset `off`, growing the extent if needed.
+/** @brief Write bytes to a file, growing its extent if needed.
+ *
+ * @param ino File inode.
+ * @param off Byte offset.
+ * @param buffer Source buffer.
+ * @param len Byte count.
+ * @return Bytes written, or a negative FS_E* value.
+ */
 int fs_write(int ino, unsigned off, const void *buffer, unsigned len);
-/// Copy the zero-based directory entry's name; return its type, or 0 at end.
+/** @brief Read one zero-based directory entry.
+ *
+ * @param ino Directory inode.
+ * @param index Zero-based entry index.
+ * @param name Receives the entry name.
+ * @param cap Capacity of `name`.
+ * @return Entry type, 0 at the end, or a negative FS_E* value.
+ */
 int fs_readdir(int ino, unsigned index, char *name, unsigned cap);
-/// Fill four words: type, size in bytes, inode number, and allocated blocks.
+/** @brief Fill four words describing an inode.
+ *
+ * @param ino Inode number.
+ * @param info Receives type, size, inode, and blocks.
+ * @return 0 on success, or a negative FS_E* value.
+ */
 int fs_stat(int ino, unsigned *info);
-/// Reconstruct an absolute path. `cap` includes the terminating NUL.
+/** @brief Reconstruct an absolute path for a directory inode.
+ *
+ * @param ino Directory inode.
+ * @param buffer Destination buffer.
+ * @param cap Destination capacity including the NUL.
+ * @return 0 on success, or a negative FS_E* value.
+ */
 int fs_cwd_path(int ino, char *buffer, unsigned cap);
-/// Copy the inode's basename without taking the filesystem lock.
+/** @brief Copy an inode basename without taking the lock.
+ *
+ * @param ino Inode number.
+ * @param buffer Destination buffer.
+ * @param cap Destination capacity.
+ * @return 0 on success, or a negative FS_E* value.
+ */
 int fs_name(int ino, char *buffer, unsigned cap);
-/// Return the inode's type without taking the filesystem lock.
+/** @brief Return an inode type without taking the lock.
+ *
+ * @param ino Inode number.
+ * @return FS_TYPE_FILE, FS_TYPE_DIR, or a negative FS_E* value.
+ */
 int fs_type(int ino);
-/// Return the inode's size in bytes without taking the filesystem lock.
+/** @brief Return an inode size without taking the lock.
+ *
+ * @param ino Inode number.
+ * @return Size in bytes, or a negative FS_E* value.
+ */
 int fs_size(int ino);
-/// Empty a file and release its blocks without removing the inode.
+/** @brief Empty a file and release its blocks.
+ *
+ * @param ino File inode.
+ * @return 0 on success, or a negative FS_E* value.
+ */
 int fs_truncate(int ino);
 
-/** Acquire the filesystem spinlock for compound operations.
+/** @brief Acquire the filesystem spinlock for compound operations.
  * The lock is not recursive. Do not call operations that acquire it while
  * holding it; use the `_locked` variants below instead.
  */
 void fs_lock(void);
-/// Release the filesystem spinlock.
+/** @brief Release the filesystem spinlock.
+ */
 void fs_unlock(void);
-/// Resolve a path with the filesystem lock already held.
+/** @brief Resolve a path with the filesystem lock already held.
+ *
+ * @param cwd Working directory inode.
+ * @param path Absolute or relative path.
+ * @return Inode number, or a negative FS_E* value.
+ */
 int fs_lookup_locked(int cwd, const char *path);
-/// Read a file with the filesystem lock already held.
+/** @brief Read bytes with the filesystem lock already held.
+ *
+ * @param ino File inode.
+ * @param off Byte offset.
+ * @param buffer Destination buffer.
+ * @param len Byte count.
+ * @return Bytes copied, 0 at EOF, or a negative FS_E* value.
+ */
 int fs_read_locked(int ino, unsigned off, void *buffer, unsigned len);
-/// Query the inode type with the filesystem lock already held.
+/** @brief Return an inode type with the lock already held.
+ *
+ * @param ino Inode number.
+ * @return FS_TYPE_FILE, FS_TYPE_DIR, or a negative FS_E* value.
+ */
 int fs_type_locked(int ino);
-/// Query the inode size with the filesystem lock already held.
+/** @brief Return an inode size with the lock already held.
+ *
+ * @param ino Inode number.
+ * @return Size in bytes, or a negative FS_E* value.
+ */
 int fs_size_locked(int ino);
 
-/// Total number of data blocks in the arena.
+/** @brief Return the number of data blocks in the arena.
+ *
+ * @return Total block count.
+ */
 unsigned fs_total_blocks(void);
-/// Currently free blocks; the query does not acquire the lock.
+/** @brief Return the number of free data blocks.
+ *
+ * @return Free block count.
+ */
 unsigned fs_free_blocks(void);
-/// Total number of inodes, including the root.
+/** @brief Return the inode capacity, including the root.
+ *
+ * @return Total inode count.
+ */
 unsigned fs_total_inodes(void);
-/// Currently free inodes; the query does not acquire the lock.
+/** @brief Return the number of unused non-root inodes.
+ *
+ * @return Free inode count.
+ */
 unsigned fs_free_inodes(void);
 /** @} */
 

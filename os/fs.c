@@ -1,7 +1,23 @@
 /** @file
  * @brief Contiguous-extent RAM filesystem and inode operations.
- * The on-boot manifest reader imports files into the mutable arena. The
- * rest of this file operates on in-memory metadata, not the boot image.
+ *
+ * @details
+ * The kernel image carries a packed manifest of directories, text files,
+ * and executables. `fs_init()` replays those entries into a mutable arena
+ * in SDRAM; after boot this file works only on the in-memory metadata and
+ * never touches the packed image again.
+ *
+ * The arena is 192 KiB, split into 384 blocks of 512 bytes. Each file owns
+ * one contiguous extent that grows by doubling; directories are implicit
+ * parent/name relationships between inodes. Inode 0 is the root. Inode
+ * metadata, names, and the block bitmap live in kernel BSS, so the
+ * filesystem size is fixed at compile time.
+ *
+ * Every public operation takes `fs_lock` unless its name ends in `_locked`.
+ * The lock is not recursive; compound operations must use the locked
+ * helpers rather than call a public wrapper while holding it.
+ *
+ * @ingroup kernel_fs
  */
 #include "kernel_fs.h"
 
@@ -38,6 +54,11 @@ static unsigned free_block_count;
 static unsigned fs_lock_word;
 static char component[FS_MAX_NAME];
 
+/** @brief Return the length of a kernel string.
+ *
+ * @param s NUL-terminated string.
+ * @return String length in bytes.
+ */
 static unsigned k_strlen(const char *s)
 {
     unsigned n = 0;
@@ -46,6 +67,11 @@ static unsigned k_strlen(const char *s)
     return n;
 }
 
+/** @brief Copy a NUL-terminated kernel string.
+ *
+ * @param dst Destination buffer.
+ * @param src Source string.
+ */
 static void k_strcpy(char *dst, const char *src)
 {
     while (*src != 0)
@@ -53,6 +79,12 @@ static void k_strcpy(char *dst, const char *src)
     *dst = 0;
 }
 
+/** @brief Copy a kernel string with a capacity limit.
+ *
+ * @param dst Destination buffer.
+ * @param src Source string.
+ * @param cap Destination capacity in bytes.
+ */
 static void k_strncpy(char *dst, const char *src, unsigned cap)
 {
     unsigned i = 0;
@@ -65,6 +97,12 @@ static void k_strncpy(char *dst, const char *src, unsigned cap)
     dst[i] = 0;
 }
 
+/** @brief Compare two kernel strings for equality.
+ *
+ * @param a First string.
+ * @param b Second string.
+ * @return 1 when equal, 0 otherwise.
+ */
 static int k_streq(const char *a, const char *b)
 {
     while (*a == *b) {
@@ -76,6 +114,13 @@ static int k_streq(const char *a, const char *b)
     return 0;
 }
 
+/** @brief Compare a prefix-length name with a NUL-terminated string.
+ *
+ * @param a NUL-terminated candidate name.
+ * @param b Component to compare.
+ * @param n Component length.
+ * @return 1 when equal, 0 otherwise.
+ */
 static int k_streq_len(const char *a, const char *b, unsigned n)
 {
     unsigned i = 0;
@@ -87,6 +132,12 @@ static int k_streq_len(const char *a, const char *b, unsigned n)
     return a[n] == 0;
 }
 
+/** @brief Copy bytes between kernel buffers.
+ *
+ * @param dst Destination buffer.
+ * @param src Source buffer.
+ * @param len Byte count.
+ */
 static void k_memcpy(void *dst, const void *src, unsigned len)
 {
     char *d = (char *)dst;
@@ -97,6 +148,12 @@ static void k_memcpy(void *dst, const void *src, unsigned len)
     }
 }
 
+/** @brief Fill a kernel buffer with a byte value.
+ *
+ * @param dst Destination buffer.
+ * @param value Byte value.
+ * @param len Byte count.
+ */
 static void k_memset(void *dst, unsigned value, unsigned len)
 {
     char *d = (char *)dst;
@@ -106,16 +163,27 @@ static void k_memset(void *dst, unsigned value, unsigned len)
     }
 }
 
+/// Return the SDRAM address of a data block.
 static char *block_ptr(unsigned block)
 {
     return (char *)(unsigned long)(FS_RAM + block * FS_BLOCK_SIZE);
 }
 
+/** @brief Test one bit in the block bitmap.
+ *
+ * @param block Block index.
+ * @return 1 when allocated, 0 when free.
+ */
 static int block_used(unsigned block)
 {
     return (block_map[block >> 5] & (1u << (block & 31u))) != 0;
 }
 
+/** @brief Set or clear one bit in the block bitmap.
+ *
+ * @param block Block index.
+ * @param used Nonzero to mark allocated.
+ */
 static void block_mark(unsigned block, unsigned used)
 {
     if (used)
@@ -124,6 +192,11 @@ static void block_mark(unsigned block, unsigned used)
         block_map[block >> 5] &= ~(1u << (block & 31u));
 }
 
+/** @brief Allocate a contiguous run of free blocks.
+ *
+ * @param count Number of blocks requested.
+ * @return First block index, 0 for an empty request, or FS_ENOSPC.
+ */
 static int alloc_blocks(unsigned count)
 {
     unsigned start;
@@ -148,6 +221,11 @@ static int alloc_blocks(unsigned count)
     return FS_ENOSPC;
 }
 
+/** @brief Return a contiguous block run to the free pool.
+ *
+ * @param start First block index.
+ * @param count Number of blocks.
+ */
 static void release_blocks(unsigned start, unsigned count)
 {
     unsigned i;
@@ -156,6 +234,13 @@ static void release_blocks(unsigned start, unsigned count)
     free_block_count += count;
 }
 
+/** @brief Allocate an unused inode in a directory.
+ *
+ * @param parent Parent directory inode.
+ * @param name Entry name.
+ * @param type FS_TYPE_FILE or FS_TYPE_DIR.
+ * @return Inode number, or a negative FS_E* value.
+ */
 static int inode_alloc(unsigned parent, const char *name, unsigned type)
 {
     unsigned i;
@@ -178,6 +263,13 @@ static int inode_alloc(unsigned parent, const char *name, unsigned type)
     return FS_ENOSPC;
 }
 
+/** @brief Find a named child in a directory.
+ *
+ * @param dir Directory inode.
+ * @param name Entry name.
+ * @param len Name length.
+ * @return Child inode, or FS_ENOENT.
+ */
 static int child_find(unsigned dir, const char *name, unsigned len)
 {
     unsigned i;
@@ -190,6 +282,11 @@ static int child_find(unsigned dir, const char *name, unsigned len)
     return FS_ENOENT;
 }
 
+/** @brief Return true when a directory has no children.
+ *
+ * @param dir Directory inode.
+ * @return 1 when empty, 0 otherwise.
+ */
 static int dir_is_empty(unsigned dir)
 {
     unsigned i;
@@ -200,6 +297,14 @@ static int dir_is_empty(unsigned dir)
     return 1;
 }
 
+/** @brief Resolve a path with the filesystem lock already held.
+ * Handles absolute and relative paths, `.`, `..`, repeated slashes, and a
+ * bounded number of components.
+ *
+ * @param cwd Working directory inode.
+ * @param path Absolute or relative path.
+ * @return Inode number, or a negative FS_E* value.
+ */
 static int lookup_locked(int cwd, const char *path)
 {
     const char *p = path;
@@ -239,9 +344,13 @@ static int lookup_locked(int cwd, const char *path)
     return cur;
 }
 
-/*
- * Split a path into its parent directory and final component, then
- * resolve the parent relative to cwd.
+/** @brief Split a path into parent directory and final name.
+ *
+ * @param cwd Working directory inode.
+ * @param path Path to split.
+ * @param leaf Receives the final component.
+ * @param cap Capacity of `leaf`.
+ * @return Parent inode, or a negative FS_E* value.
  */
 static int resolve_parent(int cwd, const char *path, char *leaf, unsigned cap)
 {
@@ -274,6 +383,13 @@ static int resolve_parent(int cwd, const char *path, char *leaf, unsigned cap)
     return lookup_locked(cwd, parent);
 }
 
+/** @brief Create an inode under a resolved parent directory.
+ *
+ * @param cwd Working directory inode.
+ * @param path New path.
+ * @param type FS_TYPE_FILE or FS_TYPE_DIR.
+ * @return New inode, or a negative FS_E* value.
+ */
 static int create_locked(int cwd, const char *path, int type)
 {
     char leaf[FS_MAX_NAME];
@@ -288,6 +404,11 @@ static int create_locked(int cwd, const char *path, int type)
     return inode_alloc((unsigned)parent, leaf, (unsigned)type);
 }
 
+/** @brief Empty a file and release its blocks.
+ *
+ * @param ino File inode.
+ * @return 0 on success, or a negative FS_E* value.
+ */
 static int truncate_locked(int ino)
 {
     if (ino <= 0 || !ino_used[ino])
@@ -302,6 +423,14 @@ static int truncate_locked(int ino)
     return 0;
 }
 
+/** @brief Write bytes into a file extent.
+ *
+ * @param ino File inode.
+ * @param off Byte offset.
+ * @param buffer Source buffer.
+ * @param len Byte count.
+ * @return Bytes written, or a negative FS_E* value.
+ */
 static int write_locked(int ino, unsigned off, const void *buffer, unsigned len)
 {
     unsigned end;
@@ -362,6 +491,14 @@ static int write_locked(int ino, unsigned off, const void *buffer, unsigned len)
     return (int)len;
 }
 
+/** @brief Read bytes from a file extent.
+ *
+ * @param ino File inode.
+ * @param off Byte offset.
+ * @param buffer Destination buffer.
+ * @param len Byte count.
+ * @return Bytes copied, 0 at EOF, or a negative FS_E* value.
+ */
 static int read_locked(int ino, unsigned off, void *buffer, unsigned len)
 {
     if (ino < 0 || ino >= (int)FS_MAX_INODES || !ino_used[ino])
@@ -376,6 +513,10 @@ static int read_locked(int ino, unsigned off, void *buffer, unsigned len)
     return (int)len;
 }
 
+/** @brief Release an inode and its blocks.
+ *
+ * @param ino Inode number.
+ */
 static void remove_inode(int ino)
 {
     if (ino_blocks[ino] != 0)
@@ -386,16 +527,21 @@ static void remove_inode(int ino)
     ino_start[ino] = 0;
 }
 
+/** @brief Acquire the filesystem spinlock.
+ */
 void fs_lock(void)
 {
     spin_lock(&fs_lock_word);
 }
 
+/** @brief Release the filesystem spinlock.
+ */
 void fs_unlock(void)
 {
     spin_unlock(&fs_lock_word);
 }
 
+/** @brief Mount a packed rootfs image into the RAM filesystem. */
 int fs_init(const unsigned *count, const unsigned *entries,
             const char *names, const unsigned *data)
 {
@@ -452,11 +598,15 @@ int fs_init(const unsigned *count, const unsigned *entries,
     return i == n ? 0 : (int)i + 1;
 }
 
+/** @brief Resolve a path with the filesystem lock already held.
+ */
 int fs_lookup_locked(int cwd, const char *path)
 {
     return lookup_locked(cwd, path);
 }
 
+/** @brief Resolve a path to an inode number.
+ */
 int fs_lookup_path(int cwd, const char *path)
 {
     int ino;
@@ -466,6 +616,8 @@ int fs_lookup_path(int cwd, const char *path)
     return ino;
 }
 
+/** @brief Resolve a path and apply open flags.
+ */
 int fs_open_path(int cwd, const char *path, unsigned flags)
 {
     int ino;
@@ -487,6 +639,15 @@ int fs_open_path(int cwd, const char *path, unsigned flags)
     return ino;
 }
 
+/** @brief Create an inode at an unused path.
+ *
+ * @param cwd Working directory inode.
+ * @param path New path.
+ * @param type FS_TYPE_FILE or FS_TYPE_DIR.
+ * @param payload Optional file contents.
+ * @param len Payload byte count.
+ * @return New inode, or a negative FS_E* value.
+ */
 int fs_create_path(int cwd, const char *path, int type,
                    const void *payload, unsigned len)
 {
@@ -505,6 +666,8 @@ int fs_create_path(int cwd, const char *path, int type,
     return ino;
 }
 
+/** @brief Remove a file and release its blocks.
+ */
 int fs_unlink_path(int cwd, const char *path)
 {
     int ino;
@@ -522,6 +685,8 @@ int fs_unlink_path(int cwd, const char *path)
     return ino < 0 ? ino : 0;
 }
 
+/** @brief Remove an empty directory other than the root.
+ */
 int fs_rmdir_path(int cwd, const char *path)
 {
     int ino;
@@ -541,6 +706,8 @@ int fs_rmdir_path(int cwd, const char *path)
     return ino < 0 ? ino : 0;
 }
 
+/** @brief Move an inode to an unused destination path.
+ */
 int fs_rename_path(int cwd, const char *from, const char *to)
 {
     char leaf[FS_MAX_NAME];
@@ -587,6 +754,8 @@ int fs_rename_path(int cwd, const char *from, const char *to)
     return 0;
 }
 
+/** @brief Read bytes from a file.
+ */
 int fs_read(int ino, unsigned off, void *buffer, unsigned len)
 {
     int result;
@@ -596,11 +765,15 @@ int fs_read(int ino, unsigned off, void *buffer, unsigned len)
     return result;
 }
 
+/** @brief Read bytes with the filesystem lock already held.
+ */
 int fs_read_locked(int ino, unsigned off, void *buffer, unsigned len)
 {
     return read_locked(ino, off, buffer, len);
 }
 
+/** @brief Write bytes to a file, growing its extent if needed.
+ */
 int fs_write(int ino, unsigned off, const void *buffer, unsigned len)
 {
     int result;
@@ -610,6 +783,8 @@ int fs_write(int ino, unsigned off, const void *buffer, unsigned len)
     return result;
 }
 
+/** @brief Empty a file and release its blocks.
+ */
 int fs_truncate(int ino)
 {
     int result;
@@ -619,6 +794,8 @@ int fs_truncate(int ino)
     return result;
 }
 
+/** @brief Read one zero-based directory entry.
+ */
 int fs_readdir(int ino, unsigned index, char *name, unsigned cap)
 {
     unsigned i;
@@ -647,6 +824,8 @@ int fs_readdir(int ino, unsigned index, char *name, unsigned cap)
     return 0;
 }
 
+/** @brief Fill four words describing an inode.
+ */
 int fs_stat(int ino, unsigned *info)
 {
     fs_lock();
@@ -662,6 +841,8 @@ int fs_stat(int ino, unsigned *info)
     return 0;
 }
 
+/** @brief Reconstruct an absolute path for a directory inode.
+ */
 int fs_cwd_path(int ino, char *buffer, unsigned cap)
 {
     int chain[FS_MAX_CHAIN];
@@ -709,6 +890,8 @@ int fs_cwd_path(int ino, char *buffer, unsigned cap)
     return 0;
 }
 
+/** @brief Copy an inode basename without taking the lock.
+ */
 int fs_name(int ino, char *buffer, unsigned cap)
 {
     if (ino < 0 || ino >= (int)FS_MAX_INODES || !ino_used[ino])
@@ -717,6 +900,8 @@ int fs_name(int ino, char *buffer, unsigned cap)
     return 0;
 }
 
+/** @brief Return an inode type without taking the lock.
+ */
 int fs_type(int ino)
 {
     if (ino < 0 || ino >= (int)FS_MAX_INODES || !ino_used[ino])
@@ -724,6 +909,8 @@ int fs_type(int ino)
     return (int)ino_type[ino];
 }
 
+/** @brief Return an inode type with the lock already held.
+ */
 int fs_type_locked(int ino)
 {
     if (ino < 0 || ino >= (int)FS_MAX_INODES || !ino_used[ino])
@@ -731,6 +918,8 @@ int fs_type_locked(int ino)
     return (int)ino_type[ino];
 }
 
+/** @brief Return an inode size without taking the lock.
+ */
 int fs_size(int ino)
 {
     if (ino < 0 || ino >= (int)FS_MAX_INODES || !ino_used[ino])
@@ -738,6 +927,8 @@ int fs_size(int ino)
     return (int)ino_size[ino];
 }
 
+/** @brief Return an inode size with the lock already held.
+ */
 int fs_size_locked(int ino)
 {
     if (ino < 0 || ino >= (int)FS_MAX_INODES || !ino_used[ino])
@@ -745,21 +936,29 @@ int fs_size_locked(int ino)
     return (int)ino_size[ino];
 }
 
+/** @brief Return the number of data blocks in the arena.
+ */
 unsigned fs_total_blocks(void)
 {
     return FS_BLOCKS;
 }
 
+/** @brief Return the number of free data blocks.
+ */
 unsigned fs_free_blocks(void)
 {
     return free_block_count;
 }
 
+/** @brief Return the inode capacity, including the root.
+ */
 unsigned fs_total_inodes(void)
 {
     return FS_MAX_INODES;
 }
 
+/** @brief Return the number of unused non-root inodes.
+ */
 unsigned fs_free_inodes(void)
 {
     unsigned i;

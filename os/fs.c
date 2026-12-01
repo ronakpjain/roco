@@ -28,7 +28,9 @@
  */
 
 #ifndef FS_RAM
-#define FS_RAM 0x100c0000u
+/* The three 64 KiB user slabs occupy 0x10040000-0x1006ffff, so the arena
+   starts above them and ends below the lowest supervisor stack (0x100fb000). */
+#define FS_RAM 0x10070000u
 #endif
 #define FS_BYTES 0x30000u
 #define FS_BLOCKS (FS_BYTES / FS_BLOCK_SIZE)

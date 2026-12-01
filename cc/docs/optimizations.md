@@ -476,14 +476,16 @@ runtime.
 | `tests/e2e/optimized.c` | 6123 | 2738 | 1351 | 948 |
 | `tests/e2e/vector.c` | 27890 | 10963 | 9301 | 6694 |
 
-OS images built with the kernel and filesystem at `-O2` (last refreshed
-before the leaf-frame, inlining, unrolling, and vectorizer passes; the
-current OS image still builds and passes `make -C os test`):
+OS images built with the kernel and filesystem at `-O2`:
 
-| Image | Earlier baseline | Previous measurement | Change |
-| --- | ---: | ---: | ---: |
-| default UART boot | 9,998,813 cycles | 8,109,359 cycles | -18.9% |
-| console/rootfs workload | 60,462,477 cycles | 49,217,512 cycles | -18.6% |
+| Image | Earlier baseline | Previous compiler | Current | Change |
+| --- | ---: | ---: | ---: | ---: |
+| default UART boot | 9,998,813 cycles | 8,131,395 cycles | 6,565,812 cycles | -19.3% |
+| console/rootfs workload | 60,462,477 cycles | 49,217,512 cycles | not re-measured | - |
+
+The default boot image is 52,384 bytes now versus 62,720 bytes with the
+previous compiler. `make -C os test` still passes with the current
+compiler.
 
 `-O1` provides the bulk of the scalar runtime improvement through local
 register allocation, direct register operands, leaf parameter temporaries,

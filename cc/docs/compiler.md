@@ -22,7 +22,7 @@ runtime objects, or use the `cpu_smoke_c` test as an end-to-end example.
 | --- | --- |
 | Preprocessor | `#include`, object/function `#define`, `#undef`, `#if`/`#ifdef`/`#ifndef`/`#elif`/`#else`/`#endif`, `#pragma`, `#error` |
 | Types | `void`, `char`, `short`, `int`, `long`; signed and unsigned variants; file-scope `typedef` aliases; pointers; arrays |
-| Qualifiers | `const`, `volatile`, `restrict` parsed and ignored; `__attribute__((...))` ignored |
+| Qualifiers | `const` and `volatile` parsed; `volatile` locals stay in memory; `restrict` is tracked for `-O2` vectorization; `__attribute__((...))` ignored |
 | Declarations | globals, locals, functions, prototypes, multiple declarators |
 | Headers | quoted includes search the source directory; angled includes search the freestanding `include/freestanding` directory |
 | Initializers | scalar globals, array brace lists, string arrays, pointer-to-symbol/string globals |
@@ -58,11 +58,14 @@ Expressions use a simple accumulator plus a temporary stack:
 - `s0` is the frame pointer;
 - `s1` is a compiler-managed temporary stack pointer.
 
-Each function reserves a save area for `ra`, `s0`, `s1`, and any allocated
-`s2`-`s11` locals, a frame for locals, and a 1 KiB fallback temporary area.
-`sp` stays 16-byte aligned at calls. Expressions use `t0`-`t6` as a small
-temporary stack; values spill to the memory temporary only beyond seven live
-operands or around calls.
+Each function reserves a save area for `ra`, `s0`, and any allocated
+`s2`-`s11` locals plus the locals themselves. The 1 KiB fallback temporary
+area and the `s1` save are only present when the body actually spills a
+temporary or calls while a temporary is live. Leaf scalar parameters stay in
+reserved `t0`-`t6` registers, and a leaf function that never touches the
+frame or spill area has no prologue at all. Expressions use the remaining
+`t0`-`t6` registers as a small temporary stack; values spill to memory only
+beyond the reserved prefix or around calls.
 Arguments are evaluated left to right and popped into `a0`-`a7` in reverse
 order before the call. A single argument already in `a0` is passed
 directly.
@@ -78,14 +81,21 @@ Codegen also performs these local optimizations:
 - ALU operations, branches, increments, and compound assignments use register
   locals directly instead of copying them through `a0`;
 - scalar local loads and stores use `s0`-relative offsets directly;
-- pointer and array index scaling uses immediate shifts where possible;
+- pointer and array index scaling uses immediate shifts where possible, and
+  nested constant indexes fold to one base address plus a displacement;
 - global arrays and `volatile` objects are aligned to the target data-cache
-  line to reduce false sharing between harts.
+  line to reduce false sharing between harts;
+- at `-O2`, loops with a constant trip count of at most eight are unrolled,
+  tiny calls with pure arguments are inlined, and the two counted-loop
+  shapes in the optimization reference are auto-vectorized with the roco
+  Zve32x subset;
+- the final peephole pass propagates copies, forwards stores, removes dead
+  moves with whole-function liveness, and drops jumps to the next label.
 
-The backend does not use compressed instructions, floating point, or
-vector instructions yet. The assembler and linker support roco's vector
-subset independently, so a later backend can target it without changing
-objects or relocation handling.
+The backend does not use compressed instructions or floating point. It emits
+roco's vector subset only from the `-O2` auto-vectorizer; the assembler and
+linker support that subset independently, so objects and relocation handling
+are unchanged.
 
 ### Optimization levels
 
@@ -95,11 +105,13 @@ canonicalizes commutative operands so constants sit on the right, lowers
 conditions to direct branches, folds constant indexes and index scaling,
 applies immediate compound assignments, removes dead expression results,
 materializes constant call arguments directly, allocates hot scalar locals to
-callee-saved registers, and applies the cache-aware global layout. `-O2` adds cost-model
-instruction selection for constant multiply, divide, remainder, address
-scaling, and pointer differences: powers of two, `2^a ± 2^b` multipliers,
-signed division bias sequences, and unsigned masks replace the hardware
-operation only when their score beats the actual fallback sequence.
+callee-saved registers, keeps leaf parameters in temporaries, elides unused
+frames, and applies the cache-aware global layout plus the peephole and
+liveness pass. `-O2` adds loop rotation, cost-model instruction selection for
+constant multiply, divide, remainder, address scaling, and pointer
+differences, plus tiny-leaf inlining, constant-loop unrolling, nested
+constant-index folding, and auto-vectorization of the counted add and
+reduction loops.
 
 The target costs are configurable with `--cost-model FILE` or repeated
 `--cost key=value` options. See the

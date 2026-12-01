@@ -113,22 +113,27 @@ code.
 
 ## Compiler guidance
 
-The current C compiler emits scalar RV32IMA only. It does not auto-vectorize,
-so the vector caveats below apply to hand-written assembly and future
-backend work.
+`roco_cc` emits scalar RV32IMA by default. At `-O2` it auto-vectorizes two
+counted-loop shapes using the Zve32x subset: an integer reduction
+(`total += values[i]`) uses `vle32.v` plus `vredsum.vs`, and a `restrict`
+elementwise add (`d[i] = x[i] + y[i]`) uses two `vle32.v` loads, `vadd.vv`,
+and `vse32.v`. Other vector caveats below apply to hand-written assembly
+and to code outside those shapes.
 
 `roco_cc` has three optimization levels. `-O0` is the default and keeps the
 direct lowering used by hardware-directed tests. `-O1` adds local scalar
-cleanups and allocates hot scalar locals to `s2`-`s11`. `-O2` uses the costs
-in [`../targets/roco_soc.costs`](../targets/roco_soc.costs) to choose between
-hardware multiply/divide and shift/add sequences, including address scaling
-and pointer differences. The same file carries the 32-byte D-cache line size
-used to align global arrays and `volatile` objects; `volatile` locals always
-stay in memory. Update that file when the multiply pipeline, divider,
-load-use path, branch redirect, or cache geometry changes, or override
-individual values with `--cost multiply=N` / `--cost divide=N` /
-`--cost data_cache_line=N`. See [optimizations](optimizations.md) for the
-defaults and transformations.
+cleanups, allocates hot scalar locals to `s2`-`s11`, keeps leaf parameters in
+temporaries, elides unused frames, and runs the peephole and liveness pass.
+`-O2` adds loop rotation and uses the costs in
+[`../targets/roco_soc.costs`](../targets/roco_soc.costs) to choose between
+hardware multiply/divide and shift/add sequences, and adds tiny-leaf
+inlining, small constant-loop unrolling, constant-index folding, and the
+vector loops above. The same cost file carries the 32-byte D-cache line size
+used by global layout; `volatile` locals always stay in memory. Update it
+when the multiply pipeline, divider, load-use path, branch redirect, cache
+geometry, or vector timing changes, or override individual values with
+`--cost multiply=N` / `--cost divide=N` / `--cost data_cache_line=N`. See
+[optimizations](optimizations.md) for the defaults and transformations.
 
 - `roco_cc` supplies freestanding `<stdint.h>`; quoted headers are searched
   relative to the source file.

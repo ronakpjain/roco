@@ -19,7 +19,7 @@ hello.o   -> roco_ld -> hello.elf + hello.bin + hello.hex
 | `roco_as` assembler | RV32IMA, Zicsr, Zifencei, and roco's vector subset |
 | ELF32 objects | reader and writer complete |
 | `roco_ld` linker | fixed-layout ELF executable, binary, and hex output |
-| `roco_cc` C compiler | preprocessor, typedefs, types, pointers, arrays, functions, control flow; `-O0`/`-O1`/`-O2` |
+| `roco_cc` C compiler | preprocessor, typedefs, types, pointers, arrays, functions, control flow; `-O0`/`-O1`/`-O2` with leaf frames, peepholes, inlining, small-loop unrolling, cost-model selection, and Zve32x auto-vectorization |
 
 The assembler accepts the standard RV32 encodings and rejects instructions
 the roco RTL does not implement. See the [target profile](docs/target.md)
@@ -52,11 +52,15 @@ On macOS: `brew install googletest doxygen`.
 ```
 
 `-O0` is the default and keeps hardware-directed tests predictable.
-`-O1` adds local scalar cleanups, local register allocation to `s2`-`s11`, and
-cache-aware global layout. `-O2` uses the configurable
-[target cost model](targets/roco_soc.costs) to choose shift/add sequences
-instead of multiply/divide for constants, address scaling, and pointer
-differences. See the [optimization reference](docs/optimizations.md).
+`-O1` adds local scalar cleanups, leaf parameter temporaries, frame
+elision, loop rotation, local register allocation to `s2`-`s11`,
+cache-aware global layout, and the peephole/liveness pass. `-O2` uses the
+configurable [target cost model](targets/roco_soc.costs) to choose shift/add
+sequences instead of multiply/divide for constants, address scaling, and
+pointer differences, then adds tiny-leaf inlining, small constant-loop
+unrolling, nested constant-index folding, and auto-vectorization of counted
+add and reduction loops with the roco Zve32x subset. See the
+[optimization reference](docs/optimizations.md).
 
 The assembler accepts labels, numeric local labels, data directives,
 pseudoinstructions, ELF sections, and the relocation forms needed by the

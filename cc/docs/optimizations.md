@@ -7,13 +7,14 @@ wasteful" from "change the instruction selected using this SoC's timing".
 | Level | Purpose |
 | --- | --- |
 | `-O0` | Default. Stack-machine lowering with no new optimization pass. Hardware-directed tests use this level so the exact instruction under test is emitted. |
-| `-O1` | Local scalar cleanups: constant folding, direct branches, better addresses, dead results, constant call arguments, local register allocation, and cache-aware global layout. |
-| `-O2` | Everything in `-O1`, plus cost-model-driven instruction selection for constant multiply, divide, remainder, address scaling, and pointer differences. |
+| `-O1` | Local scalar cleanups: constant folding, direct branches, better addresses, dead results, constant call arguments, local register allocation, cache-aware global layout, frame elision, and basic-block peepholes. |
+| `-O2` | Everything in `-O1`, plus cost-model-driven instruction selection, loop rotation, inlining of tiny leaf functions, constant-loop unrolling, and auto-vectorization of counted add/reduction loops. |
 
-The pass order is frontend constant folding, then the existing single-pass
-backend with the level's code-generation policy. Hot scalar locals are kept
-in callee-saved registers; there is no global dataflow, loop transform, or
-auto-vectorization yet.
+The pass order is frontend constant folding, the level's expression policy,
+optional loop vectorization or unrolling, and a final assembly peephole and
+liveness pass. Hot scalar locals are kept in callee-saved registers; leaf
+parameters stay in caller-saved temporaries. There is no general IR, global
+dataflow, or arbitrary loop transform yet.
 
 ## `-O1` optimizations
 
@@ -195,6 +196,45 @@ The backend also uses register locals directly instead of copying them through
   j .L1
 ```
 
+### Leaf frames and parameter temporaries
+
+A leaf function never has to preserve argument registers across a call, so
+its scalar parameters are assigned to `t0`-`t6` instead of being spilled to
+the frame. The compiler reserves those temporaries and starts the expression
+temporary stack after them. A function whose body does not touch `s0`, `s1`,
+the spill area, or any callee-saved local register emits no prologue or
+epilogue at all.
+
+```asm
+# int mul3(int x) { return x * 3; }   -O2
+mul3:
+  slli a1, a0, 1
+  add a0, a0, a1
+  ret
+```
+
+Functions that still need a frame keep the save area for `ra`, `s0`, and
+`s1`; `s1` and the 1 KiB spill area are omitted when the body never uses
+them.
+
+### Loop rotation
+
+At `-O2` a `while` or `for` loop is rotated so the conditional branch at the
+bottom replaces the unconditional back-edge jump. The condition is evaluated
+the same number of times as before, but one jump disappears from every
+iteration.
+
+### Basic-block peephole
+
+The final backend pass works on the emitted instruction stream. It:
+
+- propagates register copies so later instructions use the original register
+  (`mv a0, s7; lw a0, 0(a0)` becomes `lw a0, 0(s7)`);
+- removes moves whose destination is dead using whole-function liveness;
+- drops an unconditional `j` that targets the next label;
+- treats calls, branches, returns, loads, and stores conservatively so
+  volatile accesses are never removed.
+
 ### Cache-aware global layout and coherence
 
 The roco D-cache is 4 KiB, 128 lines of 32 bytes, direct-mapped, blocking,
@@ -330,6 +370,54 @@ the compiler keeps `div` instead.
   div a0, a0, a1
 ```
 
+### Inlining and small-loop unrolling
+
+`-O2` inlines a call when the callee has no calls, its body is a single
+`return` expression, the expression is free of assignments, increments, and
+addresses of parameters, and every argument is side-effect-free. The return
+expression is cloned with each parameter replaced by a cast of the argument.
+This removes the call/return pair, argument moves, and the callee frame from
+hot small helpers.
+
+```asm
+# int mul11(int x) { return x * 11; }
+# int f(int v) { return mul11(v); }   -O2
+f:
+  slli a1, a0, 3
+  slli a2, a0, 1
+  add a1, a1, a2
+  add a0, a1, a0
+  ret
+```
+
+A counted `for` loop with a constant trip count of at most eight, a
+`++`/`--`-independent body, and no declarations, `break`, or `continue` is
+fully unrolled. The loop index is substituted as a constant, so constant
+index offsets and arithmetic fold before code generation. Small loops over
+local arrays therefore become a straight-line sequence of displaced loads
+and stores. Loops whose index is declared outside the loop also restore the
+final index value after the unrolled body.
+
+### Auto-vectorization
+
+`-O2` recognizes two counted-loop shapes and lowers them to the roco Zve32x
+subset with `SEW=32`, `LMUL=1`:
+
+| Shape | Vector sequence |
+| --- | --- |
+| `total += values[i]` | `vsetvli`, `vle32.v`, `vredsum.vs`, `vmv.x.s` |
+| `d[i] = x[i] + y[i]` | `vsetvli`, two `vle32.v`, `vadd.vv`, `vse32.v` |
+
+The reduction form works for any pointer or array base. The elementwise form
+requires all three pointers to be `restrict`-qualified so the compiler may
+assume the ranges do not overlap. Both forms step by the runtime `vl`, so
+tail elements and zero-length loops remain scalar-correct. A signed loop
+bound is checked with `blez`; an unsigned bound only needs `beqz`. Loop
+variables declared in the `for` initializer need no final value, while other
+loop shapes fall back to the scalar loop. The vector workload in
+`tests/e2e/vector.c` exercises zero, partial, and full vectors plus signed
+negative bounds on the core testbench.
+
 ## Target cost model
 
 The defaults live in
@@ -383,22 +471,28 @@ runtime.
 
 | Workload | `-O0` cycles | `-O1` cycles | `-O2` cycles | `-O2` retired |
 | --- | ---: | ---: | ---: | ---: |
-| `tests/e2e/main.c` | 588 | 369 | 369 | 224 |
-| `tests/e2e/features.c` | 4966 | 2833 | 2651 | 2035 |
-| `tests/e2e/optimized.c` | 6123 | 5157 | 4854 | 2864 |
+| `tests/e2e/main.c` | 588 | 272 | 200 | 105 |
+| `tests/e2e/features.c` | 4966 | 2231 | 1469 | 970 |
+| `tests/e2e/optimized.c` | 6123 | 2738 | 1351 | 948 |
+| `tests/e2e/vector.c` | 27890 | 10963 | 9301 | 6694 |
 
-OS images built with the kernel and filesystem at `-O2`:
+OS images built with the kernel and filesystem at `-O2` (last refreshed
+before the leaf-frame, inlining, unrolling, and vectorizer passes; the
+current OS image still builds and passes `make -C os test`):
 
-| Image | Before this work | Current | Change |
+| Image | Earlier baseline | Previous measurement | Change |
 | --- | ---: | ---: | ---: |
 | default UART boot | 9,998,813 cycles | 8,109,359 cycles | -18.9% |
 | console/rootfs workload | 60,462,477 cycles | 49,217,512 cycles | -18.6% |
 
-`-O1` now provides the bulk of the runtime improvement through local register
-allocation and direct register operands. `-O2` adds the arithmetic
-instruction-selection changes and is verified separately by
-`tests/e2e/optimized.c`, which also executes pointer differences and a
-non-power-of-two `char[][3]` row scale.
+`-O1` provides the bulk of the scalar runtime improvement through local
+register allocation, direct register operands, leaf parameter temporaries,
+frame elision, and the peephole pass. `-O2` adds loop rotation, cost-model
+arithmetic selection, tiny-leaf inlining, small constant-loop unrolling, and
+auto-vectorization. `tests/e2e/optimized.c` exercises the
+scalar O2 paths, while `tests/e2e/vector.c` runs the vectorized add and
+reduction kernels on the core testbench. The table's vector row is scalar
+at `-O0`/`-O1` and uses the Zve32x subset at `-O2`.
 
 ## Test policy
 
@@ -413,10 +507,11 @@ non-power-of-two `char[][3]` row scale.
 - `roco_cc` itself defaults to `-O0` even when invoked outside the SoC
   Makefile.
 - `cpu_smoke_c` runs the C end-to-end test at `-O0`;
-  `cpu_smoke_c_o2` runs the same sources plus `optimized.c` at `-O2`
+  `cpu_smoke_c_o2` runs the same sources plus the vector workload at `-O2`
   against the real core testbench.
 - Unit tests check the exact assembly shapes for each level, the 32-bit
   constant-folding rules, cost-model parsing, local register allocation,
+  leaf frames, loop unrolling, inlining, vectorization, constant indexes,
   volatile and address-taken memory storage, cache-line global alignment, and
   that cost overrides can switch instruction selection between shift/add and
   `mul`/`div`, including address scaling and pointer differences.

@@ -116,7 +116,8 @@ bool writes_destination(const Item& item, std::string& destination) {
       "xori",  "ori",   "andi",  "slli",  "srli",  "srai",   "lui",
       "auipc", "lw",    "lb",    "lbu",   "lh",    "lhu",    "mv",
       "neg",   "not",   "seqz",  "snez",  "li",    "la",     "jal",
-      "jalr",  "csrrw", "csrrs", "csrrc"};
+      "jalr",  "csrrw", "csrrs", "csrrc", "vsetvli", "vsetivli",
+      "vsetvl", "vmv.x.s"};
   if (writers.count(item.mnemonic) == 0 || item.operands.empty()) {
     return false;
   }
@@ -235,7 +236,8 @@ MemoryOperand parse_memory_operand(const std::string& operand) {
 
 bool is_store(const std::string& mnemonic) {
   return mnemonic == "sw" || mnemonic == "sh" || mnemonic == "sb" ||
-         mnemonic == "fence";
+         mnemonic == "fence" || mnemonic == "vse8.v" ||
+         mnemonic == "vse16.v" || mnemonic == "vse32.v";
 }
 
 /// Forward a 32-bit store to a later load of the same address in the same

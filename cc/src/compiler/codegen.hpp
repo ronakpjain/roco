@@ -608,6 +608,297 @@ class Codegen {
     emit(std::string(when_true ? "  bnez a0, " : "  beqz a0, ") + target);
   }
 
+  struct VectorLoopPlan {
+    enum class Kind { None, Reduction, ElementwiseAdd };
+    Kind kind = Kind::None;
+    const Decl* index = nullptr;
+    const Expr* bound = nullptr;
+    const Decl* accumulator = nullptr;
+    const Expr* pointer = nullptr;
+    const Expr* destination = nullptr;
+    const Expr* first = nullptr;
+    const Expr* second = nullptr;
+    bool bound_unsigned = false;
+  };
+
+  static bool is_vector_element(const TypePtr& type) {
+    return is_integer(type) && type->size == 4;
+  }
+
+  static bool is_pure_vector_operand(const Expr& expression) {
+    if (expression.kind == ExprKind::Int) {
+      return true;
+    }
+    if (expression.kind != ExprKind::Var) {
+      return false;
+    }
+    if (expression.local != nullptr) {
+      return expression.local->type->kind != TypeKind::Array &&
+             !expression.local->is_volatile &&
+             is_scalar(expression.local->type);
+    }
+    if (expression.global != nullptr) {
+      return expression.global->decl->type->kind != TypeKind::Array &&
+             !expression.global->decl->is_volatile &&
+             is_scalar(expression.global->decl->type);
+    }
+    return false;
+  }
+
+  static bool expression_mentions(const Expr& expression, const Decl* local) {
+    if (expression.local == local) {
+      return true;
+    }
+    if (expression.lhs && expression_mentions(*expression.lhs, local)) {
+      return true;
+    }
+    if (expression.rhs && expression_mentions(*expression.rhs, local)) {
+      return true;
+    }
+    if (expression.third && expression_mentions(*expression.third, local)) {
+      return true;
+    }
+    for (const auto& argument : expression.args) {
+      if (expression_mentions(*argument, local)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool analyze_vector_loop(const Stmt& statement, VectorLoopPlan& plan) const {
+    if (!optimizing(OptimizationLevel::O2) || statement.kind != StmtKind::For ||
+        statement.init == nullptr || statement.expr == nullptr ||
+        statement.inc == nullptr || statement.body == nullptr) {
+      return false;
+    }
+    if (statement.init->kind != StmtKind::Declaration ||
+        statement.init->declarations.size() != 1) {
+      return false;
+    }
+    const Decl* index = statement.init->declarations[0].get();
+    std::int64_t initial = 0;
+    if (index->type->kind == TypeKind::Array || !is_integer(index->type) ||
+        index->init == nullptr ||
+        !constant_int(*index->init, initial) || initial != 0) {
+      return false;
+    }
+    if (statement.expr->kind != ExprKind::Binary ||
+        statement.expr->binary != BinaryOp::Lt ||
+        statement.expr->lhs->kind != ExprKind::Var ||
+        statement.expr->lhs->local != index ||
+        !is_pure_vector_operand(*statement.expr->rhs) ||
+        expression_mentions(*statement.expr->rhs, index)) {
+      return false;
+    }
+    if (statement.inc->kind != ExprKind::Unary ||
+        (statement.inc->unary != UnaryOp::PostIncrement &&
+         statement.inc->unary != UnaryOp::PreIncrement) ||
+        statement.inc->lhs->kind != ExprKind::Var ||
+        statement.inc->lhs->local != index) {
+      return false;
+    }
+    const Stmt* body = statement.body.get();
+    if (body->kind == StmtKind::Block && body->statements.size() == 1) {
+      body = body->statements[0].get();
+    }
+    if (body->kind != StmtKind::Expression || body->expr == nullptr ||
+        body->expr->kind != ExprKind::Assign) {
+      return false;
+    }
+    const Expr& assignment = *body->expr;
+    const Expr& bound = *statement.expr->rhs;
+    const TypePtr bound_type = decay(bound.type);
+    if (!is_integer(bound_type) || bound_type->size != 4) {
+      return false;
+    }
+    const bool comparison_unsigned =
+        index->type->is_unsigned || bound_type->is_unsigned;
+    const auto base_is_pointer = [](const Expr& base) {
+      return base.kind == ExprKind::Var &&
+             (base.local != nullptr || base.global != nullptr) &&
+             (base.type->kind == TypeKind::Pointer ||
+              base.type->kind == TypeKind::Array);
+    };
+    const auto base_is_restrict_pointer = [](const Expr& base) {
+      return base.kind == ExprKind::Var && base.local != nullptr &&
+             base.local->is_restrict && !base.local->is_volatile &&
+             base.type->kind == TypeKind::Pointer;
+    };
+    const auto index_is_loop = [&](const Expr& index_expression) {
+      return index_expression.kind == ExprKind::Var &&
+             index_expression.local == index;
+    };
+
+    if (assignment.compound) {
+      if (assignment.binary != BinaryOp::Add ||
+          assignment.lhs->kind != ExprKind::Var ||
+          assignment.lhs->local == nullptr ||
+          assignment.lhs->local->is_volatile ||
+          !is_vector_element(assignment.lhs->local->type)) {
+        return false;
+      }
+      const Expr& value = *assignment.rhs;
+      if (value.kind != ExprKind::Index || !base_is_pointer(*value.lhs) ||
+          !index_is_loop(*value.rhs) || !is_vector_element(value.type) ||
+          value.lhs->type->base->size != 4) {
+        return false;
+      }
+      const Decl* accumulator = assignment.lhs->local;
+      if (expression_mentions(bound, accumulator) ||
+          expression_mentions(*value.lhs, accumulator) ||
+          expression_mentions(*value.lhs, index) ||
+          (accumulator->type->kind == TypeKind::Array)) {
+        return false;
+      }
+      plan.kind = VectorLoopPlan::Kind::Reduction;
+      plan.index = index;
+      plan.bound = &bound;
+      plan.accumulator = accumulator;
+      plan.pointer = value.lhs.get();
+      plan.bound_unsigned = comparison_unsigned;
+      return true;
+    }
+
+    if (assignment.lhs->kind != ExprKind::Index ||
+        !base_is_restrict_pointer(*assignment.lhs->lhs) ||
+        !index_is_loop(*assignment.lhs->rhs) ||
+        !is_vector_element(assignment.lhs->type) ||
+        assignment.lhs->lhs->type->base->size != 4 ||
+        assignment.rhs->kind != ExprKind::Binary ||
+        assignment.rhs->binary != BinaryOp::Add ||
+        assignment.rhs->lhs->kind != ExprKind::Index ||
+        assignment.rhs->rhs->kind != ExprKind::Index ||
+        !base_is_restrict_pointer(*assignment.rhs->lhs->lhs) ||
+        !base_is_restrict_pointer(*assignment.rhs->rhs->lhs) ||
+        !index_is_loop(*assignment.rhs->lhs->rhs) ||
+        !index_is_loop(*assignment.rhs->rhs->rhs) ||
+        !is_vector_element(assignment.rhs->lhs->type) ||
+        !is_vector_element(assignment.rhs->rhs->type) ||
+        assignment.rhs->lhs->lhs->type->base->size != 4 ||
+        assignment.rhs->rhs->lhs->type->base->size != 4) {
+      return false;
+    }
+    const Decl* destination = assignment.lhs->lhs->local;
+    const Decl* first = assignment.rhs->lhs->lhs->local;
+    const Decl* second = assignment.rhs->rhs->lhs->local;
+    if (destination == first || destination == second || first == second) {
+      return false;
+    }
+    if (expression_mentions(bound, destination) ||
+        expression_mentions(bound, first) ||
+        expression_mentions(bound, second)) {
+      return false;
+    }
+    plan.kind = VectorLoopPlan::Kind::ElementwiseAdd;
+    plan.index = index;
+    plan.bound = &bound;
+    plan.destination = assignment.lhs->lhs.get();
+    plan.first = assignment.rhs->lhs->lhs.get();
+    plan.second = assignment.rhs->rhs->lhs.get();
+    plan.bound_unsigned = comparison_unsigned;
+    return true;
+  }
+
+  void emit_vector_bound(const Expr& bound, const Function& function,
+                         const std::string& destination) {
+    if (bound.kind == ExprKind::Int) {
+      emit("  li " + destination + ", " + std::to_string(bound.value));
+      return;
+    }
+    generate_expression(bound, function);
+    emit("  mv " + destination + ", a0");
+  }
+
+  bool try_vectorize_loop(const Stmt& statement, const Function& function) {
+    if (!optimizing(OptimizationLevel::O2)) {
+      return false;
+    }
+    VectorLoopPlan plan;
+    if (!analyze_vector_loop(statement, plan)) {
+      return false;
+    }
+    if (plan.kind == VectorLoopPlan::Kind::Reduction) {
+      emit_vector_reduction(plan, function);
+      return true;
+    }
+    if (plan.kind == VectorLoopPlan::Kind::ElementwiseAdd) {
+      emit_vector_add(plan, function);
+      return true;
+    }
+    return false;
+  }
+
+  void emit_vector_reduction(const VectorLoopPlan& plan,
+                             const Function& function) {
+    const std::string loop = new_label();
+    const std::string done = new_label();
+    const std::string accumulator = local_register_name(plan.accumulator);
+    const bool accumulator_in_memory = accumulator.empty();
+
+    generate_expression(*plan.pointer, function);
+    emit("  mv a1, a0");
+    emit_vector_bound(*plan.bound, function, "a2");
+    if (!plan.bound_unsigned) {
+      emit("  blez a2, " + done);
+    }
+    if (accumulator_in_memory) {
+      load_into(plan.accumulator->type, "a7", "s0",
+                plan.accumulator->offset);
+    }
+    emit("  vmv.v.i v0, 0");
+    emit(loop + ":");
+    emit("  vsetvli a3, a2, e32, m1, ta, ma");
+    emit("  beqz a3, " + done);
+    emit("  vle32.v v1, (a1)");
+    emit("  vredsum.vs v2, v1, v0");
+    emit("  vmv.x.s a0, v2");
+    if (accumulator_in_memory) {
+      emit("  add a7, a7, a0");
+    } else {
+      emit("  add " + accumulator + ", " + accumulator + ", a0");
+    }
+    emit("  slli a4, a3, 2");
+    emit("  add a1, a1, a4");
+    emit("  sub a2, a2, a3");
+    emit("  j " + loop);
+    emit(done + ":");
+    if (accumulator_in_memory) {
+      store_register_to(plan.accumulator->type, "a7", "s0",
+                        plan.accumulator->offset);
+    }
+  }
+
+  void emit_vector_add(const VectorLoopPlan& plan, const Function& function) {
+    const std::string loop = new_label();
+    const std::string done = new_label();
+
+    generate_expression(*plan.destination, function);
+    emit("  mv a1, a0");
+    generate_expression(*plan.first, function);
+    emit("  mv a2, a0");
+    generate_expression(*plan.second, function);
+    emit("  mv a3, a0");
+    emit_vector_bound(*plan.bound, function, "a4");
+    if (!plan.bound_unsigned) {
+      emit("  blez a4, " + done);
+    }
+    emit(loop + ":");
+    emit("  vsetvli a5, a4, e32, m1, ta, ma");
+    emit("  beqz a5, " + done);
+    emit("  vle32.v v1, (a2)");
+    emit("  vle32.v v2, (a3)");
+    emit("  vadd.vv v3, v1, v2");
+    emit("  vse32.v v3, (a1)");
+    emit("  slli a6, a5, 2");
+    emit("  add a1, a1, a6");
+    emit("  add a2, a2, a6");
+    emit("  add a3, a3, a6");
+    emit("  sub a4, a4, a5");
+    emit("  j " + loop);
+    emit(done + ":");
+  }
+
   void generate_statement(const Stmt& statement, const Function& function) {
     switch (statement.kind) {
       case StmtKind::Empty:
@@ -750,6 +1041,9 @@ class Codegen {
         return;
       }
       case StmtKind::For: {
+        if (try_vectorize_loop(statement, function)) {
+          return;
+        }
         std::int64_t condition = 0;
         const bool constant =
             optimizing(OptimizationLevel::O1) && statement.expr != nullptr &&

@@ -1,29 +1,57 @@
-// 8N1 UART with 16-byte transmit and receive FIFOs.
-//
-// The baud divisor is CLK_HZ/BAUD. Receive is oversampled at the bit
-// centre after detecting the start edge, then checked for a stop bit.
-// A byte that arrives while the receive FIFO is full is dropped and
-// sets `rx_overflow` until the status read clears it.
+/// @file uart.sv
+/// @brief 8N1 UART with transmit and receive FIFOs.
+///
+/// @details
+/// The baud divisor is `CLK_HZ / BAUD` with a minimum of four. Receive
+/// double-synchronizes the line, detects the start edge, samples at the
+/// centre of each bit, and checks the stop bit. A byte that arrives while
+/// the receive FIFO is full is dropped and sets `rx_overflow` until
+/// `clear_overflow` is asserted.
+///
+/// A transmit byte that finds the FIFO empty and the shifter idle bypasses
+/// the FIFO and starts directly. Both FIFO memories carry no reset value;
+/// only the head and tail pointers reset, keeping the arrays in
+/// distributed RAM and out of the asynchronous reset cone.
+///
+/// @see roco_apb_peripherals
 
 `default_nettype none
 
+/// @brief FIFO-buffered 8N1 UART.
+///
+/// @details
+/// `tx_ready` is high whenever the transmit FIFO has room. `rx_valid`
+/// stays high until `rx_ready` consumes the head byte, so a consumer may
+/// treat the receive stream as a valid/ready channel.
 module uart #(
+    /// Peripheral clock frequency in Hz.
     parameter int CLK_HZ = 96_000_000,
+    /// Line rate in bits per second.
     parameter int BAUD = 115200,
+    /// Transmit and receive FIFO depth in bytes.
     parameter int FIFO_DEPTH = 16
 ) (
-  input logic clk,
-  input logic rst,
-  input logic [7:0] tx_data,
-  input logic tx_valid,
-  output logic tx_ready,
-  output logic [7:0] rx_data,
-  output logic rx_valid,
-  input logic rx_ready,
-  output logic rx_overflow,
-  input logic clear_overflow,
-  input logic uart_rx,
-  output logic uart_tx
+  input logic clk,  ///< Peripheral clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  /// @name Transmit channel
+  /// @{
+  input logic [7:0] tx_data,  ///< Byte to transmit.
+  input logic tx_valid,  ///< Transmit byte is valid.
+  output logic tx_ready,  ///< Transmit FIFO has room.
+  /// @}
+  /// @name Receive channel
+  /// @{
+  output logic [7:0] rx_data,  ///< Head of the receive FIFO.
+  output logic rx_valid,  ///< Receive FIFO is not empty.
+  input logic rx_ready,  ///< Consume the head byte.
+  output logic rx_overflow,  ///< A byte was dropped because the FIFO was full.
+  input logic clear_overflow,  ///< Clear `rx_overflow`.
+  /// @}
+  /// @name Serial pins
+  /// @{
+  input logic uart_rx,  ///< Serial receive line.
+  output logic uart_tx  ///< Serial transmit line.
+  /// @}
 );
 
   localparam int DIV = (CLK_HZ / BAUD) < 4 ? 4 : (CLK_HZ / BAUD);
@@ -214,4 +242,4 @@ module uart #(
     end
   end
 
-endmodule
+endmodule : uart

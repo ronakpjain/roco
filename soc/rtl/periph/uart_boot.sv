@@ -1,47 +1,74 @@
-// UART image loader.
-//
-// The host sends:
-//   "ROCO"            4-byte magic
-//   base              4-byte little-endian SDRAM byte address
-//   length            4-byte little-endian payload length
-//   crc32             4-byte little-endian CRC-32 (IEEE) of the payload
-//   payload           length bytes
-//
-// Payload bytes are packed into 32-bit words and written to SDRAM.
-// On success the loader replies 'K' and raises boot_done; on a framing,
-// range or CRC error it replies 'E' and returns to the magic search
-// without releasing the CPU.
+/// @file uart_boot.sv
+/// @brief UART-hosted SDRAM image loader.
+///
+/// @details
+/// The host sends, in order:
+/// - `"ROCO"`: four-byte magic
+/// - `base`: four-byte little-endian SDRAM byte address
+/// - `length`: four-byte little-endian payload length
+/// - `crc32`: four-byte little-endian CRC-32 (IEEE) of the payload
+/// - payload: `length` bytes
+///
+/// Payload bytes are packed into 32-bit words and written to SDRAM. On
+/// success the loader replies `K` and raises `boot_done`; on a framing,
+/// range, or CRC error it replies `E` and returns to the magic search
+/// without releasing the CPU.
+///
+/// @note After a successful boot the CPU owns the UART, so the loader
+/// stops consuming receive bytes until `restart` re-arms it. `boot_addr`
+/// is only meaningful while `boot_done` is high.
+///
+/// @see uart
+/// @see mem_arbiter
 
 `default_nettype none
 
+/// @brief Streaming parser and SDRAM writer for the boot protocol.
+///
+/// @details
+/// The loader accepts only word-aligned bases inside the SDRAM window and
+/// lengths of at most 8 MiB. The CRC is computed one byte per cycle as a
+/// reflected CRC-32 and compared with the transmitted value before
+/// `boot_done` is asserted.
 module uart_boot (
 `ifdef ROCO_SOC_RAM_FORMAL
+  /// @name Formal verification hook
+  /// @{
   output logic f_write_owned,
+  /// @}
 `endif
-  input logic clk,
-  input logic rst,
-  input logic restart,
-  /* UART receive. */
-  input logic [7:0] rx_data,
-  input logic rx_valid,
-  output logic rx_ready,
-  /* UART transmit. */
-  output logic [7:0] tx_data,
-  output logic tx_valid,
-  input logic tx_ready,
-  /* Memory write port. */
-  output logic mem_req,
-  input logic mem_ready,
-  output logic mem_wvalid,
-  input logic mem_wready,
-  output logic [22:0] mem_word_addr,
-  output logic [31:0] mem_wdata,
-  output logic [3:0] mem_wbe,
-  /* Status. */
-  output logic boot_done,
-  output logic [31:0] boot_addr,
-  output logic boot_busy,
-  output logic boot_error
+  input logic clk,  ///< Peripheral clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  input logic restart,  ///< Re-arm the loader and clear status.
+  /// @name UART receive
+  /// @{
+  input logic [7:0] rx_data,  ///< Received byte.
+  input logic rx_valid,  ///< Received byte is valid.
+  output logic rx_ready,  ///< Ready to consume the byte.
+  /// @}
+  /// @name UART transmit
+  /// @{
+  output logic [7:0] tx_data,  ///< Status byte (`K` or `E`).
+  output logic tx_valid,  ///< Status byte is valid.
+  input logic tx_ready,  ///< Transmitter accepted the byte.
+  /// @}
+  /// @name Memory write port
+  /// @{
+  output logic mem_req,  ///< Start a word write.
+  input logic mem_ready,  ///< Write request accepted.
+  output logic mem_wvalid,  ///< Write beat is valid.
+  input logic mem_wready,  ///< Write beat accepted.
+  output logic [22:0] mem_word_addr,  ///< Word address.
+  output logic [31:0] mem_wdata,  ///< Word data.
+  output logic [3:0] mem_wbe,  ///< Byte enables for a partial final word.
+  /// @}
+  /// @name Status
+  /// @{
+  output logic boot_done,  ///< Image loaded and verified.
+  output logic [31:0] boot_addr,  ///< Image entry address.
+  output logic boot_busy,  ///< Parser is past the magic search.
+  output logic boot_error  ///< A range or CRC error occurred.
+  /// @}
 );
 
   localparam logic [31:0] SDRAM_BASE = 32'h1000_0000;
@@ -321,4 +348,4 @@ module uart_boot (
     end
   end
 `endif
-endmodule
+endmodule : uart_boot

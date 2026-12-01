@@ -1,52 +1,88 @@
-// APB4 register bank and local decode for the existing SoC peripheral map.
-// Unmapped offsets retain the legacy read-zero/write-ignore behavior.
+/// @file roco_apb_peripherals.sv
+/// @brief APB4 register bank and local decode for the SoC peripherals.
+///
+/// @details
+/// Implements UART, GPIO, timer, cache counters, and system-control
+/// registers at fixed offsets. Unmapped offsets retain read-zero and
+/// write-ignore behavior. Byte strobes merge into the addressed byte lanes.
+///
+/// UART data writes wait for FIFO room in `pready`, so a stalled APB access
+/// never loses the byte. Receive-side effects occur only when the access
+/// completes. Cache event counters give a hit/miss event priority over a
+/// same-cycle clear.
+///
+/// @note Halt, restart, and exit-code effects wait for the CPU to retire
+/// the access; applying them during APB access would strand the AXI B
+/// response. Hart1 re-parks when hart0 restarts the boot image.
+///
+/// @see axi4_apb_bridge
+/// @see uart
+
 `default_nettype none
 
+/// @brief Peripheral register file with the legacy memory map.
+///
+/// @details
+/// `mtime` is shared; each hart has its own compare register and software
+/// interrupt-pending bit. Hart0 retains the legacy timer aliases, while
+/// hart1 uses the higher register block.
 module roco_apb_peripherals (
-  input logic clk,
-  rst,
-  input logic psel,
-  penable,
-  pwrite,
-  input logic [15:0] paddr,
-  input logic [31:0] pwdata,
-  input logic [3:0] pstrb,
-  output logic pready,
-  output logic [31:0] prdata,
-  input logic [7:0] uart_rx_data,
-  input logic uart_rx_valid,
-  uart_rx_overflow,
-  uart_tx_ready,
-  boot_tx_valid,
-  output logic uart_tx_push,
-  uart_rx_pop,
-  uart_rx_clear,
-  output logic [7:0] uart_tx_byte,
-  input logic [1:0] buttons,
-  output logic [3:0] leds,
-  output logic irq_timer0,
-  // Hart1 timer + software (IPI) interrupts. mtime is shared; each hart
-  // has its own compare. mmio_commit1 lets hart1 retire halt/restart too.
-  output logic irq_timer1,
-  output logic irq_software0,
-  output logic irq_software1,
-  input logic mmio_commit1,
-  input logic ic_hit,
-  ic_miss,
-  dc_hit,
-  dc_miss,
-  input logic [3:0] boot_status,
-  input logic [31:0] boot_addr,
-  // These two system effects must wait for the CPU to retire the access;
-  // resetting or halting it during APB access would strand the AXI B beat.
-  input logic mmio_commit,
-  output logic boot_restart,
-  halted,
-  output logic [31:0] exit_code,
-  // SMP boot mailbox: hart1 spins in reset until hart0 publishes its entry
-  // address and writes the release register. A boot restart re-parks hart1.
-  output logic [31:0] hart1_boot_addr,
-  output logic hart1_release
+  input logic clk,  ///< Peripheral clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  /// @name APB4 slave port
+  /// @{
+  input logic psel,  ///< Peripheral select.
+  input logic penable,  ///< Access phase enable.
+  input logic pwrite,  ///< Transfer is a write.
+  input logic [15:0] paddr,  ///< Register offset.
+  input logic [31:0] pwdata,  ///< Write data.
+  input logic [3:0] pstrb,  ///< Write byte strobes.
+  output logic pready,  ///< Access completed.
+  output logic [31:0] prdata,  ///< Read data.
+  /// @}
+  /// @name UART interface
+  /// @{
+  input logic [7:0] uart_rx_data,  ///< Head receive byte.
+  input logic uart_rx_valid,  ///< Receive byte is available.
+  input logic uart_rx_overflow,  ///< Receive FIFO dropped a byte.
+  input logic uart_tx_ready,  ///< Transmit FIFO has room.
+  input logic boot_tx_valid,  ///< Boot loader owns the transmitter.
+  output logic uart_tx_push,  ///< Push `uart_tx_byte` into the FIFO.
+  output logic uart_rx_pop,  ///< Consume the receive byte.
+  output logic uart_rx_clear,  ///< Clear the receive overflow flag.
+  output logic [7:0] uart_tx_byte,  ///< Byte to transmit.
+  /// @}
+  /// @name GPIO
+  /// @{
+  input logic [1:0] buttons,  ///< Board button state.
+  output logic [3:0] leds,  ///< Board LED state.
+  /// @}
+  /// @name Timer and software interrupts
+  /// @{
+  output logic irq_timer0,  ///< Hart0 timer interrupt.
+  output logic irq_timer1,  ///< Hart1 timer interrupt.
+  output logic irq_software0,  ///< Hart0 software interrupt.
+  output logic irq_software1,  ///< Hart1 software interrupt.
+  /// @}
+  /// @name Cache event counters
+  /// @{
+  input logic ic_hit,  ///< I-cache hit event.
+  input logic ic_miss,  ///< I-cache miss event.
+  input logic dc_hit,  ///< D-cache hit event.
+  input logic dc_miss,  ///< D-cache miss event.
+  /// @}
+  /// @name Boot and system control
+  /// @{
+  input logic [3:0] boot_status,  ///< Boot loader status bits.
+  input logic [31:0] boot_addr,  ///< Boot loader entry address.
+  input logic mmio_commit,  ///< Hart0 retired the APB access.
+  input logic mmio_commit1,  ///< Hart1 retired the APB access.
+  output logic boot_restart,  ///< Restart the boot loader.
+  output logic halted,  ///< Test harness requested halt.
+  output logic [31:0] exit_code,  ///< Test exit code written by software.
+  output logic [31:0] hart1_boot_addr,  ///< Hart1 entry address mailbox.
+  output logic hart1_release  ///< Release hart1 from reset.
+  /// @}
 );
   typedef enum logic [2:0] {
     Unmapped,
@@ -228,4 +264,4 @@ module roco_apb_peripherals (
       end
     end
   end
-endmodule
+endmodule : roco_apb_peripherals

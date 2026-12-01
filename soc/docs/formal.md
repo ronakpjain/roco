@@ -72,6 +72,20 @@ uncached atomic returns the peripheral's old value and writes exactly once.
 Program failures, timeouts and SDRAM model errors fail the test process and
 the CI job. Changes to either `soc/` or `cc/` trigger this workflow.
 
+### Local-only status
+
+`python3 formal/run.py --local --mode prove --parallel N` runs the documented
+local obligations. The core-domain whole-SoC jobs (`soc-control`, `soc-fence`,
+`soc-gpr`, `soc-gpr-forward`, `soc-trap`, `soc-a`, `soc-v`, `soc-m`, `soc-pc`,
+`soc-ram`) are green. `soc-mmio` remains a local experiment: its induction
+still stops at the failed-SC/APB boundary. The D-cache caller-ownership job
+(PDR timed out without a counterexample) and the `soc-*-memory` data-coherence
+family remain local experiments too: their basecases pass after moving the
+adapter checker into the memory clock domain, but their induction steps still
+relate core-domain cache references to memory-domain adapter/pin beats across
+the CDC bridge and do not close. Those jobs stay out of the automatic gate
+until their harnesses model the remaining boundary.
+
 ### Unbounded safety proofs
 
 Install [SymbiYosys](https://github.com/YosysHQ/sby) and Yosys's ABC executable.

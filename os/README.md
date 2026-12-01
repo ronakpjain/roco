@@ -6,6 +6,30 @@ the same supervisor kernel, installs an Sv32 page table for its current
 process, and runs a separately linked user program. User `ecall` traps go
 directly to S mode and return to user mode with `sret`.
 
+## Source map
+
+| Path | Responsibility |
+| --- | --- |
+| `boot.S` | M-mode entry, BSS clear, hart 1 mailbox, timer forwarding |
+| `supervisor.S` | S-mode trap frame, context restore, paging, spinlocks |
+| `kernel.c` | Process slots, scheduling, Sv32 mappings, syscalls, crash reports |
+| `fs.c` | RAM filesystem arena, inodes, path lookup, and block allocation |
+| `kernel_fs.h` | Kernel-facing filesystem API and error codes |
+| `user/syscall.h`, `user/syscall.S` | User syscall numbers, wrappers, and memory layout |
+| `user/lib.c`, `user/lib.h` | Freestanding string, printing, line, and heap runtime |
+| `user/start.S`, `user_layout.S` | User entry point and linker section layout |
+| `user/shell.c` | Shell line input, history, and command dispatch |
+| `user/shell_fs.c` | Filesystem commands (`ls`, `cat`, `cd`, `df`, ...) |
+| `user/shell_jobs.c` | Job, process, and timer commands (`run`, `ps`, `kill`, ...) |
+| `user/editor.c`, `user/editor.h` | RAM document editor and script runner |
+| `user/*.c` | Bundled programs: hello, worker, countdown, primes, chain, spin, alloc |
+| `tests/user_probe.S` | Isolation probe used by the probe image |
+| `rootfs/*.manifest` | Filesystem contents for the default, probe, and console images |
+| `tools/mkfs.py` | Pack manifests, text files, and ELFs into the rootfs image |
+| `tools/mksyms.py` | Generate crash-report symbol tables from linker maps |
+| `tools/test_boot.py` | Boot and console transcript checks |
+| `Makefile`, `Doxyfile` | Build, test, console, and documentation entry points |
+
 ## Build and run
 
 With Doxygen installed, run `make docs` and open `build/docs/html/index.html`.
@@ -116,6 +140,29 @@ to 20 times. An invalid statement stops execution and reports the line
 number. Scripts run in the shell task; background jobs still get their
 own time slices.
 
+## Images and manifests
+
+`tools/mkfs.py` builds each image's filesystem from a manifest. The base
+manifest declares `/bin`, `/dev`, `/examples`, `/home/user`, and `/tmp`
+plus the startup text files; the variant manifests add executables:
+
+| Manifest | Programs | Kernel behavior |
+| --- | --- | --- |
+| `rootfs/default.manifest` | `hello`, `worker` | Fixed hart 0/hart 1 programs |
+| `rootfs/probe.manifest` | `hello`, `probe` | Hart 1 runs the isolation probe |
+| `rootfs/console.manifest` | `shell`, `worker`, `countdown`, `primes`, `chain`, `spin`, `alloc` | Shell plus two job slots |
+
+Manifest entries are `dir /path`, `txt /path host-file`, `exe /path
+host-elf`, or `include another.manifest`. Paths are absolute, parents must
+be declared before children, and the packer rejects duplicate paths,
+recursive includes, and oversized images. The kernel admits at most 63
+non-root entries, 8192 bytes of packed names, and a 192 KiB data arena.
+
+An `exe` entry is a four-word header followed by word-aligned text and
+initialized data. The packer requires `.text` to start at `0x00400000` and
+rejects any allocated section other than `.text`, `.rodata`, `.data`, or
+`.bss`.
+
 ## Filesystem
 
 The kernel image embeds a small RAM filesystem built from
@@ -140,8 +187,9 @@ roco_os> df
 current document with no path. `.save [path]` writes the document back,
 `.clear` empties it, `.quit` leaves the editor without discarding it, and
 `script` still runs the document as before.
-`read` on a console descriptor never blocks the kernel: it returns what is
-available, or `-2` when the input queue is empty.
+`read` on console descriptor 0 never blocks the kernel: it drains what is
+available, or returns `-2` when the input queue is empty. Descriptors 1 and
+2 are output-only.
 
 User programs use these calls:
 
@@ -180,8 +228,9 @@ User programs live in the filesystem, not in the kernel image. Each image
 manifest lists them as `exe` entries: the default image ships
 `/bin/hello` and `/bin/worker`, the probe image swaps in `/bin/probe`,
 and the console image ships a shell plus `worker`, `countdown`, `primes`,
-and `chain`. The kernel loads a program's text and data from its file into
-the slot's backing RAM at boot and whenever the slot is reused.
+`chain`, `spin`, and `alloc`. The kernel loads a program's text and data
+from its file into the slot's backing RAM at boot and whenever the slot is
+reused.
 
 The shell runs anything under `/bin`, either by its bare name or by path:
 
@@ -283,7 +332,8 @@ acknowledgment. User output follows on the same 115200-baud UART.
 
 The default image runs `user/hello.c` (hart 0) and `user/worker.c`
 (hart 1); the console image runs the `user/shell.c` shell on hart 0 with
-`worker`, `countdown`, `primes`, and `chain` available under `/bin`.
+`worker`, `countdown`, `primes`, `chain`, `spin`, and `alloc` available
+under `/bin`.
 Each program is linked at `0x00400000`; each hart sees its own physical
 backing pages at the same virtual addresses. The filesystem packer rejects
 programs that do not fit the following layout:
@@ -303,10 +353,17 @@ may write. Background jobs that need output must redirect it to a file, so
 their lines never interrupt a shell prompt or a foreground command.
 
 Physical allocations stay in the first MiB of SDRAM to avoid aliasing in
-the SoC's simulation model. The kernel starts at `0x10000000`, each user
-address space owns one 64 KiB backing slab starting at `0x10040000`,
-`0x10050000`, and `0x10060000` (countdown in the console image), and the
-kernel stacks grow down from `0x100ff000` and `0x100fd000`.
+the SoC's simulation model:
+
+| Physical range | Contents |
+| --- | --- |
+| `0x10000000` | Kernel image, BSS, and Sv32 page tables |
+| `0x10040000` | Slot 0 user backing slab (64 KiB) |
+| `0x10050000` | Slot 1 user backing slab (64 KiB) |
+| `0x10060000` | Slot 2 user backing slab (64 KiB, console image only) |
+| `0x10070000` | 192 KiB filesystem arena |
+| `0x100fd000` | Hart 1 supervisor stack (8 KiB, grows down) |
+| `0x100ff000` | Hart 0 supervisor stack (8 KiB, grows down) |
 
 `user/syscall.h` declares the wrappers implemented in `user/syscall.S`.
 The syscall ABI puts the number in `a7` and up to four arguments in

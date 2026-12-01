@@ -1,4 +1,5 @@
-# C declarations are indexed directly. The README covers the assembly ABI.
+# C declarations are indexed directly. The README covers the assembly ABI
+# and the Python tool and manifest formats; only C sources are parsed here.
 PROJECT_NAME           = roco_os
 PROJECT_BRIEF          = "Freestanding supervisor kernel and user programs for Roco"
 OUTPUT_DIRECTORY       = build/docs

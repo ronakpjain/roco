@@ -193,10 +193,16 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="print the generated sby/Yosys commands without running them",
     )
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
         "--all",
         action="store_true",
         help="run every job (not suites) in the selected mode",
+    )
+    group.add_argument(
+        "--ci",
+        action="store_true",
+        help="run only jobs with a CI case in the selected mode",
     )
     parser.add_argument(
         "--parallel",
@@ -220,10 +226,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.ci_matrix:
         _ci_matrix()
         return 0
-    if args.all:
+    if args.all or args.ci:
         env = RunEnv.from_environ()
-        names = sorted(jobs.JOBS)
         mode = args.mode_option or args.mode
+        if args.ci:
+            names = sorted(
+                name
+                for name, job in jobs.JOBS.items()
+                if any(case.mode == mode for case in job.ci)
+            )
+        else:
+            names = sorted(jobs.JOBS)
         results: list[tuple[str, int]] = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.parallel) as pool:
             futures = {

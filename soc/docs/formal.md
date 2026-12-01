@@ -27,9 +27,10 @@ sources, preprocessor defines, parameters, bounds and CI coverage.
 `formal/runner.py` turns a job into an `sby` configuration or a direct
 Yosys/SMTBMC invocation. `formal/run.py` is the CLI and `formal/run.sh` is a
 compatibility wrapper. Use `python3 formal/run.py --list` to inspect jobs,
-`--check` to validate the manifest, `--ci-matrix` for the workflow gate, and
-`--all --parallel 4` to sweep every job in a mode. A job can set its own
-`proof_timeout`; `PROOF_TIMEOUT` still overrides it for a local run.
+`--check` to validate the manifest, `--ci-matrix` for the workflow gate,
+`--ci --parallel 4` to replay exactly the gated jobs, and `--all --parallel 4`
+to sweep every job. A job can set its own `proof_timeout`; `PROOF_TIMEOUT`
+still overrides it for a local run.
 
 Standalone tops live in `formal/harness/<domain>/` as `.sv` modules. Monitor
 fragments live in `formal/checks/<domain>/` as `.svh` files and are included
@@ -473,15 +474,15 @@ bash formal/run.sh soc-mmio cover
 ```
 
 The proof uses the production `roco_soc`, with no internal cutpoints and only
-initial reset plus the ingress interface contracts documented for `soc-ram`.
-It includes the SoC control, RAM routing and FENCE.I invariants. It checks that
-SDRAM addresses never reach APB, accepted GPIO reads return LEDs or buttons, and
-only a completed LED write with byte lane zero enabled changes the LEDs. It also
-checks UART enqueue, RX pop and overflow-clear qualification, APB-to-AXI
-response data and ordering, and read-data agreement on the CPU side of the
-crossbar. D-cache caller ownership is the separate `soc-dcache-client` job. The
-inherited control assertions cover byte-masked syscon exit-code writes and halt
-ordering.
+initial reset plus the ingress and bridge interface contracts documented for
+`soc-ram` and `bridge prove`. It includes the SoC control, RAM routing and
+FENCE.I invariants. It checks that SDRAM addresses never reach APB, accepted
+GPIO reads return LEDs or buttons, and only a completed LED write with byte lane
+zero enabled changes the LEDs. It also checks UART enqueue, RX pop and
+overflow-clear qualification, APB-to-AXI response data and ordering, and
+read-data agreement on the CPU side of the crossbar. D-cache caller ownership
+is the separate `soc-dcache-client` job. The inherited control assertions cover
+byte-masked syscon exit-code writes and halt ordering.
 
 The 160-step cover run reuses the pin-level harness below with a five-instruction
 GPIO/exit program and shorter SDRAM startup. The checker observes three witnesses:

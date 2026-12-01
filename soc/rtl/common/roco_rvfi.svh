@@ -1,3 +1,19 @@
+/// @file roco_rvfi.svh
+/// @brief RISC-V formal interface metadata shared by the core and SoC.
+///
+/// @details
+/// Defines the `roco_rvfi_meta_t` bundle carried between pipeline stages
+/// when `ROCO_RVFI` is enabled. The struct records the instruction, PC,
+/// next PC, memory virtual address, operand register indices and values,
+/// and privilege mode for one retirement or exception report.
+///
+/// @note The file only defines the type when `ROCO_RVFI` is set; the
+/// `ROCO_RVFI_IRQ_METADATA` macro is derived from the formal jobs that
+/// consume interrupt metadata.
+///
+/// @see roco_cpu
+/// @see roco_cpu_ex_stage
+
 `ifndef ROCO_RVFI_SVH
 `define ROCO_RVFI_SVH
 

@@ -1,15 +1,23 @@
-// Shared AXI4 channel definitions.
-//
-// Packed structs rather than a package so every simulator and synthesis
-// flow used by this project (Icarus, Verilator, Yosys) can include this
-// file directly without package support. Each channel struct carries its
-// own VALID bit; the matching READY stays a separate scalar port driven
-// by the other side of the channel.
-//
-// Widths are fixed for this SoC: 32-bit data and addresses and 4-bit IDs.
-// Burst length keeps the full 8-bit AXI4 width even though every master
-// here issues INCR bursts of at most 16 beats; slaves reject longer
-// bursts in simulation.
+/// @file axi4_defs.svh
+/// @brief Shared AXI4 channel structs and encoding macros.
+///
+/// @details
+/// Packed structs rather than a package so every simulator and synthesis
+/// flow used by this project (Icarus, Verilator, Yosys) can include this
+/// file directly without package support. Each channel struct carries its
+/// own VALID bit; the matching READY stays a separate scalar port driven
+/// by the other side of the channel.
+///
+/// Widths are fixed for this SoC: 32-bit data and addresses and 4-bit IDs.
+/// Burst length keeps the full 8-bit AXI4 width even though every master
+/// here issues INCR bursts of at most 16 beats; slaves reject longer
+/// bursts.
+///
+/// @note Only INCR bursts are generated. FIXED is accepted by the APB
+/// bridge; WRAP and EXOKAY are never produced or consumed.
+///
+/// @see axi4_xbar
+/// @see axi4_apb_bridge
 
 `ifndef AXI4_DEFS_SVH
 `define AXI4_DEFS_SVH

@@ -1,8 +1,18 @@
-// Shared RV32I control encodings.
-//
-// Kept as macros rather than a package so that every simulator and
-// synthesis flow used by this project (Icarus, Verilator, Yosys) can
-// consume the sources without package support.
+/// @file roco_cpu_defs.svh
+/// @brief Shared RV32 control, M, vector, CSR, trap, and privilege macros.
+///
+/// @details
+/// Kept as macros rather than a package so that every simulator and
+/// synthesis flow used by this project (Icarus, Verilator, Yosys) can
+/// consume the sources without package support.
+///
+/// The encodings mirror the architectural instruction fields: ALU
+/// operations are internal selectors, M operations use funct3 of OP,
+/// vector operations use funct6 of OP-V, and trap causes use the RISC-V
+/// mcause exception codes.
+///
+/// @see roco_cpu_decoder
+/// @see roco_cpu_csr
 
 `ifndef RV32_DEFS_SVH
 `define RV32_DEFS_SVH

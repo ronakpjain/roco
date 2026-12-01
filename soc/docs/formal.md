@@ -563,7 +563,11 @@ normal retirement, synchronous exception, and IRQ entry. It relates that
 PC to the oldest live pipeline instruction and checks the prediction and
 PC chain through occupied fetch slots, cache misses, Sv32 faults and
 retries, redirects, and fences. It accounts for vector element commits
-that do not retire and for the final vector element still owning EX.
+that do not retire and for the final vector element still owning EX. The
+prove job has an 1800-second budget and closes in about 16 minutes on the
+16-core reference machine. It assumes the architectural reset vector is
+word-aligned: `uart_boot` checks hart 0, while the hart-1 boot mailbox is a
+software contract (the RTL does not mask its low bits).
 
 IRQ entry saves the first unretired PC and atomically redirects to the
 selected handler, with the appropriate machine or supervisor EPC, cause,

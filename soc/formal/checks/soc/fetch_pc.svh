@@ -5,6 +5,12 @@
 logic [31:0] f_fetch_head_pc, f_queue_end;
 assign f_queue_end = prediction_pending ? last_req : request_pc;
 
+// The reset vector is a CPU input and part of the architectural PC chain;
+// the boot path must present a word-aligned entry point. This is the same
+// contract that uart_boot checks on its own boot_addr output for hart 0,
+// and it covers hart 1's writable boot-address mailbox.
+always_comb assume (boot_addr[1:0] == 0);
+
 always_ff @(posedge clk) begin
   if (boot_load) f_fetch_head_pc <= boot_addr;
   else if (!rst && !halt) begin

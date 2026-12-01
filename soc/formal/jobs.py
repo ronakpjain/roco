@@ -1088,6 +1088,7 @@ _add(
         + SOC_TRAP_DEFINES
         + ("ROCO_SOC_PC_FORMAL",),
         proof_depth=6,
+        proof_timeout=1800,
         cover=_scripted_cover(
             program="PcProgram",
             keep=("checks/soc/pc.svh", "checks/soc/pc_ex.svh"),

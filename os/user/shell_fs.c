@@ -1,6 +1,15 @@
 #include "lib.h"
 #include "shell_commands.h"
 
+/** @file
+ * @brief Shell filesystem commands: cat, ls, pwd, cd, mkdir, rmdir, mv, rm, df.
+ * @ingroup shell_commands
+ * These handlers use the same user syscall wrappers as programs under
+ * `/bin`; they never access kernel data directly.
+ */
+
+/** Print a file to descriptor 1.
+ */
 void shell_show_file(const char *path)
 {
     char buffer[128];
@@ -23,6 +32,8 @@ void shell_show_file(const char *path)
     close(fd);
 }
 
+/** List a directory, one `d name` or `- name` line per entry.
+ */
 void shell_list_dir(char *path)
 {
     char name[32];
@@ -57,6 +68,7 @@ void shell_list_dir(char *path)
     close(fd);
 }
 
+/** Print the absolute working directory. */
 void shell_show_cwd(void)
 {
     char path[96];
@@ -67,6 +79,8 @@ void shell_show_cwd(void)
         print("pwd: failed.\n");
 }
 
+/** Change the working directory.
+ */
 void shell_change_dir(char *path)
 {
     if (*path == 0)
@@ -78,6 +92,8 @@ void shell_change_dir(char *path)
     }
 }
 
+/** Create a directory.
+ */
 void shell_make_dir(char *path)
 {
     if (*path == 0)
@@ -86,6 +102,8 @@ void shell_make_dir(char *path)
         print("mkdir: cannot create directory.\n");
 }
 
+/** Remove an empty directory.
+ */
 void shell_remove_dir(char *path)
 {
     if (*path == 0)
@@ -94,6 +112,8 @@ void shell_remove_dir(char *path)
         print("rmdir: cannot remove directory.\n");
 }
 
+/** Move a file or directory to a second path.
+ */
 void shell_move_file(char *args)
 {
     char *from = args;
@@ -117,6 +137,8 @@ void shell_move_file(char *args)
         print("mv: cannot move file.\n");
 }
 
+/** Remove a file.
+ */
 void shell_remove_file(char *path)
 {
     if (*path == 0)
@@ -125,6 +147,7 @@ void shell_remove_file(char *path)
         print("rm: cannot remove file.\n");
 }
 
+/** Print free block and inode counts from SYS_FSINFO. */
 void shell_show_space(void)
 {
     int info[4];

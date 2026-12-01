@@ -1,11 +1,23 @@
 #include "lib.h"
 #include "shell_commands.h"
 
+/** @file
+ * @brief Shell job and timer commands: run, jobs, wait, ps, kill, sleep, uptime.
+ * @ingroup shell_commands
+ * Job slots are published by the shell through SYS_RUN_JOB, SYS_SPAWN,
+ * SYS_JOB_STATUS, SYS_KILL, and SYS_FG. The display name is tracked only
+ * in user memory; the kernel owns the actual slot state.
+ */
+
 static void job_line(const char *name, int state);
 static const char *slot_name(int slot);
 
+/// Shell-side display name for each job slot.
 static char job_name[3][32];
 
+/** Print which hart a launch was assigned to.
+ * @param hart Target hart (0 or 1).
+ */
 static void started_on(int hart)
 {
     if (hart == 0)
@@ -14,6 +26,11 @@ static void started_on(int hart)
         print("Started on hart 1.\n");
 }
 
+/** Parse and launch `run <program> [0|1] [&]`.
+ * Bundled worker/countdown names use the fixed job ids; any other name is
+ * treated as a path under `/bin` (or an absolute path) and spawned into a
+ * free slot. A foreground launch hands the console to the job and waits.
+ */
 void shell_run_job(char *args)
 {
     char prog[32];
@@ -108,6 +125,11 @@ void shell_run_job(char *args)
 /* ps always prints a line per pid, including slots no job owns: a killed
    or never-used slot reports itself idle instead of leaving the "pid N "
    prefix dangling. jobs/wait keep their compact form via job_line(). */
+/** Print one `ps` line, including idle slots.
+ * @param pid Process id to display.
+ * @param slot Job slot index.
+ * @param status Value from SYS_JOB_STATUS.
+ */
 static void ps_line(int pid, int slot, int status)
 {
     print("pid ");
@@ -121,6 +143,7 @@ static void ps_line(int pid, int slot, int status)
     print(": idle.\n");
 }
 
+/** Print the shell and both job slots with their current state. */
 void shell_show_ps(void)
 {
     print("pid 1 shell: active on hart 0.\n");
@@ -128,6 +151,8 @@ void shell_show_ps(void)
     ps_line(3, JOB_COUNTDOWN, syscall(SYS_JOB_STATUS, JOB_COUNTDOWN, 0));
 }
 
+/** Parse `kill <pid>` and retire the job slot.
+ */
 void shell_kill_job(char *args)
 {
     int pid = 0;
@@ -144,6 +169,8 @@ void shell_kill_job(char *args)
         print("kill: failed.\n");
 }
 
+/** Parse `sleep <ticks>` and park the calling task.
+ */
 void shell_sleep_ticks(char *args)
 {
     unsigned ticks = 0;
@@ -165,6 +192,7 @@ void shell_sleep_ticks(char *args)
     sleep(ticks);
 }
 
+/** Print the low 32 bits of `mtime`. */
 void shell_show_uptime(void)
 {
     print("ticks ");
@@ -172,6 +200,10 @@ void shell_show_uptime(void)
     print("\n");
 }
 
+/** Return the display name for a job slot.
+ * @param slot Job slot index.
+ * @return Program name, defaulting to worker or countdown.
+ */
 static const char *slot_name(int slot)
 {
     if (job_name[slot][0] != 0)
@@ -181,6 +213,10 @@ static const char *slot_name(int slot)
     return "countdown";
 }
 
+/** Print one job status line from a SYS_JOB_STATUS value.
+ * @param name Display name.
+ * @param state JOB_IDLE, JOB_ACTIVE+hart, JOB_DONE+status, or JOB_FAULT+cause.
+ */
 static void job_line(const char *name, int state)
 {
     if (state == JOB_IDLE)
@@ -201,6 +237,8 @@ static void job_line(const char *name, int state)
         print(": failed.\n");
 }
 
+/** Print current job status, optionally waiting for active jobs.
+ */
 void shell_show_job(int wait)
 {
     int worker;

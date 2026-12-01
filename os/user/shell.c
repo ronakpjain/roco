@@ -2,7 +2,17 @@
 #include "editor.h"
 #include "shell_commands.h"
 
+/** @file
+ * @brief Interactive shell: line input, history, and command dispatch.
+ * @ingroup shell_commands
+ * The shell runs in user mode on hart 0. It owns console descriptor 0 and
+ * polls `readchar()` so background jobs keep running; command handlers in
+ * shell_fs.c, shell_jobs.c, and editor.c do the actual work.
+ */
+
+/// Maximum command-line length, including the terminating NUL.
 #define LINE_CAP 80
+/// Number of retained command-history entries.
 #define HIST_COUNT 8
 
 /* Command history for the shell prompt (editor lines are not recorded).
@@ -11,6 +21,10 @@ static char history[HIST_COUNT][LINE_CAP];
 static int hist_used;
 static int hist_pos;
 
+/** Append a nonempty command to the fixed history ring.
+ *
+ * @param line Command text; empty lines are ignored.
+ */
 static void history_push(const char *line)
 {
     int i;
@@ -27,6 +41,12 @@ static void history_push(const char *line)
     hist_pos = hist_used;
 }
 
+/** Recall the previous or next history entry into the input line.
+ *
+ * @param line Editable input buffer.
+ * @param n Current line length, updated to the recalled length.
+ * @param direction -1 for older entries, 1 for newer entries.
+ */
 static void history_move(char *line, int *n, int direction)
 {
     int old = *n;
@@ -58,6 +78,11 @@ static void history_move(char *line, int *n, int direction)
    xterm-style terminals send after leaving programs like bash. Yields
    while waiting so background jobs keep running; gives up on anything
    unexpected (already-consumed bytes are dropped). */
+/** Decode an ANSI or application-cursor arrow sequence after ESC.
+ * Yields while waiting so background jobs keep running.
+ *
+ * @return -1 for Up, 1 for Down, or 0 for any other sequence.
+ */
 static int read_arrow(void)
 {
     int tries = 0;
@@ -92,6 +117,12 @@ static int read_arrow(void)
     }
 }
 
+/** Split and dispatch one shell command line.
+ *
+ * @param line Mutable command text; the command word is NUL-terminated.
+ * @param editing Set to 1 when the command enters the editor.
+ * @return 1 when the shell should exit, 0 otherwise.
+ */
 static int command(char *line, int *editing)
 {
     char *args;
@@ -171,6 +202,13 @@ static int command(char *line, int *editing)
     return 0;
 }
 
+/** Shell entry point.
+ * Prints `/motd`, then consumes console bytes until `exit`, Ctrl-D, or EOF.
+ * Arrow keys edit history, backspace removes characters, and Enter hands
+ * the line to the dispatcher or the editor.
+ *
+ * @return 0 after a normal exit, or 1 when started on the wrong hart.
+ */
 int main(void)
 {
     char line[LINE_CAP];

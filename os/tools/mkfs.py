@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
 """Build a roco_os root filesystem image from a manifest.
 
-Manifest lines:
+Manifest lines (blank lines and ``#`` comments are ignored):
 
     include <another.manifest>
     dir /path
     txt /path <host-file>
     exe /path <host-elf>
 
+Paths are absolute and parent directories must be declared before their
+children. ``include`` is resolved relative to the including manifest.
+
 ``exe`` files are packed into the flat roco executable format used by the
-loader: a four-word header followed by text and data words.
+kernel loader: a four-word header (magic, text words, data words, flags)
+followed by word-aligned text and initialized-data images. The generated
+assembly defines the ``rootfs_*`` symbols consumed by ``fs_init()``.
+
+The output must fit the kernel's fixed tables: 63 non-root entries, 8192
+bytes of names, and a 192 KiB data arena.
 """
 
 import argparse
@@ -34,6 +42,18 @@ MAX_DATA_BYTES = 0x30000
 
 
 def read_elf(path):
+    """Read the allocated sections of an ELF32 little-endian executable.
+
+    Args:
+        path: Host path to the linked RV32 ELF.
+
+    Returns:
+        A tuple of (entry address, {section name: (address, size, bytes)}).
+
+    Raises:
+        ValueError: The file is not a linked RV32 executable or a section is
+            truncated.
+    """
     data = path.read_bytes()
     if data[:7] != b"\x7fELF\x01\x01\x01":
         raise ValueError("expected ELF32 little-endian image")
@@ -57,6 +77,17 @@ def read_elf(path):
 
 
 def pack_exec(path):
+    """Pack one linked user program into the flat roco executable format.
+
+    Args:
+        path: Host path to the program ELF.
+
+    Returns:
+        Header plus word-aligned text and initialized data.
+
+    Raises:
+        ValueError: The entry point, section layout, or region size is wrong.
+    """
     entry, sections = read_elf(path)
     if entry != BASE or sections.get(".text", (0,))[0] != BASE:
         raise ValueError("entry and .text must start at 0x00400000")
@@ -81,6 +112,17 @@ def pack_exec(path):
 
 
 def parse_manifest(path, entries, seen_manifests, search_dirs):
+    """Recursively parse a manifest into (path, kind, payload) entries.
+
+    Args:
+        path: Manifest to read.
+        entries: Accumulator list for parsed entries.
+        seen_manifests: Set used to reject recursive includes.
+        search_dirs: Extra directories searched for host files.
+
+    Raises:
+        ValueError: A line is malformed or an include cycle is found.
+    """
     path = path.resolve()
     if path in seen_manifests:
         raise ValueError(f"recursive manifest include: {path}")
@@ -125,6 +167,20 @@ def parse_manifest(path, entries, seen_manifests, search_dirs):
 
 
 def find_host_file(name, base, search_dirs):
+    """Resolve a manifest host-file reference.
+
+    Absolute names win; relative names are tried in the manifest's directory
+    and then each ``-I`` search directory.
+
+    Args:
+        name: Host file name from the manifest.
+        base: Directory containing the manifest.
+        search_dirs: Extra search directories.
+
+    Returns:
+        The first matching path, or ``base / name`` when none exists (the
+        caller reports the read error).
+    """
     candidate = Path(name)
     if candidate.is_absolute():
         return candidate
@@ -136,6 +192,18 @@ def find_host_file(name, base, search_dirs):
 
 
 def normalize(entries):
+    """Validate entry names and parent ordering, then sort for creation.
+
+    Args:
+        entries: Parsed (path, kind, payload) tuples.
+
+    Returns:
+        Entries sorted by depth and path so directories precede children.
+
+    Raises:
+        ValueError: The entry count is too large, a path is duplicated, or a
+            parent directory was not declared.
+    """
     if len(entries) > MAX_ENTRIES:
         raise ValueError(
             f"{len(entries)} entries exceed the kernel's {MAX_ENTRIES}-entry inode table")
@@ -154,6 +222,15 @@ def normalize(entries):
 
 
 def emit(entries, output):
+    """Write the packed filesystem as assembly expected by the kernel.
+
+    Args:
+        entries: Validated, parent-first entries.
+        output: Assembly path to write.
+
+    Raises:
+        ValueError: Packed names or data exceed the kernel's arrays.
+    """
     names = bytearray()
     blobs = bytearray()
     rows = []
@@ -192,6 +269,7 @@ def emit(entries, output):
 
 
 def main():
+    """Parse command-line arguments and build one rootfs assembly file."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("-o", "--output", type=Path, required=True)

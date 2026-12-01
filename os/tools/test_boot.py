@@ -8,6 +8,16 @@ from pathlib import Path
 
 
 def main():
+    """Run one boot image and validate its UART transcript.
+
+    Default mode checks the hello/worker image. --probe expects the isolation
+    fault report. --console feeds a command script to the shell and checks
+    the causal order of the resulting output lines.
+
+    Raises:
+        SystemExit: The simulation or one of the expected transcript checks
+            failed.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sim", type=Path)
     parser.add_argument("packet", type=Path)
@@ -17,12 +27,15 @@ def main():
     args = parser.parse_args()
     sim, packet = args.sim.resolve(), args.packet.resolve()
     # 8N1 at the testbench's 8 core clocks per bit (12 MBaud at 96 MHz),
-    # with margin, plus runtime headroom.
+    # with margin, plus runtime headroom. The packet file has one line per
+    # 16-byte boot record, so this scales the UART load time with image size.
     cycles = 160 * len(packet.read_bytes().splitlines())
     cycles += 400_000_000 if args.console else 30_000_000
     command = [str(sim), f"+packet={packet}", f"+max_cycles={cycles}"]
     commands = None
     if args.console:
+        # Feed shell commands over the same UART the host would use. The
+        # transcript exercise covers every command module and the editor.
         command.append("+console")
         commands = (
             "help\r\necho UART input\nmissing\n" + "x" * 80 + "\n"

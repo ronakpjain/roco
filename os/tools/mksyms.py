@@ -20,6 +20,10 @@ import sys
 from pathlib import Path
 
 TEXT = ".text"
+# Keep these in sync with CRASH_MAX_PROGRAMS and CRASH_MAX_SYMBOLS in
+# kernel.c. The kernel indexes these tables with the emitted counts.
+MAX_PROGRAMS = 16
+MAX_SYMBOLS = 1024
 
 
 def parse_map(path):
@@ -146,12 +150,22 @@ def main():
         parser.error("--kernel is required unless --stub is given")
 
     kernel = parse_map(args.kernel)
+    if len(kernel[2]) > MAX_SYMBOLS:
+        parser.error(
+            f"kernel has {len(kernel[2])} text symbols, limit is {MAX_SYMBOLS}")
     programs = []
     for entry in args.program:
         if "=" not in entry:
             parser.error(f"--program expects PATH=MAP, got {entry!r}")
         path, map_path = entry.split("=", 1)
-        programs.append((path, parse_map(Path(map_path))))
+        program = parse_map(Path(map_path))
+        if len(program[2]) > MAX_SYMBOLS:
+            parser.error(
+                f"{path} has {len(program[2])} text symbols, limit is {MAX_SYMBOLS}")
+        programs.append((path, program))
+    if len(programs) > MAX_PROGRAMS:
+        parser.error(
+            f"{len(programs)} programs exceed the kernel's {MAX_PROGRAMS}-program table")
 
     out = Emitter()
 

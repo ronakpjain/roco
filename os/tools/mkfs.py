@@ -26,6 +26,11 @@ TYPE_FILE = 1
 TYPE_DIR = 2
 MAX_NAME = 24
 MAX_PATH = 96
+# Keep these in sync with FS_MAX_INODES, rootfs_names, and rootfs_data in
+# kernel.c/fs.c. The root directory is implicit, so only 63 entries remain.
+MAX_ENTRIES = 63
+MAX_NAMES_BYTES = 8192
+MAX_DATA_BYTES = 0x30000
 
 
 def read_elf(path):
@@ -131,6 +136,9 @@ def find_host_file(name, base, search_dirs):
 
 
 def normalize(entries):
+    if len(entries) > MAX_ENTRIES:
+        raise ValueError(
+            f"{len(entries)} entries exceed the kernel's {MAX_ENTRIES}-entry inode table")
     seen = {}
     for path, kind, payload in entries:
         if path == "/":
@@ -156,6 +164,13 @@ def emit(entries, output):
         blobs += payload
         blobs += b"\0" * (-len(blobs) % 4)
         rows.append((name_offset, kind, len(payload), data_offset))
+
+    if len(names) > MAX_NAMES_BYTES:
+        raise ValueError(
+            f"packed names need {len(names)} bytes, limit is {MAX_NAMES_BYTES}")
+    if len(blobs) > MAX_DATA_BYTES:
+        raise ValueError(
+            f"packed data needs {len(blobs)} bytes, limit is {MAX_DATA_BYTES}")
 
     lines = [".section .rodata", ".balign 4"]
     lines += [".globl rootfs_count", "rootfs_count:", f"    .word {len(rows)}"]

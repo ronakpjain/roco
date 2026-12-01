@@ -19,6 +19,8 @@
 #define FS_MAP_WORDS ((FS_BLOCKS + 31u) / 32u)
 #define FS_MAX_INODES 64u
 #define FS_MAX_CHAIN 16u
+/* Sizes of the linker-generated arrays passed to fs_init(). */
+#define FS_NAMES_BYTES 8192u
 
 extern void spin_lock(unsigned *lock);
 extern void spin_unlock(unsigned *lock);
@@ -403,6 +405,7 @@ int fs_init(const unsigned *count, const unsigned *entries,
     unsigned type;
     unsigned size;
     unsigned data_offset;
+    unsigned name_end;
     unsigned ino;
 
     for (i = 0; i < FS_MAX_INODES; ++i) {
@@ -424,12 +427,22 @@ int fs_init(const unsigned *count, const unsigned *entries,
     ino_name[0][0] = '/';
     ino_name[0][1] = 0;
 
-    for (i = 0; i < n; ++i) {
+    /* Inode 0 is the implicit root, so the packed image can supply at most
+       63 more entries. Validate every offset before dereferencing the
+       generated arrays; a malformed image must fail the mount, not corrupt
+       the inode table or read beyond the linked blobs. */
+    for (i = 0; i < n && i < FS_MAX_INODES - 1u; ++i) {
         name_offset = entries[i * 4u + 0u];
         type = entries[i * 4u + 1u];
         size = entries[i * 4u + 2u];
         data_offset = entries[i * 4u + 3u];
-        if (name_offset >= 0x10000u || data_offset >= FS_BYTES)
+        for (name_end = name_offset; name_end < FS_NAMES_BYTES; ++name_end)
+            if (names[name_end] == 0)
+                break;
+        if (name_offset >= FS_NAMES_BYTES || name_end == FS_NAMES_BYTES ||
+            (data_offset & 3u) != 0 || data_offset > FS_BYTES ||
+            size > FS_BYTES - data_offset ||
+            (type != FS_TYPE_FILE && type != FS_TYPE_DIR))
             break;
         ino = (unsigned)fs_create_path(0, names + name_offset, (int)type,
                                        (const void *)(data + data_offset / 4u), size);
@@ -478,10 +491,16 @@ int fs_create_path(int cwd, const char *path, int type,
                    const void *payload, unsigned len)
 {
     int ino;
+    int written;
     fs_lock();
     ino = create_locked(cwd, path, type);
-    if (ino >= 0 && type == FS_TYPE_FILE && len != 0)
-        write_locked(ino, 0, payload, len);
+    if (ino >= 0 && type == FS_TYPE_FILE && len != 0) {
+        written = write_locked(ino, 0, payload, len);
+        if (written < 0) {
+            remove_inode(ino);
+            ino = written;
+        }
+    }
     fs_unlock();
     return ino;
 }

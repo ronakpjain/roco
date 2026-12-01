@@ -202,6 +202,7 @@ case "$job" in
     top=rv32a_mem_contract
     depth=12
     sources=(rtl/core/roco_cpu_mem_stage.sv rtl/core/roco_cpu_addsub.sv
+             rtl/core/roco_cpu_amo.sv rtl/core/roco_cpu_reservation.sv
              rtl/core/roco_cpu_mul_sum.sv formal/rv32a_mem_contract.sv)
     defines=''
     ;;

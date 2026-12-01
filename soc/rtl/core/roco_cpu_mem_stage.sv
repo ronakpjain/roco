@@ -141,7 +141,7 @@ module roco_cpu_mem_stage (
   logic [31:0] result_data;
   logic is_memory_op;
   logic [31:0] amo_data;
-  logic [31:0] amo_old_q, amo_sum;
+  logic [31:0] amo_old_q;
   logic amo_staged, amo_ready, amo_prepare;
   assign amo_staged = exmem_is_amo;
   assign amo_prepare = exmem_valid && amo_staged && (!amo_ready || dmem_amo_retry);
@@ -158,26 +158,12 @@ module roco_cpu_mem_stage (
       else if (dmem_amo_retry) amo_ready <= 1'b0;
     end
   end
-  roco_cpu_addsub u_amo_add (
-      .a(amo_old_q),
-      .b(exmem_store_data),
-      .subtract(1'b0),
-      .result(amo_sum)
+  roco_cpu_amo u_amo (
+      .op(exmem_amo_op),
+      .old_word(amo_old_q),
+      .operand(exmem_store_data),
+      .result(amo_data)
   );
-  logic [3:0] amo_lt;
-  logic [3:1] amo_eq;
-  logic amo_unsigned_lt, amo_less;
-  for (genvar b = 0; b < 4; b = b + 1) begin : g_amo_lt
-    assign amo_lt[b] = amo_old_q[8*b+:8] < exmem_store_data[8*b+:8];
-  end
-  for (genvar b = 1; b < 4; b = b + 1) begin : g_amo_eq
-    assign amo_eq[b] = amo_old_q[8*b+:8] == exmem_store_data[8*b+:8];
-  end
-  assign amo_unsigned_lt = amo_lt[3] || (amo_eq[3] && amo_lt[2]) ||
-                           (amo_eq[3] && amo_eq[2] && amo_lt[1]) ||
-                           (amo_eq[3] && amo_eq[2] && amo_eq[1] && amo_lt[0]);
-  assign amo_less = (!exmem_amo_op[3] && (amo_old_q[31] != exmem_store_data[31])) ?
-                    amo_old_q[31] : amo_unsigned_lt;
   logic sc_ok;
   logic [31:0] sc_result;
   logic res_valid;
@@ -192,32 +178,6 @@ module roco_cpu_mem_stage (
     if (!rst && amo_ready) assert (exmem_valid && exmem_is_amo);
   end
 `endif
-
-  // The EX lookup supplies the old word at the start of MEM. Compute the
-  // RMW value here and commit its one write on the same edge as retirement.
-  // A miss holds MEM; no request or side effect occurs before data is ready.
-  always_comb begin
-    case (exmem_amo_op)
-      5'b00000: begin  // AMOADD
-        amo_data = amo_sum;
-      end
-      5'b00001: begin  // AMOSWAP
-        amo_data = exmem_store_data;
-      end
-      5'b00100: begin  // AMOXOR
-        amo_data = amo_old_q ^ exmem_store_data;
-      end
-      5'b01000: begin  // AMOOR
-        amo_data = amo_old_q | exmem_store_data;
-      end
-      5'b01100: begin  // AMOAND
-        amo_data = amo_old_q & exmem_store_data;
-      end
-      default: begin  // Signed/unsigned MIN/MAX share the same comparison.
-        amo_data = (amo_less ^ exmem_amo_op[2]) ? amo_old_q : exmem_store_data;
-      end
-    endcase
-  end
 
   // The multiply's 64-bit carry propagation gets its own cycle here. An
   // ECP5 carry chain cannot cross a PFU column, so completing it in EX made
@@ -243,17 +203,6 @@ module roco_cpu_mem_stage (
   assign is_memory_op = exmem_is_load || exmem_is_store || exmem_is_amo || exmem_is_lr ||
                         exmem_is_sc || exmem_is_vload || exmem_is_vstore;
   assign dmem_addr = exmem_alu;
-  logic sc_match_q;
-  // Scalar address preparation drains older memory operations before
-  // this lookup. Keep the reservation comparison before EX/MEM, alongside
-  // the cache lookup, instead of in MEM write enables and result data.
-  always_ff @(posedge clk or posedge rst) begin
-    if (rst) sc_match_q <= 1'b0;
-    else if (lookup_valid) sc_match_q <= res_valid && (res_addr == lookup_addr);
-  end
-  // The early address match stays valid, but a peer can revoke the
-  // reservation while MEM waits to reacquire the line.
-  assign sc_ok = sc_match_q && res_valid;
   assign sc_result = {31'd0, !sc_ok};
   assign dmem_we = exmem_is_store || exmem_is_amo || (exmem_is_sc && sc_ok) || exmem_is_vstore;
   assign dmem_wdata = exmem_is_amo ? amo_data : exmem_store_data;
@@ -317,28 +266,23 @@ module roco_cpu_mem_stage (
   // can clear the other hart's reservation on the same word address.
   assign res_store_valid = store_now;
   assign res_store_addr = dmem_addr[31:2];
-  // Load-reserved / store-conditional reservation. The set is one word
-  // wide: any store to it, any store-conditional and any trap clears it.
-  // A remote hart's store to the reserved word clears it too (SMP).
-  always_ff @(posedge clk or posedge rst) begin
-    if (rst) begin
-      res_valid <= 1'b0;
-      res_addr <= '0;
-    end else if (trap_taken) begin
-      res_valid <= 1'b0;
-    end else if (res_remote_valid && (res_remote_addr == res_addr) && res_valid) begin
-      res_valid <= 1'b0;
-    end else if (commit_now) begin
-      if (exmem_is_lr) begin
-        res_valid <= 1'b1;
-        res_addr <= dmem_addr[31:2];
-      end else if (exmem_is_sc) begin
-        res_valid <= 1'b0;
-      end else if (store_now && (dmem_addr[31:2] == res_addr)) begin
-        res_valid <= 1'b0;
-      end
-    end
-  end
+  roco_cpu_reservation u_reservation (
+      .clk(clk),
+      .rst(rst),
+      .lookup_valid(lookup_valid),
+      .lookup_addr(lookup_addr),
+      .trap_taken(trap_taken),
+      .res_remote_valid(res_remote_valid),
+      .res_remote_addr(res_remote_addr),
+      .commit_now(commit_now),
+      .is_lr(exmem_is_lr),
+      .is_sc(exmem_is_sc),
+      .store_now(store_now),
+      .store_addr(dmem_addr[31:2]),
+      .res_valid(res_valid),
+      .res_addr(res_addr),
+      .sc_ok(sc_ok)
+  );
 
   always_ff @(posedge clk or posedge rst) begin
     if (rst) begin

@@ -36,7 +36,9 @@ module dcache #(
     /// Number of 32-bit words in a cache line.
     parameter int LINE_WORDS = 4,
     /// Number of cache lines.
-    parameter int NUM_LINES = 256
+    parameter int NUM_LINES = 256,
+    /// Enable the single-cache memory checker on this instance.
+    parameter bit FORMAL_CHECK = 1'b1
 ) (
 `ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
   /// @name Formal verification hooks

@@ -643,7 +643,10 @@ module roco_soc #(
   // -------------------------------------------------------------- D-cache
   dcache #(
       .LINE_WORDS(8),
-      .NUM_LINES(DCACHE_LINES)
+      .NUM_LINES(DCACHE_LINES),
+`ifdef ROCO_DCACHE_MEMORY_FORMAL
+      .FORMAL_CHECK(1'b1),
+`endif
   ) u_dcache0 (
 `ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
       .formal_memory_addr(cell_addr),
@@ -801,7 +804,10 @@ module roco_soc #(
   // ------------------------------------------------------- Hart1 data cache
   dcache #(
       .LINE_WORDS(8),
-      .NUM_LINES(DCACHE_LINES)
+      .NUM_LINES(DCACHE_LINES),
+`ifdef ROCO_DCACHE_MEMORY_FORMAL
+      .FORMAL_CHECK(1'b0),
+`endif
   ) u_dcache1 (
       .clk(clk),
       .rst(cache_rst),

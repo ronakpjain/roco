@@ -68,9 +68,17 @@ int fs_lookup_path(int cwd, const char *path);
  * @return Inode number, or a negative FS_E* value.
  */
 int fs_open_path(int cwd, const char *path, unsigned flags);
-/// Create an inode at an unused path, optionally with a file payload.
+/** @brief Create an inode at an unused path.
+ *
+ * @param cwd Working directory inode.
+ * @param path New path.
+ * @param type FS_TYPE_FILE or FS_TYPE_DIR.
+ * @param payload Optional file contents.
+ * @param len Payload byte count.
+ * @return New inode, or a negative FS_E* value.
+ */
 int fs_create_path(int cwd, const char *path, int type,
-                   const void *data, unsigned len);
+                   const void *payload, unsigned len);
 /** @brief Remove a file and release its blocks.
  *
  * @param cwd Working directory inode.

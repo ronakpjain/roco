@@ -296,34 +296,62 @@ int syscall3(int number, int arg0, int arg1, int arg2);
 /** @} */
 
 /* Prefixed aliases for callers that do not want short global names. */
+/** @brief Prefixed alias for write(). @copydoc write */
 int sys_write(int fd, const void *buffer, int length);
+/** @brief Prefixed alias for read(). @copydoc read */
 int sys_read(int fd, void *buffer, int length);
+/** @brief Prefixed alias for exit(). @copydoc exit */
 void sys_exit(int status);
+/** @brief Prefixed alias for gethart(). @copydoc gethart */
 int sys_gethart(void);
+/** @brief Prefixed alias for yield(). @copydoc yield */
 int sys_yield(void);
+/** @brief Prefixed alias for readchar(). @copydoc readchar */
 int sys_readchar(void);
+/** @brief Prefixed alias for syscall(). @copydoc syscall */
 int sys_call(int number, int arg0, int arg1);
+/** @brief Prefixed alias for open(). @copydoc open */
 int sys_open(const char *path, int flags);
+/** @brief Prefixed alias for close(). @copydoc close */
 int sys_close(int fd);
+/** @brief Prefixed alias for seek(). @copydoc seek */
 int sys_seek(int fd, int offset, int whence);
+/** @brief Prefixed alias for stat(). @copydoc stat */
 int sys_stat(const char *path, int *info);
+/** @brief Prefixed alias for fstat(). @copydoc fstat */
 int sys_fstat(int fd, int *info);
+/** @brief Prefixed alias for unlink(). @copydoc unlink */
 int sys_unlink(const char *path);
+/** @brief Prefixed alias for mkdir(). @copydoc mkdir */
 int sys_mkdir(const char *path);
+/** @brief Prefixed alias for rmdir(). @copydoc rmdir */
 int sys_rmdir(const char *path);
+/** @brief Prefixed alias for rename(). @copydoc rename */
 int sys_rename(const char *from, const char *to);
+/** @brief Prefixed alias for readdir(). @copydoc readdir */
 int sys_readdir(int fd, int index, char *name, int capacity);
+/** @brief Prefixed alias for fsinfo(). @copydoc fsinfo */
 int sys_fsinfo(int *info);
+/** @brief Prefixed alias for chdir(). @copydoc chdir */
 int sys_chdir(const char *path);
+/** @brief Prefixed alias for getcwd(). @copydoc getcwd */
 int sys_getcwd(char *buffer, int capacity);
+/** @brief Prefixed alias for getpid(). @copydoc getpid */
 int sys_getpid(void);
+/** @brief Prefixed alias for getppid(). @copydoc getppid */
 int sys_getppid(void);
+/** @brief Prefixed alias for exec(). @copydoc exec */
 int sys_exec(const char *path);
+/** @brief Prefixed alias for spawn(). @copydoc spawn */
 int sys_spawn(const char *path, int hart);
+/** @brief Prefixed alias for sleep(). @copydoc sleep */
 int sys_sleep(unsigned ticks);
+/** @brief Prefixed alias for kill(). @copydoc kill */
 int sys_kill(int pid);
+/** @brief Prefixed alias for uptime(). @copydoc uptime */
 unsigned sys_uptime(void);
 void *sys_sbrk(int increment);
+/** @brief Prefixed alias for fg(). @copydoc fg */
 int sys_fg(int slot);
 
 #endif

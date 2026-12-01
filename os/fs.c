@@ -641,15 +641,7 @@ int fs_open_path(int cwd, const char *path, unsigned flags)
     return ino;
 }
 
-/** @brief Create an inode at an unused path.
- *
- * @param cwd Working directory inode.
- * @param path New path.
- * @param type FS_TYPE_FILE or FS_TYPE_DIR.
- * @param payload Optional file contents.
- * @param len Payload byte count.
- * @return New inode, or a negative FS_E* value.
- */
+/** @brief Create an inode at an unused path. */
 int fs_create_path(int cwd, const char *path, int type,
                    const void *payload, unsigned len)
 {

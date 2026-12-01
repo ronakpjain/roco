@@ -475,7 +475,12 @@ _add(
     _job(
         "csr-trap",
         "csr_trap_contract",
-        ("rtl/core/roco_cpu_csr.sv", "formal/harness/units/csr_trap_contract.sv"),
+        (
+            "rtl/core/roco_cpu_counters.sv",
+            "rtl/core/roco_cpu_csr.sv",
+            "rtl/core/roco_cpu_irq.sv",
+            "formal/harness/units/csr_trap_contract.sv",
+        ),
         depth=12,
         description="CSR trap, delegation and interrupt priority contract",
     )

@@ -9,6 +9,10 @@
 *.kicad_sch-bak
 *.kicad_pcb-bak
 
+# Python caches
+__pycache__/
+*.pyc
+
 # CPU build artifacts and fetched ISA tests
 soc/build/
 soc/third_party/

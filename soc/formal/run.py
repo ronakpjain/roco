@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Command-line entry point for the SoC formal verification jobs.
+
+Compatibility: ``bash formal/run.sh <job> <mode>`` still works; the wrapper
+executes this script.  New conveniences are `--list`, `--check`,
+`--ci-matrix` and `--dry-run`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+import jobs
+import runner
+from runner import FormalError, MODES, RunEnv, resolve
+
+
+def _job_names() -> list[str]:
+    return sorted(jobs.JOBS)
+
+
+def _print_list(as_json: bool = False) -> None:
+    if as_json:
+        data = {
+            name: {
+                "top": job.top,
+                "depth": job.depth,
+                "description": job.description,
+                "ci": [
+                    {
+                        "mode": case.mode,
+                        **({"depth": case.depth} if case.depth else {}),
+                        **({"solver": case.solver} if case.solver else {}),
+                    }
+                    for case in job.ci
+                ],
+            }
+            for name, job in sorted(jobs.JOBS.items())
+        }
+        print(json.dumps(data, indent=2, sort_keys=True))
+        return
+
+    print(f"{'job':28s} {'top':26s} {'depth':>5s}  {'ci modes':18s} description")
+    print("-" * 110)
+    for name, job in sorted(jobs.JOBS.items()):
+        ci = ",".join(case.mode for case in job.ci) or "-"
+        print(
+            f"{name:28s} {job.top:26s} {job.depth:5d}  {ci:18s} {job.description}"
+        )
+    print()
+    print("suites:", ", ".join(sorted(jobs.SUITES)))
+
+
+def _ci_matrix() -> None:
+    matrix: list[dict[str, object]] = []
+    for name, job in sorted(jobs.JOBS.items()):
+        for case in job.ci:
+            entry: dict[str, object] = {"job": name, "mode": case.mode}
+            if case.depth is not None:
+                entry["depth"] = case.depth
+            if case.solver is not None:
+                entry["solver"] = case.solver
+            if job.riscv_formal is not None:
+                entry["riscv-formal"] = True
+            matrix.append(entry)
+    print(json.dumps(matrix, indent=2, sort_keys=False))
+
+
+def _check_manifest() -> int:
+    errors: list[str] = []
+    root = runner.SOC_ROOT
+
+    for name, job in jobs.JOBS.items():
+        if not job.top:
+            errors.append(f"{name}: empty top module")
+        if not job.sources:
+            errors.append(f"{name}: no sources")
+        for source in job.sources:
+            if source.startswith("/"):
+                continue
+            if not (root / source).is_file():
+                errors.append(f"{name}: missing source {source}")
+        for case in job.ci:
+            if case.mode not in MODES:
+                errors.append(f"{name}: invalid CI mode {case.mode}")
+        if job.riscv_formal:
+            for model in job.riscv_formal.extra_models:
+                if not (root / model).is_file():
+                    errors.append(f"{name}: missing ISA model {model}")
+
+    for suite, members in jobs.SUITES.items():
+        for member in members:
+            if member not in jobs.JOBS:
+                errors.append(f"{suite}: unknown member {member}")
+
+    referenced = {
+        source
+        for job in jobs.JOBS.values()
+        for source in job.sources + (
+            job.riscv_formal.extra_models if job.riscv_formal else ()
+        )
+        if source.startswith("formal/") and source.endswith(".sv")
+    }
+    for harness in sorted((root / "formal").glob("*.sv")):
+        relative = str(harness.relative_to(root))
+        if relative not in referenced:
+            errors.append(f"unreferenced harness: {relative}")
+
+    if errors:
+        for error in errors:
+            print(f"error: {error}", file=sys.stderr)
+        return 1
+    print(f"manifest ok: {len(jobs.JOBS)} jobs, {len(jobs.CI_CASES)} CI jobs")
+    return 0
+
+
+def _run_one(name: str, mode: str, env: RunEnv, dry_run: bool) -> int:
+    if name in jobs.SUITES:
+        if mode not in (runner.MODE_PROVE, runner.MODE_COVER):
+            raise FormalError(f"suite {name} supports prove or cover, not {mode}")
+        suite_env = replace(env, cover_fast=True) if mode == runner.MODE_COVER else env
+        failed: list[str] = []
+        for member in jobs.SUITES[name]:
+            print()
+            status = _run_one(member, mode, suite_env, dry_run)
+            if status != 0:
+                failed.append(member)
+        if failed:
+            print(
+                f"\n{name} {mode} did not pass: {' '.join(failed)}",
+                file=sys.stderr,
+            )
+            return 1
+        return 0
+
+    job = jobs.JOBS.get(name)
+    if job is None:
+        raise FormalError(f"unknown job '{name}'")
+    spec = resolve(job, mode, env)
+    if dry_run:
+        print(runner.dry_run(spec, env))
+        return 0
+    return runner.execute(spec, env)
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Run or inspect roco formal verification jobs.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bash formal/run.sh bridge prove\n"
+            "  python3 formal/run.py core cover\n"
+            "  python3 formal/run.py soc-system prove\n"
+            "  python3 formal/run.py --list\n"
+            "  python3 formal/run.py --ci-matrix\n"
+        ),
+    )
+    parser.add_argument("job", nargs="?", help="job or suite name")
+    parser.add_argument(
+        "mode",
+        nargs="?",
+        default=runner.MODE_BMC,
+        choices=MODES,
+        help="verification mode (default: bmc)",
+    )
+    parser.add_argument("--list", action="store_true", help="list jobs and suites")
+    parser.add_argument(
+        "--list-json", action="store_true", help="list jobs as JSON"
+    )
+    parser.add_argument(
+        "--ci-matrix",
+        action="store_true",
+        help="emit the GitHub Actions matrix for gated jobs",
+    )
+    parser.add_argument(
+        "--check", action="store_true", help="validate the job manifest"
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="print the generated sby/Yosys commands without running them",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _parser()
+    args = parser.parse_args(argv)
+
+    if args.check:
+        return _check_manifest()
+    if args.list or args.list_json:
+        _print_list(as_json=args.list_json)
+        return 0
+    if args.ci_matrix:
+        _ci_matrix()
+        return 0
+    if not args.job:
+        parser.print_help()
+        return 2
+
+    env = RunEnv.from_environ()
+    try:
+        return _run_one(args.job, args.mode, env, args.dry_run)
+    except FormalError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        if str(exc).startswith("unknown job"):
+            print(
+                "run 'python3 formal/run.py --list' for available jobs",
+                file=sys.stderr,
+            )
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

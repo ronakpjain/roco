@@ -810,8 +810,7 @@ class Codegen {
     emit("  mv " + destination + ", a0");
   }
 
-  bool try_vectorize_loop(const Stmt& statement, const Function& function) {
-    if (!optimizing(OptimizationLevel::O2)) {
+  bool try_vectorize_loop(const Stmt& statement, const Function& function) {    if (!optimizing(OptimizationLevel::O2)) {
       return false;
     }
     VectorLoopPlan plan;
@@ -897,6 +896,573 @@ class Codegen {
     emit("  sub a4, a4, a5");
     emit("  j " + loop);
     emit(done + ":");
+  }
+
+  static ExprPtr clone_expression(const Expr& expression) {
+    auto result = std::make_unique<Expr>();
+    result->kind = expression.kind;
+    result->type = expression.type;
+    result->token = expression.token;
+    result->lvalue = expression.lvalue;
+    result->value = expression.value;
+    result->name = expression.name;
+    result->local = expression.local;
+    result->global = expression.global;
+    result->function = expression.function;
+    result->unary = expression.unary;
+    result->binary = expression.binary;
+    result->compound = expression.compound;
+    if (expression.lhs) {
+      result->lhs = clone_expression(*expression.lhs);
+    }
+    if (expression.rhs) {
+      result->rhs = clone_expression(*expression.rhs);
+    }
+    if (expression.third) {
+      result->third = clone_expression(*expression.third);
+    }
+    for (const auto& argument : expression.args) {
+      result->args.push_back(clone_expression(*argument));
+    }
+    return result;
+  }
+
+  static ExprPtr substitute_parameters(
+      const Expr& expression,
+      const std::unordered_map<const Decl*, const Expr*>& arguments) {
+    if (expression.kind == ExprKind::Var && expression.local != nullptr) {
+      const auto found = arguments.find(expression.local);
+      if (found != arguments.end()) {
+        auto cast = std::make_unique<Expr>();
+        cast->kind = ExprKind::Cast;
+        cast->type = expression.local->type;
+        cast->token = expression.token;
+        cast->lhs = clone_expression(*found->second);
+        return cast;
+      }
+    }
+    auto result = std::make_unique<Expr>();
+    result->kind = expression.kind;
+    result->type = expression.type;
+    result->token = expression.token;
+    result->lvalue = expression.lvalue;
+    result->value = expression.value;
+    result->name = expression.name;
+    result->local = expression.local;
+    result->global = expression.global;
+    result->function = expression.function;
+    result->unary = expression.unary;
+    result->binary = expression.binary;
+    result->compound = expression.compound;
+    if (expression.lhs) {
+      result->lhs = substitute_parameters(*expression.lhs, arguments);
+    }
+    if (expression.rhs) {
+      result->rhs = substitute_parameters(*expression.rhs, arguments);
+    }
+    if (expression.third) {
+      result->third = substitute_parameters(*expression.third, arguments);
+    }
+    for (const auto& argument : expression.args) {
+      result->args.push_back(substitute_parameters(*argument, arguments));
+    }
+    return result;
+  }
+
+  static bool is_effect_free_argument(const Expr& expression) {
+    switch (expression.kind) {
+      case ExprKind::Int:
+      case ExprKind::String:
+        return true;
+      case ExprKind::Var:
+        if (expression.local != nullptr) {
+          return !expression.local->is_volatile;
+        }
+        if (expression.global != nullptr) {
+          return !expression.global->decl->is_volatile;
+        }
+        return false;
+      case ExprKind::Unary:
+        if (expression.unary == UnaryOp::PreIncrement ||
+            expression.unary == UnaryOp::PreDecrement ||
+            expression.unary == UnaryOp::PostIncrement ||
+            expression.unary == UnaryOp::PostDecrement) {
+          return false;
+        }
+        return is_effect_free_argument(*expression.lhs);
+      case ExprKind::Binary:
+        if (expression.binary == BinaryOp::Comma) {
+          return false;
+        }
+        return is_effect_free_argument(*expression.lhs) &&
+               is_effect_free_argument(*expression.rhs);
+      case ExprKind::Assign:
+      case ExprKind::Call:
+        return false;
+      case ExprKind::Conditional:
+        return is_effect_free_argument(*expression.lhs) &&
+               is_effect_free_argument(*expression.rhs) &&
+               is_effect_free_argument(*expression.third);
+      case ExprKind::Index:
+        return is_effect_free_argument(*expression.lhs) &&
+               is_effect_free_argument(*expression.rhs);
+      case ExprKind::Cast:
+        return is_effect_free_argument(*expression.lhs);
+    }
+    return false;
+  }
+
+  static bool is_inline_safe_expression(
+      const Expr& expression,
+      const std::unordered_set<const Decl*>& parameters) {
+    switch (expression.kind) {
+      case ExprKind::Int:
+      case ExprKind::String:
+        return true;
+      case ExprKind::Var:
+        if (expression.local != nullptr) {
+          return !expression.local->is_volatile;
+        }
+        if (expression.global != nullptr) {
+          return !expression.global->decl->is_volatile;
+        }
+        return false;
+      case ExprKind::Unary:
+        if (expression.unary == UnaryOp::PreIncrement ||
+            expression.unary == UnaryOp::PreDecrement ||
+            expression.unary == UnaryOp::PostIncrement ||
+            expression.unary == UnaryOp::PostDecrement) {
+          return false;
+        }
+        if (expression.unary == UnaryOp::Address &&
+            expression.lhs->kind == ExprKind::Var &&
+            parameters.count(expression.lhs->local) != 0) {
+          return false;
+        }
+        return is_inline_safe_expression(*expression.lhs, parameters);
+      case ExprKind::Binary:
+        if (expression.binary == BinaryOp::Comma) {
+          return false;
+        }
+        return is_inline_safe_expression(*expression.lhs, parameters) &&
+               is_inline_safe_expression(*expression.rhs, parameters);
+      case ExprKind::Assign:
+      case ExprKind::Call:
+        return false;
+      case ExprKind::Conditional:
+        return is_inline_safe_expression(*expression.lhs, parameters) &&
+               is_inline_safe_expression(*expression.rhs, parameters) &&
+               is_inline_safe_expression(*expression.third, parameters);
+      case ExprKind::Index:
+        return is_inline_safe_expression(*expression.lhs, parameters) &&
+               is_inline_safe_expression(*expression.rhs, parameters);
+      case ExprKind::Cast:
+        return is_inline_safe_expression(*expression.lhs, parameters);
+    }
+    return false;
+  }
+
+  static std::size_t expression_size(const Expr& expression) {
+    std::size_t size = 1;
+    if (expression.lhs) size += expression_size(*expression.lhs);
+    if (expression.rhs) size += expression_size(*expression.rhs);
+    if (expression.third) size += expression_size(*expression.third);
+    for (const auto& argument : expression.args) {
+      size += expression_size(*argument);
+    }
+    return size;
+  }
+
+  static const Expr* single_return_expression(const Function& function) {
+    if (function.body == nullptr || function.body->kind != StmtKind::Block ||
+        function.body->statements.size() != 1) {
+      return nullptr;
+    }
+    const Stmt& statement = *function.body->statements[0];
+    if (statement.kind != StmtKind::Return || statement.expr == nullptr) {
+      return nullptr;
+    }
+    return statement.expr.get();
+  }
+
+  static ExprPtr substitute_constant_expression(const Expr& expression,
+                                                const Decl* index,
+                                                std::int64_t value) {
+    if (expression.kind == ExprKind::Var && expression.local == index) {
+      auto constant = std::make_unique<Expr>();
+      constant->kind = ExprKind::Int;
+      constant->type = index->type;
+      constant->token = expression.token;
+      constant->value = value;
+      return constant;
+    }
+    auto result = std::make_unique<Expr>();
+    result->kind = expression.kind;
+    result->type = expression.type;
+    result->token = expression.token;
+    result->lvalue = expression.lvalue;
+    result->value = expression.value;
+    result->name = expression.name;
+    result->local = expression.local;
+    result->global = expression.global;
+    result->function = expression.function;
+    result->unary = expression.unary;
+    result->binary = expression.binary;
+    result->compound = expression.compound;
+    if (expression.lhs) {
+      result->lhs =
+          substitute_constant_expression(*expression.lhs, index, value);
+    }
+    if (expression.rhs) {
+      result->rhs =
+          substitute_constant_expression(*expression.rhs, index, value);
+    }
+    if (expression.third) {
+      result->third =
+          substitute_constant_expression(*expression.third, index, value);
+    }
+    for (const auto& argument : expression.args) {
+      result->args.push_back(
+          substitute_constant_expression(*argument, index, value));
+    }
+    return result;
+  }
+
+  static StmtPtr substitute_constant_statement(const Stmt& statement,
+                                               const Decl* index,
+                                               std::int64_t value) {
+    auto result = std::make_unique<Stmt>();
+    result->kind = statement.kind;
+    result->token = statement.token;
+    if (statement.expr) {
+      result->expr =
+          substitute_constant_expression(*statement.expr, index, value);
+    }
+    if (statement.inc) {
+      result->inc =
+          substitute_constant_expression(*statement.inc, index, value);
+    }
+    if (statement.init) {
+      result->init =
+          substitute_constant_statement(*statement.init, index, value);
+    }
+    if (statement.then_stmt) {
+      result->then_stmt =
+          substitute_constant_statement(*statement.then_stmt, index, value);
+    }
+    if (statement.else_stmt) {
+      result->else_stmt =
+          substitute_constant_statement(*statement.else_stmt, index, value);
+    }
+    if (statement.body) {
+      result->body =
+          substitute_constant_statement(*statement.body, index, value);
+    }
+    for (const auto& child : statement.statements) {
+      result->statements.push_back(
+          substitute_constant_statement(*child, index, value));
+    }
+    return result;
+  }
+
+  static bool loop_body_can_unroll(const Stmt& statement) {
+    if (statement.kind == StmtKind::Break ||
+        statement.kind == StmtKind::Continue ||
+        statement.kind == StmtKind::Declaration) {
+      return false;
+    }
+    if (statement.init && !loop_body_can_unroll(*statement.init)) return false;
+    if (statement.then_stmt &&
+        !loop_body_can_unroll(*statement.then_stmt)) {
+      return false;
+    }
+    if (statement.else_stmt &&
+        !loop_body_can_unroll(*statement.else_stmt)) {
+      return false;
+    }
+    if (statement.body && !loop_body_can_unroll(*statement.body)) {
+      return false;
+    }
+    for (const auto& child : statement.statements) {
+      if (!loop_body_can_unroll(*child)) {
+        return false;
+      }
+    }
+    return statement.declarations.empty();
+  }
+
+  static bool expression_mentions_local(const Expr& expression,
+                                        const Decl* local) {
+    if (expression.local == local) {
+      return true;
+    }
+    if (expression.lhs && expression_mentions_local(*expression.lhs, local)) {
+      return true;
+    }
+    if (expression.rhs && expression_mentions_local(*expression.rhs, local)) {
+      return true;
+    }
+    if (expression.third &&
+        expression_mentions_local(*expression.third, local)) {
+      return true;
+    }
+    for (const auto& argument : expression.args) {
+      if (expression_mentions_local(*argument, local)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static bool statement_breaks_unroll(const Stmt& statement,
+                                      const Decl* index) {
+    if (statement.kind == StmtKind::Break ||
+        statement.kind == StmtKind::Continue ||
+        statement.kind == StmtKind::Declaration) {
+      return true;
+    }
+    if (statement.expr) {
+      const Expr& expression = *statement.expr;
+      if (expression.kind == ExprKind::Assign &&
+          expression.lhs->kind == ExprKind::Var &&
+          expression.lhs->local == index) {
+        return true;
+      }
+      if (expression.kind == ExprKind::Unary &&
+          (expression.unary == UnaryOp::PreIncrement ||
+           expression.unary == UnaryOp::PreDecrement ||
+           expression.unary == UnaryOp::PostIncrement ||
+           expression.unary == UnaryOp::PostDecrement) &&
+          expression.lhs->kind == ExprKind::Var &&
+          expression.lhs->local == index) {
+        return true;
+      }
+    }
+    if (statement.init && statement_breaks_unroll(*statement.init, index)) {
+      return true;
+    }
+    if (statement.then_stmt &&
+        statement_breaks_unroll(*statement.then_stmt, index)) {
+      return true;
+    }
+    if (statement.else_stmt &&
+        statement_breaks_unroll(*statement.else_stmt, index)) {
+      return true;
+    }
+    if (statement.body && statement_breaks_unroll(*statement.body, index)) {
+      return true;
+    }
+    for (const auto& child : statement.statements) {
+      if (statement_breaks_unroll(*child, index)) {
+        return true;
+      }
+    }
+    return !statement.declarations.empty();
+  }
+
+  static bool statement_takes_address_of(const Stmt& statement,
+                                         const Decl* index) {
+    if (statement.expr && expression_takes_address_of(*statement.expr, index)) {
+      return true;
+    }
+    if (statement.inc && expression_takes_address_of(*statement.inc, index)) {
+      return true;
+    }
+    if (statement.init && statement_takes_address_of(*statement.init, index)) {
+      return true;
+    }
+    if (statement.then_stmt &&
+        statement_takes_address_of(*statement.then_stmt, index)) {
+      return true;
+    }
+    if (statement.else_stmt &&
+        statement_takes_address_of(*statement.else_stmt, index)) {
+      return true;
+    }
+    if (statement.body && statement_takes_address_of(*statement.body, index)) {
+      return true;
+    }
+    for (const auto& child : statement.statements) {
+      if (statement_takes_address_of(*child, index)) {
+        return true;
+      }
+    }
+    for (const auto& declaration : statement.declarations) {
+      if (declaration->init &&
+          expression_takes_address_of(*declaration->init, index)) {
+        return true;
+      }
+      for (const auto& element : declaration->init_list) {
+        if (expression_takes_address_of(*element, index)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  static bool expression_takes_address_of(const Expr& expression,
+                                          const Decl* index) {
+    if (expression.kind == ExprKind::Unary &&
+        expression.unary == UnaryOp::Address &&
+        expression_mentions_local(*expression.lhs, index)) {
+      return true;
+    }
+    if (expression.lhs && expression_takes_address_of(*expression.lhs, index)) {
+      return true;
+    }
+    if (expression.rhs && expression_takes_address_of(*expression.rhs, index)) {
+      return true;
+    }
+    if (expression.third &&
+        expression_takes_address_of(*expression.third, index)) {
+      return true;
+    }
+    for (const auto& argument : expression.args) {
+      if (expression_takes_address_of(*argument, index)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  struct UnrollPlan {
+    const Decl* index = nullptr;
+    std::int64_t start = 0;
+    std::int64_t count = 0;
+    bool declared_in_loop = false;
+  };
+
+  bool analyze_unroll_loop(const Stmt& statement, UnrollPlan& plan) const {
+    if (!optimizing(OptimizationLevel::O2) ||
+        statement.kind != StmtKind::For || statement.init == nullptr ||
+        statement.expr == nullptr || statement.inc == nullptr ||
+        statement.body == nullptr) {
+      return false;
+    }
+    const Decl* index = nullptr;
+    std::int64_t start = 0;
+    bool declared_in_loop = false;
+    if (statement.init->kind == StmtKind::Declaration &&
+        statement.init->declarations.size() == 1) {
+      index = statement.init->declarations[0].get();
+      if (index->type->kind == TypeKind::Array || !is_integer(index->type) ||
+          index->type->size != 4 || index->init == nullptr ||
+          !constant_int(*index->init, start)) {
+        return false;
+      }
+      declared_in_loop = true;
+    } else if (statement.init->kind == StmtKind::Expression &&
+               statement.init->expr != nullptr &&
+               statement.init->expr->kind == ExprKind::Assign &&
+               !statement.init->expr->compound &&
+               statement.init->expr->lhs->kind == ExprKind::Var &&
+               statement.init->expr->lhs->local != nullptr &&
+               constant_int(*statement.init->expr->rhs, start)) {
+      index = statement.init->expr->lhs->local;
+      if (index->type->kind == TypeKind::Array || !is_integer(index->type) ||
+          index->type->size != 4 || index->is_volatile) {
+        return false;
+      }
+    } else {
+      return false;
+    }
+    if (statement.expr->kind != ExprKind::Binary ||
+        statement.expr->lhs->kind != ExprKind::Var ||
+        statement.expr->lhs->local != index ||
+        (statement.expr->binary != BinaryOp::Lt &&
+         statement.expr->binary != BinaryOp::Le)) {
+      return false;
+    }
+    std::int64_t limit = 0;
+    if (!constant_int(*statement.expr->rhs, limit)) {
+      return false;
+    }
+    if (statement.inc->kind != ExprKind::Unary ||
+        (statement.inc->unary != UnaryOp::PostIncrement &&
+         statement.inc->unary != UnaryOp::PreIncrement) ||
+        statement.inc->lhs->kind != ExprKind::Var ||
+        statement.inc->lhs->local != index) {
+      return false;
+    }
+    std::int64_t count = limit - start;
+    if (statement.expr->binary == BinaryOp::Le) {
+      ++count;
+    }
+    if (count < 0 || count > 8 || !loop_body_can_unroll(*statement.body) ||
+        statement_breaks_unroll(*statement.body, index) ||
+        statement_takes_address_of(*statement.body, index)) {
+      return false;
+    }
+    plan.index = index;
+    plan.start = start;
+    plan.count = count;
+    plan.declared_in_loop = declared_in_loop;
+    return true;
+  }
+
+  void set_local_constant(const Decl* declaration, std::int64_t value) {
+    const std::string reg = local_register_name(declaration);
+    if (!reg.empty()) {
+      emit("  li " + reg + ", " + std::to_string(value));
+      convert_register(declaration->type, reg);
+      return;
+    }
+    emit("  li a0, " + std::to_string(value));
+    store_to(declaration->type, "s0", declaration->offset);
+  }
+
+  bool try_unroll_loop(const Stmt& statement, const Function& function) {
+    UnrollPlan plan;
+    if (!analyze_unroll_loop(statement, plan)) {
+      return false;
+    }
+    for (std::int64_t offset = 0; offset < plan.count; ++offset) {
+      StmtPtr body = substitute_constant_statement(
+          *statement.body, plan.index, plan.start + offset);
+      generate_statement(*body, function);
+    }
+    if (!plan.declared_in_loop) {
+      set_local_constant(plan.index, plan.start + plan.count);
+    }
+    return true;
+  }
+
+  bool try_inline_call(const Expr& call, const Function& caller) {
+    if (!optimizing(OptimizationLevel::O2) || call.function == nullptr ||
+        !call.function->defined || call.function == &caller ||
+        call.function->name == "main" || call.args.size() > 4) {
+      return false;
+    }
+    const Function& target = *call.function;
+    if (target.params.size() != call.args.size() ||
+        target.type->base->kind == TypeKind::Void || has_call(*target.body)) {
+      return false;
+    }
+    const Expr* body = single_return_expression(target);
+    if (body == nullptr || expression_size(*body) > 24) {
+      return false;
+    }
+    std::unordered_set<const Decl*> parameters;
+    for (const auto& parameter : target.params) {
+      parameters.insert(parameter.get());
+    }
+    if (!is_inline_safe_expression(*body, parameters)) {
+      return false;
+    }
+    for (const auto& argument : call.args) {
+      if (!is_effect_free_argument(*argument)) {
+        return false;
+      }
+    }
+    std::unordered_map<const Decl*, const Expr*> arguments;
+    for (std::size_t index = 0; index < call.args.size(); ++index) {
+      arguments[target.params[index].get()] = call.args[index].get();
+    }
+    ExprPtr inlined = substitute_parameters(*body, arguments);
+    generate_expression(*inlined, caller);
+    convert_value(target.type->base);
+    return true;
   }
 
   void generate_statement(const Stmt& statement, const Function& function) {
@@ -1042,6 +1608,9 @@ class Codegen {
       }
       case StmtKind::For: {
         if (try_vectorize_loop(statement, function)) {
+          return;
+        }
+        if (try_unroll_loop(statement, function)) {
           return;
         }
         std::int64_t condition = 0;
@@ -1212,6 +1781,9 @@ class Codegen {
         return;
       }
       case ExprKind::Call:
+        if (try_inline_call(expression, function)) {
+          return;
+        }
         generate_call(expression, function);
         return;
       case ExprKind::Index:
@@ -1243,12 +1815,25 @@ class Codegen {
           load(expression.type);
         }
         return;
-      case ExprKind::Cast:
+      case ExprKind::Cast: {
+        std::int64_t constant = 0;
+        if (optimizing(OptimizationLevel::O1) &&
+            (is_integer(expression.type) ||
+             expression.type->kind == TypeKind::Pointer) &&
+            evaluate_constant_expression(*expression.lhs, constant)) {
+          if (need_value) {
+            emit("  li a0, " +
+                 std::to_string(convert_constant_bits(expression.type,
+                                                      constant)));
+          }
+          return;
+        }
         generate_expression(*expression.lhs, function, need_value);
         if (need_value || !optimizing(OptimizationLevel::O1)) {
           convert_value(expression.type);
         }
         return;
+      }
     }
   }
 
@@ -1627,6 +2212,189 @@ class Codegen {
       return true;
     }
     return false;
+  }
+
+  static std::int64_t convert_constant_bits(const TypePtr& type,
+                                            std::int64_t value) {
+    const std::uint32_t bits = static_cast<std::uint32_t>(value);
+    switch (type->kind) {
+      case TypeKind::Char:
+        if (type->is_unsigned) {
+          return static_cast<std::int64_t>(bits & 0xffU);
+        }
+        return static_cast<std::int64_t>(
+            static_cast<std::int32_t>(bits << 24) >> 24);
+      case TypeKind::Short:
+        if (type->is_unsigned) {
+          return static_cast<std::int64_t>(bits & 0xffffU);
+        }
+        return static_cast<std::int64_t>(
+            static_cast<std::int32_t>(bits << 16) >> 16);
+      case TypeKind::Int:
+      case TypeKind::Long:
+      case TypeKind::Pointer:
+        if (type->is_unsigned) {
+          return static_cast<std::int64_t>(bits);
+        }
+        return static_cast<std::int64_t>(static_cast<std::int32_t>(bits));
+      default:
+        break;
+    }
+    return value;
+  }
+
+  static bool fold_binary_constant(BinaryOp operation, std::int64_t left,
+                                   std::int64_t right, bool is_unsigned,
+                                   std::int64_t& result) {    const std::uint32_t left_bits = static_cast<std::uint32_t>(left);
+    const std::uint32_t right_bits = static_cast<std::uint32_t>(right);
+    const std::int32_t left_signed = static_cast<std::int32_t>(left_bits);
+    const std::int32_t right_signed = static_cast<std::int32_t>(right_bits);
+    switch (operation) {
+      case BinaryOp::Add:
+        result = static_cast<std::int32_t>(left_bits + right_bits);
+        return true;
+      case BinaryOp::Sub:
+        result = static_cast<std::int32_t>(left_bits - right_bits);
+        return true;
+      case BinaryOp::Mul:
+        result = static_cast<std::int32_t>(left_bits * right_bits);
+        return true;
+      case BinaryOp::Div:
+        if (right_bits == 0 ||
+            (!is_unsigned && left_signed == std::numeric_limits<std::int32_t>::min() &&
+             right_signed == -1)) {
+          return false;
+        }
+        result = is_unsigned
+                     ? static_cast<std::int64_t>(left_bits / right_bits)
+                     : static_cast<std::int64_t>(left_signed / right_signed);
+        return true;
+      case BinaryOp::Mod:
+        if (right_bits == 0 ||
+            (!is_unsigned && left_signed == std::numeric_limits<std::int32_t>::min() &&
+             right_signed == -1)) {
+          return false;
+        }
+        result = is_unsigned
+                     ? static_cast<std::int64_t>(left_bits % right_bits)
+                     : static_cast<std::int64_t>(left_signed % right_signed);
+        return true;
+      case BinaryOp::Shl:
+        result = static_cast<std::int32_t>(left_bits
+                                          << (right_bits & 31U));
+        return true;
+      case BinaryOp::Shr:
+        result = is_unsigned
+                     ? static_cast<std::int64_t>(left_bits >> (right_bits & 31U))
+                     : static_cast<std::int64_t>(left_signed >>
+                                                 (right_bits & 31U));
+        return true;
+      case BinaryOp::Lt:
+        result = is_unsigned ? left_bits < right_bits
+                             : left_signed < right_signed;
+        return true;
+      case BinaryOp::Le:
+        result = is_unsigned ? left_bits <= right_bits
+                             : left_signed <= right_signed;
+        return true;
+      case BinaryOp::Gt:
+        result = is_unsigned ? left_bits > right_bits
+                             : left_signed > right_signed;
+        return true;
+      case BinaryOp::Ge:
+        result = is_unsigned ? left_bits >= right_bits
+                             : left_signed >= right_signed;
+        return true;
+      case BinaryOp::Eq:
+        result = left_bits == right_bits;
+        return true;
+      case BinaryOp::Ne:
+        result = left_bits != right_bits;
+        return true;
+      case BinaryOp::BitAnd:
+        result = static_cast<std::int32_t>(left_bits & right_bits);
+        return true;
+      case BinaryOp::BitOr:
+        result = static_cast<std::int32_t>(left_bits | right_bits);
+        return true;
+      case BinaryOp::BitXor:
+        result = static_cast<std::int32_t>(left_bits ^ right_bits);
+        return true;
+      case BinaryOp::LogAnd:
+      case BinaryOp::LogOr:
+      case BinaryOp::Comma:
+        break;
+    }
+    return false;
+  }
+
+  static bool evaluate_constant_expression(const Expr& expression,
+                                           std::int64_t& value) {
+    switch (expression.kind) {
+      case ExprKind::Int:
+        value = expression.value;
+        return true;
+      case ExprKind::Unary: {
+        std::int64_t operand = 0;
+        if (!evaluate_constant_expression(*expression.lhs, operand)) {
+          return false;
+        }
+        switch (expression.unary) {
+          case UnaryOp::Plus:
+            value = operand;
+            return true;
+          case UnaryOp::Negate:
+            value = static_cast<std::int32_t>(
+                0U - static_cast<std::uint32_t>(operand));
+            return true;
+          case UnaryOp::Not:
+            value = operand == 0 ? 1 : 0;
+            return true;
+          case UnaryOp::BitNot:
+            value = static_cast<std::int32_t>(
+                ~static_cast<std::uint32_t>(operand));
+            return true;
+          default:
+            return false;
+        }
+      }
+      case ExprKind::Binary: {
+        std::int64_t left = 0;
+        std::int64_t right = 0;
+        const TypePtr left_type = decay(expression.lhs->type);
+        const TypePtr right_type = decay(expression.rhs->type);
+        if (!is_integer(left_type) || !is_integer(right_type) ||
+            left_type->size != 4 || right_type->size != 4) {
+          return false;
+        }
+        return evaluate_constant_expression(*expression.lhs, left) &&
+               evaluate_constant_expression(*expression.rhs, right) &&
+               fold_binary_constant(expression.binary, left, right,
+                                    left_type->is_unsigned ||
+                                        right_type->is_unsigned,
+                                    value);
+      }
+      case ExprKind::Conditional: {
+        std::int64_t condition = 0;
+        if (!evaluate_constant_expression(*expression.lhs, condition)) {
+          return false;
+        }
+        return evaluate_constant_expression(
+            condition != 0 ? *expression.rhs : *expression.third, value);
+      }
+      case ExprKind::Cast: {
+        std::int64_t operand = 0;
+        if (!evaluate_constant_expression(*expression.lhs, operand) ||
+            (!is_integer(expression.type) &&
+             expression.type->kind != TypeKind::Pointer)) {
+          return false;
+        }
+        value = convert_constant_bits(expression.type, operand);
+        return true;
+      }
+      default:
+        return false;
+    }
   }
 
   static bool is_power_of_two(std::size_t value) {
@@ -2415,81 +3183,222 @@ class Codegen {
     throw Error("cannot store a value of this type");
   }
 
-  bool try_constant_index_load(const Expr& expression) {
-    if (!optimizing(OptimizationLevel::O1) ||
-        expression.kind != ExprKind::Index || expression.lhs->kind != ExprKind::Var ||
-        !is_scalar(expression.type)) {
-      return false;
-    }
+  struct FlattenedIndex {
+    bool valid = false;
+    const Expr* root = nullptr;
     std::int64_t offset = 0;
-    if (!constant_byte_offset(*expression.rhs, expression.type->size, offset)) {
+  };
+
+  static FlattenedIndex flatten_constant_index(const Expr& expression) {
+    FlattenedIndex result;
+    if (expression.kind != ExprKind::Index) {
+      return result;
+    }
+    std::int64_t total = 0;
+    const Expr* current = &expression;
+    while (current->kind == ExprKind::Index) {
+      std::int64_t value = 0;
+      if (!evaluate_constant_expression(*current->rhs, value)) {
+        return result;
+      }
+      const std::int64_t scale =
+          static_cast<std::int64_t>(current->type->size);
+      if (scale == 0 ||
+          value > std::numeric_limits<std::int32_t>::max() / scale ||
+          value < std::numeric_limits<std::int32_t>::min() / scale) {
+        return result;
+      }
+      total += value * scale;
+      if (total > std::numeric_limits<std::int32_t>::max() ||
+          total < std::numeric_limits<std::int32_t>::min()) {
+        return result;
+      }
+      const Expr& base = *current->lhs;
+      if (base.kind == ExprKind::Var) {
+        result.valid = true;
+        result.root = &base;
+        result.offset = total;
+        return result;
+      }
+      if (base.kind == ExprKind::Index && base.type->kind == TypeKind::Array) {
+        current = &base;
+        continue;
+      }
+      return result;
+    }
+    return result;
+  }
+
+  bool emit_lvalue_base_into(const Expr& root, const std::string& reg) {
+    if (root.kind != ExprKind::Var) {
       return false;
     }
-    const Expr& base = *expression.lhs;
-    if (base.local != nullptr && base.local->type->kind == TypeKind::Array) {
-      const std::int64_t total =
-          static_cast<std::int64_t>(base.local->offset) + offset;
-      if (total < std::numeric_limits<int>::min() ||
-          total > std::numeric_limits<int>::max() ||
-          !fits_signed_12(total)) {
-        return false;
+    if (root.local != nullptr) {
+      if (root.local->type->kind == TypeKind::Array) {
+        emit("  addi " + reg + ", s0, " +
+             std::to_string(root.local->offset));
+        return true;
       }
-      load_from(expression.type, "s0", static_cast<int>(total));
+      const std::string assigned = local_register_name(root.local);
+      if (!assigned.empty()) {
+        if (assigned != reg) {
+          emit("  mv " + reg + ", " + assigned);
+        }
+        return true;
+      }
+      load_into(root.local->type, reg, "s0", root.local->offset);
       return true;
     }
-    if (base.global != nullptr &&
-        base.global->decl->type->kind == TypeKind::Array &&
-        fits_signed_12(offset)) {
-      emit("  la a0, " + base.global->decl->name);
-      load_into(expression.type, "a0", "a0", static_cast<int>(offset));
+    if (root.global != nullptr) {
+      emit("  la " + reg + ", " + root.global->decl->name);
+      if (root.global->decl->type->kind != TypeKind::Array) {
+        load_into(root.global->decl->type, reg, reg, 0);
+      }
       return true;
     }
     return false;
+  }
+
+  void add_offset_to_register(const std::string& reg, std::int64_t offset) {
+    if (offset == 0) {
+      return;
+    }
+    if (fits_signed_12(offset)) {
+      emit("  addi " + reg + ", " + reg + ", " +
+           std::to_string(offset));
+      return;
+    }
+    emit("  li a0, " + std::to_string(offset));
+    emit("  add " + reg + ", " + reg + ", a0");
+  }
+
+  bool try_constant_index_load(const Expr& expression) {
+    if (!optimizing(OptimizationLevel::O1) ||
+        expression.kind != ExprKind::Index || !is_scalar(expression.type)) {
+      return false;
+    }
+    std::int64_t offset = 0;
+    if (expression.lhs->kind == ExprKind::Var &&
+        constant_byte_offset(*expression.rhs, expression.type->size, offset)) {
+      const Expr& base = *expression.lhs;
+      if (base.local != nullptr &&
+          base.local->type->kind == TypeKind::Array) {
+        const std::int64_t total =
+            static_cast<std::int64_t>(base.local->offset) + offset;
+        if (total < std::numeric_limits<int>::min() ||
+            total > std::numeric_limits<int>::max() ||
+            !fits_signed_12(total)) {
+          return false;
+        }
+        load_from(expression.type, "s0", static_cast<int>(total));
+        return true;
+      }
+      if (base.global != nullptr &&
+          base.global->decl->type->kind == TypeKind::Array &&
+          fits_signed_12(offset)) {
+        emit("  la a0, " + base.global->decl->name);
+        load_into(expression.type, "a0", "a0", static_cast<int>(offset));
+        return true;
+      }
+    }
+    const FlattenedIndex flat = flatten_constant_index(expression);
+    if (expression.lhs->kind == ExprKind::Var || !flat.valid ||
+        !emit_lvalue_base_into(*flat.root, "a1")) {
+      return false;
+    }
+    add_offset_to_register("a1", flat.offset);
+    load_into(expression.type, "a0", "a1", 0);
+    return true;
   }
 
   bool try_constant_index_store(const Expr& expression,
                                 const Function& function, bool need_value) {
     if (!optimizing(OptimizationLevel::O1) || expression.compound ||
         expression.lhs->kind != ExprKind::Index ||
-        expression.lhs->lhs->kind != ExprKind::Var ||
         !is_scalar(expression.lhs->type)) {
       return false;
     }
     std::int64_t offset = 0;
-    if (!constant_byte_offset(*expression.lhs->rhs, expression.lhs->type->size,
-                              offset)) {
+    const bool constant_target =
+        expression.lhs->lhs->kind == ExprKind::Var &&
+        constant_byte_offset(*expression.lhs->rhs, expression.lhs->type->size,
+                             offset);
+    if (constant_target) {
+      const Expr& base = *expression.lhs->lhs;
+      if (base.local != nullptr &&
+          base.local->type->kind == TypeKind::Array) {
+        const std::int64_t total =
+            static_cast<std::int64_t>(base.local->offset) + offset;
+        if (total < std::numeric_limits<int>::min() ||
+            total > std::numeric_limits<int>::max() ||
+            !fits_signed_12(total)) {
+          return false;
+        }
+        generate_expression(*expression.rhs, function);
+        if (!optimizing(OptimizationLevel::O1)) {
+          convert_value(expression.lhs->type);
+        }
+        store_to(expression.lhs->type, "s0", static_cast<int>(total));
+        convert_result(expression.lhs->type, need_value);
+        return true;
+      }
+      if (base.global != nullptr &&
+          base.global->decl->type->kind == TypeKind::Array &&
+          fits_signed_12(offset)) {
+        generate_expression(*expression.rhs, function);
+        if (!optimizing(OptimizationLevel::O1)) {
+          convert_value(expression.lhs->type);
+        }
+        emit("  la a1, " + base.global->decl->name);
+        store_to(expression.lhs->type, "a1", static_cast<int>(offset));
+        convert_result(expression.lhs->type, need_value);
+        return true;
+      }
+    }
+
+    const FlattenedIndex flat = flatten_constant_index(*expression.lhs);
+    if (expression.lhs->lhs->kind == ExprKind::Var || !flat.valid) {
       return false;
     }
-    const Expr& base = *expression.lhs->lhs;
-    if (base.local != nullptr && base.local->type->kind == TypeKind::Array) {
-      const std::int64_t total =
-          static_cast<std::int64_t>(base.local->offset) + offset;
-      if (total < std::numeric_limits<int>::min() ||
-          total > std::numeric_limits<int>::max() ||
-          !fits_signed_12(total)) {
-        return false;
-      }
-      generate_expression(*expression.rhs, function);
-      if (!optimizing(OptimizationLevel::O1)) {
+    const std::string rhs_register = simple_register_local(*expression.rhs);
+    std::int64_t constant = 0;
+    const bool constant_rhs =
+        evaluate_constant_expression(*expression.rhs, constant);
+    const bool plain_rhs = plain_scalar_read(*expression.rhs);
+    if (rhs_register.empty() && !constant_rhs && !plain_rhs) {
+      return false;
+    }
+    if (!emit_lvalue_base_into(*flat.root, "a1")) {
+      return false;
+    }
+    add_offset_to_register("a1", flat.offset);
+    if (!rhs_register.empty()) {
+      store_register_to(expression.lhs->type, rhs_register, "a1", 0);
+      if (need_value) {
+        emit("  mv a0, " + rhs_register);
         convert_value(expression.lhs->type);
       }
-      store_to(expression.lhs->type, "s0", static_cast<int>(total));
+      return true;
+    }
+    if (constant_rhs) {
+      if (constant == 0) {
+        store_register_to(expression.lhs->type, "zero", "a1", 0);
+      } else {
+        emit("  li a0, " + std::to_string(constant));
+        store_register_to(expression.lhs->type, "a0", "a1", 0);
+      }
+      if (need_value) {
+        emit("  li a0, " + std::to_string(constant));
+      }
       convert_result(expression.lhs->type, need_value);
       return true;
     }
-    if (base.global != nullptr &&
-        base.global->decl->type->kind == TypeKind::Array &&
-        fits_signed_12(offset)) {
-      generate_expression(*expression.rhs, function);
-      if (!optimizing(OptimizationLevel::O1)) {
-        convert_value(expression.lhs->type);
-      }
-      emit("  la a1, " + base.global->decl->name);
-      store_to(expression.lhs->type, "a1", static_cast<int>(offset));
-      convert_result(expression.lhs->type, need_value);
-      return true;
+    load_plain_scalar(*expression.rhs, "a0");
+    store_register_to(expression.lhs->type, "a0", "a1", 0);
+    if (need_value) {
+      convert_value(expression.lhs->type);
     }
-    return false;
+    return true;
   }
 
   void generate_binary(const Expr& expression, const Function& function,
@@ -2523,6 +3432,26 @@ class Codegen {
       generate_expression(*expression.lhs, function, false);
       generate_expression(*expression.rhs, function, need_value);
       return;
+    }
+    if (optimizing(OptimizationLevel::O1)) {
+      std::int64_t left_value = 0;
+      std::int64_t right_value = 0;
+      const TypePtr left_type = decay(expression.lhs->type);
+      const TypePtr right_type = decay(expression.rhs->type);
+      std::int64_t folded = 0;
+      if (is_integer(left_type) && is_integer(right_type) &&
+          left_type->size == 4 && right_type->size == 4 &&
+          evaluate_constant_expression(*expression.lhs, left_value) &&
+          evaluate_constant_expression(*expression.rhs, right_value) &&
+          fold_binary_constant(expression.binary, left_value, right_value,
+                               left_type->is_unsigned ||
+                                   right_type->is_unsigned,
+                               folded)) {
+        if (need_value) {
+          emit("  li a0, " + std::to_string(folded));
+        }
+        return;
+      }
     }
     if (!need_value && optimizing(OptimizationLevel::O1)) {
       generate_expression(*expression.lhs, function, false);

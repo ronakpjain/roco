@@ -581,6 +581,61 @@ TEST(CompilerTest, ChecksSignedVectorLoopBounds) {
   EXPECT_NO_THROW(roco::assemble(assembly, "compiler-output.S"));
 }
 
+TEST(CompilerTest, UnrollsSmallConstantLoopsAtO2) {
+  const char* source = R"(
+    int f(void) {
+      int values[4];
+      for (int i = 0; i < 4; i++) values[i] = i + 1;
+      return values[0] + values[3];
+    }
+  )";
+  const std::string scalar = compile(source, roco::OptimizationLevel::O1);
+  const std::string unrolled = compile(source, roco::OptimizationLevel::O2);
+  EXPECT_NE(scalar.find("bge"), std::string::npos);
+  EXPECT_EQ(unrolled.find("bge"), std::string::npos);
+  EXPECT_EQ(unrolled.find("blt"), std::string::npos);
+  EXPECT_NE(unrolled.find("sw a0, -16(s0)"), std::string::npos);
+  EXPECT_NE(unrolled.find("sw a0, -12(s0)"), std::string::npos);
+  EXPECT_NE(unrolled.find("sw a0, -8(s0)"), std::string::npos);
+  EXPECT_NE(unrolled.find("sw a0, -4(s0)"), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(unrolled, "compiler-output.S"));
+}
+
+TEST(CompilerTest, FoldsNestedConstantIndexes) {
+  const char* source = R"(
+    static int table[2][3];
+    int read(void) { return table[1][2]; }
+    int write(void) { table[1][2] = 7; return table[1][2]; }
+  )";
+  const std::string assembly = compile(source, roco::OptimizationLevel::O1);
+  EXPECT_NE(assembly.find("la a1, table\n  addi a1, a1, 20"),
+            std::string::npos);
+  EXPECT_NE(assembly.find("sw a0, 0(a1)"), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(assembly, "compiler-output.S"));
+}
+
+TEST(CompilerTest, InlinesPureLeafCallsAtO2) {
+  const char* source = R"(
+    int twice(int x) { return x + x; }
+    int apply(int y) { return twice(y) + 1; }
+  )";
+  const std::string scalar = compile(source, roco::OptimizationLevel::O1);
+  const std::string inlined = compile(source, roco::OptimizationLevel::O2);
+  EXPECT_NE(scalar.find("call twice"), std::string::npos);
+  EXPECT_EQ(inlined.find("call twice"), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(inlined, "compiler-output.S"));
+}
+
+TEST(CompilerTest, KeepsCallsWithSideEffectingArguments) {
+  const char* source = R"(
+    int twice(int x) { return x + x; }
+    int apply(void) { int y = 1; return twice(y++); }
+  )";
+  const std::string assembly = compile(source, roco::OptimizationLevel::O2);
+  EXPECT_NE(assembly.find("call twice"), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(assembly, "compiler-output.S"));
+}
+
 TEST(CompilerTest, ReportsUnsupportedConstructs) {
   EXPECT_THROW(compile("#include <stdio.h>\n"), roco::Error);
   EXPECT_THROW(compile("struct point { int x; };\n"), roco::Error);

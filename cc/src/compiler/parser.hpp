@@ -31,6 +31,7 @@ struct Declarator {
   Token token;
   TypePtr type;
   bool is_function = false;
+  bool is_restrict = false;
   std::vector<std::unique_ptr<Decl>> params;
   bool variadic = false;
 };
@@ -299,14 +300,26 @@ class Parser {
 
   Declarator parse_declarator(TypePtr base, bool allow_function,
                               bool allow_abstract) {
+    bool declarator_restrict = false;
     while (true) {
       if (!consume_punct("*")) {
         break;
       }
-      while (consume_keyword("const") || consume_keyword("volatile") ||
-             consume_keyword("restrict")) {
+      bool pointer_restrict = false;
+      while (true) {
+        if (consume_keyword("const") || consume_keyword("volatile")) {
+          continue;
+        }
+        if (consume_keyword("restrict")) {
+          pointer_restrict = true;
+          continue;
+        }
+        break;
       }
       base = pointer_to(base);
+      if (pointer_restrict) {
+        declarator_restrict = true;
+      }
     }
 
     if (is_punct("(")) {
@@ -314,6 +327,7 @@ class Parser {
     }
 
     Declarator result;
+    result.is_restrict = declarator_restrict;
     result.token = peek();
     if (peek().kind == TokenKind::Identifier) {
       result.name = advance().text;
@@ -347,6 +361,7 @@ class Parser {
             declaration->type = parameter_type;
             declaration->token = parameter.token;
             declaration->is_volatile = parameter_volatile;
+            declaration->is_restrict = parameter.is_restrict;
             params.push_back(std::move(declaration));
             if (!consume_punct(",")) {
               break;
@@ -454,6 +469,7 @@ class Parser {
       declaration->is_static = is_static;
       declaration->is_extern = is_extern;
       declaration->is_volatile = declaration_volatile;
+      declaration->is_restrict = declarator.is_restrict;
 
       if (consume_punct("=")) {
         parse_initializer(*declaration);
@@ -820,6 +836,7 @@ class Parser {
       declaration->type = declarator.type;
       declaration->token = declarator.token;
       declaration->is_volatile = declaration_volatile;
+      declaration->is_restrict = declarator.is_restrict;
       if (consume_punct("=")) {
         if (consume_punct("{")) {
           fail(declaration->token,

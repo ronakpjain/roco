@@ -98,6 +98,7 @@ struct Decl {
   bool is_static = false;
   bool is_extern = false;
   bool is_volatile = false;
+  bool is_restrict = false;
   bool has_brace_init = false;
   ExprPtr init;
   std::vector<ExprPtr> init_list;

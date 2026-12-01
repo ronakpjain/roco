@@ -18,7 +18,7 @@ mkdir -p "$out"
 printf '%-10s %-4s %10s\n' workload level cycles
 for optimization in -O0 -O1 -O2; do
   tag=$(printf '%s' "$optimization" | tr -cd 'A-Za-z0-9')
-  for source in main features optimized; do
+  for source in main features optimized vector; do
     "$roco_cc" "$optimization" -S -o "$out/$source.$tag.s" \
       "$source_dir/tests/e2e/$source.c"
     "$roco_as" -o "$out/$source.$tag.o" "$out/$source.$tag.s"

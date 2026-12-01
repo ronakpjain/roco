@@ -521,6 +521,66 @@ TEST(CompilerTest, AppliesImmediateCompoundAssignmentsAtO1) {
   EXPECT_NO_THROW(roco::assemble(strengthened, "compiler-output.S"));
 }
 
+TEST(CompilerTest, AutoVectorizesRestrictAddLoopAtO2) {
+  const char* source = R"(
+    void add(int *restrict d, const int *restrict x, const int *restrict y,
+             unsigned n) {
+      for (unsigned i = 0; i < n; i++) d[i] = x[i] + y[i];
+    }
+  )";
+  const std::string scalar = compile(source, roco::OptimizationLevel::O1);
+  const std::string vectorized = compile(source, roco::OptimizationLevel::O2);
+  EXPECT_EQ(scalar.find("vsetvli"), std::string::npos);
+  EXPECT_NE(vectorized.find("vsetvli a5, a4, e32, m1, ta, ma"),
+            std::string::npos);
+  EXPECT_NE(vectorized.find("vle32.v v1"), std::string::npos);
+  EXPECT_NE(vectorized.find("vle32.v v2"), std::string::npos);
+  EXPECT_NE(vectorized.find("vadd.vv v3, v1, v2"), std::string::npos);
+  EXPECT_NE(vectorized.find("vse32.v v3"), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(vectorized, "compiler-output.S"));
+}
+
+TEST(CompilerTest, AutoVectorizesReductionLoopAtO2) {
+  const char* source = R"(
+    int sum(const int *values, unsigned n) {
+      int total = 0;
+      for (unsigned i = 0; i < n; i++) total += values[i];
+      return total;
+    }
+  )";
+  const std::string scalar = compile(source, roco::OptimizationLevel::O1);
+  const std::string vectorized = compile(source, roco::OptimizationLevel::O2);
+  EXPECT_EQ(scalar.find("vredsum.vs"), std::string::npos);
+  EXPECT_NE(vectorized.find("vredsum.vs v2, v1, v0"), std::string::npos);
+  EXPECT_NE(vectorized.find("vle32.v v1"), std::string::npos);
+  EXPECT_NE(vectorized.find("vmv.x.s a0, v2"), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(vectorized, "compiler-output.S"));
+}
+
+TEST(CompilerTest, KeepsElementwiseAddScalarWithoutRestrict) {
+  const char* source = R"(
+    void add(int *d, const int *x, const int *y, unsigned n) {
+      for (unsigned i = 0; i < n; i++) d[i] = x[i] + y[i];
+    }
+  )";
+  const std::string assembly = compile(source, roco::OptimizationLevel::O2);
+  EXPECT_EQ(assembly.find("vsetvli"), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(assembly, "compiler-output.S"));
+}
+
+TEST(CompilerTest, ChecksSignedVectorLoopBounds) {
+  const char* source = R"(
+    int sum(const int *values, int n) {
+      int total = 0;
+      for (int i = 0; i < n; i++) total += values[i];
+      return total;
+    }
+  )";
+  const std::string assembly = compile(source, roco::OptimizationLevel::O2);
+  EXPECT_NE(assembly.find("blez "), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(assembly, "compiler-output.S"));
+}
+
 TEST(CompilerTest, ReportsUnsupportedConstructs) {
   EXPECT_THROW(compile("#include <stdio.h>\n"), roco::Error);
   EXPECT_THROW(compile("struct point { int x; };\n"), roco::Error);

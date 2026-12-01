@@ -17,7 +17,7 @@ mkdir -p "$out"
 
 "$roco_as" -o "$out/start.o" "$source_dir/tests/e2e/start_c.S"
 
-for source in main features optimized; do
+for source in main features optimized vector; do
   "$roco_cc" "$optimization" -S -o "$out/$source.s" "$source_dir/tests/e2e/$source.c"
   "$roco_as" -o "$out/$source.o" "$out/$source.s"
   "$roco_ld" -o "$out/$source.elf" --binary "$out/$source.bin" \

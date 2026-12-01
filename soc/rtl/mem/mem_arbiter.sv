@@ -1,72 +1,97 @@
-// Memory arbiter.
-//
-// Shares the single SDRAM controller between the instruction cache, the
-// data cache, the UART boot loader and the MMU page-table walker. One
-// transaction is granted at a time and the grant is held until the last
-// read or write beat, so a cache fill or writeback is never interleaved
-// with another client. Round-robin priority prevents any client from
-// starving the others.
+/// @file mem_arbiter.sv
+/// @brief SDRAM controller client arbiter.
+///
+/// @details
+/// Shares the single SDRAM controller between the instruction cache, data
+/// cache, UART boot loader, and MMU page-table walker. One transaction is
+/// granted at a time and the grant is held until the final read or write
+/// beat, so a cache fill or writeback is never interleaved with another
+/// client. Round-robin priority prevents starvation.
+///
+/// The owner is locked only at the command handshake. A client may
+/// withdraw its request before acceptance, for example when a page walk is
+/// canceled; the arbiter then re-arbitrates instead of retaining it.
+///
+/// @see sdram_ctrl
+/// @see dcache
+/// @see icache
 
 `default_nettype none
 
+/// @brief Round-robin arbiter for four SDRAM clients.
+///
+/// @details
+/// Because the grant is registered, a late request from one client cannot
+/// appear in another client's ready path. The page-table walker always
+/// issues single-word reads regardless of its `len` input.
 module mem_arbiter (
-  input logic clk,
-  input logic rst,
-  /* Instruction cache: read-only. */
-  input logic i_req,
-  input logic i_we,
-  input logic [22:0] i_word_addr,
-  input logic [3:0] i_len,
-  output logic i_ready,
-  input logic i_wvalid,
-  input logic [31:0] i_wdata,
-  input logic [3:0] i_wbe,
-  output logic i_rvalid,
-  output logic [31:0] i_rdata,
-  output logic i_rlast,
-  /* Data cache. */
-  input logic d_req,
-  input logic d_we,
-  input logic [22:0] d_word_addr,
-  input logic [3:0] d_len,
-  output logic d_ready,
-  output logic d_wready,
-  input logic d_wvalid,
-  input logic [31:0] d_wdata,
-  input logic [3:0] d_wbe,
-  output logic d_rvalid,
-  output logic [31:0] d_rdata,
-  output logic d_rlast,
-  /* Boot loader: write-only. */
-  input logic b_req,
-  input logic b_we,
-  input logic [22:0] b_word_addr,
-  input logic [3:0] b_len,
-  output logic b_ready,
-  output logic b_wready,
-  input logic b_wvalid,
-  input logic [31:0] b_wdata,
-  input logic [3:0] b_wbe,
-  /* Page-table walker: read-only, one word per transaction. */
-  input logic p_req,
-  input logic [22:0] p_word_addr,
-  output logic p_ready,
-  output logic p_rvalid,
-  output logic [31:0] p_rdata,
-  output logic p_rlast,
-  /* SDRAM controller. */
-  output logic c_req,
-  input logic c_ready,
-  output logic c_we,
-  output logic [22:0] c_word_addr,
-  output logic [3:0] c_len,
-  input logic c_wready,
-  output logic c_wvalid,
-  output logic [31:0] c_wdata,
-  output logic [3:0] c_wbe,
-  input logic c_rvalid,
-  input logic [31:0] c_rdata,
-  input logic c_rlast
+  input logic clk,  ///< Controller clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  /// @name Instruction cache client (read-only)
+  /// @{
+  input logic i_req,  ///< Request is valid.
+  input logic i_we,  ///< Expected to be low; forwarded for symmetry.
+  input logic [22:0] i_word_addr,  ///< Word address.
+  input logic [3:0] i_len,  ///< Beats minus one.
+  output logic i_ready,  ///< Request accepted.
+  input logic i_wvalid,  ///< Write beat is valid (unused).
+  input logic [31:0] i_wdata,  ///< Write data (unused).
+  input logic [3:0] i_wbe,  ///< Write byte enables (unused).
+  output logic i_rvalid,  ///< Read beat is valid.
+  output logic [31:0] i_rdata,  ///< Read data.
+  output logic i_rlast,  ///< Final read beat.
+  /// @}
+  /// @name Data cache client
+  /// @{
+  input logic d_req,  ///< Request is valid.
+  input logic d_we,  ///< Request is a writeback.
+  input logic [22:0] d_word_addr,  ///< Word address.
+  input logic [3:0] d_len,  ///< Beats minus one.
+  output logic d_ready,  ///< Request accepted.
+  output logic d_wready,  ///< Write beat accepted.
+  input logic d_wvalid,  ///< Write beat is valid.
+  input logic [31:0] d_wdata,  ///< Write data.
+  input logic [3:0] d_wbe,  ///< Write byte enables.
+  output logic d_rvalid,  ///< Read beat is valid.
+  output logic [31:0] d_rdata,  ///< Read data.
+  output logic d_rlast,  ///< Final read beat.
+  /// @}
+  /// @name Boot loader client (write-only)
+  /// @{
+  input logic b_req,  ///< Request is valid.
+  input logic b_we,  ///< Request is a write.
+  input logic [22:0] b_word_addr,  ///< Word address.
+  input logic [3:0] b_len,  ///< Beats minus one.
+  output logic b_ready,  ///< Request accepted.
+  output logic b_wready,  ///< Write beat accepted.
+  input logic b_wvalid,  ///< Write beat is valid.
+  input logic [31:0] b_wdata,  ///< Write data.
+  input logic [3:0] b_wbe,  ///< Write byte enables.
+  /// @}
+  /// @name Page-table walker client (read-only, one word)
+  /// @{
+  input logic p_req,  ///< Request is valid.
+  input logic [22:0] p_word_addr,  ///< PTE word address.
+  output logic p_ready,  ///< Request accepted.
+  output logic p_rvalid,  ///< PTE word is valid.
+  output logic [31:0] p_rdata,  ///< PTE word.
+  output logic p_rlast,  ///< Final (only) read beat.
+  /// @}
+  /// @name SDRAM controller port
+  /// @{
+  output logic c_req,  ///< Transaction request.
+  input logic c_ready,  ///< Controller accepted the request.
+  output logic c_we,  ///< Transaction is a write.
+  output logic [22:0] c_word_addr,  ///< Word address.
+  output logic [3:0] c_len,  ///< Beats minus one.
+  input logic c_wready,  ///< Write beat accepted.
+  output logic c_wvalid,  ///< Write beat is valid.
+  output logic [31:0] c_wdata,  ///< Write data.
+  output logic [3:0] c_wbe,  ///< Write byte enables.
+  input logic c_rvalid,  ///< Read beat is valid.
+  input logic [31:0] c_rdata,  ///< Read data.
+  input logic c_rlast  ///< Final read beat.
+  /// @}
 );
 
   localparam logic [2:0] OWN_NONE = 3'd0;
@@ -276,4 +301,4 @@ module mem_arbiter (
     end
   end
 
-endmodule
+endmodule : mem_arbiter

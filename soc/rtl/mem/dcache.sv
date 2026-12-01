@@ -1,25 +1,46 @@
-// Write-back data cache with a lookup-in-EX pipeline.
-//
-// EX presents the address early enough for a registered data read, so hits
-// do not stall. MEM checks that this read still belongs to a live line and
-// can reissue the read or miss if a peer probe raced the EX lookup.
-//
-// The lookup and commit ports carry word addresses (byte address bits
-// 24:2) of the 32 MB SDRAM window, so tags hold only the address bits
-// that vary inside that window.
-//
-// Stores commit in MEM through the byte-enable write port. A store in
-// MEM and a lookup in EX to the same word are merged (store-to-load
-// forwarding) because both access the array on the same edge. The data
-// array is split into four byte lanes for ECP5 block RAM byte enables.
+/// @file dcache.sv
+/// @brief Write-back data cache with a lookup-in-EX pipeline.
+///
+/// @details
+/// EX presents the address early enough for a registered data read, so hits
+/// do not stall. MEM checks that the read still belongs to a live line and
+/// can replay or miss if a peer probe raced the EX lookup.
+///
+/// The lookup and commit ports carry word addresses (byte address bits
+/// 24:2) of the 32 MB SDRAM window, so tags hold only the address bits
+/// that vary inside that window. Stores commit in MEM through the
+/// byte-enable write port. A store in MEM and a lookup in EX to the same
+/// word are merged because both access the array on the same edge.
+///
+/// The data array is split into four byte lanes for ECP5 block RAM byte
+/// enables. A LUT-RAM mirror provides forwarding without the block RAM's
+/// long clock-to-output delay.
+///
+/// @note Tag and valid arrays are reset, but tag payload RAM is not; a line
+/// is only observable once its valid bit is set. A dirty line is always
+/// also valid.
+///
+/// @see roco_cpu_ex_stage
+/// @see axi4_mem_master
 
 `default_nettype none
 
+/// @brief Write-back data cache with coherence probes and clean flush.
+///
+/// @details
+/// A probe can invalidate a clean line or request a targeted writeback of a
+/// dirty line. Both clean and dirty lines are exclusive, so a store never
+/// needs a cache upgrade. AMO operand reads are reissued if a probe revokes
+/// ownership before the read is consumed.
 module dcache #(
+    /// Number of 32-bit words in a cache line.
     parameter int LINE_WORDS = 4,
+    /// Number of cache lines.
     parameter int NUM_LINES = 256
 ) (
 `ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
+  /// @name Formal verification hooks
+  /// @{
   input logic [22:0] formal_memory_addr,
   input logic [31:0] formal_initial_word,
   input logic [31:0] formal_backing_word,
@@ -44,56 +65,68 @@ module dcache #(
   output logic f_idle,
   output logic f_lookup_pending,
 `endif
-  input logic clk,
-  input logic rst,
-  input logic flush,
-  output logic flush_done,
-  /* EX lookup. */
-  input logic lu_valid,
-  input logic [24:2] lu_addr,
-  input logic [1:0] lu_offset,
-  input logic [2:0] lu_funct3,
-  /* MEM commit. */
-  input logic cm_valid,
-  input logic cm_amo_read,
-  output logic cm_amo_retry,
-  input logic cm_we,
-  input logic [24:2] cm_addr,
-  input logic [31:0] cm_wdata,
-  input logic [3:0] cm_be,
-  output logic [31:0] cm_rdata,
-  output logic [31:0] cm_forward_data,
-  output logic cm_ready,
-  /* Memory side. */
-  output logic mem_req,
-  output logic mem_we,
-  output logic [22:0] mem_word_addr,
-  output logic [3:0] mem_len,
-  input logic mem_ready,
-  output logic mem_wvalid,
-  input logic mem_wready,
-  output logic [31:0] mem_wdata,
-  output logic [3:0] mem_wbe,
-  input logic mem_rvalid,
-  input logic [31:0] mem_rdata,
-  input logic mem_rlast,
-  /* Performance counters. */
-  output logic hit_pulse,
-  output logic miss_pulse,
-  /* Exclusive-fill snoop. A dirty probe requests a targeted writeback. */
-  input logic snoop_valid,
-  input logic [22:0] snoop_addr,
-  output logic snoop_dirty,
-  input logic snoop_invalidate,
-  input logic snoop_writeback,
-  output logic snoop_writeback_done,
-  /* Lookup stall: the core must hold EX while a flush runs, otherwise a
-     lookup issued into the flush window is dropped (no miss is raised) yet
-     the pipeline advances on the MMU hit, stranding MEM with stale hitq. */
-  output logic flush_busy,
-  /* Line base of the in-flight miss for the coherence hub's probe. Clean
-     and dirty lines are both exclusive; a store never needs an upgrade. */
-  output logic [22:0] miss_line
+  /// @}
+  /// @name Clock, reset, and flush
+  /// @{
+  input logic clk,  ///< Cache clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  input logic flush,  ///< Write back and invalidate all lines.
+  output logic flush_done,  ///< One-cycle flush completion pulse.
+  /// @}
+  /// @name EX lookup port
+  /// @{
+  input logic lu_valid,  ///< Lookup request is valid.
+  input logic [24:2] lu_addr,  ///< Word address within the SDRAM window.
+  input logic [1:0] lu_offset,  ///< Byte offset within the word.
+  input logic [2:0] lu_funct3,  ///< Load size for alignment.
+  /// @}
+  /// @name MEM commit port
+  /// @{
+  input logic cm_valid,  ///< Commit request is valid.
+  input logic cm_amo_read,  ///< Atomic operand-read phase.
+  output logic cm_amo_retry,  ///< Operand was revoked; read again.
+  input logic cm_we,  ///< Commit is a store.
+  input logic [24:2] cm_addr,  ///< Word address.
+  input logic [31:0] cm_wdata,  ///< Store data.
+  input logic [3:0] cm_be,  ///< Store byte enables.
+  output logic [31:0] cm_rdata,  ///< Read data with store merging.
+  output logic [31:0] cm_forward_data,  ///< Registered load-forward value.
+  output logic cm_ready,  ///< Commit completed.
+  /// @}
+  /// @name Memory-side AXI-lite-like port
+  /// @{
+  output logic mem_req,  ///< Request a line read or writeback.
+  output logic mem_we,  ///< Request is a writeback.
+  output logic [22:0] mem_word_addr,  ///< Word address of the line.
+  output logic [3:0] mem_len,  ///< Beats minus one.
+  input logic mem_ready,  ///< Request accepted.
+  output logic mem_wvalid,  ///< Writeback beat is valid.
+  input logic mem_wready,  ///< Writeback beat accepted.
+  output logic [31:0] mem_wdata,  ///< Writeback data.
+  output logic [3:0] mem_wbe,  ///< Writeback byte enables.
+  input logic mem_rvalid,  ///< Fill beat is valid.
+  input logic [31:0] mem_rdata,  ///< Fill beat data.
+  input logic mem_rlast,  ///< Final fill beat.
+  /// @}
+  /// @name Performance counters
+  /// @{
+  output logic hit_pulse,  ///< One-cycle hit indication.
+  output logic miss_pulse,  ///< One-cycle miss indication.
+  /// @}
+  /// @name Coherence snoop
+  /// @{
+  input logic snoop_valid,  ///< Peer probe is valid.
+  input logic [22:0] snoop_addr,  ///< Probed word address.
+  output logic snoop_dirty,  ///< Probed line is present and dirty.
+  input logic snoop_invalidate,  ///< Invalidate a clean matching line.
+  input logic snoop_writeback,  ///< Write back and invalidate a dirty line.
+  output logic snoop_writeback_done,  ///< Requested writeback completed.
+  /// @}
+  /// @name Flush and miss observation
+  /// @{
+  output logic flush_busy,  ///< Hold EX while a flush or probe writeback runs.
+  output logic [22:0] miss_line  ///< Line base of the in-flight miss.
+  /// @}
 );
 
   localparam int OFF_BITS = $clog2(LINE_WORDS);
@@ -669,4 +702,4 @@ module dcache #(
     end
   end
 
-endmodule
+endmodule : dcache

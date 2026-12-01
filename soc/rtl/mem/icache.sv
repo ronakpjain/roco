@@ -1,19 +1,38 @@
-// Direct-mapped instruction cache with a streaming fetch port.
-//
-// The IF stage presents one address per cycle. A hit produces a
-// registered response in the following cycle (data comes from the
-// synchronous data RAM read of the presented address), so the fetch
-// stream can sustain one instruction per cycle. A miss stalls the fetch
-// with cpu_busy while the line is filled; the IF retries the same
-// address afterwards. FENCE.I clears all valid bits.
+/// @file icache.sv
+/// @brief Direct-mapped instruction cache with a streaming fetch port.
+///
+/// @details
+/// The IF stage presents one address per cycle. A hit produces a
+/// registered response in the following cycle; data comes from the
+/// synchronous data-RAM read of the presented address, so the fetch
+/// stream sustains one instruction per cycle. A miss stalls fetch with
+/// `cpu_busy` while the line fills; IF retries the same address
+/// afterwards. FENCE.I clears all valid bits.
+///
+/// Tag and data RAM carry no reset value. A line is only observable once
+/// its valid bit is set, so both arrays stay out of the asynchronous reset
+/// cone and remain block RAM.
+///
+/// @see roco_cpu_if_stage
+/// @see axi4_mem_master
 
 `default_nettype none
 
+/// @brief Read-only instruction cache.
+///
+/// @details
+/// The miss path requests `LINE_WORDS` beats and writes them in order. A
+/// flush that arrives during the fill invalidates the line instead of
+/// publishing it.
 module icache #(
+    /// Number of 32-bit words in a cache line.
     parameter int LINE_WORDS = 4,
+    /// Number of cache lines.
     parameter int NUM_LINES = 128
 ) (
 `ifdef ROCO_SOC_ICACHE_MEMORY_FORMAL
+  /// @name Formal verification hooks
+  /// @{
   input logic [22:0] formal_watch_word,
   input logic [31:0] formal_watch_data,
   input logic [31:0] formal_backing_data,
@@ -28,28 +47,38 @@ module icache #(
   input logic formal_filling,
   input logic [22:0] formal_ram_addr,
 `endif
-  input logic clk,
-  input logic rst,
-  input logic flush,
-  /* Streaming fetch port. */
-  input logic cpu_req,
-  input logic [31:0] cpu_addr,
-  output logic cpu_rsp_valid,
-  output logic [31:0] cpu_rsp_addr,
-  output logic [31:0] cpu_rsp_data,
-  output logic cpu_miss,
-  output logic cpu_busy,
-  /* Memory side: read-only, the instruction cache never writes. */
-  output logic mem_req,
-  output logic [22:0] mem_word_addr,
-  output logic [3:0] mem_len,
-  input logic mem_ready,
-  input logic mem_rvalid,
-  input logic [31:0] mem_rdata,
-  input logic mem_rlast,
-  /* Performance counters. */
-  output logic hit_pulse,
-  output logic miss_pulse
+  /// @}
+  /// @name Clock, reset, and flush
+  /// @{
+  input logic clk,  ///< Cache clock.
+  input logic rst,  ///< Asynchronous, active-high reset.
+  input logic flush,  ///< FENCE.I or coherence flush; clear valid bits.
+  /// @}
+  /// @name Streaming fetch port
+  /// @{
+  input logic cpu_req,  ///< Fetch lookup request.
+  input logic [31:0] cpu_addr,  ///< Virtual fetch address.
+  output logic cpu_rsp_valid,  ///< Hit response is valid.
+  output logic [31:0] cpu_rsp_addr,  ///< Address the response belongs to.
+  output logic [31:0] cpu_rsp_data,  ///< Fetched instruction word.
+  output logic cpu_miss,  ///< Lookup missed; fetch must retry.
+  output logic cpu_busy,  ///< Fetch must not issue a new lookup.
+  /// @}
+  /// @name Memory-side read port
+  /// @{
+  output logic mem_req,  ///< Line fill request.
+  output logic [22:0] mem_word_addr,  ///< Word address of the line.
+  output logic [3:0] mem_len,  ///< Beats minus one.
+  input logic mem_ready,  ///< Fill request accepted.
+  input logic mem_rvalid,  ///< Fill beat is valid.
+  input logic [31:0] mem_rdata,  ///< Fill beat data.
+  input logic mem_rlast,  ///< Final fill beat.
+  /// @}
+  /// @name Performance counters
+  /// @{
+  output logic hit_pulse,  ///< One-cycle hit indication.
+  output logic miss_pulse  ///< One-cycle miss indication.
+  /// @}
 );
 
   localparam int OFF_BITS = $clog2(LINE_WORDS);
@@ -223,4 +252,4 @@ module icache #(
 `ifdef ROCO_SOC_ICACHE_MEMORY_FORMAL
   `include "soc_icache_memory_checks.svh"
 `endif
-endmodule
+endmodule : icache

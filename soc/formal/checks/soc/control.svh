@@ -17,6 +17,11 @@ end
 
 always_ff @(posedge clk) begin
   f_soc_past_valid <= 1'b1;
+  // Pin the induction boundary to a real reset state: require the cycle
+  // before the first post-initial step to have been reset.  This is the
+  // same one-time constraint as `initial assume(rst)`, which only applies
+  // to the basecase.
+  if (f_soc_past_valid && !$past(f_soc_past_valid)) assume ($past(rst));
   if (!rst) begin
     assert (!penable || psel);
     if (uart_tx_valid && !boot_tx_valid) begin

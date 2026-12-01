@@ -27,7 +27,9 @@ sources, preprocessor defines, parameters, bounds and CI coverage.
 `formal/runner.py` turns a job into an `sby` configuration or a direct
 Yosys/SMTBMC invocation. `formal/run.py` is the CLI and `formal/run.sh` is a
 compatibility wrapper. Use `python3 formal/run.py --list` to inspect jobs,
-`--check` to validate the manifest, and `--ci-matrix` for the workflow gate.
+`--check` to validate the manifest, `--ci-matrix` for the workflow gate, and
+`--all --parallel 4` to sweep every job in a mode. A job can set its own
+`proof_timeout`; `PROOF_TIMEOUT` still overrides it for a local run.
 
 Standalone tops live in `formal/harness/<domain>/` as `.sv` modules. Monitor
 fragments live in `formal/checks/<domain>/` as `.svh` files and are included
@@ -51,13 +53,13 @@ job runs `python3 soc/formal/run.py --ci-matrix` and feeds that JSON to the
 verification matrix, so adding or moving a gated job is a one-file change. The
 gate runs component proofs, bounded core checks, and selected covers.
 Whole-SoC `soc-*` formal jobs are temporarily local-only while their harnesses
-are updated for SMP and the SDRAM clock crossing. `xbar prove`,
-`core-isa prove`, `core-isa-stall prove`, and `core-atomic-stream prove` are
-also local-only because they have not reliably closed within the proof budget.
+are updated for SMP and the SDRAM clock crossing. `xbar prove` closes with its
+own 900 s local budget but is not gated. `core-gpr` and `core-gpr-storage`
+remain local-only because their PDR runs have not closed within the budget.
 The gated `xbar cover`, `core-atomic bmc-fast`, and `core bmc-fast` checks
-remain bounded checks, not replacements for those proofs. No jobs or assertions
-have been removed from the local runner; use the commands below to reproduce
-them.
+remain bounded checks, not replacements for unbounded proofs. No jobs or
+assertions have been removed from the local runner; use the commands below to
+reproduce them.
 
 The workflow also runs a simulation matrix for `test_core`, `test_soc`,
 `test_boot`, `test_dcache` and `test_atomic_mmio`, building the sibling `cc`
@@ -72,7 +74,9 @@ the CI job. Changes to either `soc/` or `cc/` trigger this workflow.
 
 Install [SymbiYosys](https://github.com/YosysHQ/sby) and Yosys's ABC executable.
 The APB bridge and AXI crossbar contracts use ABC's property-directed
-reachability (PDR). The current crossbar proof is local-only:
+reachability (PDR). The crossbar job has a 900-second local budget and closes
+in a few minutes on the development machine; it remains outside the automatic
+gate to preserve CI margin:
 
 ```sh
 bash formal/run.sh bridge prove
@@ -100,7 +104,11 @@ reconstruction for PDR, not the PDR engine itself. `SBY` can override the SymbiY
 
 A `PASS` proves the harness assertions for all reachable states under its
 assumptions. It does not widen the instruction or protocol scope, or prove
-forward progress under arbitrary stalls.
+forward progress under arbitrary stalls. Whole-SoC k-induction jobs pin the
+induction boundary to a real reset state with a one-shot monitor assumption:
+at the first post-initial edge the preceding cycle must have been reset.
+Subsequent resets and inputs remain free, so this is the induction counterpart
+of `initial assume(rst)`, not an ongoing reset constraint.
 
 ### Cover reachability
 

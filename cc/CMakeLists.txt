@@ -17,6 +17,7 @@ add_library(roco_core
   src/assembler.cpp
   src/linker.cpp
   src/compiler.cpp
+  src/compiler/peephole.cpp
   src/compiler/sequence_cost.cpp
   src/compiler/token.cpp
   src/target.cpp

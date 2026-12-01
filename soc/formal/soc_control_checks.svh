@@ -3,10 +3,14 @@
 initial assume (rst);
 logic f_soc_past_valid;
 logic f_soc_apb_access, f_soc_exit_write;
+logic f_soc_mmio_commit;
 logic [31:0] f_soc_strobe_mask;
 initial f_soc_past_valid = 1'b0;
 assign f_soc_apb_access = psel && penable && pready;
 assign f_soc_exit_write = f_soc_apb_access && pwrite && paddr[15:0] == 16'h1000;
+// Either hart may own the committed MMIO transaction.
+assign f_soc_mmio_commit = (dmem0_req && !dmem0_in_sdram && mmio0_done) ||
+                           (dmem1_req && !dmem1_in_sdram && mmio1_done);
 for (genvar i = 0; i < 4; i++) begin : gen_soc_strobe_mask
   assign f_soc_strobe_mask[8*i+:8] = {8{pstrb[i]}};
 end
@@ -23,7 +27,7 @@ always_ff @(posedge clk) begin
       assert (f_soc_apb_access && !pwrite && paddr[15:0] == 0 && uart_rx_valid);
     end
     if (boot_restart) begin
-      assert (dmem0_req && !dmem0_in_sdram && mmio0_done);
+      assert (f_soc_mmio_commit);
       assert (pwrite && paddr[15:0] == 16'h0108 && |pstrb);
     end
     if (halted || core0_rst) assert (!trace0_valid);
@@ -49,7 +53,7 @@ always_ff @(posedge clk) begin
                               ($past(pwdata) & $past(f_soc_strobe_mask))));
       end else assert ($stable(exit_code));
       if (halted && !$past(halted)) begin
-        assert ($past(dmem0_req && !dmem0_in_sdram && mmio0_done));
+        assert ($past(f_soc_mmio_commit));
         assert ($past(pwrite && paddr[15:0] == 16'h1000 && |pstrb));
       end
       if ($past(halted)) assert (halted);

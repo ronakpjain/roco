@@ -459,40 +459,34 @@ score wins.
 
 ## Measured effect
 
-These are Icarus `soc/build/tb_core.vvp` runs with `+measure_execution` and
-`+trace`. Retired counts are deterministic instructions; cycles include
-startup and memory stalls, so they are not frequency claims.
+These are cycle counts from the real core (`tb_core`) and the OS boot
+testbench (`tb_soc_boot`). Cycles include startup and memory stalls, so they
+are not frequency claims. The OS row forces every C source in the image to
+the listed level; the default OS build mixes `-O2` for the kernel and
+filesystem with `-O1`/`-O0` for user code.
 
-Cycle count is the primary compiler benchmark; retired instructions are only
-diagnostic. Run `cmake --build build --target cycles` to regenerate the C
-end-to-end table below. Register allocation can add a few prologue instructions while
-removing dependent load latency, so code size and retired count do not track
-runtime.
-
-| Workload | `-O0` cycles | `-O1` cycles | `-O2` cycles | `-O2` retired |
-| --- | ---: | ---: | ---: | ---: |
-| `tests/e2e/main.c` | 588 | 272 | 200 | 105 |
-| `tests/e2e/features.c` | 4966 | 2231 | 1469 | 970 |
-| `tests/e2e/optimized.c` | 6123 | 2738 | 1351 | 948 |
-| `tests/e2e/vector.c` | 27890 | 10963 | 9301 | 6694 |
-
-OS images built with the kernel and filesystem at `-O2`:
-
-| Image | Baseline | Current | Change |
+| Workload | `-O0` cycles | `-O1` cycles | `-O2` cycles |
 | --- | ---: | ---: | ---: |
-| default UART boot | 9,998,813 cycles | 6,565,812 cycles | -34.3% |
-| console/rootfs workload | 60,462,477 cycles | not re-measured | - |
+| `tests/e2e/main.c` | 588 | 272 | 200 |
+| `tests/e2e/features.c` | 4966 | 2231 | 1469 |
+| `tests/e2e/optimized.c` | 6123 | 2738 | 1351 |
+| `tests/e2e/vector.c` | 27890 | 10963 | 9301 |
+| default OS UART boot | 12,409,143 | 6,434,701 | 6,544,723 |
 
-The default boot image is 52,384 bytes and `make -C os test` passes.
+The default OS image is 76,812 bytes at `-O0`, 49,920 bytes at `-O1`, and
+52,224 bytes at `-O2`. The `-O2` image is slightly larger than `-O1` because
+inlining and loop unrolling add code; UART loading dominates the boot row,
+so `-O2` finishes a little later there even though its executed code is
+faster. `make -C os test` passes.
 
 `-O1` provides the bulk of the scalar runtime improvement through local
 register allocation, direct register operands, leaf parameter temporaries,
 frame elision, and the peephole pass. `-O2` adds loop rotation, cost-model
 arithmetic selection, tiny-leaf inlining, small constant-loop unrolling, and
-auto-vectorization. `tests/e2e/optimized.c` exercises the
-scalar O2 paths, while `tests/e2e/vector.c` runs the vectorized add and
-reduction kernels on the core testbench. The table's vector row is scalar
-at `-O0`/`-O1` and uses the Zve32x subset at `-O2`.
+auto-vectorization. `tests/e2e/optimized.c` exercises the scalar O2 paths,
+while `tests/e2e/vector.c` runs the vectorized add and reduction kernels on
+the core testbench. The table's vector row is scalar at `-O0`/`-O1` and uses
+the Zve32x subset at `-O2`.
 
 ## Test policy
 

@@ -146,30 +146,11 @@ module roco_cpu_csr #(
   logic [31:0] mip_value;
   logic [31:0] trap_base;
   logic [31:0] trap_offset;
-  logic [31:0] irq_cand;
-  logic [31:0] irq_eligible, irq_m_eligible, irq_s_eligible;
-  logic irq_m_allowed;
-  logic irq_s_allowed;
 
   logic [31:0] mcycle_lo;
   logic [31:0] mcycle_hi;
   logic [31:0] minstret_lo;
   logic [31:0] minstret_hi;
-  logic retire_event_q;
-  logic [1:0] instret_write_q;
-  logic [31:0] instret_wdata_q;
-  // Retiming both events preserves write-over-increment priority. The
-  // decode interlock drains these events before the next counter access.
-  always_ff @(posedge clk) instret_wdata_q <= wr_data;
-  always_ff @(posedge clk or posedge rst) begin
-    if (rst) begin
-      retire_event_q <= 1'b0;
-      instret_write_q <= '0;
-    end else begin
-      retire_event_q <= retire;
-      instret_write_q <= {wr_en && (wr_addr == 12'hb82), wr_en && (wr_addr == 12'hb02)};
-    end
-  end
 
   // Decode interlocks minstret accesses until older MEM packets retire,
   // so reads start at the counter flops rather than MEM ready logic.
@@ -217,39 +198,34 @@ module roco_cpu_csr #(
   assign trap_to_s = trap_cause[31] ? mideleg_q[trap_cause[4:0]] :
                      (priv_q != PRIV_M) && medeleg_q[trap_cause[4:0]];
 
-  assign mip_value = mip_q | (irq_timer ? 32'h0000_0080 : 32'd0) |
-                     (irq_external ? 32'h0000_0800 : 32'd0) |
-                     (irq_software ? 32'h0000_0008 : 32'd0);
-  assign irq_cand = mip_value & mie_q & MIE_MASK;
-  // Machine interrupts need mstatus.MIE unless a less privileged mode is
-  // running; supervisor interrupts additionally need the privilege mode
-  // to allow them and the bit to be delegated.
-  assign irq_m_allowed = mstatus_mie || (priv_q != PRIV_M);
-  assign irq_s_allowed = (priv_q != PRIV_M) && (mstatus_sie || (priv_q != PRIV_S));
-  assign irq_m_eligible = irq_cand & ~mideleg_q & {32{irq_m_allowed}};
-  assign irq_s_eligible = irq_cand & mideleg_q & {32{irq_s_allowed}};
-  // Target privilege wins before cause priority within that privilege.
-  // In particular, a nondelegated STI outranks a delegated SSI.
-  assign irq_eligible = (|irq_m_eligible) ? irq_m_eligible : irq_s_eligible;
+  roco_cpu_irq u_irq (
+      .mip_q(mip_q),
+      .irq_timer(irq_timer),
+      .irq_external(irq_external),
+      .irq_software(irq_software),
+      .mie_q(mie_q),
+      .mideleg_q(mideleg_q),
+      .mstatus_mie(mstatus_mie),
+      .mstatus_sie(mstatus_sie),
+      .priv_q(priv_q),
+      .mip_value(mip_value),
+      .irq_req(irq_req),
+      .irq_code(irq_code)
+  );
 
-  // Architectural cause priority within a privilege: MEI, MSI, MTI, SEI, SSI, STI.
-  always_comb begin
-    irq_req = |irq_eligible;
-    irq_code = 5'd0;
-    if (irq_eligible[11]) begin
-      irq_code = 5'd11;
-    end else if (irq_eligible[3]) begin
-      irq_code = 5'd3;
-    end else if (irq_eligible[7]) begin
-      irq_code = 5'd7;
-    end else if (irq_eligible[9]) begin
-      irq_code = 5'd9;
-    end else if (irq_eligible[1]) begin
-      irq_code = 5'd1;
-    end else if (irq_eligible[5]) begin
-      irq_code = 5'd5;
-    end
-  end
+  roco_cpu_counters u_counters (
+      .clk(clk),
+      .rst(rst),
+      .retire(retire),
+      .wr_en(wr_en),
+      .wr_addr(wr_addr),
+      .wr_data(wr_data),
+      .mcycle_lo(mcycle_lo),
+      .mcycle_hi(mcycle_hi),
+      .minstret_lo(minstret_lo),
+      .minstret_hi(minstret_hi)
+  );
+
   // Compute both candidates before EX decides whether to take an interrupt.
   assign trap_base = trap_to_s ? stvec_q : mtvec_q;
   assign trap_offset = (trap_cause[31] && (trap_base[1:0] == 2'b01)) ?
@@ -439,26 +415,7 @@ module roco_cpu_csr #(
       mstatus_tvm_q <= 1'b0;
       mstatus_tsr_q <= 1'b0;
       mstatus_mpp_q <= PRIV_U;
-      mcycle_lo <= '0;
-      mcycle_hi <= '0;
-      minstret_lo <= '0;
-      minstret_hi <= '0;
     end else begin
-      // Free-running counters.
-      mcycle_lo <= mcycle_lo + 32'd1;
-      if (mcycle_lo == 32'hFFFF_FFFF) begin
-        mcycle_hi <= mcycle_hi + 32'd1;
-      end
-      if (retire_event_q) begin
-        minstret_lo <= minstret_lo + 32'd1;
-        if (minstret_lo == 32'hFFFF_FFFF) begin
-          minstret_hi <= minstret_hi + 32'd1;
-        end
-      end
-
-      if (instret_write_q[0]) minstret_lo <= instret_wdata_q;
-      if (instret_write_q[1]) minstret_hi <= instret_wdata_q;
-
       // Software writes.
       if (wr_en) begin
         case (wr_addr)
@@ -554,12 +511,6 @@ module roco_cpu_csr #(
           end
           12'h344: begin
             mip_q <= wr_data & MIP_SW_MASK;
-          end
-          12'hB00: begin
-            mcycle_lo <= wr_data;
-          end
-          12'hB80: begin
-            mcycle_hi <= wr_data;
           end
           default: begin
           end

@@ -1,4 +1,7 @@
 # Probe image: hart 1 runs a program that faults on a kernel page.
+#
+# /bin/probe replaces /bin/worker as the fallback for slot 1. The expected
+# result is a supervisor load-page-fault report and testbench exit code 1293.
 include base.manifest
 
 exe /bin/hello user-hello.elf

@@ -1,4 +1,7 @@
 # Console image: shell plus background jobs and demos.
+#
+# The presence of /bin/shell selects console scheduling in kernel_init().
+# /bin/countdown also makes the kernel set up the third process slot.
 include base.manifest
 
 exe /bin/shell user-shell.elf

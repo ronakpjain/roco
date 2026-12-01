@@ -1,4 +1,7 @@
 # Default image: two fixed programs, no shell.
+#
+# Hart 0 runs /bin/hello and hart 1 runs /bin/worker. Without /bin/shell the
+# kernel links no scheduler path, and both programs must exit for TOHOST.
 include base.manifest
 
 exe /bin/hello user-hello.elf

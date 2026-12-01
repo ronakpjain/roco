@@ -396,20 +396,18 @@ module roco_cpu_ex_stage #(
   logic [4:0] vmem_idx;
   logic [4:0] vmem_total;
   logic [4:0] vmem_k;
-  logic [1:0] vmem_shift;
   logic vmem_active;
   logic vmem_issue;
   logic vmem_hold;
   logic vmem_done;
   logic [31:0] vmem_addr;
-  logic [31:0] vmem_base;
-  logic [31:0] vmem_stride;
-  logic [31:0] vec_store_elem;
   logic [3:0] vmem_be;
   logic [31:0] vmem_store_data;
   logic [31:0] vmem_start_addr;
   logic vmem_noop;
   logic [2:0] vec_elem_sew;
+  logic unused_vmem_seq;
+  assign unused_vmem_seq = ^{vmem_k, vmem_start_addr};
 
   // ------------------------------------------------------------- Forwarding
   // ID captured RF/WB sources and zeroed MEM-dependent operands.
@@ -977,11 +975,6 @@ module roco_cpu_ex_stage #(
   assign vec_start_illegal = idex_is_vec && !idex_is_vset && !is_vec_mem &&
                              (idex_instr[14:12] == 3'b010) &&
                              (idex_vec_funct6 != `RV32_VOP_SCALAR) && (vec_vstart != 32'd0);
-  assign vec_vstart_we = !vec_arith_prepare && idex_valid && (idex_is_vec || is_vec_mem) && !halt && !fence_hold &&
-                         !cancel_ex && ((trap_capture && is_vec_mem) ||
-                         (!ex_trap && (!is_vec_mem || vmem_done)));
-  assign vec_vstart_data = (trap_capture && is_vec_mem) ? vmem_idx : 5'd0;
-
   // vsetvli / vsetivli / vsetvl. An unsupported SEW or LMUL raises vill
   // and yields vl = 0.
   assign vset_reg_form = (idex_instr[31:25] == 7'b1000000);
@@ -1025,96 +1018,47 @@ module roco_cpu_ex_stage #(
                      !vec_start_illegal && (vec_vstart[4:0] < vec_vl) &&
                      !((idex_vec_funct6 == `RV32_VOP_SCALAR) && (idex_instr[14:12] == 3'b010));
 
-  // ----------------------------------------- Vector memory sequencing
-  // One element per cycle. The execute stage keeps the instruction while
-  // the pipeline is held, and the memory stage commits one element per
-  // cycle behind it. The last cycle issues nothing so that the next
-  // instruction cannot reach EX while MEM is still writing the final
-  // element.
-  assign vmem_idx = vmem_active ? vmem_k : vec_vstart[4:0];
-  assign vmem_total = vec_vl;
-  assign vmem_noop = !vmem_active && (vec_vstart[4:0] >= vmem_total);
-  assign vmem_done = vmem_noop || (vmem_active && (vmem_k >= vmem_total));
-  assign vmem_issue = is_vec_mem && idex_valid && vmem_active && !vmem_done && !vec_fault && !halt &&
-                      !fence_hold;
-  assign vmem_hold = is_vec_mem && idex_valid && !vmem_done;
-
-  // Element size in bytes: e8, e16 or e32.
-  assign vmem_shift = (idex_instr[14:12] == 3'b000) ? 2'd0 :
-                      (idex_instr[14:12] == 3'b101) ? 2'd1 : 2'd2;
-  assign vmem_stride = 32'd1 << vmem_shift;
-  // Keep the current element address in a register. Increment it only
-  // after a successful lookup, keeping carry propagation off the cache
-  // lookup path and preserving the address across misses.
-  // Vector unit-stride addresses have no scalar immediate. Add the
-  // restart offset in parallel for the two possible EX operand sources.
-  assign vmem_start_addr =
-      ({32{idex_rs1_from_mem}} & (mem_data + ({27'd0, vec_vstart[4:0]} << vmem_shift))) |
-      ({32{idex_rs1_from_rf}} & (idex_rs1_val + ({27'd0, vec_vstart[4:0]} << vmem_shift)));
-  // Prepare the initial address in a separate cycle. Only registered
-  // addresses drive the MMU/cache's widely distributed lookup network.
-  assign vmem_addr = vmem_base;
-
-  always_comb begin
-    case (idex_instr[14:12])
-      3'b000: begin
-        vmem_be = 4'b0001 << vmem_addr[1:0];
-      end
-      3'b101: begin
-        vmem_be = 4'b0011 << vmem_addr[1:0];
-      end
-      default: begin
-        vmem_be = 4'b1111;
-      end
-    endcase
-  end
-
-  always_comb begin
-    case (idex_instr[14:12])
-      3'b000: begin
-        vec_store_elem = {24'd0, vec_vd_q[8*vmem_idx+:8]};
-      end
-      3'b101: begin
-        vec_store_elem = {16'd0, vec_vd_q[16*vmem_idx[2:0]+:16]};
-      end
-      default: begin
-        vec_store_elem = vec_vd_q[32*vmem_idx[1:0]+:32];
-      end
-    endcase
-  end
-
-  assign vmem_store_data = vec_store_elem << {vmem_addr[1:0], 3'b000};
-  assign vec_elem_sew = (idex_instr[14:12] == 3'b000) ? 3'd0 :
-                        (idex_instr[14:12] == 3'b101) ? 3'd1 : 3'd2;
-  // Only LMUL=1 is implemented, so a nonzero vector memory operation must
-  // use the configured SEW. Mismatched EEW would need a multi-register
-  // group; empty operations retire as no-ops without checking the width.
-  assign vec_mem_sew_illegal = is_vec_mem && vec_vl != 0 && vec_elem_sew != vec_vtype_sew;
-
-  always_ff @(posedge clk or posedge rst) begin
-    if (rst) begin
-      vmem_active <= 1'b0;
-      vmem_k <= '0;
-      vmem_base <= '0;
-    end else if (cancel_ex) begin
-      vmem_active <= 1'b0;
-      vmem_k <= '0;
-    end else if (!halt && !fence_hold) begin
-      if (!is_vec_mem || !idex_valid || vmem_done) begin
-        vmem_active <= 1'b0;
-        vmem_k <= '0;
-        vmem_base <= memory_addr;
-      end else if (!vmem_active) begin
-        vmem_active <= 1'b1;
-        // Capture the forwarded base and restart offset before any lookup.
-        vmem_k <= vec_vstart[4:0];
-        vmem_base <= vmem_start_addr;
-      end else if (!lu_stall) begin
-        vmem_k <= vmem_idx + 5'd1;
-        vmem_base <= vmem_base + vmem_stride;
-      end
-    end
-  end
+  roco_cpu_vec_mem_seq u_vec_mem_seq (
+      .clk(clk),
+      .rst(rst),
+      .idex_valid(idex_valid),
+      .is_vec(idex_is_vec),
+      .is_vec_mem(is_vec_mem),
+      .funct3(idex_instr[14:12]),
+      .vd_data(vec_vd_q),
+      .vec_vstart(vec_vstart),
+      .vec_vl(vec_vl),
+      .vec_vtype_sew(vec_vtype_sew),
+      .memory_addr(memory_addr),
+      .idex_rs1_from_mem(idex_rs1_from_mem),
+      .idex_rs1_from_rf(idex_rs1_from_rf),
+      .mem_data(mem_data),
+      .idex_rs1_val(idex_rs1_val),
+      .lu_stall(lu_stall),
+      .halt(halt),
+      .fence_hold(fence_hold),
+      .cancel_ex(cancel_ex),
+      .vec_fault(vec_fault),
+      .trap_capture(trap_capture),
+      .ex_trap(ex_trap),
+      .vec_arith_prepare(vec_arith_prepare),
+      .vmem_idx(vmem_idx),
+      .vmem_total(vmem_total),
+      .vmem_active(vmem_active),
+      .vmem_k(vmem_k),
+      .vmem_addr(vmem_addr),
+      .vmem_done(vmem_done),
+      .vmem_noop(vmem_noop),
+      .vmem_issue(vmem_issue),
+      .vmem_hold(vmem_hold),
+      .vmem_start_addr(vmem_start_addr),
+      .vmem_store_data(vmem_store_data),
+      .vmem_be(vmem_be),
+      .vec_elem_sew(vec_elem_sew),
+      .vec_mem_sew_illegal(vec_mem_sew_illegal),
+      .vec_vstart_we(vec_vstart_we),
+      .vec_vstart_data(vec_vstart_data)
+  );
 
   // Resolve lane masks while preparing operands, before reduction carry
   // compression and result selection. Masks are byte-granular so tail

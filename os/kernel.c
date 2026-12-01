@@ -15,8 +15,11 @@
  *
  * - `0x10000000` kernel image, loaded by the UART bootloader.
  * - `0x10040000`, `0x10050000`, `0x10060000` one 64 KiB user slab per slot.
- * - `0x1007e000` page tables (3 slots, 8 KiB each).
+ * - `0x10070000` 192 KiB filesystem arena.
  * - `0x100fd000`, `0x100ff000` supervisor stack tops for harts 1 and 0.
+ *
+ * The three root/leaf page-table pairs live in kernel BSS (`page_tables`),
+ * one 8 KiB pair per slot.
  *
  * Each user slab backs the same virtual layout (text, data, heap, guard,
  * stack) described in `user/syscall.h`. The page tables map only that slab

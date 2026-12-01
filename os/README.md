@@ -22,7 +22,7 @@ directly to S mode and return to user mode with `sret`.
 | `user/shell_fs.c` | Filesystem commands (`ls`, `cat`, `cd`, `df`, ...) |
 | `user/shell_jobs.c` | Job, process, and timer commands (`run`, `ps`, `kill`, ...) |
 | `user/editor.c`, `user/editor.h` | RAM document editor and script runner |
-| `user/*.c` | Bundled programs: hello, worker, countdown, primes, chain, spin, alloc |
+| `user/hello.c`, `worker.c`, `countdown.c`, `primes.c`, `chain.c`, `spin.c`, `alloc.c` | Bundled programs |
 | `tests/user_probe.S` | Isolation probe used by the probe image |
 | `rootfs/*.manifest` | Filesystem contents for the default, probe, and console images |
 | `tools/mkfs.py` | Pack manifests, text files, and ELFs into the rootfs image |
@@ -33,8 +33,9 @@ directly to S mode and return to user mode with `sret`.
 ## Build and run
 
 With Doxygen installed, run `make docs` and open `build/docs/html/index.html`.
-The HTML includes this overview, the kernel filesystem and user syscall
-API groups, and browsable C sources. Generating it does not build the OS.
+The HTML includes this overview, the kernel core and filesystem groups, the
+user syscall ABI, runtime, shell, and editor groups, and browsable C sources.
+Generating it does not build the OS.
 
 ```sh
 cmake -S ../cc -B ../cc/build
@@ -143,8 +144,8 @@ own time slices.
 ## Images and manifests
 
 `tools/mkfs.py` builds each image's filesystem from a manifest. The base
-manifest declares `/bin`, `/dev`, `/examples`, `/home/user`, and `/tmp`
-plus the startup text files; the variant manifests add executables:
+manifest declares `/bin`, `/dev`, `/examples`, `/home`, `/home/user`, and
+`/tmp` plus the startup text files; the variant manifests add executables:
 
 | Manifest | Programs | Kernel behavior |
 | --- | --- | --- |

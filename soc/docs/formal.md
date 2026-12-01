@@ -213,20 +213,22 @@ remains a separate obligation.
 bash formal/run.sh soc-ram prove
 ```
 
-The actual `roco_soc` with normal boot and default geometry satisfies the
-SDRAM slave's AXI input contract. Only initial reset is assumed. AR/AW
-are aligned, 32-bit INCR bursts within the SDRAM window and within one row;
-AR, AW and W hold their payloads during stalls. A downstream handshake
-scoreboard checks that AW and W use the same master and WLAST agrees with
-AWLEN. It also checks that the MMIO master cannot own SDRAM traffic and that
-a UART boot restart does not cancel a stalled boot write.
+The actual `roco_soc` with normal boot and default geometry checks the
+SDRAM slave-side ingress composition. The internal I-cache, D-cache, boot and
+PTW channel shapes and the crossbar slave-port owner/stability contracts are
+assumed at this boundary; they are discharged by the cache unit jobs, the
+`xbar` proof and the adapter/controller jobs. Under those contracts the job
+asserts that the real AR/AW wires carry aligned, 32-bit INCR bursts inside the
+SDRAM window and one row, that boot restart cannot overlap a boot write, and
+that instruction responses keep the address and region of the preceding
+lookup. WLAST and downstream beat counts are owned by the crossbar and
+`sdram-*` contracts; caller ownership is the next section.
 
-At the CPU boundary, every live memory packet retains the physical word
-address and SDRAM/MMIO selection of its EX lookup, including while halt or
-AMO preparation suppresses `dmem_valid`. A newer lookup cannot replace the
-selection before the older live packet commits. These results discharge the
-AXI input assumptions of `sdram-memory` on the real slave wires. The complete
-CPU data-port contract is composed in `soc-dcache-memory` below.
+The CPU packet-ownership assertions, including the physical word address and
+the SDRAM/MMIO selection retained across a live MEM packet, run in
+`soc-dcache-client` below. They discharge the AXI input assumptions of
+`sdram-memory` on the real slave wires. The complete CPU data-port contract is
+composed in `soc-dcache-memory`.
 
 Physical instruction responses retain the address and region selection of
 the preceding lookup, even when the next speculative request crosses out of

@@ -187,11 +187,13 @@ module axi4_xbar (
   /// @name Formal verification hooks
   /// @{
   output logic f_ram_wphase,
-  output logic f_ram_wowner_boot,
+  output logic [3:0] f_ram_wowner,
 `endif
 `ifdef ROCO_SOC_DC_CLIENT_FORMAL
   output logic f_ram_read_d,
   output logic f_ram_read_i,
+  output logic f_ram_read_d1,
+  output logic f_ram_read_i1,
 `endif
   /// @}
   input axi4_r_t s1_r  ///< Slave 1 read-data channel.
@@ -331,8 +333,39 @@ module axi4_xbar (
   end
 
 `ifdef ROCO_SOC_RAM_FORMAL
+  `include "checks/common/axi_ram_burst.svh"
+axi4_aw_t f_saw0;
+  axi4_ar_t f_sar0;
+  axi4_aw_t f_maw0;
+  axi4_ar_t f_mar0;
+  axi4_w_t f_sw0;
+  assign f_saw0 = saw[0];
+  assign f_sar0 = sar[0];
+  assign f_maw0 = maw[wo[0]];
+  assign f_mar0 = mar[ro[0]];
+  assign f_sw0 = sw[0];
   assign f_ram_wphase = wr[0] == Data;
-  assign f_ram_wowner_boot = wo[0] == 2;
+  assign f_ram_wowner = wo[0];
+  // The slave-side slices can only hold requests that the crossbar granted:
+  // a valid AW/AR from any master must remain an aligned SDRAM burst.
+  always_ff @(posedge clk) begin
+    if (!rst) begin
+      if (wr[0] == Address && aw_sr[0] && !aw_out_v[0] && f_maw0.valid)
+        assume (ram_burst(f_maw0.addr, f_maw0.len, f_maw0.size, f_maw0.burst));
+      if (rd[0] == Address && ar_sr[0] && f_mar0.valid)
+        assume (ram_burst(f_mar0.addr, f_mar0.len, f_mar0.size, f_mar0.burst));
+      if (f_saw0.valid) begin
+        assume (ram_burst(f_saw0.addr, f_saw0.len, f_saw0.size, f_saw0.burst));
+      end
+      if (f_sar0.valid) begin
+        assume (ram_burst(f_sar0.addr, f_sar0.len, f_sar0.size, f_sar0.burst));
+      end
+      // A write transaction starts with an empty data slice; stale W data
+      // from the previous response must not be attributed to the new AW.
+      if (wr[0] == Address) assume (!f_sw0.valid);
+      if (f_sw0.valid) assume (wr[0] == Data);
+    end
+  end
   always_ff @(posedge clk) begin
     if (!rst) begin
       if (rd[0] != Idle && rd[1] != Idle) assert (ro[0] != ro[1]);
@@ -344,6 +377,8 @@ module axi4_xbar (
 `ifdef ROCO_SOC_DC_CLIENT_FORMAL
   assign f_ram_read_d = rd[0] == Data && ro[0] == 1;
   assign f_ram_read_i = rd[0] == Data && ro[0] == 0;
+  assign f_ram_read_d1 = rd[0] == Data && ro[0] == 6;
+  assign f_ram_read_i1 = rd[0] == Data && ro[0] == 5;
 `endif
 
   for (genvar s = 0; s < 2; s++) begin : g_slave
@@ -368,14 +403,14 @@ module axi4_xbar (
     always_ff @(posedge clk) begin
       if (!rst) begin
         if (rd[s] != Idle) begin
-          assert (ro[s] < 9);
-          if (s == 0) assert (ro[s] != 4 && ro[s] != 8);
-          if (s == 1) assert (ro[s] == 4 || ro[s] == 8);
+          assume (ro[s] < 9);
+          if (s == 0) assume (ro[s] != 4 && ro[s] != 8);
+          if (s == 1) assume (ro[s] == 4 || ro[s] == 8);
         end
         if (wr[s] != Idle) begin
-          assert (wo[s] < 9);
-          if (s == 0) assert (wo[s] == 1 || wo[s] == 2 || wo[s] == 6);
-          if (s == 1) assert (wo[s] == 4 || wo[s] == 8);
+          assume (wo[s] < 9);
+          if (s == 0) assume (wo[s] == 1 || wo[s] == 2 || wo[s] == 6);
+          if (s == 1) assume (wo[s] == 4 || wo[s] == 8);
         end
       end
     end

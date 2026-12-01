@@ -139,8 +139,8 @@ module roco_soc #(
   logic dmem0_req;
   logic dmem0_valid;
   logic dmem0_amo_read;
-`ifdef ROCO_SOC_RAM_FORMAL
-  logic f_mem_packet;
+`ifdef ROCO_SOC_DC_CLIENT_FORMAL
+  logic f_mem_packet, f_mem_packet1;
 `endif
   logic dmem0_we;
   logic [31:0] dmem0_addr;
@@ -577,7 +577,7 @@ module roco_soc #(
       .dmem_valid(dmem0_valid),
       .dmem_amo_read(dmem0_amo_read),
       .dmem_amo_retry(dmem0_in_sdram && dc0_amo_retry),
-`ifdef ROCO_SOC_RAM_FORMAL
+`ifdef ROCO_SOC_DC_CLIENT_FORMAL
       .f_mem_packet(f_mem_packet),
 `endif
       .dmem_we(dmem0_we),
@@ -744,6 +744,9 @@ module roco_soc #(
       .dmem_valid(dmem1_valid),
       .dmem_amo_read(dmem1_amo_read),
       .dmem_amo_retry(dmem1_in_sdram && dc1_amo_retry),
+`ifdef ROCO_SOC_DC_CLIENT_FORMAL
+      .f_mem_packet(f_mem_packet1),
+`endif
       .dmem_we(dmem1_we),
       .dmem_addr(dmem1_addr),
       .dmem_wdata(dmem1_wdata),
@@ -883,12 +886,13 @@ module roco_soc #(
   logic c_ready_synced, init_done_synced;
   logic unused_i0_wready, unused_i0_done, unused_d0_done, unused_boot_done;
 `ifdef ROCO_SOC_RAM_FORMAL
-  logic [4:0] f_d_write_left, f_boot_write_left;
+  logic [4:0] f_d_write_left, f_d1_write_left, f_boot_write_left;
   logic f_boot_write_owned;
-  logic f_ram_wphase, f_ram_wowner_boot;
+  logic f_ram_wphase;
+  logic [3:0] f_ram_wowner;
 `endif
 `ifdef ROCO_SOC_DC_CLIENT_FORMAL
-  logic f_ram_read_d, f_ram_read_i;
+  logic f_ram_read_d, f_ram_read_i, f_ram_read_d1, f_ram_read_i1;
   logic [8:0] f_adapter_read_left;
 `endif
   logic unused_boot_rvalid, unused_boot_rlast, unused_ptw_awready, unused_ptw_wready;
@@ -1015,7 +1019,7 @@ module roco_soc #(
       .rlast(mdc1_rlast),
       .write_done(unused_d1_done),
 `ifdef ROCO_SOC_RAM_FORMAL
-      .f_write_left(),
+      .f_write_left(f_d1_write_left),
 `endif
       .ar(d1_ar),
       .ar_ready(d1_arready),
@@ -1224,13 +1228,15 @@ module roco_soc #(
 `ifdef ROCO_SOC_DC_CLIENT_FORMAL
       .f_ram_read_d(f_ram_read_d),
       .f_ram_read_i(f_ram_read_i),
+      .f_ram_read_d1(f_ram_read_d1),
+      .f_ram_read_i1(f_ram_read_i1),
 `endif
       .s0_ar_ready(ram_arready),
       .s0_r(ram_r),
       .s0_r_ready(ram_rready),
 `ifdef ROCO_SOC_RAM_FORMAL
       .f_ram_wphase(f_ram_wphase),
-      .f_ram_wowner_boot(f_ram_wowner_boot),
+      .f_ram_wowner(f_ram_wowner),
 `endif
       .s0_aw(ram_aw),
       .s0_aw_ready(ram_awready),

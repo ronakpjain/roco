@@ -70,10 +70,10 @@ SOC_CONTROL = ("ROCO_SOC_CONTROL_FORMAL",)
 SOC_MMIO = SOC_CONTROL + ("ROCO_SOC_MMIO_FORMAL",)
 SOC_RAM = (
     "ROCO_SOC_RAM_FORMAL",
-    "ROCO_SOC_DC_CLIENT_FORMAL",
     "ROCO_SOC_FENCE_FORMAL",
 )
-SOC_SDRAM = SOC_RAM + (
+SOC_DC_CLIENT = SOC_RAM + ("ROCO_SOC_DC_CLIENT_FORMAL",)
+SOC_SDRAM = SOC_DC_CLIENT + (
     "ROCO_SOC_SDRAM_MEMORY_FORMAL",
     "ROCO_SDRAM_ADAPTER_FORMAL",
     "ROCO_SDRAM_PIN_FORMAL",
@@ -247,6 +247,16 @@ _add(
         depth=9,
         family="core",
         riscv_formal=RiscvFormal(),
+        prove=ProveConfig(
+            add_defines=(
+                "ROCO_FORMAL_SIMPLE_FETCH",
+                "ROCO_RVFI_NO_DIV_INDUCTION",
+                "ROCO_RVFI_FORWARD_CHECKS",
+            ),
+            engine="smtbmc bitwuzla",
+            depth=8,
+            lowering="",
+        ),
         description="architectural register operand scoreboard",
     )
 )
@@ -278,6 +288,16 @@ _add(
         depth=9,
         family="core",
         riscv_formal=RiscvFormal(),
+        prove=ProveConfig(
+            add_defines=(
+                "ROCO_FORMAL_SIMPLE_FETCH",
+                "ROCO_RVFI_NO_DIV_INDUCTION",
+                "ROCO_RVFI_FORWARD_CHECKS",
+            ),
+            engine="smtbmc bitwuzla",
+            depth=8,
+            lowering="",
+        ),
         description="physical GPR storage against the RVFI write history",
     )
 )
@@ -813,7 +833,7 @@ _add(
         "soc-dcache-client",
         "roco_soc",
         SOC_RTL,
-        defines=SOC_RAM,
+        defines=SOC_DC_CLIENT,
         depth=8,
         engine="smtbmc bitwuzla",
         proof_depth=5,
@@ -934,7 +954,7 @@ _add(
         "soc-mmio",
         "roco_soc",
         SOC_RTL,
-        defines=SOC_MMIO + SOC_RAM,
+        defines=SOC_MMIO + SOC_DC_CLIENT,
         depth=12,
         engine="smtbmc bitwuzla",
         proof_depth=8,
@@ -1133,7 +1153,12 @@ CI_CASES: dict[str, tuple[CiCase, ...]] = {
     "mul-prod": (CiCase("prove"), CiCase("cover")),
     "mul-recombine": (CiCase("prove"), CiCase("cover")),
     "core": (CiCase("bmc-fast", depth=9), CiCase("cover")),
-    "core-gpr": (CiCase("bmc-fast", depth=12), CiCase("cover")),
+    "core-gpr": (
+        CiCase("prove"),
+        CiCase("bmc-fast", depth=12),
+        CiCase("cover"),
+    ),
+    "core-gpr-storage": (CiCase("prove"),),
     "core-memory-port": (CiCase("bmc-fast", depth=11),),
     "core-atomic": (CiCase("bmc-fast", depth=12),),
     "core-vector-copy": (CiCase("bmc-fast", depth=20), CiCase("cover")),

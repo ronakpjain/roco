@@ -485,7 +485,7 @@ module roco_cpu #(
     end
   end
 `endif
-`ifdef ROCO_SOC_RAM_FORMAL
+`ifdef ROCO_SOC_DC_CLIENT_FORMAL
   // Observe the owning MEM packet even on cycles when AMO preparation or
   // a core halt suppresses the externally visible dmem_valid.
   assign f_mem_packet = exmem_valid && (exmem_is_load || exmem_is_store || exmem_is_amo ||

@@ -168,6 +168,10 @@ _add(
         depth=9,
         family="core",
         riscv_formal=RiscvFormal(),
+        cover=replace(
+            RVFI_COVER,
+            parameters=_p(CoherentMemory=1, StallMemory=1),
+        ),
         description="sparse data-port refinement for RV32I loads and stores",
     )
 )

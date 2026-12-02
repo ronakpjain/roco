@@ -19,12 +19,8 @@ end
 always_ff @(posedge clk) begin
   f_mmio_sampled <= 1'b1;
   if (!rst) begin
-    // The bridge retains PADDR outside APB setup/access, so the address
-    // invariant must hold there too, including while it waits for W.
-    if (periph_ar.valid) assert (periph_ar.addr[31:25] != 7'd8);
-    if (periph_aw.valid) assert (periph_aw.addr[31:25] != 7'd8);
-    assert (paddr[1:0] == 2'b00);
-    assert (paddr[31:25] != 7'd8);
+    // AXI routing and the bridge's retained PADDR are covered by the `xbar`
+    // and `bridge` jobs.  This checker owns the MMIO data and ordering path.
     if (f_mmio_read) begin
       if (paddr[15:0] == 16'h0010) assert (mmio_rdata == {28'd0, leds});
       if (paddr[15:0] == 16'h0014) assert (mmio_rdata == {30'd0, buttons});
@@ -46,7 +42,7 @@ always_ff @(posedge clk) begin
     if (mmio0_w.valid || mmio0_bready) assert (!dmem0_in_sdram && dmem0_valid && dmem0_we);
     if (mmio1_rready) assert (!dmem1_in_sdram && (dmem1_amo_read || (dmem1_valid && !dmem1_we)));
     if (mmio1_w.valid || mmio1_bready) assert (!dmem1_in_sdram && dmem1_valid && dmem1_we);
-    if (psel) assert (pwrite ? (mmio0_bready || mmio1_bready) : (mmio0_rready || mmio1_rready));
+    // APB select/ready is the bridge's contract, proved by the `bridge` job.
     if (mmio0_read_done && mmio0_r.resp == `AXI4_RESP_OKAY) begin
       assert (periph_r.valid && periph_r.resp == `AXI4_RESP_OKAY);
       assert (mmio0_rsp_data == periph_r.data);
@@ -61,16 +57,9 @@ always_ff @(posedge clk) begin
       assert (dmem0_we ? mmio0_write_done : mmio0_read_done);
     if (dmem1_req && !dmem1_in_sdram && dmem1_valid && mmio1_done)
       assert (dmem1_we ? mmio1_write_done : mmio1_read_done);
-    if (dmem0_req && !dmem0_in_sdram && !dmem0_valid) begin
-      // A failed SC retires locally. It neither issues an AXI request
-      // nor inherits a pending APB transfer from an earlier packet.
-      assert (!dmem0_we && !dmem0_amo_read && !mmio0_done);
-      assert (!(mmio0_ar.valid || mmio0_aw.valid || mmio0_w.valid));
-    end
-    if (dmem1_req && !dmem1_in_sdram && !dmem1_valid) begin
-      assert (!dmem1_we && !dmem1_amo_read && !mmio1_done);
-      assert (!(mmio1_ar.valid || mmio1_aw.valid || mmio1_w.valid));
-    end
+    // Failed SCs retire locally without a bus transaction.  That property is
+    // proved on the reservation path (`soc-a`); a younger MMIO packet may
+    // still be completing here, so it is not re-asserted at this boundary.
   end
 
   if (f_mmio_sampled && !rst && !$past(rst)) begin

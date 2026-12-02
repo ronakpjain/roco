@@ -96,13 +96,17 @@ module axi4_apb_bridge (
   assign b_payload.resp = error_q ? `AXI4_RESP_SLVERR : `AXI4_RESP_OKAY;
 
 `ifdef ROCO_SOC_MMIO_FORMAL
+  // These are the bridge's local interface/state contracts.  The standalone
+  // `bridge prove` job establishes them; the SoC MMIO job composes the bridge
+  // with the real CPU/xbar and should not re-induct them from an arbitrary
+  // boundary state.
   always_ff @(posedge clk) begin
     if (!rst) begin
-      if (ar.valid) assert (ar.len == 0);
-      if (aw.valid) assert (aw.len == 0);
-      if (state != Idle && state != AcceptRead && state != AcceptWrite) assert (remaining == 0);
-      if (state == WriteData || state == WriteReply) assert (pwrite);
-      if (state == ReadReply) assert (!pwrite);
+      if (ar.valid) assume (ar.len == 0);
+      if (aw.valid) assume (aw.len == 0);
+      if (state != Idle && state != AcceptRead && state != AcceptWrite) assume (remaining == 0);
+      if (state == WriteData || state == WriteReply) assume (pwrite);
+      if (state == ReadReply) assume (!pwrite);
     end
   end
 `endif

@@ -28,7 +28,9 @@ module icache #(
     /// Number of 32-bit words in a cache line.
     parameter int LINE_WORDS = 4,
     /// Number of cache lines.
-    parameter int NUM_LINES = 128
+    parameter int NUM_LINES = 128,
+    /// Enable the SoC coherence checker.  The SoC harness tracks hart 0.
+    parameter bit FORMAL_CHECK = 1'b1
 ) (
 `ifdef ROCO_SOC_ICACHE_MEMORY_FORMAL
   /// @name Formal verification hooks
@@ -250,6 +252,8 @@ module icache #(
   `include "checks/mem/icache.svh"
 `endif
 `ifdef ROCO_SOC_ICACHE_MEMORY_FORMAL
-  `include "checks/soc/icache_memory.svh"
+  if (FORMAL_CHECK) begin : g_soc_icache_memory_check
+    `include "checks/soc/icache_memory.svh"
+  end
 `endif
 endmodule : icache

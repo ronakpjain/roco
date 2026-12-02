@@ -608,7 +608,8 @@ module roco_soc #(
   // -------------------------------------------------------------- I-cache
   icache #(
       .LINE_WORDS(4),
-      .NUM_LINES(ICACHE_LINES)
+      .NUM_LINES(ICACHE_LINES),
+      .FORMAL_CHECK(1'b1)
   ) u_icache0 (
 `ifdef ROCO_SOC_ICACHE_MEMORY_FORMAL
       .formal_watch_word(cell_addr),
@@ -776,7 +777,8 @@ module roco_soc #(
   // ------------------------------------------------- Hart1 instruction cache
   icache #(
       .LINE_WORDS(4),
-      .NUM_LINES(ICACHE_LINES)
+      .NUM_LINES(ICACHE_LINES),
+      .FORMAL_CHECK(1'b0)
   ) u_icache1 (
       .clk(clk),
       .rst(rst),

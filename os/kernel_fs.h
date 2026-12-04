@@ -101,6 +101,8 @@ int fs_rmdir_path(int cwd, const char *path);
  * @return 0 on success, or a negative FS_E* value.
  */
 int fs_rename_path(int cwd, const char *from, const char *to);
+/** @brief Atomically publish a staged regular file, replacing existing bytes. */
+int fs_replace_path(int cwd, const char *from, const char *to);
 /** @brief Read bytes from a file.
  *
  * @param ino File inode.

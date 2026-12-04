@@ -141,7 +141,14 @@ int read_byte(int fd);
  */
 int read_line(int fd, char *buffer, int capacity);
 
-/** @brief Allocate a block from the 8 KiB heap.
+#define TEMP_DIR_CAP 16
+/** @brief Create a private temporary directory for staging files.
+ * @param path Receives the path; must hold at least TEMP_DIR_CAP bytes.
+ * @return 0 on success, or -1 without a directory on failure.
+ */
+int make_temp_dir(char *path);
+
+/** @brief Allocate a block from the process heap.
  *
  * @param n Requested byte count.
  * @return Aligned pointer, or 0 on failure.

@@ -45,6 +45,7 @@
 #define SYS_SPAWNV 32     ///< `(path, hart, argv)` → slot, `JOB_BUSY`, or -1.
 #define SYS_EXECV 33      ///< `(path, argv)` → replaces the calling program.
 #define SYS_SPAWNFG 34    ///< `(path, hart, argv)` → foreground slot, JOB_BUSY, or -1.
+#define SYS_REPLACE_FILE 35 ///< `(staged, path)` → publish a regular file or -1.
 
 /* Job syscalls are only available to hart 0 in the console image. */
 #define JOB_IDLE 0
@@ -105,6 +106,38 @@
 #define USER_DATA_PAGES 2u
 #define USER_HEAP_PAGES 2u
 #define USER_STACK_PAGES 3u
+
+/*
+ * Extended process layout, selected by executable header flag 3. Programs
+ * linked for this layout get a larger text window for native compilers while
+ * retaining the same virtual base and page protections.
+ *
+ *   0x00400000  text and read-only data   64 KiB, read/execute
+ *   0x00410000  data and bss              16 KiB, read/write
+ *   0x00414000  heap                      16 KiB, read/write
+ *   0x00418000  guard page                      unmapped
+ *   0x00419000  stack                     12 KiB, read/write
+ *   0x0041c000  end of user space
+ */
+#define USER_LARGE_BASE 0x00400000u
+#define USER_LARGE_TEXT_BYTES 0x10000u
+#define USER_LARGE_DATA_BASE 0x00410000u
+#define USER_LARGE_DATA_BYTES 0x4000u
+#define USER_LARGE_HEAP_BASE 0x00414000u
+#define USER_LARGE_HEAP_BYTES 0x4000u
+#define USER_LARGE_GUARD_BASE 0x00418000u
+#define USER_LARGE_STACK_BASE 0x00419000u
+#define USER_LARGE_TOP 0x0041c000u
+#define USER_LARGE_SLOT_BYTES 0x0001c000u
+#define USER_LARGE_TEXT_PAGES 16u
+#define USER_LARGE_DATA_PAGES 4u
+#define USER_LARGE_HEAP_PAGES 4u
+#define USER_LARGE_STACK_PAGES 3u
+
+/* Executable header flags: bit 0 marks a valid image, bit 1 selects the
+   extended layout. Existing images therefore keep flag word 1. */
+#define USER_EXEC_FLAG_VALID 0x1u
+#define USER_EXEC_FLAG_LARGE 0x2u
 
 /** @brief Write bytes to a descriptor.
  *
@@ -202,6 +235,12 @@ int rmdir(const char *path);
  * @return 0 on success, or -1 on failure.
  */
 int rename(const char *from, const char *to);
+/** @brief Atomically move a staged regular file to a new or existing path.
+ * Open descriptors for an existing destination keep their inode and see
+ * the new contents. Close descriptors to the staged file before publishing.
+ * @return 0 on success, or -1 with both paths unchanged on failure.
+ */
+int replace_file(const char *staged, const char *path);
 /** @brief Read one directory entry by index.
  *
  * @param fd Directory descriptor.

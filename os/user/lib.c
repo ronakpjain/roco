@@ -278,11 +278,25 @@ static unsigned align4(unsigned n)
     return (n + 3u) & ~3u;
 }
 
-/** @brief Allocate a block from the 8 KiB heap.
- *
- * @param n Requested byte count.
- * @return Aligned pointer, or 0 on failure.
- */
+int make_temp_dir(char *path)
+{
+    const char *hex = "0123456789abcdef";
+    unsigned nonce = uptime() ^ ((unsigned)getpid() << 24);
+    int attempt;
+    int i;
+
+    strcpy(path, "/.roco-00000000");
+    for (attempt = 0; attempt < 16; ++attempt) {
+        for (i = 0; i < 8; ++i)
+            path[7 + i] = hex[(nonce >> (28 - 4 * i)) & 15u];
+        if (mkdir(path) == 0)
+            return 0;
+        ++nonce;
+    }
+    path[0] = 0;
+    return -1;
+}
+
 void *malloc(unsigned n)
 {
     unsigned need = align4(n) + 8u;

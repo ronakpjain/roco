@@ -14,8 +14,8 @@
  * so every physical allocation stays below `0x10100000`:
  *
  * - `0x10000000` kernel image, loaded by the UART bootloader.
- * - `0x10040000`, `0x10050000`, `0x10060000` one 64 KiB user slab per slot.
- * - `0x10070000` 192 KiB filesystem arena.
+ * - `0x10040000`, `0x1005c000`, `0x10078000` one 112 KiB user slab per slot.
+ * - `0x10094000` 192 KiB filesystem arena.
  * - `0x100fd000`, `0x100ff000` supervisor stack tops for harts 1 and 0.
  *
  * The three root/leaf page-table pairs live in kernel BSS (`page_tables`),
@@ -45,8 +45,8 @@
 #define PAGE_SIZE 4096u
 /* The SoC testbench SDRAM model aliases addresses above its first MiB. */
 #define USER_RAM 0x10040000u
-#define USER_STRIDE USER_SLOT_BYTES
-#define DATA_OFFSET (USER_DATA_BASE - USER_BASE)
+#define USER_STRIDE USER_LARGE_SLOT_BYTES
+#define EXEC_HEADER_BYTES 16u
 
 /** @name Sv32 page-table entry bits
  * The SoC MMU stores physical addresses as `pa >> 2` in the PTE payload.
@@ -107,6 +107,8 @@
 
 /// Header word at offset 0 of every packed executable (`ROCO`).
 #define EXEC_MAGIC 0x4f434f52u
+/// Header flags accepted by this loader: valid image, optional extended layout.
+#define EXEC_FLAGS_KNOWN (USER_EXEC_FLAG_VALID | USER_EXEC_FLAG_LARGE)
 
 extern unsigned page_tables[6144];
 extern const unsigned rootfs_count;
@@ -131,6 +133,7 @@ static int stage_launch(unsigned dest_slot, unsigned src_slot, unsigned cwd,
                         const char *path, unsigned argv_va);
 static void init_context(unsigned slot, unsigned *context, unsigned hart,
                          unsigned *cwd_out);
+static void setup_space(unsigned slot, int large);
 void flush_icache(void);
 
 /* Non-console images stop when both fixed programs exit successfully. Only
@@ -170,8 +173,6 @@ static unsigned fd_flags[MAX_PROCS][MAX_FDS];
 static unsigned proc_cwd[MAX_PROCS];
 /// Program inode currently assigned to a slot.
 static unsigned proc_ino[MAX_PROCS];
-/// Inode whose text is already present in the slot's backing RAM.
-static unsigned loaded_ino[MAX_PROCS];
 /* Serializes instruction-cache shootdowns: fence.i flushes both harts'
    caches and TLBs, so only one hart may fence at a time. */
 static unsigned fence_lock;
@@ -179,8 +180,10 @@ static unsigned fence_lock;
 static unsigned sleep_start[MAX_PROCS];
 /// Requested sleep duration in ticks; 0 means not sleeping.
 static unsigned sleep_ticks[MAX_PROCS];
-/// Program break for sbrk(), inside the 8 KiB heap.
+/// Program break for sbrk(), inside the slot's heap.
 static unsigned proc_brk[MAX_PROCS];
+/// Nonzero when the slot's loaded image uses the extended process layout.
+static unsigned slot_large[MAX_PROCS];
 
 /*
  * Staged launch state. spawnv/execv/spawnfg copy the caller's path and argv
@@ -210,6 +213,76 @@ static int is_console;
 static int console_image(void)
 {
     return is_console;
+}
+
+/** @brief Return the text window size for a slot's active layout.
+ *
+ * @param slot Process slot index.
+ * @return Text bytes.
+ */
+static unsigned slot_text_bytes(unsigned slot)
+{
+    return slot_large[slot] ? USER_LARGE_TEXT_BYTES : USER_TEXT_BYTES;
+}
+
+/** @brief Return the data base for a slot's active layout.
+ *
+ * @param slot Process slot index.
+ * @return Virtual data base.
+ */
+static unsigned slot_data_base(unsigned slot)
+{
+    return slot_large[slot] ? USER_LARGE_DATA_BASE : USER_DATA_BASE;
+}
+
+/** @brief Return the data window size for a slot's active layout.
+ *
+ * @param slot Process slot index.
+ * @return Data bytes.
+ */
+static unsigned slot_data_bytes(unsigned slot)
+{
+    return slot_large[slot] ? USER_LARGE_DATA_BYTES : USER_DATA_BYTES;
+}
+
+/** @brief Return the heap base for a slot's active layout.
+ *
+ * @param slot Process slot index.
+ * @return Virtual heap base.
+ */
+static unsigned slot_heap_base(unsigned slot)
+{
+    return slot_large[slot] ? USER_LARGE_HEAP_BASE : USER_HEAP_BASE;
+}
+
+/** @brief Return the heap size for a slot's active layout.
+ *
+ * @param slot Process slot index.
+ * @return Heap bytes.
+ */
+static unsigned slot_heap_bytes(unsigned slot)
+{
+    return slot_large[slot] ? USER_LARGE_HEAP_BYTES : USER_HEAP_BYTES;
+}
+
+/** @brief Return the stack base for a slot's active layout.
+ *
+ * @param slot Process slot index.
+ * @return Virtual stack base.
+ */
+static unsigned slot_stack_base(unsigned slot)
+{
+    return slot_large[slot] ? USER_LARGE_STACK_BASE : USER_STACK_BASE;
+}
+
+/** @brief Return the top of user space for a slot's active layout.
+ *
+ * @param slot Process slot index.
+ * @return Virtual end of user space.
+ */
+static unsigned slot_top(unsigned slot)
+{
+    return slot_large[slot] ? USER_LARGE_TOP : USER_TOP;
 }
 
 /** @brief Return true for the two fixed job IDs the shell can submit directly.
@@ -697,8 +770,10 @@ static void crash_user_stack(unsigned slot, unsigned pc, unsigned fp,
     const char **names = 0;
     unsigned count = 0;
     unsigned text_lo = USER_BASE;
-    unsigned text_hi = USER_BASE + USER_TEXT_BYTES;
+    unsigned text_hi = USER_BASE + slot_text_bytes(slot);
     unsigned ram = USER_RAM + slot * USER_STRIDE;
+    unsigned stack_lo = slot_stack_base(slot);
+    unsigned stack_hi = slot_top(slot);
     unsigned ino = proc_ino[slot];
     unsigned i;
 
@@ -712,15 +787,15 @@ static void crash_user_stack(unsigned slot, unsigned pc, unsigned fp,
             break;
         }
     }
-    if (sp < USER_STACK_BASE)
-        sp = USER_STACK_BASE;
+    if (sp < stack_lo)
+        sp = stack_lo;
     put_str("    user stack ");
     put_hex(sp);
     put_str("..");
-    put_hex(USER_TOP);
+    put_hex(stack_hi);
     put_byte('\n');
     crash_trace_target(addrs, names, count, text_lo, text_hi);
-    crash_trace_stack(USER_BASE, ram, USER_STACK_BASE, USER_TOP);
+    crash_trace_stack(USER_BASE, ram, stack_lo, stack_hi);
     if (crash_unwind(pc, fp, sp) <= 1 && crash_scan(sp) == 0)
         put_str("      (no return addresses)\n");
 }
@@ -896,8 +971,9 @@ static int console_readchar(void)
 }
 
 /** Load the packed executable from inode `ino` into a stopped process slot.
- * Zero the 64 KiB slab, copy text and initialized data after the header,
- * then synchronize instruction fetch before the slot can run.
+ * Header flags select the legacy or extended virtual layout. All size checks
+ * run before the slab or page table is touched, so a malformed image cannot
+ * destroy the program already resident in the slot.
  *
  * @param slot Process slot index.
  * @param ino Executable inode.
@@ -906,109 +982,110 @@ static int console_readchar(void)
 static int load_program(unsigned slot, int ino)
 {
     unsigned header[4];
+    unsigned flags;
+    unsigned text_bytes;
+    unsigned data_bytes;
+    unsigned data_offset;
     unsigned text_words;
     unsigned data_words;
+    unsigned payload_bytes;
     unsigned *ram = (unsigned *)(USER_RAM + slot * USER_STRIDE);
     unsigned i;
+    int large = 0;
+    int size;
+    int ok = 0;
 
-    if (ino < 0 || fs_type(ino) != FS_TYPE_FILE)
+    if (ino < 0)
         return -1;
-    if (fs_read(ino, 0, header, 16) != 16 || header[0] != EXEC_MAGIC)
-        return -1;
-    text_words = header[1];
-    data_words = header[2];
-    if (text_words > USER_TEXT_BYTES / 4u || data_words > USER_DATA_BYTES / 4u)
-        return -1;
-    for (i = 0; i < USER_SLOT_BYTES / 4u; ++i)
-        ram[i] = 0;
-    if (text_words != 0 &&
-        fs_read(ino, 16, ram, text_words * 4u) != (int)(text_words * 4u))
-        return -1;
-    if (data_words != 0 &&
-        fs_read(ino, 16 + text_words * 4u, (char *)ram + DATA_OFFSET,
-                data_words * 4u) != (int)(data_words * 4u))
-        return -1;
-    /* Sanity-check the copy against the image before installing it. */
-    {
-        unsigned check[4];
-        unsigned i;
-        if (fs_read(ino, 16, check, 16) != 16) {
-            TOHOST = 0xbad00031u;
-            for (;;) {}
-        }
-        for (i = 0; i < 4u && i < text_words; ++i) {
-            if (ram[i] != check[i]) {
-                TOHOST = 0xbad00032u;
-                for (;;) {}
+    /* Hold the filesystem lock across validation and the payload copy so a
+       concurrent writer cannot change the inode between them. No FS operation
+       that acquires the lock is called from this region. */
+    fs_lock();
+    if (fs_type_locked(ino) == FS_TYPE_FILE &&
+        fs_read_locked(ino, 0, header, EXEC_HEADER_BYTES) ==
+            (int)EXEC_HEADER_BYTES &&
+        header[0] == EXEC_MAGIC) {
+        flags = header[3];
+        if ((flags & USER_EXEC_FLAG_VALID) != 0 &&
+            (flags & ~EXEC_FLAGS_KNOWN) == 0) {
+            large = (flags & USER_EXEC_FLAG_LARGE) != 0;
+            text_bytes = large ? USER_LARGE_TEXT_BYTES : USER_TEXT_BYTES;
+            data_bytes = large ? USER_LARGE_DATA_BYTES : USER_DATA_BYTES;
+            data_offset = (large ? USER_LARGE_DATA_BASE : USER_DATA_BASE) -
+                          USER_BASE;
+            text_words = header[1];
+            data_words = header[2];
+            if (text_words != 0 &&
+                text_words <= text_bytes / 4u &&
+                data_words <= data_bytes / 4u) {
+                payload_bytes = EXEC_HEADER_BYTES + text_words * 4u +
+                                data_words * 4u;
+                size = fs_size_locked(ino);
+                if (size >= 0 && (unsigned)size >= payload_bytes)
+                    ok = 1;
             }
         }
     }
-    loaded_ino[slot] = (unsigned)ino;
+    if (ok) {
+        /* The image is fully validated; only now replace the address space. */
+        setup_space(slot, large);
+        for (i = 0; i < USER_STRIDE / 4u; ++i)
+            ram[i] = 0;
+        if (fs_read_locked(ino, EXEC_HEADER_BYTES, ram, text_words * 4u) !=
+            (int)(text_words * 4u))
+            ok = 0;
+        if (ok && data_words != 0 &&
+            fs_read_locked(ino, EXEC_HEADER_BYTES + text_words * 4u,
+                           (char *)ram + data_offset, data_words * 4u) !=
+                (int)(data_words * 4u))
+            ok = 0;
+    }
+    fs_unlock();
+    if (!ok)
+        return -1;
+    slot_large[slot] = (unsigned)large;
+    proc_brk[slot] = large ? USER_LARGE_HEAP_BASE : USER_HEAP_BASE;
     load_fence();
     return 0;
 }
 
-/** Reset writable memory for a program whose text is already loaded.
- * Text is untouched, so no instruction-cache fence is needed. This is the
- * fast path when a slot is relaunched with the same inode.
- *
- * @param slot Process slot index.
- * @param ino Executable inode.
- * @return 0 on success, or -1 for a bad or truncated image.
- */
-static int reset_data(unsigned slot, int ino)
-{
-    unsigned header[4];
-    unsigned text_words;
-    unsigned data_words;
-    unsigned *ram = (unsigned *)(USER_RAM + slot * USER_STRIDE);
-    unsigned i;
-
-    if (ino < 0 || fs_type(ino) != FS_TYPE_FILE)
-        return -1;
-    if (fs_read(ino, 0, header, 16) != 16 || header[0] != EXEC_MAGIC)
-        return -1;
-    text_words = header[1];
-    data_words = header[2];
-    if (text_words > USER_TEXT_BYTES / 4u || data_words > USER_DATA_BYTES / 4u)
-        return -1;
-    for (i = DATA_OFFSET / 4u; i < (USER_TOP - USER_BASE) / 4u; ++i)
-        ram[i] = 0;
-    if (data_words != 0 &&
-        fs_read(ino, 16 + text_words * 4u, (char *)ram + DATA_OFFSET,
-                data_words * 4u) != (int)(data_words * 4u))
-        return -1;
-    return 0;
-}
-
 /** @brief Build the slot's Sv32 mappings without activating them on the current hart.
+ * Text, data, and heap pages follow the selected layout; the guard page stays
+ * unmapped and the stack remains writable.
  *
  * @param slot Process slot index.
+ * @param large Nonzero for the extended process layout.
  */
-static void setup_space(unsigned slot)
+static void setup_space(unsigned slot, int large)
 {
     unsigned *root = page_tables + 2048u * slot;
     unsigned *leaf = root + 1024u;
     unsigned pa = USER_RAM + slot * USER_STRIDE;
+    unsigned text_pages = large ? USER_LARGE_TEXT_PAGES : USER_TEXT_PAGES;
+    unsigned data_pages = large ? USER_LARGE_DATA_PAGES : USER_DATA_PAGES;
+    unsigned heap_pages = large ? USER_LARGE_HEAP_PAGES : USER_HEAP_PAGES;
+    unsigned stack_pages = large ? USER_LARGE_STACK_PAGES : USER_STACK_PAGES;
+    unsigned data_page = ((large ? USER_LARGE_DATA_BASE : USER_DATA_BASE) -
+                          USER_BASE) / PAGE_SIZE;
+    unsigned heap_page = ((large ? USER_LARGE_HEAP_BASE : USER_HEAP_BASE) -
+                          USER_BASE) / PAGE_SIZE;
+    unsigned stack_page = ((large ? USER_LARGE_STACK_BASE : USER_STACK_BASE) -
+                           USER_BASE) / PAGE_SIZE;
     unsigned i;
 
     for (i = 0; i < 1024u; ++i)
         leaf[i] = 0;
-    /* Leaf slots mirror the virtual layout: text, data, heap, one
-       unmapped guard page, then the stack. */
-    for (i = 0; i < USER_TEXT_PAGES; ++i)
+    for (i = 0; i < text_pages; ++i)
         leaf[i] = pte(pa + i * PAGE_SIZE, PTE_R | PTE_X | PTE_U | PTE_A);
-    for (i = 0; i < USER_DATA_PAGES; ++i)
-        leaf[USER_TEXT_PAGES + i] = pte(pa + (USER_TEXT_PAGES + i) * PAGE_SIZE,
-                                       PTE_RW | PTE_U | PTE_A | PTE_D);
-    for (i = 0; i < USER_HEAP_PAGES; ++i)
-        leaf[USER_TEXT_PAGES + USER_DATA_PAGES + i] =
-            pte(pa + (USER_TEXT_PAGES + USER_DATA_PAGES + i) * PAGE_SIZE,
-                PTE_RW | PTE_U | PTE_A | PTE_D);
-    for (i = 0; i < USER_STACK_PAGES; ++i)
-        leaf[(USER_GUARD_BASE - USER_BASE) / PAGE_SIZE + 1u + i] =
-            pte(pa + ((USER_GUARD_BASE - USER_BASE) / PAGE_SIZE + 1u + i) * PAGE_SIZE,
-                PTE_RW | PTE_U | PTE_A | PTE_D);
+    for (i = 0; i < data_pages; ++i)
+        leaf[data_page + i] = pte(pa + (data_page + i) * PAGE_SIZE,
+                                  PTE_RW | PTE_U | PTE_A | PTE_D);
+    for (i = 0; i < heap_pages; ++i)
+        leaf[heap_page + i] = pte(pa + (heap_page + i) * PAGE_SIZE,
+                                  PTE_RW | PTE_U | PTE_A | PTE_D);
+    for (i = 0; i < stack_pages; ++i)
+        leaf[stack_page + i] = pte(pa + (stack_page + i) * PAGE_SIZE,
+                                   PTE_RW | PTE_U | PTE_A | PTE_D);
 
     root[USER_BASE >> 22] = pte((unsigned)leaf, 0);
     /* Supervisor-only identity mappings: RAM (kernel, aliases, stacks), MMIO. */
@@ -1035,7 +1112,6 @@ static int setup_user(unsigned slot, const char *first, const char *fallback)
     }
     if (ino < 0)
         return -1;
-    setup_space(slot);
     if (load_program(slot, ino) != 0)
         return -1;
     if (stage_launch(slot, slot, 0, chosen, 0) != 0)
@@ -1067,7 +1143,7 @@ static void fd_reset(unsigned slot)
     fd_kind[slot][2] = FD_CONSOLE;
     fd_flags[slot][2] = FS_O_WRONLY;
     proc_cwd[slot] = 0;
-    proc_brk[slot] = USER_HEAP_BASE;
+    proc_brk[slot] = slot_heap_base(slot);
 }
 
 /** One-time boot initialization on hart 0, before hart 1 uses shared state.
@@ -1199,9 +1275,10 @@ void worker_loop(unsigned stack_top, unsigned hart)
     sleep_ticks[id] = 0;
     if (!saved[id]) {
         int ino = (int)proc_ino[id];
-        int ok = ((unsigned)ino == loaded_ino[id]) ?
-            reset_data(id, ino) : load_program(id, ino);
-        if (ok != 0) {
+        /* Always reload text and data. An inode may have been overwritten by
+           the native compiler or a file write since its last launch, so a
+           cached-text shortcut would execute stale code. */
+        if (load_program(id, ino) != 0) {
             job_state[id] = JOB_FAULT;
             saved[id] = 0;
             restart_worker(stack_top, hart);
@@ -1265,22 +1342,25 @@ static unsigned current_slot(unsigned hart)
 static int user_buffer(unsigned slot, unsigned addr, unsigned len, unsigned write)
 {
     unsigned end = addr + len;
-    unsigned text_end = USER_BASE + USER_TEXT_BYTES;
-    unsigned data_end = USER_DATA_BASE + USER_DATA_BYTES;
-    unsigned heap_end = USER_HEAP_BASE + USER_HEAP_BYTES;
+    unsigned text_end = USER_BASE + slot_text_bytes(slot);
+    unsigned data_base = slot_data_base(slot);
+    unsigned data_end = data_base + slot_data_bytes(slot);
+    unsigned heap_base = slot_heap_base(slot);
+    unsigned heap_end = heap_base + slot_heap_bytes(slot);
+    unsigned stack_base = slot_stack_base(slot);
+    unsigned top = slot_top(slot);
 
-    (void)slot;
     if (len == 0)
         return 1;
     if (end < addr)
         return 0;
     if (addr >= USER_BASE && end <= text_end)
         return !write;
-    if (addr >= USER_DATA_BASE && end <= data_end)
+    if (addr >= data_base && end <= data_end)
         return 1;
-    if (addr >= USER_HEAP_BASE && end <= heap_end)
+    if (addr >= heap_base && end <= heap_end)
         return 1;
-    if (addr >= USER_STACK_BASE && end <= USER_TOP)
+    if (addr >= stack_base && end <= top)
         return 1;
     return 0;
 }
@@ -1484,6 +1564,8 @@ static int build_arg_stack(unsigned slot, unsigned *sp_out,
     unsigned str_base;
     unsigned argv_base;
     unsigned sp;
+    unsigned top = slot_top(slot);
+    unsigned stack_base = slot_stack_base(slot);
     unsigned cursor;
     unsigned i;
 
@@ -1499,18 +1581,18 @@ static int build_arg_stack(unsigned slot, unsigned *sp_out,
         bytes = 0;
     }
     bytes = (bytes + 3u) & ~3u;
-    if (USER_TOP - bytes - (argc + 1u) * 4u < USER_STACK_BASE) {
+    if (top - bytes - (argc + 1u) * 4u < stack_base) {
         launch_clear(slot);
         spin_unlock(&launch_lock);
         if (cwd_out != 0)
             *cwd_out = 0;
         return -1;
     }
-    str_base = USER_TOP - bytes;
+    str_base = top - bytes;
     argv_base = str_base - (argc + 1u) * 4u;
     /* The psABI requires sp to be 16-byte aligned at function entry. */
     sp = argv_base & ~15u;
-    if (sp < USER_STACK_BASE) {
+    if (sp < stack_base) {
         launch_clear(slot);
         spin_unlock(&launch_lock);
         if (cwd_out != 0)
@@ -1577,7 +1659,7 @@ static void init_context(unsigned slot, unsigned *context, unsigned hart,
     for (i = 0; i < TF_SAVED; ++i)
         context[i] = 0;
     context[TF_HART] = hart;
-    context[2] = USER_TOP;
+    context[2] = slot_top(slot);
     context[TF_PC] = USER_BASE;
     if (build_arg_stack(slot, &sp, &argc, &argv, cwd_out) == 0) {
         context[2] = sp;
@@ -1782,7 +1864,7 @@ static int sys_seek(unsigned hart, unsigned fd, int offset, unsigned whence)
     return next;
 }
 
-/** Implement SYS_SBRK inside the 8 KiB heap.
+/** Implement SYS_SBRK inside the slot's heap.
  * Returns the old break, or -1 without changing it when the new break
  * would leave the heap.
  *
@@ -1793,17 +1875,19 @@ static int sys_seek(unsigned hart, unsigned fd, int offset, unsigned whence)
 static int sys_sbrk(unsigned hart, int increment)
 {
     unsigned slot = current_slot(hart);
+    unsigned heap_base = slot_heap_base(slot);
+    unsigned heap_end = heap_base + slot_heap_bytes(slot);
     unsigned old = proc_brk[slot];
     unsigned next = old + (unsigned)increment;
 
     if (increment > 0) {
-        if (increment > (int)(USER_HEAP_BASE + USER_HEAP_BYTES - old))
+        if (increment > (int)(heap_end - old))
             return -1;
     } else if (increment < 0) {
-        if ((unsigned)(-increment) > old - USER_HEAP_BASE)
+        if ((unsigned)(-increment) > old - heap_base)
             return -1;
     }
-    if (next < USER_HEAP_BASE || next > USER_HEAP_BASE + USER_HEAP_BYTES)
+    if (next < heap_base || next > heap_end)
         return -1;
     proc_brk[slot] = next;
     return (int)old;
@@ -1921,14 +2005,15 @@ static int sys_path(unsigned hart, unsigned path_va, unsigned op)
     return result < 0 ? -1 : 0;
 }
 
-/** @brief Implement SYS_RENAME with both paths relative to the working directory.
+/** @brief Implement a file move with both paths relative to the working directory.
  *
  * @param hart Hart id (0 or 1).
  * @param from_va User source path.
  * @param to_va User destination path.
+ * @param replace Nonzero to replace an existing regular file.
  * @return 0 on success, or -1 on failure.
  */
-static int sys_rename(unsigned hart, unsigned from_va, unsigned to_va)
+static int sys_rename(unsigned hart, unsigned from_va, unsigned to_va, int replace)
 {
     unsigned slot = current_slot(hart);
     char from[FS_MAX_PATH];
@@ -1939,7 +2024,10 @@ static int sys_rename(unsigned hart, unsigned from_va, unsigned to_va)
         return -1;
     if (user_str(slot, to_va, to, FS_MAX_PATH) < 0)
         return -1;
-    result = fs_rename_path((int)proc_cwd[slot], from, to);
+    if (replace)
+        result = fs_replace_path((int)proc_cwd[slot], from, to);
+    else
+        result = fs_rename_path((int)proc_cwd[slot], from, to);
     return result < 0 ? -1 : 0;
 }
 
@@ -2145,7 +2233,6 @@ static void exec_self(unsigned hart, unsigned slot, const char *path,
         return;
     }
     proc_ino[slot] = (unsigned)ino;
-    proc_brk[slot] = USER_HEAP_BASE;
     context = contexts + slot * TF_SAVED;
     init_context(slot, context, hart, 0);
     switch_space(slot);
@@ -2238,8 +2325,9 @@ void supervisor_trap(unsigned *frame, unsigned cause, unsigned from_supervisor)
     else if (syscall == SYS_UNLINK || syscall == SYS_MKDIR ||
              syscall == SYS_RMDIR || syscall == SYS_CHDIR)
         frame[TF_A0] = (unsigned)sys_path(hart, frame[TF_A0], syscall);
-    else if (syscall == SYS_RENAME)
-        frame[TF_A0] = (unsigned)sys_rename(hart, frame[TF_A0], frame[TF_A1]);
+    else if (syscall == SYS_RENAME || syscall == SYS_REPLACE_FILE)
+        frame[TF_A0] = (unsigned)sys_rename(hart, frame[TF_A0], frame[TF_A1],
+                                           syscall == SYS_REPLACE_FILE);
     else if (syscall == SYS_READDIR)
         frame[TF_A0] = (unsigned)sys_readdir(hart, frame[TF_A0], frame[TF_A1],
                                              frame[TF_A2], frame[TF_A3]);

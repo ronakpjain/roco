@@ -7,7 +7,7 @@
  * in SDRAM; after boot this file works only on the in-memory metadata and
  * never touches the packed image again.
  *
- * The arena is 192 KiB, split into 384 blocks of 512 bytes. Each file owns
+ * The arena is 320 KiB, split into 640 blocks of 512 bytes. Each file owns
  * one contiguous extent that grows by doubling; directories are implicit
  * parent/name relationships between inodes. Inode 0 is the root. Inode
  * metadata, names, and the block bitmap live in kernel BSS, so the
@@ -28,11 +28,11 @@
  */
 
 #ifndef FS_RAM
-/* The three 64 KiB user slabs occupy 0x10040000-0x1006ffff, so the arena
+/* The three 112 KiB user slabs occupy 0x10040000-0x10093fff, so the arena
    starts above them and ends below the lowest supervisor stack (0x100fb000). */
-#define FS_RAM 0x10070000u
+#define FS_RAM 0x10094000u
 #endif
-#define FS_BYTES 0x30000u
+#define FS_BYTES 0x50000u
 #define FS_BLOCKS (FS_BYTES / FS_BLOCK_SIZE)
 #define FS_MAP_WORDS ((FS_BLOCKS + 31u) / 32u)
 #define FS_MAX_INODES 64u
@@ -700,12 +700,12 @@ int fs_rmdir_path(int cwd, const char *path)
     return ino < 0 ? ino : 0;
 }
 
-/** @brief Move an inode to an unused destination path.
- */
-int fs_rename_path(int cwd, const char *from, const char *to)
+/** Move an inode, optionally publishing a staged regular file. */
+static int move_path(int cwd, const char *from, const char *to, int replace)
 {
     char leaf[FS_MAX_NAME];
     int src;
+    int dst;
     int parent;
     int cur;
     unsigned i;
@@ -725,9 +725,29 @@ int fs_rename_path(int cwd, const char *from, const char *to)
         fs_unlock();
         return FS_ENOTDIR;
     }
-    if (child_find((unsigned)parent, leaf, k_strlen(leaf)) >= 0) {
+    dst = child_find((unsigned)parent, leaf, k_strlen(leaf));
+    if (replace && (ino_type[src] != FS_TYPE_FILE ||
+                    (dst >= 0 && ino_type[dst] != FS_TYPE_FILE))) {
         fs_unlock();
-        return FS_EEXIST;
+        return FS_EISDIR;
+    }
+    if (dst >= 0) {
+        if (!replace) {
+            fs_unlock();
+            return FS_EEXIST;
+        }
+        if (src != dst) {
+            /* Keep the destination inode valid for open descriptors. Transfer
+               the staged extent while holding the lock for the whole move. */
+            release_blocks(ino_start[dst], ino_blocks[dst]);
+            ino_start[dst] = ino_start[src];
+            ino_blocks[dst] = ino_blocks[src];
+            ino_size[dst] = ino_size[src];
+            ino_blocks[src] = 0;
+            remove_inode(src);
+        }
+        fs_unlock();
+        return 0;
     }
     if (ino_type[src] == FS_TYPE_DIR) {
         /* A directory cannot move underneath itself. */
@@ -746,6 +766,16 @@ int fs_rename_path(int cwd, const char *from, const char *to)
     k_strncpy(ino_name[src], leaf, FS_MAX_NAME);
     fs_unlock();
     return 0;
+}
+
+int fs_rename_path(int cwd, const char *from, const char *to)
+{
+    return move_path(cwd, from, to, 0);
+}
+
+int fs_replace_path(int cwd, const char *from, const char *to)
+{
+    return move_path(cwd, from, to, 1);
 }
 
 /** @brief Read bytes from a file.

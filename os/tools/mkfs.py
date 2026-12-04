@@ -7,6 +7,13 @@ Manifest lines (blank lines and ``#`` comments are ignored):
     dir /path
     txt /path <host-file>
     exe /path <host-elf>
+    exe-large /path <host-elf>
+
+``exe`` selects the legacy 32 KiB text / 8 KiB data layout. ``exe-large``
+forces header flag 3 and the extended 64 KiB text / 16 KiB data layout, and
+is required when a large program has no .data or .bss section to inspect.
+A plain ``exe`` whose .data/.bss lies in the extended data window is also
+packed as large.
 
 Paths are absolute and every parent directory must be declared. Entries
 are sorted so directories are created before their children. ``include`` is
@@ -30,7 +37,11 @@ BASE = 0x00400000
 PAGE = 4096
 TEXT_PAGES = 8
 DATA_PAGES = 2
+LARGE_TEXT_PAGES = 16
+LARGE_DATA_PAGES = 4
 EXEC_MAGIC = 0x4F434F52
+EXEC_FLAG_VALID = 1
+EXEC_FLAG_LARGE = 2
 TYPE_FILE = 1
 TYPE_DIR = 2
 MAX_NAME = 24
@@ -77,11 +88,12 @@ def read_elf(path):
     return entry, alloc
 
 
-def pack_exec(path):
+def pack_exec(path, force_large=False):
     """Pack one linked user program into the flat roco executable format.
 
     Args:
         path: Host path to the program ELF.
+        force_large: Nonzero to require the extended process layout.
 
     Returns:
         Header plus word-aligned text and initialized data.
@@ -92,12 +104,19 @@ def pack_exec(path):
     entry, sections = read_elf(path)
     if entry != BASE or sections.get(".text", (0,))[0] != BASE:
         raise ValueError("entry and .text must start at 0x00400000")
+    extended_data = BASE + LARGE_TEXT_PAGES * PAGE
+    large = force_large or any(
+        sections.get(name, (0,))[0] >= extended_data
+        for name in (".data", ".bss"))
+    text_pages = LARGE_TEXT_PAGES if large else TEXT_PAGES
+    data_pages = LARGE_DATA_PAGES if large else DATA_PAGES
+    data_page = BASE + text_pages * PAGE
     text, data = bytearray(), bytearray()
     for name, (addr, size, payload) in sections.items():
         if name in (".text", ".rodata"):
-            target, page, capacity = text, BASE, TEXT_PAGES * PAGE
+            target, page, capacity = text, BASE, text_pages * PAGE
         elif name in (".data", ".bss"):
-            target, page, capacity = data, BASE + TEXT_PAGES * PAGE, DATA_PAGES * PAGE
+            target, page, capacity = data, data_page, data_pages * PAGE
         else:
             raise ValueError(f"unsupported allocated section {name}")
         offset = addr - page
@@ -108,7 +127,8 @@ def pack_exec(path):
             target[offset : offset + len(payload)] = payload
     text.extend(b"\0" * (-len(text) % 4))
     data.extend(b"\0" * (-len(data) % 4))
-    header = struct.pack("<4I", EXEC_MAGIC, len(text) // 4, len(data) // 4, 1)
+    flags = EXEC_FLAG_VALID | (EXEC_FLAG_LARGE if large else 0)
+    header = struct.pack("<4I", EXEC_MAGIC, len(text) // 4, len(data) // 4, flags)
     return header + bytes(text) + bytes(data)
 
 
@@ -157,11 +177,14 @@ def parse_manifest(path, entries, seen_manifests, search_dirs):
             if len(parts) != 2:
                 raise ValueError(f"{path}:{number}: dir takes one path")
             payload = b""
-        elif kind in ("txt", "exe"):
+        elif kind in ("txt", "exe", "exe-large"):
             if len(parts) != 3:
                 raise ValueError(f"{path}:{number}: {kind} needs a host file")
             source = find_host_file(parts[2], base, search_dirs)
-            payload = pack_exec(source) if kind == "exe" else source.read_bytes()
+            if kind == "txt":
+                payload = source.read_bytes()
+            else:
+                payload = pack_exec(source, force_large=(kind == "exe-large"))
         else:
             raise ValueError(f"{path}:{number}: unknown manifest entry {kind!r}")
         entries.append((target, TYPE_DIR if kind == "dir" else TYPE_FILE, payload))

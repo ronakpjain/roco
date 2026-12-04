@@ -218,6 +218,14 @@ sys_rename:
 .size rename, . - rename
 .size sys_rename, . - sys_rename
 
+.globl replace_file
+.type replace_file, @function
+replace_file:
+  li a7, 35             # SYS_REPLACE_FILE
+  ecall
+  ret
+.size replace_file, . - replace_file
+
 .globl readdir
 .globl sys_readdir
 .type readdir, @function

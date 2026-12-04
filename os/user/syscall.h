@@ -42,6 +42,9 @@
 #define SYS_FG 28
 #define SYS_RUN_JOB 30    ///< `(job ID, hart)` → 0, `JOB_BUSY`, or -1.
 #define SYS_JOB_STATUS 31 ///< `(job ID)` → idle, active hart, or completion status.
+#define SYS_SPAWNV 32     ///< `(path, hart, argv)` → slot, `JOB_BUSY`, or -1.
+#define SYS_EXECV 33      ///< `(path, argv)` → replaces the calling program.
+#define SYS_SPAWNFG 34    ///< `(path, argv)` → foreground slot on hart 0, or -1.
 
 /* Job syscalls are only available to hart 0 in the console image. */
 #define JOB_IDLE 0
@@ -250,6 +253,32 @@ int exec(const char *path);
  * @return Job slot, JOB_BUSY, or -1.
  */
 int spawn(const char *path, int hart);
+/** @brief Launch a program with an argument vector on a hart.
+ *
+ * @param path Executable path.
+ * @param hart Target hart (0 or 1).
+ * @param argv NULL-terminated argument vector, or NULL for `argv[0] = path`.
+ * @return Job slot, JOB_BUSY, or -1.
+ */
+int spawnv(const char *path, int hart, const char *const argv[]);
+/** @brief Replace the current program with an argument vector.
+ *
+ * @param path Executable path.
+ * @param argv NULL-terminated argument vector, or NULL for `argv[0] = path`.
+ * @return -1 on failure; success does not return.
+ */
+int execv(const char *path, const char *const argv[]);
+/** @brief Launch a foreground program on hart 0 with an argument vector.
+ *
+ * Ownership of the console is transferred before the job becomes runnable,
+ * so the child may use stdin/stdout immediately and need not be followed by
+ * a separate fg() call.
+ *
+ * @param path Executable path.
+ * @param argv NULL-terminated argument vector, or NULL for `argv[0] = path`.
+ * @return Job slot, JOB_BUSY, or -1.
+ */
+int spawnfg(const char *path, const char *const argv[]);
 /** @brief Suspend the calling task for a number of timer ticks.
  *
  * @param ticks Minimum sleep in mtime ticks.
@@ -344,6 +373,12 @@ int sys_getppid(void);
 int sys_exec(const char *path);
 /** @brief Prefixed alias for spawn(). @copydoc spawn */
 int sys_spawn(const char *path, int hart);
+/** @brief Prefixed alias for spawnv(). @copydoc spawnv */
+int sys_spawnv(const char *path, int hart, const char *const argv[]);
+/** @brief Prefixed alias for execv(). @copydoc execv */
+int sys_execv(const char *path, const char *const argv[]);
+/** @brief Prefixed alias for spawnfg(). @copydoc spawnfg */
+int sys_spawnfg(const char *path, const char *const argv[]);
 /** @brief Prefixed alias for sleep(). @copydoc sleep */
 int sys_sleep(unsigned ticks);
 /** @brief Prefixed alias for kill(). @copydoc kill */

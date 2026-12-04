@@ -8,9 +8,10 @@
 #
 # The loader is responsible for loading .data and zeroing .bss; startup
 # deliberately does not clear .bss so the worker demo can verify the
-# loader's handling of both sections. main() follows the usual C
-# convention: zero means success. Returning from main calls exit(), which
-# makes SYS_EXIT and never returns.
+# loader's handling of both sections. The kernel seeds a0 = argc and
+# a1 = argv before entering _start; both registers pass through to main.
+# main() follows the usual C convention: zero means success. Returning
+# from main calls exit(), which makes SYS_EXIT and never returns.
 
 .section .text.init
 .globl _start

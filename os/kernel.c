@@ -95,6 +95,10 @@
 #define MAX_CONSOLE_WRITE 256u
 /// Largest single file write accepted from user mode.
 #define MAX_FILE_WRITE 4096u
+/// Maximum argv entries accepted by spawnv/execv/spawnfg, excluding NULL.
+#define MAX_ARGV 32u
+/// Maximum bytes of argument text copied for one launch, including NULs.
+#define MAX_ARG_BYTES 1024u
 
 /// Descriptor table entry states.
 #define FD_FREE 0
@@ -123,6 +127,10 @@ void spin_lock(unsigned *lock);
 void spin_unlock(unsigned *lock);
 void set_scratch(unsigned stack_top);
 static void arm_tick(unsigned hart);
+static int stage_launch(unsigned dest_slot, unsigned src_slot, unsigned cwd,
+                        const char *path, unsigned argv_va);
+static void init_context(unsigned slot, unsigned *context, unsigned hart,
+                         unsigned *cwd_out);
 void flush_icache(void);
 
 /* Non-console images stop when both fixed programs exit successfully. Only
@@ -173,6 +181,24 @@ static unsigned sleep_start[MAX_PROCS];
 static unsigned sleep_ticks[MAX_PROCS];
 /// Program break for sbrk(), inside the 8 KiB heap.
 static unsigned proc_brk[MAX_PROCS];
+
+/*
+ * Staged launch state. spawnv/execv/spawnfg copy the caller's path and argv
+ * into kernel BSS before publishing or resetting the slot, then init_context()
+ * copies them onto the new user stack. This keeps argument text alive across
+ * the slab wipe that a fresh launch performs. launch_lock protects one slot's
+ * staging while the shell on one hart and a worker on the other inspect it.
+ */
+static char launch_args[MAX_PROCS][MAX_ARG_BYTES];
+static char launch_paths[MAX_PROCS][FS_MAX_PATH];
+static unsigned launch_argc[MAX_PROCS];
+static unsigned launch_arg_len[MAX_PROCS];
+static unsigned launch_path_len[MAX_PROCS];
+/// Working directory inherited by the slot's next fresh launch.
+static unsigned launch_cwd[MAX_PROCS];
+/// Nonzero when the caller supplied an explicit argv vector, even if empty.
+static unsigned launch_argv_set[MAX_PROCS];
+static unsigned launch_lock;
 
 /// True when /bin/shell was present in the mounted image.
 static int is_console;
@@ -1001,13 +1027,18 @@ static void setup_space(unsigned slot)
  */
 static int setup_user(unsigned slot, const char *first, const char *fallback)
 {
+    const char *chosen = first;
     int ino = fs_lookup_path(0, first);
-    if (ino < 0)
+    if (ino < 0) {
+        chosen = fallback;
         ino = fs_lookup_path(0, fallback);
+    }
     if (ino < 0)
         return -1;
     setup_space(slot);
     if (load_program(slot, ino) != 0)
+        return -1;
+    if (stage_launch(slot, slot, 0, chosen, 0) != 0)
         return -1;
     proc_ino[slot] = (unsigned)ino;
     return 0;
@@ -1155,7 +1186,7 @@ static unsigned next_slot(unsigned hart)
 void worker_loop(unsigned stack_top, unsigned hart)
 {
     unsigned id;
-    unsigned i;
+    unsigned cwd;
     unsigned *context;
 
     set_scratch(stack_top);
@@ -1176,11 +1207,8 @@ void worker_loop(unsigned stack_top, unsigned hart)
             restart_worker(stack_top, hart);
         }
         fd_reset(id);
-        for (i = 0; i < TF_SAVED; ++i)
-            context[i] = 0;
-        context[TF_HART] = hart;
-        context[2] = USER_TOP;
-        context[TF_PC] = USER_BASE;
+        init_context(id, context, hart, &cwd);
+        proc_cwd[id] = cwd;
     }
     switch_space(id);
     arm_tick(hart);
@@ -1194,13 +1222,24 @@ void worker_loop(unsigned stack_top, unsigned hart)
  */
 void supervisor_main(unsigned hart, unsigned stack_top)
 {
+    unsigned cwd;
+    unsigned *context;
+
     switch_space(hart);
     if (console_image()) {
         if (hart == 1)
             worker_loop(stack_top, hart);
+        current[0] = 0;
+        init_context(0, contexts, 0, &cwd);
+        proc_cwd[0] = cwd;
         arm_tick(hart);
+        resume_worker(stack_top, contexts);
     }
-    enter_user(USER_BASE, USER_TOP, stack_top, hart);
+    /* Non-console images run one fixed program per hart. */
+    context = contexts + hart * TF_SAVED;
+    init_context(hart, context, hart, &cwd);
+    proc_cwd[hart] = cwd;
+    resume_worker(stack_top, context);
 }
 
 /** @brief Return the slot number serving `hart` in this image.
@@ -1252,6 +1291,27 @@ static int user_buffer(unsigned slot, unsigned addr, unsigned len, unsigned writ
 static char *user_alias(unsigned slot, unsigned addr)
 {
     return (char *)(USER_RAM + slot * USER_STRIDE + (addr - USER_BASE));
+}
+
+/** Read one 32-bit word from a validated user address without assuming
+ * alignment. Returns 0 for an invalid or unmapped range.
+ *
+ * @param slot Process slot index.
+ * @param addr User virtual address.
+ * @param value Receives the little-endian word.
+ * @return 1 on success, 0 for a bad range.
+ */
+static int user_get_word(unsigned slot, unsigned addr, unsigned *value)
+{
+    unsigned i;
+    unsigned word = 0;
+
+    if (!user_buffer(slot, addr, 4, 0))
+        return 0;
+    for (i = 0; i < 4; ++i)
+        word |= (unsigned)(unsigned char)*user_alias(slot, addr + i) << (i * 8u);
+    *value = word;
+    return 1;
 }
 
 /** Copy a NUL-terminated user string into kernel memory.
@@ -1322,6 +1382,208 @@ static int user_put_string(unsigned slot, unsigned addr, unsigned cap, const cha
     for (i = 0; i <= n; ++i)
         *user_alias(slot, addr + i) = s[i];
     return 0;
+}
+
+/** Clear one slot's staged launch state. The caller holds launch_lock.
+ *
+ * @param slot Process slot index.
+ */
+static void launch_clear(unsigned slot)
+{
+    launch_argc[slot] = 0;
+    launch_arg_len[slot] = 0;
+    launch_path_len[slot] = 0;
+    launch_argv_set[slot] = 0;
+}
+
+/** Copy a path and optional argv from user memory into kernel staging.
+ * The caller's stack may be wiped by the launch, so all argument text is
+ * copied first. argv is bounded to MAX_ARGV entries and MAX_ARG_BYTES of
+ * text; every pointer is validated before it is dereferenced.
+ *
+ * @param dest_slot Slot receiving the launch.
+ * @param src_slot Slot whose user memory holds argv, or dest_slot when none.
+ * @param cwd Working directory to inherit on a fresh launch.
+ * @param path Resolved executable path in kernel memory.
+ * @param argv_va User argv vector, or 0 to synthesize `argv[0] = path`.
+ * @return 0 on success, or -1 for an invalid pointer or oversized vector.
+ */
+static int stage_launch(unsigned dest_slot, unsigned src_slot, unsigned cwd,
+                        const char *path, unsigned argv_va)
+{
+    unsigned path_len = 0;
+    unsigned argc = 0;
+    unsigned off = 0;
+    unsigned i;
+    int ok = 1;
+
+    while (path[path_len] != 0) {
+        ++path_len;
+        if (path_len + 1u > FS_MAX_PATH)
+            return -1;
+    }
+    spin_lock(&launch_lock);
+    launch_clear(dest_slot);
+    launch_cwd[dest_slot] = cwd;
+    for (i = 0; i <= path_len; ++i)
+        launch_paths[dest_slot][i] = path[i];
+    launch_path_len[dest_slot] = path_len;
+    if (argv_va != 0) {
+        unsigned word;
+        launch_argv_set[dest_slot] = 1;
+        while (argc < MAX_ARGV) {
+            int n;
+            if (!user_get_word(src_slot, argv_va + argc * 4u, &word)) {
+                ok = 0;
+                break;
+            }
+            if (word == 0)
+                break;
+            n = user_str(src_slot, word, launch_args[dest_slot] + off,
+                         MAX_ARG_BYTES - off);
+            if (n < 0) {
+                ok = 0;
+                break;
+            }
+            off += (unsigned)n + 1u;
+            ++argc;
+        }
+        if (ok && argc == MAX_ARGV) {
+            if (!user_get_word(src_slot, argv_va + argc * 4u, &word) ||
+                word != 0)
+                ok = 0;
+        }
+        if (ok) {
+            launch_argc[dest_slot] = argc;
+            launch_arg_len[dest_slot] = off;
+        }
+    }
+    if (!ok)
+        launch_clear(dest_slot);
+    spin_unlock(&launch_lock);
+    return ok ? 0 : -1;
+}
+
+/** Copy the staged argv onto a fresh user stack and build the pointer array.
+ * Strings are copied first, then argv[] and its NULL terminator are placed
+ * below them. The staging is consumed on success.
+ *
+ * @param slot Process slot index.
+ * @param sp_out Receives the new 16-byte-aligned stack pointer.
+ * @param argc_out Receives the argument count.
+ * @param argv_out Receives the argv user address.
+ * @param cwd_out Receives the inherited working directory, or 0.
+ * @return 0 on success, or -1 when the vector cannot fit the stack.
+ */
+static int build_arg_stack(unsigned slot, unsigned *sp_out,
+                           unsigned *argc_out, unsigned *argv_out,
+                           unsigned *cwd_out)
+{
+    unsigned argc;
+    unsigned bytes;
+    unsigned str_base;
+    unsigned argv_base;
+    unsigned sp;
+    unsigned cursor;
+    unsigned i;
+
+    spin_lock(&launch_lock);
+    if (launch_argv_set[slot]) {
+        argc = launch_argc[slot];
+        bytes = launch_arg_len[slot];
+    } else if (launch_path_len[slot] != 0) {
+        argc = 1;
+        bytes = launch_path_len[slot] + 1u;
+    } else {
+        argc = 0;
+        bytes = 0;
+    }
+    bytes = (bytes + 3u) & ~3u;
+    if (USER_TOP - bytes - (argc + 1u) * 4u < USER_STACK_BASE) {
+        launch_clear(slot);
+        spin_unlock(&launch_lock);
+        if (cwd_out != 0)
+            *cwd_out = 0;
+        return -1;
+    }
+    str_base = USER_TOP - bytes;
+    argv_base = str_base - (argc + 1u) * 4u;
+    /* The psABI requires sp to be 16-byte aligned at function entry. */
+    sp = argv_base & ~15u;
+    if (sp < USER_STACK_BASE) {
+        launch_clear(slot);
+        spin_unlock(&launch_lock);
+        if (cwd_out != 0)
+            *cwd_out = 0;
+        return -1;
+    }
+    if (bytes != 0) {
+        unsigned n;
+        if (launch_argv_set[slot])
+            n = launch_arg_len[slot];
+        else
+            n = launch_path_len[slot] + 1u;
+        for (i = 0; i < n; ++i) {
+            char c = launch_argv_set[slot] ? launch_args[slot][i]
+                                           : launch_paths[slot][i];
+            *user_alias(slot, str_base + i) = c;
+        }
+    }
+    cursor = 0;
+    for (i = 0; i < argc; ++i) {
+        unsigned addr = str_base + cursor;
+        unsigned j;
+        if (launch_argv_set[slot]) {
+            while (launch_args[slot][cursor] != 0)
+                ++cursor;
+        } else {
+            while (launch_paths[slot][cursor] != 0)
+                ++cursor;
+        }
+        ++cursor;
+        for (j = 0; j < 4; ++j)
+            *user_alias(slot, argv_base + i * 4u + j) =
+                (char)((addr >> (j * 8u)) & 0xffu);
+    }
+    for (i = 0; i < 4; ++i)
+        *user_alias(slot, argv_base + argc * 4u + i) = 0;
+    if (cwd_out != 0)
+        *cwd_out = launch_cwd[slot];
+    launch_clear(slot);
+    spin_unlock(&launch_lock);
+    *sp_out = sp;
+    *argc_out = argc;
+    *argv_out = argv_base;
+    return 0;
+}
+
+/** Seed a fresh user context at USER_BASE with `main(argc, argv)`.
+ * The stack is rebuilt from staged arguments; a launch that cannot fit
+ * falls back to an empty vector at the normal stack top.
+ *
+ * @param slot Process slot index.
+ * @param context TF_SAVED-word context to fill.
+ * @param hart Hart the slot will run on.
+ * @param cwd_out Receives the inherited working directory, or 0 to ignore.
+ */
+static void init_context(unsigned slot, unsigned *context, unsigned hart,
+                         unsigned *cwd_out)
+{
+    unsigned sp;
+    unsigned argc;
+    unsigned argv;
+    unsigned i;
+
+    for (i = 0; i < TF_SAVED; ++i)
+        context[i] = 0;
+    context[TF_HART] = hart;
+    context[2] = USER_TOP;
+    context[TF_PC] = USER_BASE;
+    if (build_arg_stack(slot, &sp, &argc, &argv, cwd_out) == 0) {
+        context[2] = sp;
+        context[TF_A0] = argc;
+        context[TF_A1] = argv;
+    }
 }
 
 /** @brief Allocate the first free descriptor at or above 3, or -1.
@@ -1754,18 +2016,22 @@ static void finish(unsigned hart, unsigned status)
  *
  * @param id Job id (JOB_WORKER or JOB_COUNTDOWN).
  * @param hart Target hart (0 or 1).
+ * @param cwd Working directory inherited from the submitting shell.
  * @return 0 when submitted, JOB_BUSY, or -1.
  */
-static int submit_job(unsigned id, unsigned hart)
+static int submit_job(unsigned id, unsigned hart, unsigned cwd)
 {
+    const char *path = id == JOB_WORKER ? "/bin/worker" : "/bin/countdown";
     int ino;
 
     if (!valid_job(id) || hart > 1)
         return -1;
     if (job_active(id))
         return JOB_BUSY;
-    ino = fs_lookup_path(0, id == JOB_WORKER ? "/bin/worker" : "/bin/countdown");
+    ino = fs_lookup_path(0, path);
     if (ino < 0)
+        return -1;
+    if (stage_launch(id, id, cwd, path, 0) != 0)
         return -1;
     proc_ino[id] = (unsigned)ino;
     saved[id] = 0;
@@ -1815,16 +2081,24 @@ static int sys_fg(unsigned hart, unsigned slot)
     return 0;
 }
 
-/** Implement SYS_SPAWN by assigning `path` to an inactive job slot.
+/** Implement SYS_SPAWN/SYS_SPAWNV/SYS_SPAWNFG by assigning `path` to an
+ * inactive job slot. Argument text is staged before the job becomes runnable.
+ * For a foreground launch, console ownership is granted before the state is
+ * published so no window exists where the child runs without the console.
  * The shell supplies the resolved path. Returns the slot, JOB_BUSY, or -1.
  *
  * @param hart Target hart (0 or 1).
- * @param path Resolved executable path.
+ * @param src_slot Calling process slot that owns path and argv.
+ * @param path Executable path resolved from the caller's working directory.
+ * @param argv_va User argv vector, or 0 for `argv[0] = path`.
+ * @param foreground Nonzero to hand the console to the slot atomically.
  * @return Slot number, JOB_BUSY, or -1.
  */
-static int spawn_job(unsigned hart, const char *path)
+static int spawn_job(unsigned hart, unsigned src_slot, const char *path,
+                     unsigned argv_va, int foreground)
 {
-    int ino = fs_lookup_path(0, path);
+    unsigned cwd = proc_cwd[src_slot];
+    int ino = fs_lookup_path((int)cwd, path);
     unsigned slot;
 
     if (ino < 0 || fs_type(ino) != FS_TYPE_FILE)
@@ -1832,8 +2106,12 @@ static int spawn_job(unsigned hart, const char *path)
     for (slot = 1; slot < MAX_PROCS; ++slot) {
         if (job_active(slot))
             continue;
+        if (stage_launch(slot, src_slot, cwd, path, argv_va) != 0)
+            return -1;
         proc_ino[slot] = (unsigned)ino;
         saved[slot] = 0;
+        if (foreground)
+            console_owner = slot + 1u;
         job_state[slot] = JOB_ACTIVE + hart;
         return (int)slot;
     }
@@ -1848,27 +2126,28 @@ static int spawn_job(unsigned hart, const char *path)
  * @param hart Hart id (0 or 1).
  * @param slot Calling process slot.
  * @param path Executable path.
+ * @param argv_va User argv vector, or 0 for `argv[0] = path`.
  * @param frame Trap frame to replace.
  */
 static void exec_self(unsigned hart, unsigned slot, const char *path,
-                       unsigned *frame)
+                      unsigned argv_va, unsigned *frame)
 {
-    int ino = fs_lookup_path(0, path);
+    int ino = fs_lookup_path((int)proc_cwd[slot], path);
     unsigned *context;
-    unsigned i;
 
-    if (ino < 0 || fs_type(ino) != FS_TYPE_FILE || load_program(slot, ino) != 0) {
+    if (ino < 0 || fs_type(ino) != FS_TYPE_FILE ||
+        stage_launch(slot, slot, proc_cwd[slot], path, argv_va) != 0) {
+        frame[TF_A0] = (unsigned)-1;
+        return;
+    }
+    if (load_program(slot, ino) != 0) {
         frame[TF_A0] = (unsigned)-1;
         return;
     }
     proc_ino[slot] = (unsigned)ino;
     proc_brk[slot] = USER_HEAP_BASE;
     context = contexts + slot * TF_SAVED;
-    for (i = 0; i < TF_SAVED; ++i)
-        context[i] = 0;
-    context[TF_HART] = hart;
-    context[2] = USER_TOP;
-    context[TF_PC] = USER_BASE;
+    init_context(slot, context, hart, 0);
     switch_space(slot);
     arm_tick(hart);
     resume_worker((unsigned)(frame + TF_WORDS), context);
@@ -1987,10 +2266,12 @@ void supervisor_trap(unsigned *frame, unsigned cause, unsigned from_supervisor)
         frame[TF_A0] = 0;
         if (console_image())
             reschedule(frame);
-    } else if (syscall == SYS_READCHAR && hart == 0 && current[0] == 0)
+    } else if (syscall == SYS_READCHAR && hart == 0 &&
+               (!console_image() || slot + 1u == console_owner))
         frame[TF_A0] = (unsigned)console_readchar();
     else if (hart == 0 && current[0] == 0 && syscall == SYS_RUN_JOB && console_image())
-        frame[TF_A0] = (unsigned)submit_job(frame[TF_A0], frame[TF_A1]);
+        frame[TF_A0] = (unsigned)submit_job(frame[TF_A0], frame[TF_A1],
+                                            proc_cwd[slot]);
     else if (hart == 0 && current[0] == 0 && syscall == SYS_SPAWN && console_image()) {
         char path[FS_MAX_PATH];
         if (user_str(slot, frame[TF_A0], path, FS_MAX_PATH) < 0)
@@ -1998,13 +2279,34 @@ void supervisor_trap(unsigned *frame, unsigned cause, unsigned from_supervisor)
         else if (frame[TF_A1] > 1)
             frame[TF_A0] = (unsigned)-1;
         else
-            frame[TF_A0] = (unsigned)spawn_job(frame[TF_A1], path);
+            frame[TF_A0] = (unsigned)spawn_job(frame[TF_A1], slot, path, 0, 0);
+    } else if (hart == 0 && current[0] == 0 && syscall == SYS_SPAWNV && console_image()) {
+        char path[FS_MAX_PATH];
+        if (user_str(slot, frame[TF_A0], path, FS_MAX_PATH) < 0)
+            frame[TF_A0] = (unsigned)-1;
+        else if (frame[TF_A1] > 1)
+            frame[TF_A0] = (unsigned)-1;
+        else
+            frame[TF_A0] = (unsigned)spawn_job(frame[TF_A1], slot, path,
+                                               frame[TF_A2], 0);
+    } else if (hart == 0 && current[0] == 0 && syscall == SYS_SPAWNFG && console_image()) {
+        char path[FS_MAX_PATH];
+        if (user_str(slot, frame[TF_A0], path, FS_MAX_PATH) < 0)
+            frame[TF_A0] = (unsigned)-1;
+        else
+            frame[TF_A0] = (unsigned)spawn_job(0, slot, path, frame[TF_A1], 1);
     } else if (syscall == SYS_EXEC && console_image()) {
         char path[FS_MAX_PATH];
         if (user_str(slot, frame[TF_A0], path, FS_MAX_PATH) < 0)
             frame[TF_A0] = (unsigned)-1;
         else
-            exec_self(hart, slot, path, frame);
+            exec_self(hart, slot, path, 0, frame);
+    } else if (syscall == SYS_EXECV && console_image()) {
+        char path[FS_MAX_PATH];
+        if (user_str(slot, frame[TF_A0], path, FS_MAX_PATH) < 0)
+            frame[TF_A0] = (unsigned)-1;
+        else
+            exec_self(hart, slot, path, frame[TF_A1], frame);
     } else if (syscall == SYS_SLEEP) {
         frame[TF_A0] = 0;
         if (frame[TF_A1] != 0 && console_image()) {

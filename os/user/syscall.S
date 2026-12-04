@@ -373,3 +373,42 @@ sys_fg:
   ret
 .size fg, . - fg
 .size sys_fg, . - sys_fg
+
+# a0 = path, a1 = hart, a2 = argv
+.globl spawnv
+.globl sys_spawnv
+.type spawnv, @function
+.type sys_spawnv, @function
+spawnv:
+sys_spawnv:
+  li a7, 32             # SYS_SPAWNV
+  ecall
+  ret
+.size spawnv, . - spawnv
+.size sys_spawnv, . - sys_spawnv
+
+# a0 = path, a1 = argv
+.globl execv
+.globl sys_execv
+.type execv, @function
+.type sys_execv, @function
+execv:
+sys_execv:
+  li a7, 33             # SYS_EXECV
+  ecall
+  ret
+.size execv, . - execv
+.size sys_execv, . - sys_execv
+
+# a0 = path, a1 = argv; foreground on hart 0.
+.globl spawnfg
+.globl sys_spawnfg
+.type spawnfg, @function
+.type sys_spawnfg, @function
+spawnfg:
+sys_spawnfg:
+  li a7, 34             # SYS_SPAWNFG
+  ecall
+  ret
+.size spawnfg, . - spawnfg
+.size sys_spawnfg, . - sys_spawnfg

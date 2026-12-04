@@ -2293,8 +2293,11 @@ void supervisor_trap(unsigned *frame, unsigned cause, unsigned from_supervisor)
         char path[FS_MAX_PATH];
         if (user_str(slot, frame[TF_A0], path, FS_MAX_PATH) < 0)
             frame[TF_A0] = (unsigned)-1;
+        else if (frame[TF_A1] > 1)
+            frame[TF_A0] = (unsigned)-1;
         else
-            frame[TF_A0] = (unsigned)spawn_job(0, slot, path, frame[TF_A1], 1);
+            frame[TF_A0] = (unsigned)spawn_job(frame[TF_A1], slot, path,
+                                               frame[TF_A2], 1);
     } else if (syscall == SYS_EXEC && console_image()) {
         char path[FS_MAX_PATH];
         if (user_str(slot, frame[TF_A0], path, FS_MAX_PATH) < 0)

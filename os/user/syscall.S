@@ -400,7 +400,7 @@ sys_execv:
 .size execv, . - execv
 .size sys_execv, . - sys_execv
 
-# a0 = path, a1 = argv; foreground on hart 0.
+# a0 = path, a1 = hart, a2 = argv; foreground launch.
 .globl spawnfg
 .globl sys_spawnfg
 .type spawnfg, @function

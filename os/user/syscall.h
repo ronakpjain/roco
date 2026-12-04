@@ -44,7 +44,7 @@
 #define SYS_JOB_STATUS 31 ///< `(job ID)` → idle, active hart, or completion status.
 #define SYS_SPAWNV 32     ///< `(path, hart, argv)` → slot, `JOB_BUSY`, or -1.
 #define SYS_EXECV 33      ///< `(path, argv)` → replaces the calling program.
-#define SYS_SPAWNFG 34    ///< `(path, argv)` → foreground slot on hart 0, or -1.
+#define SYS_SPAWNFG 34    ///< `(path, hart, argv)` → foreground slot, JOB_BUSY, or -1.
 
 /* Job syscalls are only available to hart 0 in the console image. */
 #define JOB_IDLE 0
@@ -268,17 +268,18 @@ int spawnv(const char *path, int hart, const char *const argv[]);
  * @return -1 on failure; success does not return.
  */
 int execv(const char *path, const char *const argv[]);
-/** @brief Launch a foreground program on hart 0 with an argument vector.
+/** @brief Launch a foreground program with an argument vector.
  *
  * Ownership of the console is transferred before the job becomes runnable,
  * so the child may use stdin/stdout immediately and need not be followed by
- * a separate fg() call.
+ * a separate fg() call. Input via readchar() remains limited to hart 0.
  *
  * @param path Executable path.
+ * @param hart Target hart (0 or 1).
  * @param argv NULL-terminated argument vector, or NULL for `argv[0] = path`.
  * @return Job slot, JOB_BUSY, or -1.
  */
-int spawnfg(const char *path, const char *const argv[]);
+int spawnfg(const char *path, int hart, const char *const argv[]);
 /** @brief Suspend the calling task for a number of timer ticks.
  *
  * @param ticks Minimum sleep in mtime ticks.
@@ -378,7 +379,7 @@ int sys_spawnv(const char *path, int hart, const char *const argv[]);
 /** @brief Prefixed alias for execv(). @copydoc execv */
 int sys_execv(const char *path, const char *const argv[]);
 /** @brief Prefixed alias for spawnfg(). @copydoc spawnfg */
-int sys_spawnfg(const char *path, const char *const argv[]);
+int sys_spawnfg(const char *path, int hart, const char *const argv[]);
 /** @brief Prefixed alias for sleep(). @copydoc sleep */
 int sys_sleep(unsigned ticks);
 /** @brief Prefixed alias for kill(). @copydoc kill */

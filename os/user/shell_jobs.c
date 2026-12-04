@@ -15,6 +15,103 @@ static const char *slot_name(int slot);
 /// Shell-side display name for each job slot.
 static char job_name[3][32];
 
+/** Split arguments in place and NUL-terminate the argument vector.
+ * Only an unquoted final ampersand requests background execution.
+ * @return Argument count, or -1 for invalid quoting or too many arguments.
+ */
+static int split_args(char *args, const char **argv, int capacity, int *background)
+{
+    char *out = args;
+    int count = 0;
+
+    *background = 0;
+    while (*args != 0) {
+        int quote = 0;
+        while (*args == ' ' || *args == '\t')
+            ++args;
+        if (*args == 0)
+            break;
+        if (*args == '&' && (args[1] == 0 || args[1] == ' ' || args[1] == '\t')) {
+            ++args;
+            while (*args == ' ' || *args == '\t')
+                ++args;
+            if (*args != 0)
+                return -1;
+            *background = 1;
+            break;
+        }
+        if (count == capacity)
+            return -1;
+        argv[count++] = out;
+        while (*args != 0) {
+            int ch = *args;
+            if (quote == 0 && (ch == ' ' || ch == '\t')) {
+                ++args;
+                break;
+            }
+            ++args;
+            if (ch == quote) {
+                quote = 0;
+            } else if (quote == 0 && (ch == '\'' || ch == '"')) {
+                quote = ch;
+            } else {
+                if (ch == '\\' && quote != '\'') {
+                    if (*args == 0)
+                        return -1;
+                    ch = *args++;
+                }
+                *out++ = (char)ch;
+            }
+        }
+        if (quote != 0)
+            return -1;
+        *out++ = 0;
+    }
+    argv[count] = 0;
+    return count;
+}
+
+/** Yield while a foreground job is active, then return its terminal state. */
+static int wait_for_slot(int slot)
+{
+    int state;
+    do {
+        state = syscall(SYS_JOB_STATUS, slot, 0);
+        if (state == JOB_ACTIVE || state == JOB_ACTIVE + 1)
+            yield();
+    } while (state == JOB_ACTIVE || state == JOB_ACTIVE + 1);
+    return state;
+}
+
+/** Run a shell tool on hart 0 with the console and wait for it to finish. */
+void shell_run_tool(const char *path, char *args)
+{
+    const char *argv[9];
+    const char *name = path + 5; /* All shell tools are under /bin. */
+    int background;
+    int slot;
+    int state;
+
+    argv[0] = path;
+    if (split_args(args, argv + 1, 7, &background) < 0 || background) {
+        print("Invalid tool arguments.\n");
+        return;
+    }
+    slot = spawnfg(path, 0, argv);
+    if (slot == JOB_BUSY) {
+        print("No free job slot; wait for a job to finish.\n");
+        return;
+    }
+    if (slot != JOB_WORKER && slot != JOB_COUNTDOWN) {
+        print("Could not start tool.\n");
+        return;
+    }
+    strcpy(job_name[slot], name);
+    state = wait_for_slot(slot);
+    if (state != JOB_DONE)
+        job_line(name, state);
+}
+
 /** Print which hart a launch was assigned to.
  * @param hart Target hart (0 or 1).
  */
@@ -26,24 +123,26 @@ static void started_on(int hart)
         print("Started on hart 1.\n");
 }
 
-/** Parse and launch `run <program> [0|1] [&]`.
+/** Parse and launch `run PROGRAM [0|1] [-- ARGS...] [&]`.
  * Bundled worker/countdown names use the fixed job ids; any other name is
  * treated as a path under `/bin` (or an absolute path) and spawned into a
  * free slot. A foreground launch hands the console to the job and waits.
  */
 void shell_run_job(char *args)
 {
-    char prog[32];
+    char prog[80];
     char path[96];
+    const char *argv[9];
     int n = 0;
     int id = 0;
     int result;
     int hart = 1;
     int background = 0;
     int slot = 0;
+    int argc = 0;
 
     while (*args != 0 && *args != ' ' && *args != '\t') {
-        if (n + 1 < 32)
+        if (n + 1 < 80)
             prog[n++] = *args;
         ++args;
     }
@@ -58,19 +157,18 @@ void shell_run_job(char *args)
         while (*args == ' ' || *args == '\t')
             ++args;
     }
-    background = (*args == '&');
-    if (background) {
-        ++args;
-        while (*args == ' ' || *args == '\t')
-            ++args;
-    }
-    if (*args != 0) {
-        print("Usage: run <worker|countdown|path> [0|1] [&]\n");
+    if (args[0] == '-' && args[1] == '-' &&
+        (args[2] == 0 || args[2] == ' ' || args[2] == '\t'))
+        argc = split_args(args + 2, argv + 1, 7, &background);
+    else
+        argc = split_args(args, argv + 1, 0, &background);
+    if (argc < 0 || prog[0] == 0) {
+        print("Usage: run PROGRAM [0|1] [-- ARGS...] [&]\n");
         return;
     }
-    if (strcmp(prog, "worker") == 0)
+    if (argc == 0 && strcmp(prog, "worker") == 0)
         id = JOB_WORKER;
-    else if (strcmp(prog, "countdown") == 0)
+    else if (argc == 0 && strcmp(prog, "countdown") == 0)
         id = JOB_COUNTDOWN;
     if (id != 0) {
         result = syscall(SYS_RUN_JOB, id, hart);
@@ -91,7 +189,7 @@ void shell_run_job(char *args)
             print("Could not start job.\n");
         return;
     }
-    if (prog[0] == '/')
+    if (strchr(prog, '/') != 0)
         strcpy(path, prog);
     else {
         strcpy(path, "/bin/");
@@ -104,7 +202,11 @@ void shell_run_job(char *args)
             return;
         }
     }
-    result = syscall(SYS_SPAWN, (int)path, hart);
+    argv[0] = path;
+    if (background)
+        result = spawnv(path, hart, argv);
+    else
+        result = spawnfg(path, hart, argv);
     if (result == JOB_WORKER || result == JOB_COUNTDOWN)
         slot = result;
     else if (result == JOB_BUSY)
@@ -113,13 +215,11 @@ void shell_run_job(char *args)
         print("Could not start job.\n");
     if (slot == 0)
         return;
-    strcpy(job_name[slot], prog);
+    strncpy(job_name[slot], prog, sizeof(job_name[slot]) - 1);
     if (background)
         started_on(hart);
-    else if (syscall(SYS_FG, slot, 0) == 0)
-        shell_show_job(1);
     else
-        print("Could not start job.\n");
+        job_line(slot_name(slot), wait_for_slot(slot));
 }
 
 /* ps always prints a line per pid, including slots no job owns: a killed

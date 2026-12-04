@@ -17,15 +17,18 @@ directly to S mode and return to user mode with `sret`.
 | `kernel_fs.h` | Kernel-facing filesystem API and error codes |
 | `user/syscall.h`, `user/syscall.S` | User syscall numbers, wrappers, and memory layout |
 | `user/lib.c`, `user/lib.h` | Freestanding string, printing, line, and heap runtime |
-| `user/start.S`, `user_layout.S` | User entry point and linker section layout |
+| `user/start.S`, `user_layout.S`, `user_large_layout.S` | User entry point and linker section layouts |
 | `user/shell.c` | Shell line input, history, and command dispatch |
 | `user/shell_fs.c` | Filesystem commands (`ls`, `cat`, `cd`, `df`, ...) |
 | `user/shell_jobs.c` | Job, process, and timer commands (`run`, `ps`, `kill`, ...) |
-| `user/editor.c`, `user/editor.h` | RAM document editor and script runner |
+| `user/vi.c`, `user/vi_buffer.*`, `user/vi_screen.*` | Standalone modal editor, undo history, and ANSI terminal |
+| `user/cc.c`, `user/native_cc.*`, `user/native_emit.*` | Native user-program C compiler and RV32 emitter |
+| `user/editor.c`, `user/editor.h` | Line editor for the shell's legacy script runner |
 | `user/hello.c`, `worker.c`, `countdown.c`, `primes.c`, `chain.c`, `spin.c`, `alloc.c` | Bundled programs |
 | `tests/user_probe.S` | Isolation probe used by the probe image |
 | `rootfs/*.manifest` | Filesystem contents for the default, probe, and console images |
 | `tools/mkfs.py` | Pack manifests, text files, and ELFs into the rootfs image |
+| `tools/mklink.py`, `user/ldkernel.c` | Prepare relocations from ELF objects and apply them in the guest |
 | `tools/mksyms.py` | Generate crash-report symbol tables from linker maps |
 | `tools/test_boot.py` | Boot and console transcript checks |
 | `Makefile`, `Doxyfile` | Build, test, console, and documentation entry points |
@@ -69,7 +72,7 @@ The shell is a user program with four parts:
 | `user/shell.c` | UART line input, command history, and dispatch |
 | `user/shell_fs.c` | File and directory commands, including the startup `/motd` read |
 | `user/shell_jobs.c` | Job launch, display names, status, and timer commands |
-| `user/editor.c` | Document editing, saving, and script execution |
+| `user/editor.c` | Line editing and legacy script execution |
 
 The command modules use the same user syscall wrappers as programs under
 `/bin`. They do not access kernel data directly.
@@ -91,8 +94,9 @@ exit
 
 The shell runs in user mode on hart 0. Either hart can time-slice
 `worker` and `countdown` in separate user address spaces. On hart 0 the
-shell gets its own time slice and is the only task allowed to read UART
-input. The timer slice is 20,000 `mtime` ticks; `yield()` can hand off
+shell gets its own time slice and normally reads UART input. It can hand
+the console to a foreground program on hart 0. The timer slice is 20,000
+`mtime` ticks; `yield()` can hand off
 early. `run <worker|countdown> [0|1] &` returns immediately and defaults to
 hart 1 when no hart is specified. There is one instance
 slot for each bundled program; duplicate active launches are rejected.
@@ -100,9 +104,10 @@ slot for each bundled program; duplicate active launches are rejected.
 launch resets that program's writable data and stack. Both programs
 are bundled at build time.
 
-Job output uses the same UART and can appear next to the shell prompt.
-Host terminal line editing works as usual. `exit` or Ctrl-D closes the
-shell and waits for any running job before stopping the simulator.
+`make console` lets the guest handle keystrokes immediately. The shell
+echoes input, uses Up/Down for history, and clears the input line on Ctrl-C.
+`exit` or Ctrl-D closes the shell and waits for running jobs before the
+simulator stops and restores the host terminal.
 
 You can also pipe commands from a script:
 
@@ -112,7 +117,77 @@ printf 'run countdown &\nhart\nwait\nexit\n' | make console
 
 `make test` also checks the shell transcript over the simulated UART.
 
-### Editor and scripts
+### Vim-style editor
+
+Run `vi [FILE]` in the console. The editor opens an existing file, starts
+a new buffer for a missing file, or opens an unnamed buffer when no path is
+supplied. It uses a fixed 80×24 ANSI viewport and edits up to 4 KiB.
+Files are in RAM and remain available until the next reset.
+
+| Mode | Keys |
+| --- | --- |
+| Normal | `h j k l` or arrows; `w b e`; `0 ^ $`; `gg`, `G`, and numeric counts |
+| Insert | `i I a A o O` enter insert mode; Escape returns to normal mode |
+| Edit | `d`, `c`, or `y` followed by a motion; `dd`, `cc`, `yy` for whole lines; `x` deletes; `p`/`P` paste |
+| Visual | `v` selects characters, `V` selects lines; move, then `d`, `c`, or `y` |
+| History and search | `u` undoes, Ctrl-R redoes; `/text` or `?text` searches literally; `n`/`N` repeat |
+| Commands | `:w [FILE]`, `:wq`, `:x`, `:q`, `:q!`, `:e [FILE]`, `:e!`, `:NUMBER`, and `:help` |
+| Substitute | `:s/old/new/` on the current line or `:%s/old/new/g` throughout the buffer |
+
+For example, type `vi /tmp/hello.txt`, press `i`, type the text, press
+Escape, then enter `:wq`. `cat /tmp/hello.txt` reads back the saved file.
+Use quotes at the shell prompt for filenames with spaces. The editor
+implements a Vim-style command set; it has one buffer and one unnamed
+register and searches for literal text.
+
+### Compile a program in the guest
+
+Use `vi /tmp/hello.c` to save this file:
+
+```c
+int main(void)
+{
+    puts("Hello from the guest compiler.");
+    return 0;
+}
+```
+
+Then compile and run it from the console:
+
+```text
+cc /tmp/hello.c /tmp/hello
+run /tmp/hello
+```
+
+`cc SOURCE OUTPUT` runs on the guest and writes a Roco executable containing
+RV32 machine code. It accepts one source file up to 8 KiB: functions and
+parameters, integer locals and expressions, calls, `if`/`else`, `while`,
+and string literals. Built-ins are `puts`, `putchar`, `write`, and `exit`.
+It does not implement general-purpose C preprocessing, globals, arrays,
+or pointer expressions. The host toolchain is still required to compile
+the OS sources.
+
+### Link a bootable kernel in the guest
+
+`make build-console` boots a development image with `/bin/ldkernel` and
+`/examples/kernel.rlk`. The bundle contains unpatched sections and relocation
+records derived from the host-built boot, supervisor, kernel, filesystem,
+and default-rootfs objects. Run:
+
+```text
+run ldkernel 0 -- /examples/kernel.rlk /tmp/roco_os.bin
+```
+
+The guest applies the RV32 relocations and writes a flat image for the UART
+bootloader, which loads it at `0x10000000`. The development image uses the
+shell and linker, and the result boots the default hello/worker system.
+`make test-relink` exports the guest's image over UART, compares it
+byte-for-byte against `roco_ld`, and boots the exported image in the
+simulator. Object compilation, assembly, and bundle preparation still run on
+the host; the guest currently performs the final relocation and image-writing
+stage.
+
+### Line editor and scripts
 
 `edit` opens a single RAM-only document (12 lines of up to 79 characters).
 Type a line to append it. `.list` shows numbered lines, `.set N text`
@@ -151,17 +226,20 @@ manifest declares `/bin`, `/dev`, `/examples`, `/home`, `/home/user`, and
 | --- | --- | --- |
 | `rootfs/default.manifest` | `hello`, `worker` | Fixed hart 0/hart 1 programs |
 | `rootfs/probe.manifest` | `hello`, `probe` | Hart 1 runs the isolation probe |
-| `rootfs/console.manifest` | `shell`, `worker`, `countdown`, `primes`, `chain`, `spin`, `alloc` | Shell plus two job slots |
+| `rootfs/console.manifest` | `shell`, `worker`, `countdown`, `primes`, `chain`, `spin`, `alloc`, `vi`, `cc` | Shell plus two job slots |
+| `rootfs/build.manifest` | `shell`, `worker`, `countdown`, `ldkernel` | Guest kernel linker and its object bundle |
 
 Manifest entries are `dir /path`, `txt /path host-file`, `exe /path
-host-elf`, or `include another.manifest`. Paths are absolute and every
+host-elf`, `exe-large /path host-elf`, or `include another.manifest`.
+Paths are absolute and every
 parent directory must be declared; the packer sorts entries so directories
 are created first. It rejects duplicate paths, recursive includes, and
 oversized images. The kernel admits at most 63 non-root entries, 8192 bytes
-of packed names, and a 192 KiB data arena.
+of packed names, and 192 KiB of packed file data.
 
-An `exe` entry is a four-word header followed by word-aligned text and
-initialized data. The packer requires `.text` to start at `0x00400000` and
+An executable entry is a four-word header followed by word-aligned text and
+initialized data. Header flag 1 selects the original layout; flag 3 selects
+the extended layout. The packer requires `.text` to start at `0x00400000` and
 rejects any allocated section other than `.text`, `.rodata`, `.data`, or
 `.bss`.
 
@@ -169,9 +247,9 @@ rejects any allocated section other than `.text`, `.rodata`, `.data`, or
 
 The kernel image embeds a small RAM filesystem built from
 `rootfs/base.manifest` by `tools/mkfs.py`. At boot the kernel copies every
-manifest entry into 512-byte blocks in a 192 KiB SDRAM arena; directories,
+manifest entry into 512-byte blocks in a 320 KiB SDRAM arena; directories,
 file data, and free space all live there until the next reset. There are 64
-inodes and 384 blocks.
+inodes and 640 blocks.
 
 The shell works with paths the way you would expect:
 
@@ -214,6 +292,10 @@ User programs use these calls:
 | 21 | `getppid()` | Parent process id (`0`) |
 | 22 | `exec(path)` | Replaces the program, or `-1` |
 | 23 | `spawn(path, hart)` | Job slot (1 or 2), `JOB_BUSY`, or `-1` |
+| 32 | `spawnv(path, hart, argv)` | `spawn` with a supplied argument vector |
+| 33 | `execv(path, argv)` | `exec` with a supplied argument vector |
+| 34 | `spawnfg(path, hart, argv)` | Start a job with immediate console ownership |
+| 35 | `replace_file(staged, path)` | Atomically publish a staged regular file |
 
 `open` flags are `O_RDONLY`, `O_WRONLY`, `O_RDWR`, `O_CREAT`, `O_TRUNC`,
 and `O_APPEND`; `seek` origins are `SEEK_SET`, `SEEK_CUR`, and `SEEK_END`.
@@ -239,6 +321,7 @@ The shell runs anything under `/bin`, either by its bare name or by path:
 ```text
 roco_os> run primes &
 roco_os> run /bin/chain &
+roco_os> run /bin/worker 0 -- example "two words"
 ```
 
 `run` with `&` returns immediately and reports the job slot; without
@@ -248,6 +331,11 @@ program's name. At most two background
 jobs fit; a third reports no free slot until one finishes. A job that
 `exec()`s another path keeps its slot, files, and working directory but
 starts the new program from its entry point with a fresh stack.
+Programs can declare `int main(int argc, char **argv)`. The kernel copies
+the arguments onto the new stack, bounds an explicit vector to 32 entries
+and 1 KiB of strings (including terminators), and supplies the executable
+path as `argv[0]` when the caller omits the vector. The shell passes
+arguments after `--` and supports quotes and backslash escaping there.
 
 `/bin/primes` prints primes up to 100 and records them in
 `/tmp/primes.txt`, since background jobs cannot write to the console.
@@ -258,7 +346,7 @@ starts the new program from its entry point with a fresh stack.
 ticks; `uptime` prints the low 32 bits of `mtime`. The shell keeps the
 last eight commands: Up recalls older entries and Down moves back toward
 a blank line. `sbrk` moves the
-program break inside the 8 KiB heap, and the user runtime builds
+program break inside the program's 8 KiB or 16 KiB heap, and the user runtime builds
 `malloc`, `free`, and `calloc` on top of it; `/bin/alloc` exercises the
 allocator and records `/tmp/alloc.ok`. `ps` lists every
 process id with its state, and `kill <pid>` stops a job (or clears a
@@ -348,6 +436,12 @@ programs that do not fit the following layout:
 | `0x0040c000` to `0x0040cfff` | Unmapped | Stack guard |
 | `0x0040d000` to `0x0040ffff` | Read, write | 12 KiB stack |
 
+The extended layout is available to larger tools such as `vi`. It keeps
+the same entry address and permissions with 64 KiB of text, 16 KiB of
+static data at `0x00410000`, a 16 KiB heap at `0x00414000`, an unmapped
+guard page at `0x00418000`, and a 12 KiB stack at `0x00419000`. Link these
+programs with `user_large_layout.S` and pack them as `exe-large`.
+
 The kernel, backing-page aliases, and MMIO are supervisor-only. The
 kernel validates user buffer ranges before reading through its own aliases.
 The UART is a shared console guarded by a spinlock; only the console owner
@@ -360,10 +454,10 @@ the SoC's simulation model:
 | Physical range | Contents |
 | --- | --- |
 | `0x10000000` | Kernel image, BSS, and Sv32 page tables |
-| `0x10040000` | Slot 0 user backing slab (64 KiB) |
-| `0x10050000` | Slot 1 user backing slab (64 KiB) |
-| `0x10060000` | Slot 2 user backing slab (64 KiB, console image only) |
-| `0x10070000` | 192 KiB filesystem arena |
+| `0x10040000` | Slot 0 user backing slab (112 KiB) |
+| `0x1005c000` | Slot 1 user backing slab (112 KiB) |
+| `0x10078000` | Slot 2 user backing slab (112 KiB, console image only) |
+| `0x10094000` | 320 KiB filesystem arena |
 | `0x100fd000` | Hart 1 supervisor stack (8 KiB, grows down) |
 | `0x100ff000` | Hart 0 supervisor stack (8 KiB, grows down) |
 

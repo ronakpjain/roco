@@ -1027,8 +1027,7 @@ static int load_program(unsigned slot, int ino)
         }
     }
     if (ok) {
-        /* The image is fully validated; only now replace the address space. */
-        setup_space(slot, large);
+        /* The image is fully validated; only now wipe and copy the slab. */
         for (i = 0; i < USER_STRIDE / 4u; ++i)
             ram[i] = 0;
         if (fs_read_locked(ino, EXEC_HEADER_BYTES, ram, text_words * 4u) !=
@@ -1043,6 +1042,8 @@ static int load_program(unsigned slot, int ino)
     fs_unlock();
     if (!ok)
         return -1;
+    /* Install the selected layout only after a complete payload copy. */
+    setup_space(slot, large);
     slot_large[slot] = (unsigned)large;
     proc_brk[slot] = large ? USER_LARGE_HEAP_BASE : USER_HEAP_BASE;
     load_fence();
@@ -1279,6 +1280,10 @@ void worker_loop(unsigned stack_top, unsigned hart)
            the native compiler or a file write since its last launch, so a
            cached-text shortcut would execute stale code. */
         if (load_program(id, ino) != 0) {
+            /* A failed launch must not leave the console owned by a slot that
+               never ran; the shell could no longer read input. */
+            if (console_owner == id + 1u)
+                console_owner = 1;
             job_state[id] = JOB_FAULT;
             saved[id] = 0;
             restart_worker(stack_top, hart);

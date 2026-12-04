@@ -49,8 +49,6 @@ static void history_push(const char *line)
  */
 static void history_move(char *line, int *n, int direction)
 {
-    int old = *n;
-
     hist_pos += direction;
     if (hist_pos < 0)
         hist_pos = 0;
@@ -65,12 +63,7 @@ static void history_move(char *line, int *n, int direction)
     print("\rroco_os> ");
     line[*n] = 0;
     print(line);
-    while (old > *n) {
-        print(" ");
-        --old;
-    }
-    print("\rroco_os> ");
-    print(line);
+    print("\x1b[K");
 }
 
 /* Read the rest of an arrow-key sequence after ESC. Accepts both the
@@ -142,8 +135,8 @@ static int command(char *line, int *editing)
     }
 
     if (strcmp(line, "help") == 0)
-        print("Commands: help, hart, echo, ls, cat, pwd, cd, mkdir, rmdir, mv, rm, df, run, jobs, ps, kill, sleep, uptime, wait, edit, script, exit\n"
-        "run takes worker, countdown, or a /bin program path, with & for background.\n");
+        print("Commands: help, hart, echo, ls, cat, pwd, cd, mkdir, rmdir, mv, rm, df, run, jobs, ps, kill, sleep, uptime, wait, vi, cc, edit, script, exit\n"
+        "run PROGRAM [0|1] [-- ARGS...] [&]; vi [FILE]; cc SOURCE OUTPUT\n");
     else if (strcmp(line, "hart") == 0) {
         if (gethart() == 0)
             print("hart 0\n");
@@ -180,6 +173,10 @@ static int command(char *line, int *editing)
         shell_show_uptime();
     else if (strcmp(line, "run") == 0)
         shell_run_job(args);
+    else if (strcmp(line, "vi") == 0)
+        shell_run_tool("/bin/vi", args);
+    else if (strcmp(line, "cc") == 0)
+        shell_run_tool("/bin/cc", args);
     else if (strcmp(line, "jobs") == 0)
         shell_show_job(0);
     else if (strcmp(line, "wait") == 0)
@@ -234,6 +231,7 @@ int main(void)
         }
         saw_cr = (ch == '\r');
         if (ch == '\r' || ch == '\n') {
+            print("\n");
             if (overflow)
                 print("Line too long.\n");
             else {
@@ -259,19 +257,29 @@ int main(void)
                 print("edit> ");
             else
                 print("roco_os> ");
+        } else if (ch == 3) {
+            n = 0;
+            overflow = 0;
+            hist_pos = hist_used;
+            print(editing ? "^C\nedit> " : "^C\nroco_os> ");
         } else if (!overflow) {
             if (ch == 27 && !editing) {
                 int move = read_arrow();
                 if (move != 0)
                     history_move(line, &n, move);
             } else if (ch == 8 || ch == 127) {
-                if (n > 0)
+                if (n > 0) {
                     --n;
+                    print("\x08 \x08");
+                }
             } else if ((ch >= 32 && ch < 127) || ch == '\t') {
-                if (n < LINE_CAP - 1)
-                    line[n++] = (char)ch;
-                else
+                if (n < LINE_CAP - 1) {
+                    line[n] = ch == '\t' ? ' ' : (char)ch;
+                    write(1, line + n, 1);
+                    ++n;
+                } else {
                     overflow = 1;
+                }
             }
         }
     }

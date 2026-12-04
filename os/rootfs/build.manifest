@@ -1,0 +1,8 @@
+# The native linker and the input bundle live in this development image.
+include base.manifest
+
+exe /bin/shell user-shell.elf
+exe /bin/worker user-worker.elf
+exe /bin/countdown user-countdown.elf
+exe /bin/ldkernel user-ldkernel.elf
+txt /examples/kernel.rlk kernel.rlk

@@ -2,6 +2,13 @@
 // soc-control supplies the initial-reset assumption; pin inputs are free.
 logic f_mmio_sampled, f_buttons_answered;
 logic f_mmio_access, f_mmio_read, f_mmio_write, f_mmio_led_write;
+// The crossbar return path is registered: the bridge response is accepted by
+// the slave-side slice, then delivered to the master one or more cycles later.
+logic [31:0] f_mmio0_rsp_data, f_mmio1_rsp_data;
+logic [1:0] f_mmio0_rsp_resp, f_mmio1_rsp_resp;
+logic f_mmio0_rsp_pending, f_mmio1_rsp_pending;
+logic [1:0] f_mmio0_bresp, f_mmio1_bresp;
+logic f_mmio0_bsp_pending, f_mmio1_bsp_pending;
 assign f_mmio_access = psel && penable && pready;
 assign f_mmio_read = f_mmio_access && !pwrite;
 assign f_mmio_write = f_mmio_access && pwrite;
@@ -14,6 +21,68 @@ always_ff @(posedge clk) begin
   if (rst) f_buttons_answered <= 1'b0;
   else if (f_mmio_read) f_buttons_answered <= paddr[15:0] == 16'h0014 && buttons == 2'd3;
   else if (mmio0_read_done) f_buttons_answered <= 1'b0;
+end
+
+// Track the bridge response at its slave-side handshake and check it when the
+// owning AXI master consumes it.  The two domains of the crossbar return
+// slice are separated by a register, so same-cycle comparisons are invalid.
+always_ff @(posedge clk) begin
+  if (rst) begin
+    f_mmio0_rsp_pending <= 1'b0;
+    f_mmio1_rsp_pending <= 1'b0;
+    f_mmio0_bsp_pending <= 1'b0;
+    f_mmio1_bsp_pending <= 1'b0;
+  end else begin
+    if (periph_r.valid && periph_rready) begin
+      assert (f_periph_read_owner == 4'd4 || f_periph_read_owner == 4'd8);
+      if (f_periph_read_owner == 4'd4) begin
+        assert (!f_mmio0_rsp_pending);
+        f_mmio0_rsp_pending <= 1'b1;
+        f_mmio0_rsp_data <= periph_r.data;
+        f_mmio0_rsp_resp <= periph_r.resp;
+      end else if (f_periph_read_owner == 4'd8) begin
+        assert (!f_mmio1_rsp_pending);
+        f_mmio1_rsp_pending <= 1'b1;
+        f_mmio1_rsp_data <= periph_r.data;
+        f_mmio1_rsp_resp <= periph_r.resp;
+      end
+    end
+    if (mmio0_read_done) begin
+      assert (f_mmio0_rsp_pending);
+      assert (mmio0_r.resp == f_mmio0_rsp_resp);
+      if (mmio0_r.resp == `AXI4_RESP_OKAY) assert (mmio0_rsp_data == f_mmio0_rsp_data);
+      f_mmio0_rsp_pending <= 1'b0;
+    end
+    if (mmio1_read_done) begin
+      assert (f_mmio1_rsp_pending);
+      assert (mmio1_r.resp == f_mmio1_rsp_resp);
+      if (mmio1_r.resp == `AXI4_RESP_OKAY) assert (mmio1_rsp_data == f_mmio1_rsp_data);
+      f_mmio1_rsp_pending <= 1'b0;
+    end
+
+    if (periph_b.valid && periph_bready) begin
+      assert (f_periph_write_owner == 4'd4 || f_periph_write_owner == 4'd8);
+      if (f_periph_write_owner == 4'd4) begin
+        assert (!f_mmio0_bsp_pending);
+        f_mmio0_bsp_pending <= 1'b1;
+        f_mmio0_bresp <= periph_b.resp;
+      end else if (f_periph_write_owner == 4'd8) begin
+        assert (!f_mmio1_bsp_pending);
+        f_mmio1_bsp_pending <= 1'b1;
+        f_mmio1_bresp <= periph_b.resp;
+      end
+    end
+    if (mmio0_write_done) begin
+      assert (f_mmio0_bsp_pending);
+      assert (mmio0_b.resp == f_mmio0_bresp);
+      f_mmio0_bsp_pending <= 1'b0;
+    end
+    if (mmio1_write_done) begin
+      assert (f_mmio1_bsp_pending);
+      assert (mmio1_b.resp == f_mmio1_bresp);
+      f_mmio1_bsp_pending <= 1'b0;
+    end
+  end
 end
 
 always_ff @(posedge clk) begin
@@ -42,15 +111,9 @@ always_ff @(posedge clk) begin
     if (mmio0_w.valid || mmio0_bready) assert (!dmem0_in_sdram && dmem0_valid && dmem0_we);
     if (mmio1_rready) assert (!dmem1_in_sdram && (dmem1_amo_read || (dmem1_valid && !dmem1_we)));
     if (mmio1_w.valid || mmio1_bready) assert (!dmem1_in_sdram && dmem1_valid && dmem1_we);
+    // CPU-side read/write response agreement is checked by the scoreboard
+    // above, which tolerates the crossbar's registered return path.
     // APB select/ready is the bridge's contract, proved by the `bridge` job.
-    if (mmio0_read_done && mmio0_r.resp == `AXI4_RESP_OKAY) begin
-      assert (periph_r.valid && periph_r.resp == `AXI4_RESP_OKAY);
-      assert (mmio0_rsp_data == periph_r.data);
-    end
-    if (mmio1_read_done && mmio1_r.resp == `AXI4_RESP_OKAY) begin
-      assert (periph_r.valid && periph_r.resp == `AXI4_RESP_OKAY);
-      assert (mmio1_rsp_data == periph_r.data);
-    end
     // dmem*_req is level-held through stalls; the transfer must be done
     // by the retire cycle (mmio*_done), not while the request is pending.
     if (dmem0_req && !dmem0_in_sdram && dmem0_valid && mmio0_done)

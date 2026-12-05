@@ -877,6 +877,9 @@ module roco_soc #(
   logic i0_wready, d0_wready, boot_wready, mmio0_wready, ram_wready, periph_wready;
   logic i0_rready, d0_rready, boot_rready, mmio0_rready, ram_rready, periph_rready;
   logic i0_bready, d0_bready, boot_bready, mmio0_bready, ram_bready, periph_bready;
+`ifdef ROCO_SOC_MMIO_FORMAL
+  logic [3:0] f_periph_read_owner, f_periph_write_owner;
+`endif
   // Hart1 AXI masters (I$, D$, PTW, MMIO) into xbar m5-m8.
   axi4_ar_t i1_ar, d1_ar, mmio1_ar;
   axi4_aw_t i1_aw, d1_aw, mmio1_aw;
@@ -1154,6 +1157,10 @@ module roco_soc #(
   axi4_xbar u_xbar (
       .clk(clk),
       .rst(rst),
+`ifdef ROCO_SOC_MMIO_FORMAL
+      .f_periph_read_owner(f_periph_read_owner),
+      .f_periph_write_owner(f_periph_write_owner),
+`endif
       .m0_ar(i0_ar),
       .m0_ar_ready(i0_arready),
       .m0_r(i0_r),

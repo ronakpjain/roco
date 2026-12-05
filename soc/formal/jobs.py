@@ -977,6 +977,18 @@ _add(
 )
 _add(
     _job(
+        "soc-mmio-bmc",
+        "soc_mmio_memory",
+        SOC_RTL + ("formal/harness/soc/soc_mmio_memory.sv",),
+        defines=SOC_MMIO,
+        parameters=_p(SdramPowerup=8, MmioOnly=1),
+        depth=160,
+        family="soc",
+        description="bounded asserted MMIO data and response ordering",
+    )
+)
+_add(
+    _job(
         "soc-mmio-memory",
         "soc_mmio_memory",
         SOC_RTL + ("formal/harness/soc/soc_mmio_memory.sv",),
@@ -1208,6 +1220,7 @@ LOCAL_CASES: dict[str, tuple[CiCase, ...]] = {
     "soc-retire-memory": (CiCase("prove"),),
     "soc-isa-memory": (CiCase("prove"),),
     "soc-mmio": (CiCase("prove"),),
+    "soc-mmio-bmc": (CiCase("bmc"),),
     "soc-mmio-memory": (CiCase("bmc-fast"),),
 }
 

@@ -41,6 +41,13 @@
 module axi4_xbar (
   input logic clk,  ///< Fabric clock.
   input logic rst,  ///< Asynchronous, active-high reset.
+`ifdef ROCO_SOC_MMIO_FORMAL
+  /// @name Formal slave-1 owner hooks.
+  /// @{
+  output logic [3:0] f_periph_read_owner,
+  output logic [3:0] f_periph_write_owner,
+  /// @}
+`endif
   /// @name Master 0: hart0 I-cache
   /// @{
   input axi4_aw_t m0_aw,
@@ -207,6 +214,10 @@ module axi4_xbar (
   } phase_t;
   phase_t rd[2], wr[2];
   logic [3:0] ro[2], wo[2], rr[2], rw[2];
+`ifdef ROCO_SOC_MMIO_FORMAL
+  assign f_periph_read_owner = ro[1];
+  assign f_periph_write_owner = wo[1];
+`endif
   logic [3:0] r_pick[2], w_pick[2];
   logic [8:0] r_reserved, w_reserved;
   logic [8:0] ar_req[2], aw_req[2];

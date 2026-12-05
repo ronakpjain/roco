@@ -32,7 +32,7 @@ ROOTFS_DEFAULT := $(addprefix $(BUILD)/,user-hello.elf user-worker.elf)
 ROOTFS_PROBE := $(addprefix $(BUILD)/,user-hello.elf user-probe.elf)
 ROOTFS_CONSOLE := $(addprefix $(BUILD)/,user-shell.elf user-worker.elf user-countdown.elf user-primes.elf user-chain.elf user-spin.elf user-alloc.elf user-vi.elf user-cc.elf)
 ROOTFS_BUILD := $(addprefix $(BUILD)/,user-shell.elf user-worker.elf user-countdown.elf user-ldkernel.elf kernel.rlk)
-ROOTFS_SELFHOST := $(addprefix $(BUILD)/,user-shell.elf user-worker.elf user-countdown.elf user-cc.elf cc.i)
+ROOTFS_SELFHOST := $(addprefix $(BUILD)/,user-shell.elf user-worker.elf user-countdown.elf user-cc.elf user-hash.elf cc.i)
 KERNEL_RELINK_OBJS := $(KERNEL_OBJS) $(BUILD)/rootfs-default.o $(BUILD)/ksyms-stub.o
 
 # Crash backtraces resolve addresses with symbol tables generated from

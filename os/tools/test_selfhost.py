@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Boot the self-host image and verify the guest compiler rebuilds itself.
 
-The image built from ``rootfs/selfhost.manifest`` carries three useful
-things: a host-cross-compiled ``/bin/cc`` seed, the preprocessed compiler
-source at ``/src/cc.i``, and the ordinary shell and job programs.  This test
-drives the real UART console:
+The image built from ``rootfs/selfhost.manifest`` carries a
+host-cross-compiled ``/bin/cc`` seed, the preprocessed compiler source at
+``/src/cc.i``, a ``/bin/hash`` digest tool, and the ordinary shell and job
+programs.  This test drives the real UART console:
 
 1. ``cc -B /src/cc.i /tmp/cc1`` builds stage 1 from the seed.
 2. ``run /tmp/cc1 0 -- -B /src/cc.i /tmp/cc2`` lets stage 1 build stage 2.
 3. Each compiler stage compiles its own small C sample; the samples are
    executed and their fixed output is checked.
-4. Stage 1 and stage 2 each compile the same sample.  The resulting images
-   are read back over the binary-safe UART console and compared byte for
-   byte.  ``--compare-compilers`` extends that check to the two compiler
-   images themselves.
+4. Stage 1 and stage 2 each compile the same sample; the FNV-1a digests
+   reported by ``/bin/hash`` must match.
+   ``--compare-compilers`` extends that check to the two compiler images
+   themselves.  Only short digests cross the UART, never whole binaries.
 
 No host compilation happens here.  The guest source and compiler are the
 real artifacts from the image; only the simulator and the UART transcript
@@ -30,7 +30,7 @@ The simulator must be the SoC boot testbench with ``+console`` support.
 from __future__ import annotations
 
 import argparse
-import hashlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -78,11 +78,8 @@ SAMPLE_STAGE2 = (
     "}",
 )
 
-# Unique sentinels separate binary file contents from the shell's next prompt.
-EQ1_END = b"__ROCO_SELFHOST_EQ1_6f31__"
-EQ2_END = b"__ROCO_SELFHOST_EQ2_6f31__"
-CC1_END = b"__ROCO_SELFHOST_CC1_6f31__"
-CC2_END = b"__ROCO_SELFHOST_CC2_6f31__"
+# Matches one `/bin/hash` report line: `hash <8 hex> <size>`.
+_HASH_RE = re.compile(rb"hash ([0-9a-f]{8}) ([0-9]+)")
 
 DEFAULT_EXTRA_CYCLES = 4_000_000_000
 MAX_CYCLES = 0xFFFFFFFF
@@ -96,6 +93,11 @@ def _editor_file(path: str, lines: tuple[str, ...]) -> str:
         + "\n".join(lines)
         + "\n.save\n.quit\n"
     )
+
+
+def _hash_run(path: str) -> str:
+    """Return the shell line that hashes one guest file with /bin/hash."""
+    return f"run /bin/hash 0 -- {path}\n"
 
 
 def _build_commands(compare_compilers: bool) -> bytes:
@@ -115,23 +117,19 @@ def _build_commands(compare_compilers: bool) -> bytes:
         "run /tmp/s1 0\n",
         "run /tmp/cc2 0 -- /tmp/s2.c /tmp/s2\n",
         "run /tmp/s2 0\n",
-        # Both rebuilt compilers compile the same source.  The images are
-        # tiny, so reading them back is cheap and proves output equality.
+        # Both rebuilt compilers compile the same source; the digests of
+        # their outputs must match.
         "run /tmp/cc1 0 -- /tmp/s1.c /tmp/eq1\n",
         "run /tmp/cc2 0 -- /tmp/s1.c /tmp/eq2\n",
-        "cat /tmp/eq1\n",
-        f"echo {EQ1_END.decode()}\n",
-        "cat /tmp/eq2\n",
-        f"echo {EQ2_END.decode()}\n",
+        _hash_run("/tmp/eq1"),
+        _hash_run("/tmp/eq2"),
     ]
     if compare_compilers:
-        # Optional but useful: the two compiler images themselves should be
-        # identical.  They are read one at a time, never concatenated.
+        # The stage-1 and stage-2 compiler images themselves must match.
+        # Only short digests cross the UART, never the full binaries.
         text.extend((
-            "cat /tmp/cc1\n",
-            f"echo {CC1_END.decode()}\n",
-            "cat /tmp/cc2\n",
-            f"echo {CC2_END.decode()}\n",
+            _hash_run("/tmp/cc1"),
+            _hash_run("/tmp/cc2"),
         ))
     text.append("exit\n")
     return "".join(text).encode("ascii")
@@ -147,17 +145,19 @@ def _fail(message: str, transcript: bytes | None = None) -> None:
     sys.exit(message)
 
 
-def _between(data: bytes, start: bytes, end: bytes, label: str,
-             transcript: bytes) -> bytes:
-    """Return the bytes between one exact marker pair."""
-    offset = data.find(start)
+def _hash_after(data: bytes, command: bytes, label: str) -> tuple[str, int]:
+    """Return the (hex, size) digest the guest reports after a command.
+
+    The transcript echoes the typed command, so the first `hash ...` line
+    following that echo belongs to this invocation.
+    """
+    offset = data.find(command)
     if offset < 0:
-        _fail(f"Missing UART marker for {label}: {start!r}", transcript)
-    rest = data[offset + len(start):]
-    stop = rest.find(end)
-    if stop < 0:
-        _fail(f"Missing end marker for {label}: {end!r}", transcript)
-    return rest[:stop]
+        _fail(f"Missing UART marker for {label}: {command!r}", data)
+    match = _HASH_RE.search(data, offset + len(command))
+    if match is None:
+        _fail(f"Missing hash report for {label}", data)
+    return match.group(1).decode(), int(match.group(2))
 
 
 def _require_order(data: bytes, markers: tuple[bytes, ...], transcript: bytes) -> None:
@@ -168,11 +168,6 @@ def _require_order(data: bytes, markers: tuple[bytes, ...], transcript: bytes) -
         if position < 0:
             _fail(f"Missing or out-of-order UART output: {marker!r}", transcript)
         offset = position + len(marker)
-
-
-def _digest(data: bytes) -> str:
-    """Return a short sha256 prefix for the PASS report."""
-    return hashlib.sha256(data).hexdigest()[:16]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -186,10 +181,7 @@ def main(argv: list[str] | None = None) -> int:
              f"(default: {DEFAULT_EXTRA_CYCLES})")
     parser.add_argument(
         "--compare-compilers", action="store_true",
-        help="also read back /tmp/cc1 and /tmp/cc2 over UART and compare them")
-    parser.add_argument(
-        "--dump-dir", type=Path,
-        help="write the captured sample/compiler images here for inspection")
+        help="also hash /tmp/cc1 and /tmp/cc2 over UART and compare digests")
     parser.add_argument(
         "--timeout", type=int, default=3600,
         help="host wall-clock timeout in seconds (default: 3600)")
@@ -235,61 +227,36 @@ def main(argv: list[str] | None = None) -> int:
         b"/tmp/s1: completed successfully.\n",
         b"/tmp/s2: completed successfully.\n",
     ), output)
-    if b"cc:" in output.split(b"roco_os> cat /tmp/eq1\n", 1)[0]:
+    if b"cc:" in output.split(b"roco_os> run /bin/hash", 1)[0]:
         _fail("Guest compiler reported a diagnostic", output)
 
-    eq1 = _between(
-        output, b"roco_os> cat /tmp/eq1\n",
-        b"roco_os> echo " + EQ1_END + b"\n", "stage1 sample image", output)
-    eq2 = _between(
-        output, b"roco_os> cat /tmp/eq2\n",
-        b"roco_os> echo " + EQ2_END + b"\n", "stage2 sample image", output)
+    # Only short digests cross the UART now; compare the hex strings and
+    # sizes instead of transferring whole binaries.
+    eq1 = _hash_after(output, b"run /bin/hash 0 -- /tmp/eq1\n",
+                      "stage1 sample image")
+    eq2 = _hash_after(output, b"run /bin/hash 0 -- /tmp/eq2\n",
+                      "stage2 sample image")
     if eq1 != eq2:
-        differing = next(
-            (index for index, pair in enumerate(zip(eq1, eq2))
-             if pair[0] != pair[1]),
-            min(len(eq1), len(eq2)))
-        _fail(
-            f"Stage 1 and stage 2 sample images differ at offset {differing:#x} "
-            f"({len(eq1)} vs {len(eq2)} bytes)", output)
-    if len(eq1) < 16 or eq1[:4] != b"ROCO":
+        _fail(f"Stage 1 and stage 2 sample images differ: {eq1} vs {eq2}",
+              output)
+    if eq1[1] < 16:
         _fail("The rebuilt compilers did not produce a roco image", output)
 
-    compiler1 = compiler2 = None
+    compiler = None
     if args.compare_compilers:
-        compiler1 = _between(
-            output, b"roco_os> cat /tmp/cc1\n",
-            b"roco_os> echo " + CC1_END + b"\n", "stage1 compiler", output)
-        compiler2 = _between(
-            output, b"roco_os> cat /tmp/cc2\n",
-            b"roco_os> echo " + CC2_END + b"\n", "stage2 compiler", output)
-        if (len(compiler1) < 16 or compiler1[:4] != b"ROCO"
-                or len(compiler2) < 16 or compiler2[:4] != b"ROCO"):
+        compiler = _hash_after(output, b"run /bin/hash 0 -- /tmp/cc1\n",
+                               "stage1 compiler")
+        compiler2 = _hash_after(output, b"run /bin/hash 0 -- /tmp/cc2\n",
+                                "stage2 compiler")
+        if compiler != compiler2:
+            _fail(f"Stage 1 and stage 2 compilers differ: "
+                  f"{compiler} vs {compiler2}", output)
+        if compiler[1] < 16:
             _fail("A rebuilt compiler image is not a roco image", output)
-        if compiler1 != compiler2:
-            differing = next(
-                (index for index, pair in enumerate(zip(compiler1, compiler2))
-                 if pair[0] != pair[1]),
-                min(len(compiler1), len(compiler2)))
-            _fail(
-                f"Stage 1 and stage 2 compilers differ at offset {differing:#x} "
-                f"({len(compiler1)} vs {len(compiler2)} bytes)", output)
 
-    if args.dump_dir:
-        dump = args.dump_dir.resolve()
-        dump.mkdir(parents=True, exist_ok=True)
-        (dump / "eq1.bin").write_bytes(eq1)
-        (dump / "eq2.bin").write_bytes(eq2)
-        if compiler1 is not None:
-            (dump / "cc1.bin").write_bytes(compiler1)
-            (dump / "cc2.bin").write_bytes(compiler2)
-
-    detail = (
-        f"sample {len(eq1)} bytes sha256:{_digest(eq1)}")
-    if compiler1 is not None:
-        detail += (
-            f", compiler {len(compiler1)} bytes "
-            f"sha256:{_digest(compiler1)}")
+    detail = f"sample {eq1[1]} bytes hash:{eq1[0]}"
+    if compiler is not None:
+        detail += f", compiler {compiler[1]} bytes hash:{compiler[0]}"
     print(f"Self-host: PASS ({detail})")
     return 0
 

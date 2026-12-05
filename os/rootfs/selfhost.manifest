@@ -1,11 +1,13 @@
 # Self-hosting native compiler image.
 #
-# /bin/cc is the host-cross-compiled seed (stage 0) linked for the 256 KiB
-# builder layout.  /src/cc.i is the single preprocessed translation unit made
-# by tools/mkbootstrap.py from cc.c, native_cc.c, native_emit.c, lib.c and
+# /bin/cc is the host-cross-compiled seed (stage 0) linked for the builder
+# layout.  /src/cc.i is the single preprocessed translation unit made by
+# tools/mkbootstrap.py from cc.c, native_cc.c, native_emit.c, lib.c and
 # their headers.  The seed compiles that unit to /tmp/cc1; stage 1 then
-# compiles it again to /tmp/cc2.  The shell and both job programs are needed
-# to drive the acceptance test over the ordinary UART console.
+# compiles it again to /tmp/cc2.  /bin/hash reports FNV-1a digests so the
+# test can compare the rebuilt compilers without transferring them over
+# UART.  The shell and both job programs are needed to drive the acceptance
+# test over the ordinary UART console.
 include base.manifest
 
 dir /src
@@ -15,3 +17,5 @@ exe /bin/shell user-shell.elf
 exe /bin/worker user-worker.elf
 exe /bin/countdown user-countdown.elf
 txt /src/cc.i cc.i
+
+exe /bin/hash user-hash.elf

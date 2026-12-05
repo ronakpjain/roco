@@ -394,7 +394,7 @@ def _direct_commands(spec: RunSpec, env: RunEnv) -> tuple[list[str], list[str]]:
         f"{_chparam(spec.top, spec.parameters)} "
         f"prep -top {spec.top} -flatten; "
         f"{spec.cover_select} "
-        f"async2sync; dffunmap; "
+        f"setundef -undriven -anyseq; async2sync; dffunmap; "
         f'write_smt2 -wires "{out / "design.smt2"}";'
     )
     yosys_cmd = [
@@ -421,11 +421,26 @@ def _direct_commands(spec: RunSpec, env: RunEnv) -> tuple[list[str], list[str]]:
     return yosys_cmd, smtbmc_cmd
 
 
-def _run(cmd: list[str], cwd: Path, stdin: str | None = None) -> int:
+def _run(
+    cmd: list[str],
+    cwd: Path,
+    stdin: str | None = None,
+    timeout: int | None = None,
+) -> int:
     try:
-        result = subprocess.run(cmd, cwd=cwd, input=stdin, text=True, check=False)
+        result = subprocess.run(
+            cmd,
+            cwd=cwd,
+            input=stdin,
+            text=True,
+            check=False,
+            timeout=timeout,
+        )
     except FileNotFoundError as exc:
         raise FormalError(f"required tool not found: {cmd[0]}") from exc
+    except subprocess.TimeoutExpired:
+        print(f"error: {cmd[0]} exceeded {timeout}s", file=sys.stderr)
+        return 124
     return result.returncode
 
 
@@ -467,7 +482,7 @@ def execute(spec: RunSpec, env: RunEnv) -> int:
         )
 
     yosys_cmd, smtbmc_cmd = _direct_commands(spec, env)
-    status = _run(yosys_cmd, cwd=env.root)
+    status = _run(yosys_cmd, cwd=env.root, timeout=spec.timeout)
     if status != 0:
         return status
-    return _run(smtbmc_cmd, cwd=env.root)
+    return _run(smtbmc_cmd, cwd=env.root, timeout=spec.timeout)

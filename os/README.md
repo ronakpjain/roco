@@ -25,11 +25,13 @@ directly to S mode and return to user mode with `sret`.
 | `user/shell_jobs.c` | Job, process, and timer commands (`run`, `ps`, `kill`, ...) |
 | `user/vi.c`, `user/vi_buffer.*`, `user/vi_screen.*` | Standalone modal editor, undo history, and ANSI terminal |
 | `user/cc.c`, `user/native_cc.*`, `user/native_emit.*` | Native user-program C compiler and RV32 emitter |
+| `user/mkboot.c` | Wrap a flat image in a ROCO boot packet |
 | `user/editor.c`, `user/editor.h` | Line editor for the shell's legacy script runner |
 | `user/hello.c`, `worker.c`, `countdown.c`, `primes.c`, `chain.c`, `spin.c`, `alloc.c` | Bundled programs |
 | `tests/user_probe.S` | Isolation probe used by the probe image |
 | `rootfs/*.manifest` | Filesystem contents for the default, probe, and console images |
 | `tools/mkfs.py` | Pack manifests, text files, and ELFs into the rootfs image |
+| `tools/mkkernel.py` | Preprocess the kernel C and pad the boot platform for `cc -K` |
 | `tools/mklink.py`, `user/ldkernel.c` | Prepare relocations from ELF objects and apply them in the guest |
 | `tools/mksyms.py` | Generate crash-report symbol tables from linker maps |
 | `tools/test_boot.py` | Boot and console transcript checks |
@@ -249,7 +251,9 @@ python3 tools/console.py ../soc/model/roco-model --flash build/os.flash
 
 `make test-kernel-model` verifies the SDRAM install through the guest
 console. `make test-kernel-flash-model` verifies persistent installation and
-cold boot in a fresh software SoC.
+cold boot in a fresh software SoC. `make test-kernel-flash-rtl` replays the
+installed packet into the Verilator SoC, so the SPI reader and boot loader
+are checked against the guest-built image; it takes a few minutes.
 
 ### Line editor and scripts
 

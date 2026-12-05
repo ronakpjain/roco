@@ -27,12 +27,20 @@ def check_console(command, script, expected):
         raise
 
 
-def check_install(command, install):
+def check_install(command, install, without_flash=False):
     compile_kernel = "cc -K /src/kernel.i /src/boot.bin /src/boot.sym /tmp/os.bin"
+    # Without a flash device the persistent install must fail and leave the
+    # running kernel alone, so the SDRAM install still works afterwards.
+    probe = "install -f /tmp/os.pkt\n" if without_flash else ""
+    probe_expected = (
+        ("roco_os> install -f /tmp/os.pkt\ninstall: failed (-8).\n",)
+        if without_flash else ()
+    )
     check_console(command, (
         "install /src/boot.bin\n"
         f"{compile_kernel}\n"
         "run mkboot 0 -- /tmp/os.bin /tmp/os.pkt\n"
+        + probe +
         f"{install}\n"
         "echo booted guest-built kernel\n"
         "run worker 1\n"
@@ -41,6 +49,7 @@ def check_install(command, install):
         "roco_os> install /src/boot.bin\ninstall: failed",
         f"roco_os> {compile_kernel}\n",
         "mkboot: completed successfully.\n",
+        *probe_expected,
         f"roco_os> {install}\n",
         "Welcome to roco_os.\n",
         "roco_os> echo booted guest-built kernel\nbooted guest-built kernel\n",
@@ -59,7 +68,7 @@ def main():
     model = str(args.model.resolve())
     seed = [model, "--bin", str(args.image.resolve())]
     if not args.persistent:
-        check_install(seed, "install /tmp/os.pkt")
+        check_install(seed, "install /tmp/os.pkt", without_flash=True)
         print("Guest kernel compilation and warm install: PASS")
         return
 

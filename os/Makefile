@@ -48,7 +48,7 @@ KSYM_PROGS := hello worker shell countdown primes chain spin alloc probe vi cc
 KSYM_ELFS := $(addprefix $(BUILD)/user-,$(addsuffix .elf,$(KSYM_PROGS)))
 KSYM_ARGS := $(foreach p,$(KSYM_PROGS),--program /bin/$(p)=$(BUILD)/user-$(p).map)
 
-.PHONY: all clean test test-model test-relink test-selfhost test-selfhost-model test-kernel-model test-kernel-flash-model console build-console selfhost-console kernel-console boot-sim soc-model docs
+.PHONY: all clean test test-model test-relink test-selfhost test-selfhost-model test-kernel-model test-kernel-flash-model test-kernel-flash-rtl console build-console selfhost-console kernel-console boot-sim flash-sim soc-model docs
 # Intermediate objects and generated maps are kept so incremental rebuilds
 # can reuse them; `clean` removes the whole build/ directory.
 .SECONDARY: $(USER_RUNTIME) $(USER_RUNTIME_LARGE) $(USER_RUNTIME_BUILDER) $(SHELL_OBJS) $(VI_OBJS) $(CC_OBJS) $(BUILD)/ksyms.o $(BUILD)/ksyms-stub.o $(BUILD)/ksym-kernel.elf $(BUILD)/ksym-kernel.map $(BUILD)/user-hello.o $(BUILD)/user-worker.o $(BUILD)/user-countdown.o $(BUILD)/user-primes.o $(BUILD)/user-chain.o $(BUILD)/user-spin.o $(BUILD)/user-alloc.o
@@ -232,6 +232,13 @@ test-kernel-model: $(BUILD)/roco_os-kernel-build.bin | soc-model
 
 test-kernel-flash-model: $(BUILD)/roco_os-kernel-build.bin | soc-model
 	$(PYTHON) tools/test_kernel_build.py $(SOC_MODEL) $< --persistent
+
+# Cold-boot the guest-built packet through the RTL SPI reader and boot loader.
+test-kernel-flash-rtl: $(BUILD)/roco_os-kernel-build.bin | soc-model flash-sim
+	$(PYTHON) tools/test_kernel_flash_rtl.py $(SOC_MODEL) $(SOC_DIR)/build/vl_tb_soc_flash/Vtb_soc_boot $<
+
+flash-sim:
+	$(MAKE) -C $(SOC_DIR) build/vl_tb_soc_flash/Vtb_soc_boot
 
 clean:
 	rm -rf $(BUILD)

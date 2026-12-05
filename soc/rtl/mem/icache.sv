@@ -249,10 +249,17 @@ module icache #(
   `include "checks/mem/icache_backing.svh"
 `endif
 `ifdef ROCO_ICACHE_FORMAL
-  `include "checks/mem/icache.svh"
-`endif
+  if (FORMAL_CHECK) begin : g_icache_checks
+    `include "checks/mem/icache.svh"
 `ifdef ROCO_SOC_ICACHE_MEMORY_FORMAL
-  if (FORMAL_CHECK) begin : g_soc_icache_memory_check
+    `include "checks/soc/icache_memory.svh"
+`endif
+  end
+`elsif ROCO_SOC_ICACHE_MEMORY_FORMAL
+  // Keep the SoC checker's dependencies even if a future job omits the unit
+  // protocol define.
+  if (FORMAL_CHECK) begin : g_icache_checks
+    `include "checks/mem/icache.svh"
     `include "checks/soc/icache_memory.svh"
   end
 `endif

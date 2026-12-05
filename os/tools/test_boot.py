@@ -20,24 +20,31 @@ def main():
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sim", type=Path)
-    parser.add_argument("packet", type=Path)
+    parser.add_argument("image", type=Path, help="packet hex, or a flat binary with --model")
+    parser.add_argument("--model", action="store_true", help="run in the functional SoC model")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--probe", action="store_true")
     modes.add_argument("--console", action="store_true")
     modes.add_argument("--workbench", action="store_true")
     args = parser.parse_args()
-    sim, packet = args.sim.resolve(), args.packet.resolve()
-    # 8N1 at the testbench's 8 core clocks per bit (12 MBaud at 96 MHz),
-    # with margin, plus runtime headroom. The packet file has one line per
-    # 16-byte boot record, so this scales the UART load time with image size.
-    cycles = 160 * len(packet.read_bytes().splitlines())
-    cycles += 400_000_000 if args.console or args.workbench else 30_000_000
-    command = [str(sim), f"+packet={packet}", f"+max_cycles={cycles}"]
+    sim, image = args.sim.resolve(), args.image.resolve()
+    budget = 400_000_000 if args.console or args.workbench else 30_000_000
+    if args.model:
+        command = [str(sim), "--bin", str(image), "--max-steps", str(budget)]
+        passed = "roco-model: PASS exit=1"
+        probe_fault = "roco-model: FAIL exit=1293"
+    else:
+        # The packet has one byte per line; allow 160 clocks per byte.
+        cycles = 160 * len(image.read_bytes().splitlines()) + budget
+        command = [str(sim), f"+packet={image}", f"+max_cycles={cycles}"]
+        if args.console or args.workbench:
+            command.append("+console")
+        passed = "tb_soc_boot: PASS (0 sdram errors)"
+        probe_fault = "tb_soc_boot: FAIL code=1293 (0 sdram errors)"
     commands = None
     if args.console:
         # Feed shell commands over the same UART the host would use. The
         # transcript exercise covers every command module and the editor.
-        command.append("+console")
         commands = (
             "help\r\necho UART input\nmissing\n" + "x" * 80 + "\n"
             "ls /\ncat /readme.txt\npwd\ncd /home/user\npwd\ncd /\npwd\n"
@@ -51,8 +58,8 @@ def main():
             "run /bin/primes &\nwait\ncat /tmp/primes.txt\n"
             "run chain &\nwait\ncat /tmp/chained.txt\njobs\n"
             "run spin &\nps\nkill 2\njobs\nwait\n"
-            "sleep 200000\nuptime\n"
             "run alloc &\nwait\ncat /tmp/alloc.ok\n"
+            "sleep 200000\nuptime\n"
             "echo recall me\n\x1b[A\n"
             "echo second\n\x1bOA\n"
             "run countdown\n"
@@ -63,7 +70,6 @@ def main():
             "edit\n.del 5\ninvalid\n.quit\nscript\nexit\n"
         )
     if args.workbench:
-        command.append("+console")
         commands = (
             "cd /tmp\nvi 'modal note'\n"
             "ialpha beta\ngamma\njunk\x1bgg0dw"
@@ -98,7 +104,7 @@ def main():
     )
     if args.probe:
         # Supervisor trap marker (0x400), hart 1 (0x100), load page fault (13).
-        if not run.returncode or "tb_soc_boot: FAIL code=1293 (0 sdram errors)" not in run.stdout:
+        if not run.returncode or probe_fault not in run.stdout:
             print(run.stdout, end="")
             sys.exit("Expected a supervisor load-page-fault report from hart 1")
         # The crash report names the process, decodes the cause, and resolves
@@ -114,7 +120,7 @@ def main():
                 sys.exit(f"Missing crash report detail: {line!r}")
         print("User isolation: PASS (hart 1 supervisor load page fault)")
         return
-    if run.returncode or "tb_soc_boot: PASS (0 sdram errors)" not in run.stdout:
+    if run.returncode or passed not in run.stdout.splitlines():
         print(run.stdout, end="")
         sys.exit("SoC boot test failed")
     if args.workbench:
@@ -187,9 +193,9 @@ def main():
             "pid 1 shell: active on hart 0.\n",
             "pid 2 spin: active on hart 1.\n",
             "countdown: completed successfully.\n",
-            "ticks ",
             "Started on hart 1.\n",
             "alloc ok\nroco_os> ",
+            "ticks ",
             "recall me\n",
             "recall me\n",
             "second\n",

@@ -3,7 +3,7 @@
 `roco-model` is a fast, dependency-free C11 model of the Roco SoC. It is a
 functional model of the software-visible machine, intended for quick
 bring-up and high-volume differential testing against the Verilator RTL.
-It boots a hand-written M-mode flat binary in SDRAM and runs it
+It boots bare-metal programs and Roco OS from flat SDRAM images and runs
 until the image writes `tohost`.
 
 ## What it runs
@@ -13,6 +13,8 @@ until the image writes `tohost`.
   writes its entry address to `0x8000_0110` and releases it at
   `0x8000_0114`.
 - A flat binary loaded at `0x1000_0000` by default.
+- RV32IMA with M/S/U privilege, CSRs, traps and interrupts, and Sv32 address
+  translation with 4 KiB pages and 4 MiB superpages.
 - Instruction fetch from SDRAM and byte/half-word/word loads and stores
   through the SDRAM/APB split.
 - The APB register bank at `0x8000_0000`, aliased by the low 16 address
@@ -24,9 +26,9 @@ until the image writes `tohost`.
   from a script string, and UART output through a settable sink that defaults
   to stdout. Transmit bytes are never dropped, including NUL.
 
-`tohost` accumulates the exit code by byte strobe, halts both harts, and
-makes the run report `roco-model: PASS exit=N`. Restarting via `0x8000_0108`
-clears halt/exit state and re-parks hart 1.
+`tohost` accumulates the exit code by byte strobe and halts both harts.
+Code 1 reports `roco-model: PASS exit=1`; any other value reports failure.
+Restarting via `0x8000_0108` clears halt/exit state and re-parks hart 1.
 
 ## What it deliberately skips
 
@@ -38,8 +40,7 @@ clears halt/exit state and re-parks hart 1.
 - UART baud timing and FIFO drain timing. `tx_ready` is always set and
   emitted bytes go straight to the sink.
 - The UART boot loader, ELF loading, and boot-status sequencing.
-- MMU/Sv32 translation, privilege modes other than M-mode, traps, CSRs, and
-  interrupt delivery.
+- Vector instructions.
 
 ## Fidelity gate
 
@@ -87,13 +88,13 @@ Expected guest output is `HI` followed by a newline; stderr ends with
 ## Layout
 
 - `include/roco_model/arch.h` - `misa`, trap causes, CSR numbers, memory map.
-- `include/roco_model/hart.h` - minimal `hart_t` and the `hart_step()` hook.
+- `include/roco_model/hart.h` - per-hart registers, CSRs, and TLB state.
 - `include/roco_model/machine.h` - `machine_t`, bus/devices, and the model's
   internal interfaces.
 - `src/ram.c`, `src/bus.c`, `src/uart.c`, `src/timer.c`, `src/boot.c`,
   `src/machine.c`, `src/main.c` - the machine side.
-- `src/hart.c` - supplied by the CPU execution side and built automatically
-  by `src/*.c` wildcarding.
+- `src/hart.c`, `src/decode.c`, `src/exec_*.c`, `src/mmu.c` - instruction
+  execution, traps, and translation.
 
 This directory is standalone; it does not modify or depend on
 `soc/Makefile` or `os/Makefile`.

@@ -179,9 +179,12 @@ run /tmp/cc1 0 -- -B /src/cc.i /tmp/cc2
 
 Both commands compile source to RV32 machine code on Roco. The host builds
 the initial seed and prepares the source file when packaging the boot image.
-`make test-selfhost` compares `cc1` and `cc2` byte for byte and runs programs
-compiled by both generations. Rebuilding the OS kernel from source is a
-separate task; the guest compiler still emits user programs directly.
+`make test-selfhost-model` runs both builds in the software SoC, compares
+`cc1` and `cc2` byte for byte, and runs programs compiled by both generations.
+`make test-selfhost` runs the bootstrap under Verilator and compares guest
+file sizes and hashes over UART. `make test-model` runs the boot, isolation,
+console, and workbench tests in the software SoC. The guest compiler emits
+user programs directly.
 
 ### Link a bootable kernel in the guest
 
@@ -265,9 +268,9 @@ rejects any allocated section other than `.text`, `.rodata`, `.data`, or
 
 The kernel image embeds a small RAM filesystem built from
 `rootfs/base.manifest` by `tools/mkfs.py`. At boot the kernel copies every
-manifest entry into 512-byte blocks in a 768 KiB SDRAM arena; directories,
+manifest entry into 512-byte blocks in a 2 MiB SDRAM arena; directories,
 file data, and free space all live there until the next reset. There are 64
-inodes and 1536 blocks.
+inodes and 4096 blocks.
 
 The shell works with paths the way you would expect:
 
@@ -472,7 +475,7 @@ The UART is a shared console guarded by a spinlock; only the console owner
 may write. Background jobs that need output must redirect it to a file, so
 their lines never interrupt a shell prompt or a foreground command.
 
-Physical allocations stay within the first 4 MiB of SDRAM mapped by the
+Physical allocations stay within the first 8 MiB of SDRAM mapped by the
 kernel and modeled by the boot simulator:
 
 | Physical range | Contents |
@@ -486,7 +489,7 @@ kernel and modeled by the boot simulator:
 | `0x10100000` | Slot 0 compiler backing slab (768 KiB) |
 | `0x101c0000` | Slot 1 compiler backing slab (768 KiB) |
 | `0x10280000` | Slot 2 compiler backing slab (768 KiB) |
-| `0x10340000` | 768 KiB filesystem arena |
+| `0x10400000` | 2 MiB filesystem arena |
 
 `user/syscall.h` declares the wrappers implemented in `user/syscall.S`.
 The syscall ABI puts the number in `a7` and up to four arguments in

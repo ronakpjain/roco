@@ -104,7 +104,8 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  const int passed = (done != 0) && (machine.halted != 0);
+  const int passed = (done != 0) && (machine.halted != 0) &&
+                     (machine.exit_code == 1u);
   (void)fprintf(stderr, "roco-model: %s exit=%" PRIu32 "\n",
                 passed ? "PASS" : "FAIL", machine.exit_code);
   machine_free(&machine);

@@ -23,6 +23,7 @@ CC_OBJS := $(addprefix $(BUILD)/,user-cc.o user-native_cc.o user-native_emit.o)
 CC_SOURCES := $(addprefix user/,cc.c native_cc.c native_cc.h native_emit.c native_emit.h lib.c lib.h syscall.h)
 KERNEL_OBJS := $(addprefix $(BUILD)/,boot.o supervisor.o kernel.o fs.o)
 BOOT_SIM := $(SOC_DIR)/build/vl_tb_soc_boot/Vtb_soc_boot
+SOC_MODEL := $(SOC_DIR)/model/roco-model
 
 # Every image mounts a filesystem built from its own manifest. User
 # programs are files under /bin, loaded by the kernel at boot and by
@@ -43,7 +44,7 @@ KSYM_PROGS := hello worker shell countdown primes chain spin alloc probe vi cc
 KSYM_ELFS := $(addprefix $(BUILD)/user-,$(addsuffix .elf,$(KSYM_PROGS)))
 KSYM_ARGS := $(foreach p,$(KSYM_PROGS),--program /bin/$(p)=$(BUILD)/user-$(p).map)
 
-.PHONY: all clean test test-relink test-selfhost console build-console selfhost-console boot-sim docs
+.PHONY: all clean test test-model test-relink test-selfhost test-selfhost-model console build-console selfhost-console boot-sim soc-model docs
 # Intermediate objects and generated maps are kept so incremental rebuilds
 # can reuse them; `clean` removes the whole build/ directory.
 .SECONDARY: $(USER_RUNTIME) $(USER_RUNTIME_LARGE) $(USER_RUNTIME_BUILDER) $(SHELL_OBJS) $(VI_OBJS) $(CC_OBJS) $(BUILD)/ksyms.o $(BUILD)/ksyms-stub.o $(BUILD)/ksym-kernel.elf $(BUILD)/ksym-kernel.map $(BUILD)/user-hello.o $(BUILD)/user-worker.o $(BUILD)/user-countdown.o $(BUILD)/user-primes.o $(BUILD)/user-chain.o $(BUILD)/user-spin.o $(BUILD)/user-alloc.o
@@ -167,6 +168,9 @@ console build-console selfhost-console: | boot-sim
 boot-sim:
 	$(MAKE) -C $(SOC_DIR) build/vl_tb_soc_boot/Vtb_soc_boot
 
+soc-model:
+	$(MAKE) -C $(SOC_DIR)/model
+
 # Build all three images, then run the default, probe, and console boot
 # checks in tools/test_boot.py.
 test: $(BUILD)/roco_os.packet.hex $(BUILD)/roco_os-probe.packet.hex $(BUILD)/roco_os-console.packet.hex | boot-sim
@@ -175,6 +179,12 @@ test: $(BUILD)/roco_os.packet.hex $(BUILD)/roco_os-probe.packet.hex $(BUILD)/roc
 	$(PYTHON) tools/test_boot.py $(BOOT_SIM) $(BUILD)/roco_os-console.packet.hex --console
 	$(PYTHON) tools/test_boot.py $(BOOT_SIM) $(BUILD)/roco_os-console.packet.hex --workbench
 
+test-model: $(BUILD)/roco_os.bin $(BUILD)/roco_os-probe.bin $(BUILD)/roco_os-console.bin | soc-model
+	$(PYTHON) tools/test_boot.py $(SOC_MODEL) $(BUILD)/roco_os.bin --model
+	$(PYTHON) tools/test_boot.py $(SOC_MODEL) $(BUILD)/roco_os-probe.bin --model --probe
+	$(PYTHON) tools/test_boot.py $(SOC_MODEL) $(BUILD)/roco_os-console.bin --model --console
+	$(PYTHON) tools/test_boot.py $(SOC_MODEL) $(BUILD)/roco_os-console.bin --model --workbench
+
 test-relink: $(BUILD)/roco_os-build.packet.hex $(BUILD)/host-relink.bin | boot-sim
 	$(PYTHON) tools/test_relink.py $(BOOT_SIM) $< $(BUILD)/host-relink.bin $(BUILD)/guest-roco_os.bin
 	$(PYTHON) $(SOC_DIR)/scripts/boot.py --bin $(BUILD)/guest-roco_os.bin --emit-hex $(BUILD)/guest-roco_os.packet.hex
@@ -182,6 +192,9 @@ test-relink: $(BUILD)/roco_os-build.packet.hex $(BUILD)/host-relink.bin | boot-s
 
 test-selfhost: $(BUILD)/roco_os-selfhost.packet.hex | boot-sim
 	$(PYTHON) tools/test_selfhost.py $(BOOT_SIM) $< --compare-compilers
+
+test-selfhost-model: $(BUILD)/roco_os-selfhost.bin | soc-model
+	$(PYTHON) tools/test_selfhost.py $(SOC_MODEL) $< --model --compare-compilers
 
 clean:
 	rm -rf $(BUILD)

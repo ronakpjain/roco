@@ -13,7 +13,8 @@ programs.  This test drives the real UART console:
 4. Stage 1 and stage 2 each compile the same sample; the FNV-1a digests
    reported by ``/bin/hash`` must match.
    ``--compare-compilers`` extends that check to the two compiler images
-   themselves.  Only short digests cross the UART, never whole binaries.
+   themselves. With ``--model`` the compiler images are also read back for
+   a byte-for-byte comparison.
 
 No host compilation happens here.  The guest source and compiler are the
 real artifacts from the image; only the simulator and the UART transcript
@@ -24,13 +25,14 @@ Usage::
     python3 tools/test_selfhost.py build/Vtb_soc_boot \\
         build/roco_os-selfhost.packet.hex
 
-The simulator must be the SoC boot testbench with ``+console`` support.
+Pass ``--model`` with the functional SoC executable and the flat boot binary.
 """
 
 from __future__ import annotations
 
 import argparse
 import re
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -79,7 +81,8 @@ SAMPLE_STAGE2 = (
 )
 
 # Matches one `/bin/hash` report line: `hash <8 hex> <size>`.
-_HASH_RE = re.compile(rb"hash ([0-9a-f]{8}) ([0-9]+)")
+_HASH_RE = re.compile(rb"hash ([0-9a-f]{8}) ([0-9]+)\n/bin/hash: completed successfully\.\n")
+_PROMPT = b"roco_os> "
 
 DEFAULT_EXTRA_CYCLES = 4_000_000_000
 MAX_CYCLES = 0xFFFFFFFF
@@ -100,7 +103,7 @@ def _hash_run(path: str) -> str:
     return f"run /bin/hash 0 -- {path}\n"
 
 
-def _build_commands(compare_compilers: bool) -> bytes:
+def _build_commands(compare_compilers: bool, exact: bool = False) -> bytes:
     """Compose the complete UART script for one self-host run."""
     text = [
         _editor_file("/tmp/s0.c", SAMPLE_STAGE0),
@@ -131,6 +134,8 @@ def _build_commands(compare_compilers: bool) -> bytes:
             _hash_run("/tmp/cc1"),
             _hash_run("/tmp/cc2"),
         ))
+        if exact:
+            text.extend(("cat /tmp/cc1\n", "cat /tmp/cc2\n"))
     text.append("exit\n")
     return "".join(text).encode("ascii")
 
@@ -151,13 +156,26 @@ def _hash_after(data: bytes, command: bytes, label: str) -> tuple[str, int]:
     The transcript echoes the typed command, so the first `hash ...` line
     following that echo belongs to this invocation.
     """
-    offset = data.find(command)
-    if offset < 0:
+    _, found, tail = data.partition(_PROMPT + command)
+    if not found:
         _fail(f"Missing UART marker for {label}: {command!r}", data)
-    match = _HASH_RE.search(data, offset + len(command))
+    match = _HASH_RE.fullmatch(tail.partition(_PROMPT)[0])
     if match is None:
         _fail(f"Missing hash report for {label}", data)
     return match.group(1).decode(), int(match.group(2))
+
+
+def _compiler_image(output: bytes, path: bytes, size: int) -> bytes:
+    """Read one binary console export using its reported and header sizes."""
+    _, found, tail = output.partition(_PROMPT + b"cat " + path + b"\n")
+    image = tail[:size]
+    if not found or len(image) < 16 or image[:4] != b"ROCO":
+        _fail(f"Missing compiler image: {path!r}", output)
+    text_words, data_words, flags = struct.unpack_from("<III", image, 4)
+    if (flags != 5 or 16 + 4 * (text_words + data_words) != size or
+            not tail[size:].startswith(_PROMPT)):
+        _fail(f"Invalid or incomplete compiler image: {path!r}", output)
+    return image
 
 
 def _require_order(data: bytes, markers: tuple[bytes, ...], transcript: bytes) -> None:
@@ -173,49 +191,51 @@ def _require_order(data: bytes, markers: tuple[bytes, ...], transcript: bytes) -
 def main(argv: list[str] | None = None) -> int:
     """Run the self-host image and validate compiler stages and samples."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("sim", type=Path, help="Vtb_soc_boot simulator")
-    parser.add_argument("packet", type=Path, help="selfhost boot packet hex")
+    parser.add_argument("sim", type=Path, help="SoC simulator")
+    parser.add_argument("image", type=Path, help="boot packet hex, or a flat binary with --model")
+    parser.add_argument("--model", action="store_true", help="run in the functional SoC model")
     parser.add_argument(
         "--max-cycles", type=int, default=DEFAULT_EXTRA_CYCLES,
-        help="extra simulator cycles beyond packet loading "
+        help="extra RTL cycles beyond packet loading, or model step limit "
              f"(default: {DEFAULT_EXTRA_CYCLES})")
     parser.add_argument(
         "--compare-compilers", action="store_true",
         help="also hash /tmp/cc1 and /tmp/cc2 over UART and compare digests")
     parser.add_argument(
-        "--timeout", type=int, default=3600,
-        help="host wall-clock timeout in seconds (default: 3600)")
+        "--timeout", type=int,
+        help="host timeout in seconds (default: 120 for the model, 9000 for RTL)")
     args = parser.parse_args(argv)
+    timeout = args.timeout if args.timeout is not None else (120 if args.model else 9000)
 
     sim = args.sim.resolve()
-    packet = args.packet.resolve()
+    image = args.image.resolve()
     if not sim.is_file():
         sys.exit(f"Simulator not found: {sim}")
-    if not packet.is_file():
-        sys.exit(f"Packet not found: {packet}")
-
-    # Match tools/test_boot.py: packet loading scales with the number of
-    # 16-byte boot records, then the console workload gets its own budget.
-    cycles = 160 * len(packet.read_bytes().splitlines()) + args.max_cycles
-    cycles = min(cycles, MAX_CYCLES)
-    command = [
-        str(sim), f"+packet={packet}", "+console",
-        f"+max_cycles={cycles}",
-    ]
-    commands = _build_commands(args.compare_compilers)
+    if not image.is_file():
+        sys.exit(f"Image not found: {image}")
+    if args.model:
+        command = [str(sim), "--bin", str(image), "--max-steps", str(args.max_cycles)]
+        passed = b"roco-model: PASS exit=1"
+    else:
+        cycles = min(160 * len(image.read_bytes().splitlines()) + args.max_cycles, MAX_CYCLES)
+        command = [str(sim), f"+packet={image}", "+console", f"+max_cycles={cycles}"]
+        passed = b"tb_soc_boot: PASS (0 sdram errors)"
+    commands = _build_commands(args.compare_compilers, exact=args.model)
     try:
         run = subprocess.run(
             command, input=commands, stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, check=False, timeout=args.timeout)
-    except subprocess.TimeoutExpired:
-        sys.exit(f"Self-host simulation exceeded the {args.timeout}s host timeout")
+            stderr=subprocess.STDOUT, check=False, timeout=timeout)
+    except subprocess.TimeoutExpired as error:
+        _fail(f"Self-host simulation exceeded the {timeout}s host timeout", error.stdout)
     output = run.stdout
 
-    if run.returncode or b"tb_soc_boot: PASS (0 sdram errors)" not in output:
+    if run.returncode or passed not in output.splitlines():
         _fail("Self-host simulation failed", output)
 
-    # Text-side checks happen first so a compile error is reported before the
-    # binary capture markers below are interpreted.
+    # Check compiler diagnostics before interpreting the comparison output.
+    if b"cc:" in output.split(_PROMPT + b"run /bin/hash", 1)[0]:
+        _fail("Guest compiler reported a diagnostic", output)
+
     _require_order(output, (
         b"stage0 sample ok\n",
         b"stage1 sample ok\n",
@@ -227,11 +247,6 @@ def main(argv: list[str] | None = None) -> int:
         b"/tmp/s1: completed successfully.\n",
         b"/tmp/s2: completed successfully.\n",
     ), output)
-    if b"cc:" in output.split(b"roco_os> run /bin/hash", 1)[0]:
-        _fail("Guest compiler reported a diagnostic", output)
-
-    # Only short digests cross the UART now; compare the hex strings and
-    # sizes instead of transferring whole binaries.
     eq1 = _hash_after(output, b"run /bin/hash 0 -- /tmp/eq1\n",
                       "stage1 sample image")
     eq2 = _hash_after(output, b"run /bin/hash 0 -- /tmp/eq2\n",
@@ -253,6 +268,11 @@ def main(argv: list[str] | None = None) -> int:
                   f"{compiler} vs {compiler2}", output)
         if compiler[1] < 16:
             _fail("A rebuilt compiler image is not a roco image", output)
+        if args.model and (
+            _compiler_image(output, b"/tmp/cc1", compiler[1]) !=
+            _compiler_image(output, b"/tmp/cc2", compiler[1])
+        ):
+            _fail("Stage 1 and stage 2 compiler images differ byte for byte", output)
 
     detail = f"sample {eq1[1]} bytes hash:{eq1[0]}"
     if compiler is not None:

@@ -17,6 +17,16 @@ logic [2:0] f_ic_read_left, f_ic1_read_left;
 `endif
 initial f_ram_past = 1'b0;
 
+// Mirror the peripheral commit decodes so boot-epoch invariants stay visible
+// in jobs that do not compile the control checker.
+logic f_ram_mmio_commit, f_ram_warm_commit;
+assign f_ram_mmio_commit =
+    (dmem0_req && dmem0_valid && !dmem0_in_sdram && mmio0_done) ||
+    (dmem1_req && dmem1_valid && !dmem1_in_sdram && mmio1_done);
+assign f_ram_warm_commit = f_ram_mmio_commit && pwrite &&
+    (pstrb == 4'hF) && (paddr[15:0] == 16'h010c) &&
+    (pwdata[1:0] == 2'b00) && (pwdata[31:25] == 7'd8);
+
 always_ff @(posedge clk) begin
   f_ram_past <= 1'b1;
   f_instruction_addr <= imem0_addr;
@@ -107,6 +117,15 @@ always_ff @(posedge clk) begin
     // Keep the counter in step for the memory jobs that share this state.
     if (ram_w.valid && ram_wready && f_ram_write_left != 0)
       f_ram_write_left <= f_ram_write_left - 1'b1;
+    // Boot-epoch invariants. They keep the loader's parse phase, the released
+    // CPU and a committed warm entry consistent, which makes the boot_restart
+    // assertion below inductive instead of true only on reset-reachable traces.
+    if (!BOOT_OVERRIDE) begin
+      if (f_ram_warm_commit) assert (boot_release);
+      assert (!warm_active || boot_done);
+      assert (!boot_busy || (!boot_done && !warm_active && !boot_release));
+    end
+    if (boot_restart && !BOOT_OVERRIDE) assert (boot_done || $past(boot_done));
     if (boot_restart && !BOOT_OVERRIDE) begin
       assert (!core0_rst);
       assert (!boot_mem_req && !boot_mem_wvalid);

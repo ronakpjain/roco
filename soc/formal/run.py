@@ -85,6 +85,10 @@ def _check_manifest() -> int:
                 continue
             if not (root / source).is_file():
                 errors.append(f"{name}: missing source {source}")
+        if job.cover is not None:
+            for checker in job.cover.keep_checkers:
+                if not (root / "formal" / checker).is_file():
+                    errors.append(f"{name}: missing cover checker {checker}")
         for case in job.ci:
             if case.mode not in MODES:
                 errors.append(f"{name}: invalid CI mode {case.mode}")
@@ -115,11 +119,27 @@ def _check_manifest() -> int:
         for error in errors:
             print(f"error: {error}", file=sys.stderr)
         return 1
-    print(f"manifest ok: {len(jobs.JOBS)} jobs, {len(jobs.CI_CASES)} CI jobs")
+    ci_cases = sum(len(cases) for cases in jobs.CI_CASES.values())
+    print(
+        f"manifest ok: {len(jobs.JOBS)} jobs, {len(jobs.CI_CASES)} CI jobs, "
+        f"{ci_cases} CI cases"
+    )
     return 0
 
 
-def _run_one(name: str, mode: str, env: RunEnv, dry_run: bool) -> int:
+def _run_one(
+    name: str,
+    mode: str,
+    env: RunEnv,
+    dry_run: bool,
+    case: runner.CiCase | None = None,
+) -> int:
+    if case is not None:
+        env = replace(
+            env,
+            depth=case.depth if case.depth is not None else env.depth,
+            solver=case.solver or env.solver,
+        )
     if name in jobs.SUITES:
         if mode not in (runner.MODE_PROVE, runner.MODE_COVER):
             raise FormalError(f"suite {name} supports prove or cover, not {mode}")
@@ -165,9 +185,9 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "mode",
         nargs="?",
-        default=runner.MODE_BMC,
+        default=None,
         choices=MODES,
-        help="verification mode (default: bmc)",
+        help="verification mode (default: bmc for a job, all cases for filters)",
     )
     parser.add_argument(
         "--mode",
@@ -234,36 +254,40 @@ def main(argv: list[str] | None = None) -> int:
     if args.all or args.ci or args.local:
         env = RunEnv.from_environ()
         mode = args.mode_option or args.mode
+        cases: list[tuple[str, runner.CiCase | None]] = []
         if args.ci:
-            names = sorted(
-                name
-                for name, job in jobs.JOBS.items()
-                if any(case.mode == mode for case in job.ci)
-            )
+            cases = [
+                (name, case)
+                for name, job in sorted(jobs.JOBS.items())
+                for case in job.ci
+                if mode is None or case.mode == mode
+            ]
         elif args.local:
-            names = sorted(
-                name
-                for name, job in jobs.JOBS.items()
-                if any(case.mode == mode for case in job.local)
-            )
+            cases = [
+                (name, case)
+                for name, job in sorted(jobs.JOBS.items())
+                for case in job.local
+                if mode is None or case.mode == mode
+            ]
         else:
-            names = sorted(jobs.JOBS)
+            cases = [(name, None) for name in sorted(jobs.JOBS)]
         results: list[tuple[str, int]] = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.parallel) as pool:
-            futures = {
-                pool.submit(_run_one, name, mode, env, args.dry_run): name
-                for name in names
-            }
+            futures = {}
+            for name, case in cases:
+                run_mode = mode or (case.mode if case else runner.MODE_BMC)
+                label = name if case is None else f"{name} {run_mode}"
+                futures[pool.submit(_run_one, name, run_mode, env, args.dry_run, case)] = label
             for future in concurrent.futures.as_completed(futures):
-                name = futures[future]
+                label = futures[future]
                 try:
                     status = future.result()
                 except FormalError as exc:
-                    print(f"error: {name}: {exc}", file=sys.stderr)
+                    print(f"error: {label}: {exc}", file=sys.stderr)
                     status = 2
-                results.append((name, status))
-        failed = [name for name, status in sorted(results) if status != 0]
-        print(f"\n{len(results) - len(failed)}/{len(results)} jobs passed")
+                results.append((label, status))
+        failed = [label for label, status in sorted(results) if status != 0]
+        print(f"\n{len(results) - len(failed)}/{len(results)} cases passed")
         if failed:
             print("failed:", " ".join(failed), file=sys.stderr)
             return 1
@@ -274,7 +298,12 @@ def main(argv: list[str] | None = None) -> int:
 
     env = RunEnv.from_environ()
     try:
-        return _run_one(args.job, args.mode_option or args.mode, env, args.dry_run)
+        return _run_one(
+            args.job,
+            args.mode_option or args.mode or runner.MODE_BMC,
+            env,
+            args.dry_run,
+        )
     except FormalError as exc:
         print(f"error: {exc}", file=sys.stderr)
         if str(exc).startswith("unknown job"):

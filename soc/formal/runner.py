@@ -129,6 +129,15 @@ class RunSpec:
     description: str = ""
 
 
+def _env_flag(env: dict[str, str], name: str) -> bool:
+    value = env.get(name, "").strip().lower()
+    if value in ("", "0", "false", "off", "no"):
+        return False
+    if value in ("1", "true", "on", "yes"):
+        return True
+    raise FormalError(f"{name} must be one of 0/1/true/false/on/off/yes/no, got {value!r}")
+
+
 @dataclass
 class RunEnv:
     """Process environment and command-line knobs, captured once."""
@@ -150,18 +159,28 @@ class RunEnv:
     def from_environ(cls) -> "RunEnv":
         env = os.environ
         build_dir = env.get("FORMAL_BUILD_DIR")
+        depth = int(env["DEPTH"]) if env.get("DEPTH") else None
+        if depth is not None and depth <= 0:
+            raise FormalError(f"DEPTH must be positive, got {depth}")
+        timeout = int(env["PROOF_TIMEOUT"]) if env.get("PROOF_TIMEOUT") else None
+        if timeout is not None and timeout <= 0:
+            raise FormalError(f"PROOF_TIMEOUT must be positive, got {timeout}")
+        riscv_formal_dir = env.get("RISCV_FORMAL_DIR")
+        if riscv_formal_dir:
+            path = Path(riscv_formal_dir)
+            riscv_formal_dir = str(path if path.is_absolute() else SOC_ROOT / path)
         return cls(
             build_dir=Path(build_dir).resolve() if build_dir else DEFAULT_BUILD_DIR,
-            depth=int(env["DEPTH"]) if env.get("DEPTH") else None,
+            depth=depth,
             solver=env.get("SOLVER") or "bitwuzla",
-            timeout=int(env["PROOF_TIMEOUT"]) if env.get("PROOF_TIMEOUT") else None,
+            timeout=timeout,
             sby=env.get("SBY") or "sby",
             yosys=env.get("YOSYS") or "yosys",
             smtbmc=env.get("SMTBMC") or "yosys-smtbmc",
-            riscv_formal_dir=env.get("RISCV_FORMAL_DIR") or None,
-            cover_fast=bool(env.get("COVER_FAST")),
-            cover_deep=bool(env.get("COVER_DEEP")),
-            force_pdr=bool(env.get("ROCO_FORMAL_PDR")),
+            riscv_formal_dir=riscv_formal_dir,
+            cover_fast=_env_flag(env, "COVER_FAST"),
+            cover_deep=_env_flag(env, "COVER_DEEP"),
+            force_pdr=_env_flag(env, "ROCO_FORMAL_PDR"),
         )
 
 
@@ -280,7 +299,7 @@ def resolve(job: Job, mode: str, env: RunEnv) -> RunSpec:
         depth = prove.depth or depth
         lowering = prove.lowering if prove.lowering is not None else lowering
 
-    if env.force_pdr and job.family == "core":
+    if env.force_pdr and mode == MODE_PROVE and job.family == "core":
         engine = DEFAULT_ENGINE
         depth = DEFAULT_PROOF_DEPTH
         lowering = DEFAULT_LOWERING

@@ -40,6 +40,14 @@
  * a1 = argv before entering the image; the startup stub leaves both intact
  * while calling main, so `int main(int argc, char **argv)` works.
  *
+ * Kernel layout: nc_begin_layout(NC_LAYOUT_KERNEL) emits five JAL x0 entry
+ * slots at NC_KERNEL_TEXT_BASE and no startup stub or builtin wrappers.
+ * The frontend fills each slot with nc_set_kernel_entry().  Calls into the
+ * assembly image in the preceding 64 KiB platform template are resolved
+ * with nc_patch_kernel_call(), which patches an emitted JAL x0 to an
+ * absolute template address.  nc_finish_kernel() prepends the platform
+ * template and writes a flat image, taking the place of nc_finish().
+ *
  * Calling convention (standard RV32 ILP32):
  *   a0-a7 arguments and return value, ra link, sp 16-byte aligned.
  *   The emitter uses s0 as the frame pointer.  Expression pushes move
@@ -94,6 +102,33 @@
 #define NC_BUILDER_STACK_BASE 0x004b1000   ///< Stack after the guard page.
 #define NC_BUILDER_STACK_BYTES 0x0000f000  ///< 60 KiB user stack.
 #define NC_BUILDER_TOP 0x004c0000          ///< End of builder user space.
+
+/* Kernel output layout, selected by the kernel build driver.  The flat
+ * image begins with a 64 KiB platform template linked at 0x10000000; the
+ * generated kernel text starts at NC_KERNEL_TEXT_BASE and writable data
+ * starts at NC_KERNEL_DATA_BASE.  The image is capped at NC_KERNEL_END. */
+#define NC_LAYOUT_KERNEL 2                 ///< Flat platform template + kernel.
+#define NC_KERNEL_IMAGE_BASE 0x10000000    ///< First byte of the flat image.
+#define NC_KERNEL_BASE NC_KERNEL_IMAGE_BASE
+#define NC_KERNEL_TEXT_BASE 0x10010000     ///< Generated kernel text origin.
+#define NC_KERNEL_DATA_BASE 0x10068000     ///< Start of the writable data window.
+#define NC_KERNEL_END 0x10080000           ///< End of the kernel image.
+#define NC_KERNEL_PLATFORM_BYTES (NC_KERNEL_TEXT_BASE - NC_KERNEL_IMAGE_BASE)
+#define NC_KERNEL_PLATFORM_SIZE NC_KERNEL_PLATFORM_BYTES
+#define NC_KERNEL_DATA_OFFSET (NC_KERNEL_DATA_BASE - NC_KERNEL_IMAGE_BASE)
+#define NC_KERNEL_TEXT_BYTES (NC_KERNEL_DATA_BASE - NC_KERNEL_TEXT_BASE)
+#define NC_KERNEL_TEXT_MAX_WORDS (NC_KERNEL_TEXT_BYTES / 4)
+#define NC_KERNEL_TEXT_LIMIT_WORDS NC_KERNEL_TEXT_MAX_WORDS
+#define NC_KERNEL_DATA_MAX_BYTES (NC_KERNEL_END - NC_KERNEL_DATA_BASE)
+#define NC_KERNEL_DATA_LIMIT_BYTES NC_KERNEL_DATA_MAX_BYTES
+#define NC_KERNEL_DATA_BYTES NC_KERNEL_DATA_MAX_BYTES
+#define NC_KERNEL_ENTRY_SLOTS 5            ///< JAL x0 trampolines at text origin.
+#define NC_KERNEL_ENTRY_COUNT NC_KERNEL_ENTRY_SLOTS
+#define NC_KERNEL_SLOT_KERNEL_INIT 0       ///< void kernel_init(void)
+#define NC_KERNEL_SLOT_SUPERVISOR_MAIN 1   ///< void supervisor_main(unsigned, unsigned)
+#define NC_KERNEL_SLOT_SUPERVISOR_TRAP 2   ///< void supervisor_trap(unsigned *, unsigned, unsigned)
+#define NC_KERNEL_SLOT_MACHINE_FATAL 3     ///< void machine_fatal(unsigned, unsigned, ...)
+#define NC_KERNEL_SLOT_WORKER_LOOP 4       ///< void worker_loop(unsigned, unsigned)
 
 /* Packed-image header flag bits.  Ordinary images keep the historical
  * value 1; builder images store 5. */
@@ -223,7 +258,7 @@ int nc_begin(void);
  * nc_begin() when nc_position() is zero, so the driver can select
  * NC_LAYOUT_BUILDER here and then call nc_compile() directly.
  *
- * @param layout NC_LAYOUT_LEGACY or NC_LAYOUT_BUILDER.
+ * @param layout NC_LAYOUT_LEGACY, NC_LAYOUT_BUILDER, or NC_LAYOUT_KERNEL.
  * @return NC_OK on success, or NC_ERR with nc_error() set.
  */
 int nc_begin_layout(int layout);
@@ -256,11 +291,55 @@ void nc_patch(int at, int target);
  */
 int nc_set_main(int target);
 
+/** @brief Patch one kernel entry trampoline to a generated text word.
+ *
+ * Valid only in NC_LAYOUT_KERNEL.  Slots 0 through 4 are the JAL x0 words at
+ * the text origin; `target_word` must address generated text after those
+ * slots.  It may equal nc_position() when the frontend patches the slot just
+ * before emitting the function prologue.  nc_finish_kernel() requires all
+ * five slots to have been populated.
+ *
+ * @param slot Entry slot index, 0 through NC_KERNEL_ENTRY_SLOTS - 1.
+ * @param target_word Destination text word index.
+ * @return NC_OK on success, or NC_ERR with nc_error() set.
+ */
+int nc_set_kernel_entry(int slot, int target_word);
+
+/** @brief Patch an emitted JAL x0 to an absolute platform-template address.
+ *
+ * Valid only in NC_LAYOUT_KERNEL.  The address must be word-aligned and lie
+ * in the preceding 64 KiB template [NC_KERNEL_IMAGE_BASE, NC_KERNEL_TEXT_BASE).
+ * The JAL encoding keeps its rd field, so a call stub emitted as JAL x0 stays
+ * a tail transfer.  The text stream position is restored after the write.
+ *
+ * @param at Word index of the JAL site in the generated text.
+ * @param address Absolute template address of the assembly routine.
+ * @return NC_OK on success, or NC_ERR with nc_error() set.
+ */
+int nc_patch_kernel_call(int at, unsigned address);
+
 /** @brief Write the padded header plus text and data scratch streams.
+ *
+ * This is the ordinary and builder image writer.  A kernel-layout program
+ * must use nc_finish_kernel() instead.
  *
  * @return NC_OK on success, or NC_ERR with nc_error() set.
  */
 int nc_finish(void);
+
+/** @brief Assemble a flat kernel image after the text and data streams.
+ *
+ * Valid only in NC_LAYOUT_KERNEL.  `platform_path` must name the exact 64 KiB
+ * template linked at NC_KERNEL_IMAGE_BASE.  The resulting image is the
+ * template, then the generated text at NC_KERNEL_TEXT_BASE, zero padding up
+ * to NC_KERNEL_DATA_OFFSET, and finally the writable data stream.  The image
+ * carries no executable header.  All five entry slots must be populated and
+ * the text and data lengths must fit the kernel layout limits.
+ *
+ * @param platform_path Path to the 64 KiB platform template.
+ * @return NC_OK on success, or NC_ERR with nc_error() set.
+ */
+int nc_finish_kernel(const char *platform_path);
 
 /** @brief Replace the output path with the finished image.
  *
@@ -283,14 +362,15 @@ const char *nc_error(void);
 /** @brief Return the text word index of a generated builtin.
  *
  * @param id NC_BUILTIN_* identifier.
- * @return Word index, or -1 for an unknown id.
+ * @return Word index, or -1 for an unknown id or any kernel-layout program.
  */
 int nc_builtin(int id);
 
 /** @brief Return the argument count expected by a builtin.
  *
  * @param id NC_BUILTIN_* identifier.
- * @return Argument count, or -1 for an unknown id.
+ * @return Argument count, or -1 for an unknown id or any kernel-layout
+ * program.
  */
 int nc_builtin_arity(int id);
 

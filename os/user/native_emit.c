@@ -13,9 +13,12 @@
  * address space.  Branch and call sites are patched in the text file after
  * the frontend has laid out labels.  The ordinary layout keeps the
  * historical 32 KiB text / 8 KiB data image; NC_LAYOUT_BUILDER emits the
- * flag-5 image with 256 KiB text at 0x00400000 and 64 KiB data at
- * 0x00440000.  Conditional branches are lowered to an inverse branch plus
- * a JAL so text growth cannot overrun the 4 KiB branch range.
+ * flag-5 image with 512 KiB text at 0x00400000 and 64 KiB data at
+ * 0x00480000.  NC_LAYOUT_KERNEL emits five entry trampolines at
+ * 0x10010000 and is published flat behind a 64 KiB platform template, with
+ * no executable header or syscall builtins.  Conditional branches are
+ * lowered to an inverse branch plus a JAL so text growth cannot overrun the
+ * 4 KiB branch range.
  *
  * The generated program keeps the standard ILP32 ABI.  s0 is the frame
  * pointer, a0/a1 are the stack-machine accumulator and right operand, and
@@ -83,6 +86,8 @@ static int nc_text_limit_words = NC_TEXT_MAX_WORDS;
 static int nc_data_limit_bytes = NC_DATA_MAX_BYTES;
 static int nc_data_base_addr = NC_DATA_BASE;
 static unsigned nc_header_flags = NC_EXEC_FLAG_VALID;
+static int nc_layout = NC_LAYOUT_LEGACY;
+static int nc_kernel_entry_target[NC_KERNEL_ENTRY_SLOTS];
 
 static int nc_text_used;
 static unsigned nc_text_buf[NC_TEXT_BUF_WORDS];
@@ -561,11 +566,17 @@ static void nc_cleanup(void)
 /** @brief Select the text/data limits and header flags for a layout. */
 static void nc_configure_layout(int layout)
 {
+    nc_layout = layout;
     if (layout == NC_LAYOUT_BUILDER) {
         nc_text_limit_words = NC_BUILDER_TEXT_MAX_WORDS;
         nc_data_limit_bytes = NC_BUILDER_DATA_BYTES;
         nc_data_base_addr = NC_BUILDER_DATA_BASE;
         nc_header_flags = NC_EXEC_FLAGS_BUILDER;
+    } else if (layout == NC_LAYOUT_KERNEL) {
+        nc_text_limit_words = NC_KERNEL_TEXT_MAX_WORDS;
+        nc_data_limit_bytes = NC_KERNEL_DATA_MAX_BYTES;
+        nc_data_base_addr = NC_KERNEL_DATA_BASE;
+        nc_header_flags = NC_EXEC_FLAG_VALID;
     } else {
         nc_text_limit_words = NC_TEXT_MAX_WORDS;
         nc_data_limit_bytes = NC_DATA_MAX_BYTES;
@@ -593,6 +604,11 @@ static void nc_reset(void)
         nc_builtin_pos[i] = -1;
         ++i;
     }
+    i = 0;
+    while (i < NC_KERNEL_ENTRY_SLOTS) {
+        nc_kernel_entry_target[i] = -1;
+        ++i;
+    }
     nc_last_call_word = -1;
     nc_last_branch_word = -1;
     nc_configure_layout(NC_LAYOUT_LEGACY);
@@ -606,7 +622,8 @@ int nc_begin_layout(int layout)
 {
     nc_cleanup();
     nc_reset();
-    if (layout != NC_LAYOUT_LEGACY && layout != NC_LAYOUT_BUILDER) {
+    if (layout != NC_LAYOUT_LEGACY && layout != NC_LAYOUT_BUILDER &&
+        layout != NC_LAYOUT_KERNEL) {
         nc_fail("unknown output layout");
         nc_started = 1;
         return NC_ERR;
@@ -629,6 +646,15 @@ int nc_begin_layout(int layout)
         return NC_ERR;
     }
     nc_started = 1;
+    if (layout == NC_LAYOUT_KERNEL) {
+        int slot = 0;
+        while (slot < NC_KERNEL_ENTRY_SLOTS) {
+            emit_jal(R_ZERO, 0);
+            ++slot;
+        }
+        return nc_failed ? NC_ERR : NC_OK;
+    }
+
     emit_prelude();
 
     nc_builtin_pos[NC_BUILTIN_WRITE] = nc_text_used;
@@ -1028,6 +1054,8 @@ int nc_data_word_at(int offset, unsigned value)
  */
 int nc_builtin(int id)
 {
+    if (nc_layout == NC_LAYOUT_KERNEL)
+        return -1;
     if (id < 0 || id > NC_BUILTIN_MAX)
         return -1;
     return nc_builtin_pos[id];
@@ -1038,6 +1066,8 @@ int nc_builtin(int id)
  */
 int nc_builtin_arity(int id)
 {
+    if (nc_layout == NC_LAYOUT_KERNEL)
+        return -1;
     if (id >= NC_BUILTIN_WRITE && id <= NC_BUILTIN_PUTS) {
         if (id == NC_BUILTIN_WRITE)
             return 3;
@@ -1185,6 +1215,104 @@ int nc_set_main(int target)
     return NC_OK;
 }
 
+/** @brief Patch one kernel entry trampoline to a generated text word.
+ * @return NC_OK on success, or NC_ERR with nc_error() set.
+ */
+int nc_set_kernel_entry(int slot, int target_word)
+{
+    if (nc_layout != NC_LAYOUT_KERNEL) {
+        nc_fail("kernel entry requires the kernel layout");
+        return NC_ERR;
+    }
+    if (!nc_started) {
+        nc_fail("kernel entry before nc_begin_layout");
+        return NC_ERR;
+    }
+    if (nc_failed)
+        return NC_ERR;
+    if (slot < 0 || slot >= NC_KERNEL_ENTRY_SLOTS) {
+        nc_fail("kernel entry slot is out of range");
+        return NC_ERR;
+    }
+    if (target_word < NC_KERNEL_ENTRY_SLOTS ||
+        target_word > nc_text_used ||
+        target_word >= nc_text_limit_words) {
+        nc_fail("kernel entry target is outside generated text");
+        return NC_ERR;
+    }
+    nc_patch(slot, target_word);
+    if (nc_failed)
+        return NC_ERR;
+    nc_kernel_entry_target[slot] = target_word;
+    return NC_OK;
+}
+
+/** @brief Patch an emitted JAL x0 to an absolute platform address.
+ *
+ * The text stream is flushed before the patch site is read, and the scratch
+ * descriptor is returned to the end of the stream after every write, so a
+ * later emission appends after the patch instead of overwriting it.
+ *
+ * @return NC_OK on success, or NC_ERR with nc_error() set.
+ */
+int nc_patch_kernel_call(int at, unsigned address)
+{
+    int old;
+    int offset;
+    int site;
+
+    if (nc_layout != NC_LAYOUT_KERNEL) {
+        nc_fail("kernel call requires the kernel layout");
+        return NC_ERR;
+    }
+    if (!nc_started) {
+        nc_fail("kernel call before nc_begin_layout");
+        return NC_ERR;
+    }
+    if (nc_failed)
+        return NC_ERR;
+    if (at < 0 || at >= nc_text_used) {
+        nc_fail("kernel call site is outside generated text");
+        return NC_ERR;
+    }
+    if ((address & 3u) != 0u) {
+        nc_fail("kernel call address is not word-aligned");
+        return NC_ERR;
+    }
+    if (address < (unsigned)NC_KERNEL_IMAGE_BASE ||
+        address >= (unsigned)NC_KERNEL_TEXT_BASE) {
+        nc_fail("kernel call address is outside the platform template");
+        return NC_ERR;
+    }
+    nc_flush_text();
+    if (nc_failed)
+        return NC_ERR;
+    if (read_word_at(at * 4, &old) != 0) {
+        nc_fail("cannot read kernel call site");
+        return NC_ERR;
+    }
+    if ((old & 0x7f) != OPC_JAL) {
+        nc_fail("kernel call site is not a jal");
+        return NC_ERR;
+    }
+    site = NC_KERNEL_TEXT_BASE + at * 4;
+    offset = (int)address - site;
+    if ((offset < -1048576) || (offset > 1048574)) {
+        nc_fail("kernel call target is out of range");
+        return NC_ERR;
+    }
+    old = enc_j((old >> 7) & 31, offset);
+    if (write_word_at(at * 4, old) != 0) {
+        nc_fail("cannot write kernel call site");
+        return NC_ERR;
+    }
+    if (seek(nc_text_fd, nc_text_used * 4, SEEK_SET) < 0) {
+        nc_fail("cannot restore compiler text stream");
+        return NC_ERR;
+    }
+    return NC_OK;
+}
+
 /** @brief Emit a call and optionally patch its target immediately.
  * @return Call-site word index, or -1 on error.
  */
@@ -1328,6 +1456,117 @@ static int copy_exact(int from, int to, int length)
     return 0;
 }
 
+/** @brief Assemble a flat kernel image after the text and data streams.
+ *
+ * The platform file supplies the first NC_KERNEL_PLATFORM_BYTES of the
+ * image.  Generated text follows at NC_KERNEL_TEXT_BASE, then zero padding
+ * reaches NC_KERNEL_DATA_OFFSET, and the writable data stream ends the file.
+ *
+ * @return NC_OK on success, or NC_ERR with nc_error() set.
+ */
+int nc_finish_kernel(const char *platform_path)
+{
+    int platform_fd;
+    int image_fd;
+    int info[4];
+    unsigned image_bytes;
+    unsigned char zero;
+    int i;
+
+    if (nc_layout != NC_LAYOUT_KERNEL) {
+        nc_fail("kernel finish requires the kernel layout");
+        return NC_ERR;
+    }
+    if (nc_finished)
+        return nc_failed ? NC_ERR : NC_OK;
+    if (!nc_started) {
+        nc_fail("kernel finish before nc_begin_layout");
+        return NC_ERR;
+    }
+    i = 0;
+    while (i < NC_KERNEL_ENTRY_SLOTS) {
+        if (nc_kernel_entry_target[i] < 0) {
+            nc_fail("kernel entry slot was never populated");
+            return NC_ERR;
+        }
+        if (nc_kernel_entry_target[i] >= nc_text_used) {
+            nc_fail("kernel entry target is outside generated text");
+            return NC_ERR;
+        }
+        ++i;
+    }
+    nc_flush_text();
+    nc_flush_data();
+    if (nc_failed)
+        return NC_ERR;
+    nc_data_align(4);
+    nc_flush_data();
+    if (nc_failed)
+        return NC_ERR;
+    if (nc_text_used > nc_text_limit_words) {
+        nc_fail("program text exceeds the kernel text limit");
+        return NC_ERR;
+    }
+    if (nc_data_bytes > nc_data_limit_bytes) {
+        nc_fail("program data exceeds the kernel data limit");
+        return NC_ERR;
+    }
+    if (platform_path == (const char *)0 || platform_path[0] == 0) {
+        nc_fail("empty platform template path");
+        return NC_ERR;
+    }
+    platform_fd = open(platform_path, O_RDONLY);
+    if (platform_fd < 0) {
+        nc_fail("cannot open platform template");
+        return NC_ERR;
+    }
+    if (fstat(platform_fd, info) != 0 || info[STAT_TYPE] != FS_FILE ||
+        info[STAT_SIZE] != NC_KERNEL_PLATFORM_BYTES) {
+        close(platform_fd);
+        nc_fail("platform template is not exactly 64 KiB");
+        return NC_ERR;
+    }
+
+    image_bytes = (unsigned)NC_KERNEL_DATA_OFFSET + (unsigned)nc_data_bytes;
+    image_fd = open(nc_image_path, O_RDWR | O_CREAT | O_TRUNC);
+    if (image_fd < 0) {
+        close(platform_fd);
+        nc_fail("cannot create kernel image in the temp directory");
+        return NC_ERR;
+    }
+    zero = 0;
+    if (seek(image_fd, (int)(image_bytes - 1u), SEEK_SET) < 0 ||
+        write_full(image_fd, &zero, 1) != 0 ||
+        seek(image_fd, 0, SEEK_SET) < 0) {
+        close(platform_fd);
+        close(image_fd);
+        nc_fail("cannot allocate kernel image extent");
+        return NC_ERR;
+    }
+    if (copy_exact(platform_fd, image_fd, NC_KERNEL_PLATFORM_BYTES) != 0) {
+        close(platform_fd);
+        close(image_fd);
+        nc_fail("cannot copy platform template");
+        return NC_ERR;
+    }
+    close(platform_fd);
+    if (copy_exact(nc_text_fd, image_fd, nc_text_used * 4) != 0) {
+        close(image_fd);
+        nc_fail("cannot copy generated kernel text");
+        return NC_ERR;
+    }
+    /* The reserved extent is already zero-filled between text and data. */
+    if (seek(image_fd, NC_KERNEL_DATA_OFFSET, SEEK_SET) < 0 ||
+        copy_exact(nc_data_fd, image_fd, nc_data_bytes) != 0) {
+        close(image_fd);
+        nc_fail("cannot copy generated kernel data");
+        return NC_ERR;
+    }
+    close(image_fd);
+    nc_finished = 1;
+    return NC_OK;
+}
+
 /** @brief Write the padded header plus text and data scratch streams.
  * @return NC_OK on success, or NC_ERR with nc_error() set.
  */
@@ -1338,6 +1577,10 @@ int nc_finish(void)
     unsigned image_bytes;
     unsigned char zero;
 
+    if (nc_layout == NC_LAYOUT_KERNEL) {
+        nc_fail("kernel images require nc_finish_kernel");
+        return NC_ERR;
+    }
     if (nc_finished)
         return nc_failed ? NC_ERR : NC_OK;
     if (!nc_started) {

@@ -23,7 +23,7 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/roco-model-tests.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT INT TERM
 
 default_tests="counter_enable csr_intent ecall_deleg hello interrupt_deleg \
-interrupt_priority page_fault trap_causes vectored xret"
+interrupt_priority page_fault trap_causes vectored warm_boot xret"
 tests=${*:-$default_tests}
 
 passed=0

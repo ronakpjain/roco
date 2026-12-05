@@ -16,6 +16,10 @@ module tb_roco_apb_peripherals;
   logic ic_hit = 0;
   logic mmio_commit = 0, boot_restart, halted;
   logic [31:0] exit_code;
+  logic [31:0] warm_entry;
+  logic warm_active, warm_restart;
+  logic [31:0] hart1_boot_addr;
+  logic hart1_release;
   int tx_pushes = 0;
 
   roco_apb_peripherals dut (
@@ -54,7 +58,12 @@ module tb_roco_apb_peripherals;
       .mmio_commit(mmio_commit),
       .boot_restart(boot_restart),
       .halted(halted),
-      .exit_code(exit_code)
+      .exit_code(exit_code),
+      .warm_entry(warm_entry),
+      .warm_active(warm_active),
+      .warm_restart(warm_restart),
+      .hart1_boot_addr(hart1_boot_addr),
+      .hart1_release(hart1_release)
   );
 
   always @(posedge clk) if (uart_tx_push) tx_pushes <= tx_pushes + 1;
@@ -86,6 +95,19 @@ module tb_roco_apb_peripherals;
     @(negedge clk);
     psel = 0;
     penable = 0;
+  endtask
+
+  // Apply the AXI retire pulse for the held APB write fields.
+  task automatic commit_pulse(input logic expect_warm);
+    mmio_commit = 1;
+    @(posedge clk);
+    @(negedge clk);
+    if (warm_restart !== expect_warm) $fatal(1, "warm restart request mismatch: %b", warm_restart);
+    if (expect_warm && boot_restart) $fatal(1, "warm restart re-armed the UART boot loader");
+    mmio_commit = 0;
+    @(posedge clk);
+    @(negedge clk);
+    if (warm_restart) $fatal(1, "warm restart request was not a pulse");
   endtask
 
   initial begin
@@ -148,6 +170,40 @@ module tb_roco_apb_peripherals;
     @(negedge clk);
     mmio_commit = 0;
     if (halted || exit_code !== 0) $fatal(1, "restart did not clear halt and exit code");
+
+    // Warm boot: magic is readable, only a committed full-word aligned
+    // SDRAM entry is accepted, and the effective base follows the entry.
+    check_read(16'h010c, 32'h5242_5731);
+    setup(1, 16'h0114, 32'd1, 4'hF);
+    complete_access();
+    check_read(16'h0114, 32'd1);
+    setup(1, 16'h010c, 32'h1068_0000, 4'h3);
+    complete_access();
+    commit_pulse(1'b0);
+    if (warm_active || warm_entry != 0) $fatal(1, "partial warm write was accepted");
+    setup(1, 16'h010c, 32'h1068_0002, 4'hF);
+    complete_access();
+    commit_pulse(1'b0);
+    if (warm_active || warm_entry != 0) $fatal(1, "unaligned warm entry was accepted");
+    setup(1, 16'h010c, 32'h1200_0000, 4'hF);
+    complete_access();
+    commit_pulse(1'b0);
+    if (warm_active || warm_entry != 0) $fatal(1, "out-of-range warm entry was accepted");
+    setup(1, 16'h010c, 32'h1068_0000, 4'hF);
+    complete_access();
+    commit_pulse(1'b1);
+    if (!warm_active || warm_entry !== 32'h1068_0000 || hart1_release)
+      $fatal(1, "warm entry did not take effect or hart1 stayed released");
+    check_read(16'h0104, 32'h1068_0000);
+    check_read(16'h0100, 32'h9);
+
+    // A loader restart still wins and drops the warm entry.
+    setup(1, 16'h0108, 32'd1, 4'hF);
+    complete_access();
+    commit_pulse(1'b0);
+    if (warm_active || warm_entry != 0) $fatal(1, "loader restart retained the warm entry");
+    check_read(16'h0104, 32'h1000_0040);
+
     $display("tb_roco_apb_peripherals: PASS");
     $finish;
   end

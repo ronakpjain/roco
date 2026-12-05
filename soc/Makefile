@@ -59,7 +59,7 @@ FORMAL_SVH := $(shell find formal -name '*.svh')
 ALL_SV := $(RTL_SV) $(SIM_SV) $(FORMAL_SV)
 ALL_SVH := $(RTL_SVH) $(FORMAL_SVH)
 
-.PHONY: all format format_check syntax lint docs rtl_docs docs_check hooks clean test_core test_isa test_mm test_vm test_muldiv test_muldiv_core test_atomic test_vector test_vector_c test_irq test_sdram test_bus test_soc test_isa_soc test_boot test_smp synth timing bitstream diamond-bitstream formal_check formal_list
+.PHONY: all format format_check syntax lint docs rtl_docs docs_check hooks clean test_core test_isa test_mm test_vm test_muldiv test_muldiv_core test_atomic test_vector test_vector_c test_irq test_sdram test_bus test_soc test_warm_boot test_isa_soc test_boot test_smp synth timing bitstream diamond-bitstream formal_check formal_list
 
 all: format_check syntax lint docs_check formal_check
 
@@ -384,6 +384,10 @@ test_soc: $(BUILD_DIR)/basic.hex $(BUILD_DIR)/counter_clear.hex $(BUILD_DIR)/csr
 	$(SOC_SIM) +hex=$(BUILD_DIR)/counter_clear.hex +check_counter_clear
 	$(SOC_SIM) +hex=$(BUILD_DIR)/csr_irq_order.hex
 	$(SOC_SIM) +hex=$(BUILD_DIR)/fetch_boundary.hex
+
+.PHONY: test_warm_boot
+test_warm_boot: $(BUILD_DIR)/warm_boot.hex $(SOC_SIM_DEP)
+	$(SOC_SIM) +hex=$(BUILD_DIR)/warm_boot.hex +max_cycles=400000
 
 test_isa_soc: $(BUILD_DIR)/tb_soc.vvp
 	./scripts/get_riscv_tests.sh

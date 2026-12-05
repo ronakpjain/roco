@@ -13,10 +13,13 @@
 ///
 /// @note Halt, restart, and exit-code effects wait for the CPU to retire
 /// the access; applying them during APB access would strand the AXI B
-/// response. Hart1 re-parks when hart0 restarts the boot image.
+/// response. Hart1 re-parks when hart0 restarts the boot image. A full-word
+/// write of a word-aligned SDRAM entry to the warm-boot register arms the
+/// same maintenance window without re-arming the UART loader.
 ///
 /// @see axi4_apb_bridge
 /// @see uart
+/// @see roco_soc_boot
 
 `default_nettype none
 
@@ -81,7 +84,10 @@ module roco_apb_peripherals (
   output logic halted,  ///< Test harness requested halt.
   output logic [31:0] exit_code,  ///< Test exit code written by software.
   output logic [31:0] hart1_boot_addr,  ///< Hart1 entry address mailbox.
-  output logic hart1_release  ///< Release hart1 from reset.
+  output logic hart1_release,  ///< Release hart1 from reset.
+  output logic [31:0] warm_entry,  ///< Committed warm-boot SDRAM entry.
+  output logic warm_active,  ///< Warm entry is the effective boot image.
+  output logic warm_restart  ///< One-cycle warm restart request.
   /// @}
 );
   typedef enum logic [2:0] {
@@ -108,7 +114,7 @@ module roco_apb_peripherals (
       16'h0018, 16'h001c, 16'h0020, 16'h0024, 16'h0028, 16'h002c, 16'h0050, 16'h0054, 16'h0060, 16'h0064:
       device = Timer;
       16'h0030, 16'h0034, 16'h0038, 16'h003c: device = Counters;
-      16'h0048, 16'h004c, 16'h0100, 16'h0104, 16'h0108, 16'h0110, 16'h0114, 16'h1000:
+      16'h0048, 16'h004c, 16'h0100, 16'h0104, 16'h0108, 16'h010c, 16'h0110, 16'h0114, 16'h1000:
       device = Syscon;
       default: device = Unmapped;
     endcase
@@ -220,15 +226,24 @@ module roco_apb_peripherals (
   // System control and diagnostics. The bridge holds PADDR and PWRITE
   // throughout its AXI response, including after APB PSEL deasserts.
   // Either hart retiring the restart/halt address takes the effect.
+  localparam logic [31:0] WARM_MAGIC = 32'h5242_5731;
   logic any_commit;
   assign any_commit = mmio_commit || mmio_commit1;
   assign boot_restart = any_commit && pwrite && (|pstrb) && paddr == 16'h0108;
+  // A warm restart accepts only a committed full-word store of a
+  // word-aligned entry inside the 32 MiB SDRAM window. The upper address
+  // bits are the SDRAM decode used by the CPU and bootloader.
+  logic warm_commit;
+  assign warm_commit = any_commit && pwrite && (pstrb == 4'hF) &&
+                       paddr == 16'h010c && (pwdata[1:0] == 2'b00) &&
+                       (pwdata[31:25] == 7'd8);
   always_comb begin
     case (paddr)
       16'h0048: syscon_data = dbg0;
       16'h004c: syscon_data = dbg1;
       16'h0100: syscon_data = {28'd0, boot_status};
-      16'h0104: syscon_data = boot_addr;
+      16'h0104: syscon_data = warm_active ? warm_entry : boot_addr;
+      16'h010c: syscon_data = WARM_MAGIC;
       16'h0110: syscon_data = hart1_boot_addr;
       16'h0114: syscon_data = {31'd0, hart1_release};
       16'h1000: syscon_data = exit_code;
@@ -241,6 +256,9 @@ module roco_apb_peripherals (
       {dbg0, dbg1, exit_code} <= '0;
       hart1_boot_addr <= 32'h1000_0000;
       hart1_release <= 1'b0;
+      warm_entry <= '0;
+      warm_active <= 1'b0;
+      warm_restart <= 1'b0;
     end else begin
       if (write_fire) begin
         case (paddr)
@@ -253,12 +271,30 @@ module roco_apb_peripherals (
           end
         endcase
       end
+      // A warm restart latches the new entry and re-parks hart1. The
+      // register request is deferred one cycle so the committing store can
+      // retire before both cores enter the maintenance window.
+      if (boot_restart) begin
+        warm_restart <= 1'b0;
+        warm_entry <= '0;
+        warm_active <= 1'b0;
+      end else begin
+        warm_restart <= warm_commit;
+        if (warm_commit) begin
+          warm_entry <= pwdata;
+          warm_active <= 1'b1;
+        end
+      end
       // A boot restart reloads the image for both harts: re-park hart1
       // alongside clearing the halted state so hart0 can release it again.
       if (boot_restart) hart1_release <= 1'b0;
       if (boot_restart) begin
         halted <= 1'b0;
         exit_code <= '0;
+      end else if (warm_commit) begin
+        halted <= 1'b0;
+        exit_code <= '0;
+        hart1_release <= 1'b0;
       end else if (any_commit && pwrite && (|pstrb) && paddr == 16'h1000) begin
         halted <= 1'b1;
       end

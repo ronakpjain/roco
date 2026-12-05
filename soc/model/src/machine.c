@@ -10,7 +10,9 @@
 /// Scheduling is a strict round robin over runnable harts. A halted hart
 /// is skipped, and hart 1 is also skipped until software writes the release
 /// mailbox. A `tohost` write (handled in boot.c) halts both harts, after
-/// which `machine_step()` reports completion.
+/// which `machine_step()` reports completion. A warm-boot write retires
+/// after the current instruction, resets both harts to M-mode, and starts
+/// hart 0 at the committed entry without touching time or UART state.
 ///
 /// @see machine.h
 /// @see hart.h
@@ -112,6 +114,9 @@ int machine_load_bin(machine_t *m, const char *path, uint32_t base) {
   m->boot.hart1_addr = base;
   m->boot.hart1_release = 0;
   m->boot.restart_pending = 0;
+  m->boot.warm_entry = 0;
+  m->boot.warm_active = 0;
+  m->boot.warm_restart_pending = 0;
 
   m->harts[0].pc = base;
   m->harts[1].pc = base;
@@ -150,10 +155,29 @@ void machine_restart(machine_t *m) {
   m->boot.hart1_release = 0;
   m->boot.hart1_addr = m->boot.base;
   m->boot.restart_pending = 0;
+  m->boot.warm_entry = 0;
+  m->boot.warm_active = 0;
+  m->boot.warm_restart_pending = 0;
 
   m->harts[0].pc = m->boot.base;
   m->harts[0].halted = 0;
   m->harts[1].pc = m->boot.hart1_addr;
+  m->harts[1].halted = 1;
+  m->current = 0;
+}
+
+/* Warm restart: reset both harts to M-mode at the committed entry. */
+void machine_warm_restart(machine_t *m) {
+  m->halted = 0;
+  m->exit_code = 0;
+  m->boot.status = 1u;
+  m->boot.hart1_release = 0;
+  m->boot.restart_pending = 0;
+  m->boot.warm_restart_pending = 0;
+  m->boot.warm_active = 1;
+
+  hart_reset(&m->harts[0], m->boot.warm_entry);
+  hart_reset(&m->harts[1], m->boot.hart1_addr);
   m->harts[1].halted = 1;
   m->current = 0;
 }
@@ -187,9 +211,12 @@ int machine_step(machine_t *m) {
   /* Time advances once per attempted instruction, whichever hart ran. */
   timer_tick(m);
 
-  /* A restart write retires only after the instruction that performed it. */
+  /* A restart write retires only after the instruction that performed it.
+     The loader restart wins if both requests were somehow pending. */
   if (m->boot.restart_pending != 0) {
     machine_restart(m);
+  } else if (m->boot.warm_restart_pending != 0) {
+    machine_warm_restart(m);
   }
 
   const int selected = next_runnable(m, m->current);

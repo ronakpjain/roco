@@ -44,6 +44,7 @@ static uint32_t apb_read(machine_t *m, uint32_t offset) {
   case ROCO_APB_BOOT_STATUS:
   case ROCO_APB_BOOT_BASE:
   case ROCO_APB_BOOT_RESTART:
+  case ROCO_APB_WARM_BOOT:
   case ROCO_APB_HART1_ADDR:
   case ROCO_APB_HART1_RELEASE:
   case ROCO_APB_TOHOST:
@@ -80,6 +81,7 @@ static void apb_write(machine_t *m, uint32_t offset, uint32_t value,
   case ROCO_APB_BOOT_STATUS:
   case ROCO_APB_BOOT_BASE:
   case ROCO_APB_BOOT_RESTART:
+  case ROCO_APB_WARM_BOOT:
   case ROCO_APB_HART1_ADDR:
   case ROCO_APB_HART1_RELEASE:
   case ROCO_APB_TOHOST:

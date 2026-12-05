@@ -3,9 +3,10 @@
 ///
 /// @details
 /// After reset both cores stay in reset until the boot loader reports a
-/// valid image or `BOOT_OVERRIDE` selects the SDRAM entry directly. One
-/// extra cycle is inserted after `boot_done` so the fetch PC samples the
-/// image base rather than the pre-boot zero value.
+/// valid image, `BOOT_OVERRIDE` selects the SDRAM entry directly, or a
+/// committed warm-boot request selects an SDRAM entry. One extra cycle is
+/// inserted after `boot_done` so the fetch PC samples the image base rather
+/// than the pre-boot zero value.
 ///
 /// Hart1 additionally waits for its release mailbox write from hart0. A
 /// boot-image maintenance window holds both cores and the boot memory port
@@ -29,6 +30,7 @@ module roco_soc_boot (
   input logic clk,  ///< SoC clock.
   input logic rst,  ///< SoC asynchronous reset.
   input logic boot_override,  ///< Skip the UART image load.
+  input logic warm_active,  ///< A warm SDRAM entry is effective.
   input logic boot_done,  ///< Boot loader verified an image.
   input logic hart1_release,  ///< Hart0 released hart1 from reset.
   input logic boot_cache_maintenance,  ///< Boot-image cache drain is active.
@@ -50,7 +52,7 @@ module roco_soc_boot (
     end
   end
 
-  assign boot_done_eff = boot_override ? 1'b1 : boot_done;
+  assign boot_done_eff = warm_active ? 1'b1 : (boot_override ? 1'b1 : boot_done);
   assign core0_rst = rst || !boot_release || boot_cache_maintenance;
   assign core1_rst = rst || !boot_release || !hart1_release || boot_cache_maintenance;
   assign cache_rst = rst || (boot_cache_maintenance && icache_flush);

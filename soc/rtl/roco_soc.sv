@@ -28,6 +28,7 @@
 /// - `0x8000_0100`: boot status `[0] done [1] busy [2] error`
 /// - `0x8000_0104`: loaded image base
 /// - `0x8000_0108`: write to restart the boot loader
+/// - `0x8000_010c`: warm-boot capability magic (read) / committed entry (write)
 /// - `0x8000_0110`: hart1 boot address
 /// - `0x8000_0114`: hart1 release (write releases, read shows status)
 /// - `0x8000_1000`: tohost; write halts both cores and records the exit code
@@ -376,6 +377,9 @@ module roco_soc #(
   logic unused_boot_release;
   assign unused_boot_release = ^boot_release;
   logic core0_rst;
+  logic [31:0] warm_entry;
+  logic warm_active;
+  logic warm_restart;
 
   // ---------------------------------------------------------------- UART
   logic [7:0] uart_tx_data;
@@ -432,6 +436,7 @@ module roco_soc #(
       .clk(clk),
       .rst(rst),
       .boot_override(BOOT_OVERRIDE),
+      .warm_active(warm_active),
       .boot_done(boot_done),
       .hart1_release(hart1_release),
       .boot_cache_maintenance(boot_cache_maintenance),
@@ -555,7 +560,7 @@ module roco_soc #(
 `endif
       .clk(clk),
       .rst(core0_rst),
-      .boot_addr(BOOT_OVERRIDE ? 32'h1000_0000 : boot_addr),
+      .boot_addr(warm_active ? warm_entry : (BOOT_OVERRIDE ? 32'h1000_0000 : boot_addr)),
       .halt(halted),
       .irq_timer(irq_timer0),
       .irq_external(1'b0),
@@ -1508,6 +1513,9 @@ module roco_soc #(
       .boot_restart(boot_restart),
       .hart1_boot_addr(hart1_boot_addr),
       .hart1_release(hart1_release),
+      .warm_entry(warm_entry),
+      .warm_active(warm_active),
+      .warm_restart(warm_restart),
       .halted(halted),
       .exit_code(exit_code)
   );
@@ -1562,6 +1570,7 @@ module roco_soc #(
       .rst(rst),
       .boot_restart(boot_restart),
       .boot_override(BOOT_OVERRIDE),
+      .warm_restart(warm_restart),
       .core0_fence_req(core0_fence_req),
       .core1_fence_req(core1_fence_req),
       .dcache_flush_done0(dcache_flush_done0),

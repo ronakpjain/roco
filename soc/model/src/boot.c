@@ -10,8 +10,10 @@
 /// Any write with at least one active strobe to `0x114` releases hart 1 at
 /// the published address in M-mode with `mhartid = 1`. Writing `0x108`
 /// restarts the loaded image: halt and exit state are cleared and hart 1 is
-/// parked until it is released again. A write to `0x1000` accumulates the
-/// exit code by byte strobe and halts both harts.
+/// parked until it is released again. A committed full-word write of a
+/// word-aligned SDRAM entry to `0x10c` warm-restarts both harts into that
+/// entry while retaining timer and UART state. A write to `0x1000`
+/// accumulates the exit code by byte strobe and halts both harts.
 ///
 /// @see machine.h
 /// @see arch.h
@@ -25,6 +27,9 @@ void boot_init(machine_t *m) {
   m->boot.hart1_addr = ROCO_SDRAM_BASE;
   m->boot.hart1_release = 0;
   m->boot.restart_pending = 0;
+  m->boot.warm_entry = 0;
+  m->boot.warm_active = 0;
+  m->boot.warm_restart_pending = 0;
 }
 
 /* Read a boot, mailbox, or tohost register word. */
@@ -33,7 +38,9 @@ uint32_t boot_read(const machine_t *m, uint32_t offset) {
   case ROCO_APB_BOOT_STATUS:
     return m->boot.status;
   case ROCO_APB_BOOT_BASE:
-    return m->boot.base;
+    return m->boot.warm_active ? m->boot.warm_entry : m->boot.base;
+  case ROCO_APB_WARM_BOOT:
+    return ROCO_WARM_BOOT_MAGIC;
   case ROCO_APB_HART1_ADDR:
     return m->boot.hart1_addr;
   case ROCO_APB_HART1_RELEASE:
@@ -57,6 +64,16 @@ void boot_write(machine_t *m, uint32_t offset, uint32_t value,
     /* Hardware applies restart when the access retires, so defer the state
        change until the current hart_step() has finished. */
     m->boot.restart_pending = 1;
+    break;
+  case ROCO_APB_WARM_BOOT:
+    /* Only a committed full-word store of a word-aligned SDRAM entry arms
+       the warm path. Defer the restart for the same retire-order reason as
+       a loader restart. */
+    if ((strobes == 0xFu) && ((value & 0x3u) == 0u) &&
+        roco_addr_in_sdram(value)) {
+      m->boot.warm_entry = value;
+      m->boot.warm_restart_pending = 1;
+    }
     break;
   case ROCO_APB_HART1_ADDR:
     m->boot.hart1_addr =

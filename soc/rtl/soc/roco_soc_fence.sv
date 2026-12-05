@@ -14,7 +14,9 @@
 /// @note Only the requesting hart's D-cache is written back for a demand
 /// fence. Flushing the peer's cache would preempt a same-cycle lookup and
 /// strand its MEM stage with stale hit data. Boot maintenance flushes both
-/// caches because neither hart is trusted yet.
+/// caches because neither hart is trusted yet. A committed warm-boot entry
+/// reuses the same window so staged payload and trampoline writes reach
+/// SDRAM before either core fetches from the new image.
 ///
 /// @see roco_soc
 /// @see dcache
@@ -34,6 +36,7 @@ module roco_soc_fence (
   input logic rst,  ///< Asynchronous, active-high reset.
   input logic boot_restart,  ///< Boot loader requested a fresh image.
   input logic boot_override,  ///< Boot path is bypassed.
+  input logic warm_restart,  ///< Committed warm-boot entry request.
   input logic core0_fence_req,  ///< Hart0 executed FENCE.I or SFENCE.VMA.
   input logic core1_fence_req,  ///< Hart1 executed FENCE.I or SFENCE.VMA.
   input logic dcache_flush_done0,  ///< Hart0 D-cache writeback completed.
@@ -67,7 +70,7 @@ module roco_soc_fence (
     end else begin
       icache_flush <= 1'b0;
       peer_tlb_pulse <= 1'b0;
-      if (boot_restart && !boot_override) begin
+      if ((boot_restart && !boot_override) || warm_restart) begin
         boot_cache_maintenance <= 1'b1;
         dcache_flush <= 1'b1;
         fence_done0 <= 1'b0;

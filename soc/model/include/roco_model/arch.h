@@ -110,9 +110,15 @@
 #define ROCO_APB_BOOT_STATUS 0x0100u     ///< Boot loader status.
 #define ROCO_APB_BOOT_BASE 0x0104u       ///< Loaded image base.
 #define ROCO_APB_BOOT_RESTART 0x0108u    ///< Write to restart the boot loader.
+#define ROCO_APB_WARM_BOOT 0x010Cu       ///< Warm-boot capability/entry.
 #define ROCO_APB_HART1_ADDR 0x0110u      ///< Hart 1 entry mailbox.
 #define ROCO_APB_HART1_RELEASE 0x0114u   ///< Write to release hart 1.
 #define ROCO_APB_TOHOST 0x1000u          ///< Test exit code; write halts both harts.
+/// @}
+
+/// @name Warm boot
+/// @{
+#define ROCO_WARM_BOOT_MAGIC 0x52425731u ///< Capability value read at `0x10c`.
 /// @}
 
 /// @name UART status bits

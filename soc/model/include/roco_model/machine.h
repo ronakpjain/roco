@@ -61,6 +61,9 @@ typedef struct {
   uint32_t hart1_addr;    ///< Hart 1 entry address mailbox.
   int hart1_release;      ///< Nonzero once hart 1 has been released.
   int restart_pending;    ///< A restart write retires after the current step.
+  uint32_t warm_entry;    ///< Committed warm-boot SDRAM entry.
+  int warm_active;        ///< Warm entry is the effective boot image.
+  int warm_restart_pending; ///< A warm write retires after the current step.
 } boot_state_t;
 
 /// @brief Complete state of the fast Roco model.
@@ -131,6 +134,15 @@ void machine_release_hart1(machine_t *m);
 /// @brief Restart the loaded image: clear halt/exit and re-park hart 1.
 /// @param m Machine to restart.
 void machine_restart(machine_t *m);
+
+/// @brief Warm-restart at a committed SDRAM entry in M-mode.
+/// @param m Machine to restart.
+///
+/// Clears halt/exit and the hart 1 release, resets both harts to their
+/// architectural reset state, and starts hart 0 at @c boot.warm_entry.
+/// Timer and UART state is retained, and hart 1 stays parked until the
+/// mailbox is written again.
+void machine_warm_restart(machine_t *m);
 
 /// @name Privilege, traps, and interrupts
 /// @{

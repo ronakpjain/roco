@@ -23,7 +23,7 @@ always_ff @(posedge clk) begin
   if (rst) begin
     {f_boot_epoch, f_boot_clean, f_boot_invalidated} <= '0;
   end else begin
-    if (boot_restart && !BOOT_OVERRIDE) begin
+    if ((boot_restart && !BOOT_OVERRIDE) || warm_restart) begin
       f_boot_epoch <= 1'b1;
       {f_boot_clean, f_boot_invalidated} <= '0;
     end else begin
@@ -34,6 +34,7 @@ always_ff @(posedge clk) begin
   if (rst) begin
     {f_fence_pending, f_fence_clean, f_fence_drained} <= '0;
   end else if ((boot_restart && !BOOT_OVERRIDE) ||
+               warm_restart ||
                ((core0_fence_req || core1_fence_req) && fence_state == F_IDLE)) begin
     f_fence_pending <= 1'b1;
     {f_fence_clean, f_fence_drained} <= '0;
@@ -49,12 +50,15 @@ always_ff @(posedge clk) begin
     if (fence_state != F_IDLE && !boot_cache_maintenance) assert (boot_done_eff && boot_release);
     if (f_boot_invalidated) assert (f_boot_clean);
     if (f_boot_epoch && !boot_cache_maintenance) assert (f_boot_clean && f_boot_invalidated);
-    if (fence_state != F_IDLE) assert (core0_fence_req || core1_fence_req || core0_rst);
+    if (fence_state != F_IDLE)
+      assert (core0_fence_req || core1_fence_req || core0_rst ||
+              boot_cache_maintenance || warm_active);
     // The selected hart holds its request until its own done pulse.  Without
     // this, induction can pair an arbitrary monitor owner with the other
     // hart's cache-flush completion.
-    if (fence_state != F_IDLE && !boot_cache_maintenance)
+    if (fence_state != F_IDLE && !boot_cache_maintenance && !warm_active)
       assert (fence_owner ? core1_fence_req : core0_fence_req);
+    // Warm maintenance has no demand-fence owner and is handled above.
     if (boot_cache_maintenance && (fence_state == F_DRAIN || fence_state == F_ICACHE))
       assert (f_boot_clean);
     if (boot_cache_maintenance) begin

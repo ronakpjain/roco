@@ -87,6 +87,9 @@ module roco_apb_peripherals (
   output logic hart1_release,  ///< Release hart1 from reset.
   output logic [31:0] warm_entry,  ///< Committed warm-boot SDRAM entry.
   output logic warm_active,  ///< Warm entry is the effective boot image.
+`ifdef ROCO_SOC_CONTROL_FORMAL
+  output logic f_warm_commit,  ///< Formal observation of the committing store.
+`endif
   output logic warm_restart  ///< One-cycle warm restart request.
   /// @}
 );
@@ -237,6 +240,9 @@ module roco_apb_peripherals (
   assign warm_commit = any_commit && pwrite && (pstrb == 4'hF) &&
                        paddr == 16'h010c && (pwdata[1:0] == 2'b00) &&
                        (pwdata[31:25] == 7'd8);
+`ifdef ROCO_SOC_CONTROL_FORMAL
+  assign f_warm_commit = warm_commit;
+`endif
   always_comb begin
     case (paddr)
       16'h0048: syscon_data = dbg0;

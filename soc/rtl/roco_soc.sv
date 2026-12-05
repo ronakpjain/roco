@@ -885,6 +885,9 @@ module roco_soc #(
 `ifdef ROCO_SOC_MMIO_FORMAL
   logic [3:0] f_periph_read_owner, f_periph_write_owner;
 `endif
+`ifdef ROCO_SOC_CONTROL_FORMAL
+  logic f_warm_commit;
+`endif
   // Hart1 AXI masters (I$, D$, PTW, MMIO) into xbar m5-m8.
   axi4_ar_t i1_ar, d1_ar, mmio1_ar;
   axi4_aw_t i1_aw, d1_aw, mmio1_aw;
@@ -1627,6 +1630,9 @@ module roco_soc #(
       .warm_entry(warm_entry),
       .warm_active(warm_active),
       .warm_restart(warm_restart),
+`ifdef ROCO_SOC_CONTROL_FORMAL
+      .f_warm_commit(f_warm_commit),
+`endif
       .halted(halted),
       .exit_code(exit_code)
   );

@@ -47,6 +47,9 @@ always_ff @(posedge clk) begin
     if ($past(f_soc_apb_access)) assert (!psel);
     if ($past(boot_restart)) begin
       assert (!halted && exit_code == 0);
+    end else if ($past(f_warm_commit) || $past(warm_restart)) begin
+      // A warm commit clears halted/exit_code; the derived warm_restart pulse
+      // arrives one cycle later. Do not re-assert arbitrary boundary state.
     end else begin
       if ($past(f_soc_exit_write)) begin
         assert (exit_code == (($past(exit_code) & ~$past(f_soc_strobe_mask)) |

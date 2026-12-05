@@ -9,9 +9,13 @@
  * RV32IMA code emitter for the guest C compiler.
  *
  * Text and data are streamed to two RAM-filesystem scratch files so the
- * compiler itself does not need a 40 KiB output buffer inside its 64 KiB
- * user address space.  Branch and call sites are patched in the text file
- * after the frontend has laid out labels.
+ * compiler itself does not need a large output buffer inside its user
+ * address space.  Branch and call sites are patched in the text file after
+ * the frontend has laid out labels.  The ordinary layout keeps the
+ * historical 32 KiB text / 8 KiB data image; NC_LAYOUT_BUILDER emits the
+ * flag-5 image with 256 KiB text at 0x00400000 and 64 KiB data at
+ * 0x00440000.  Conditional branches are lowered to an inverse branch plus
+ * a JAL so text growth cannot overrun the 4 KiB branch range.
  *
  * The generated program keeps the standard ILP32 ABI.  s0 is the frame
  * pointer, a0/a1 are the stack-machine accumulator and right operand, and
@@ -75,6 +79,11 @@ static int nc_failed;
 static int nc_main_set;
 static const char *nc_err_text;
 
+static int nc_text_limit_words = NC_TEXT_MAX_WORDS;
+static int nc_data_limit_bytes = NC_DATA_MAX_BYTES;
+static int nc_data_base_addr = NC_DATA_BASE;
+static unsigned nc_header_flags = NC_EXEC_FLAG_VALID;
+
 static int nc_text_used;
 static unsigned nc_text_buf[NC_TEXT_BUF_WORDS];
 static int nc_text_count;
@@ -83,7 +92,7 @@ static int nc_data_bytes;
 static unsigned char nc_data_buf[NC_DATA_BUF_BYTES];
 static int nc_data_count;
 
-static int nc_builtin_pos[5];
+static int nc_builtin_pos[NC_BUILTIN_MAX + 1];
 static int nc_last_call_word;
 static int nc_last_branch_word;
 
@@ -185,8 +194,8 @@ static void put_word(int word)
 {
     if (nc_failed)
         return;
-    if (nc_text_used >= NC_TEXT_MAX_WORDS) {
-        nc_fail("program text exceeds 32 KiB");
+    if (nc_text_used >= nc_text_limit_words) {
+        nc_fail("program text exceeds the selected layout limit");
         return;
     }
     nc_text_buf[nc_text_count] = (unsigned)word;
@@ -435,12 +444,22 @@ static void emit_prelude(void)
     emit_jal(R_ZERO, 0);
 }
 
+/** @brief Emit a leaf syscall wrapper: a7 = number, ecall, ret.
+ *
+ * The standard user syscall ABI already places arguments in a0-a3 and the
+ * result in a0, so plain read/open/close/... builtins need no shuffling.
+ */
+static void emit_builtin_syscall(int number)
+{
+    emit_li(R_A7, number);
+    put_word(INSN_ECALL);
+    put_word(enc_i(R_ZERO, R_RA, 0, OPC_JALR, 0));
+}
+
 /** @brief Emit the SYS_WRITE builtin wrapper. */
 static void emit_builtin_write(void)
 {
-    emit_li(R_A7, SYS_WRITE);
-    put_word(INSN_ECALL);
-    put_word(enc_i(R_ZERO, R_RA, 0, OPC_JALR, 0));
+    emit_builtin_syscall(SYS_WRITE);
 }
 
 /** @brief Emit the SYS_EXIT builtin wrapper. */
@@ -539,9 +558,27 @@ static void nc_cleanup(void)
     nc_dir[0] = 0;
 }
 
+/** @brief Select the text/data limits and header flags for a layout. */
+static void nc_configure_layout(int layout)
+{
+    if (layout == NC_LAYOUT_BUILDER) {
+        nc_text_limit_words = NC_BUILDER_TEXT_MAX_WORDS;
+        nc_data_limit_bytes = NC_BUILDER_DATA_BYTES;
+        nc_data_base_addr = NC_BUILDER_DATA_BASE;
+        nc_header_flags = NC_EXEC_FLAGS_BUILDER;
+    } else {
+        nc_text_limit_words = NC_TEXT_MAX_WORDS;
+        nc_data_limit_bytes = NC_DATA_MAX_BYTES;
+        nc_data_base_addr = NC_DATA_BASE;
+        nc_header_flags = NC_EXEC_FLAG_VALID;
+    }
+}
+
 /** Reset counters and labels after scratch resources have been released. */
 static void nc_reset(void)
 {
+    int i;
+
     nc_started = 0;
     nc_finished = 0;
     nc_failed = 0;
@@ -551,23 +588,30 @@ static void nc_reset(void)
     nc_text_count = 0;
     nc_data_bytes = 0;
     nc_data_count = 0;
-    nc_builtin_pos[0] = -1;
-    nc_builtin_pos[1] = -1;
-    nc_builtin_pos[2] = -1;
-    nc_builtin_pos[3] = -1;
-    nc_builtin_pos[4] = -1;
+    i = 0;
+    while (i <= NC_BUILTIN_MAX) {
+        nc_builtin_pos[i] = -1;
+        ++i;
+    }
     nc_last_call_word = -1;
     nc_last_branch_word = -1;
+    nc_configure_layout(NC_LAYOUT_LEGACY);
 }
 
-/** @brief Reset the emitter and emit the startup stub plus builtins.
- * @return NC_OK on success, or NC_ERR when a private temp directory
- * cannot be created.
+/** @brief Reset the emitter for one output layout.
+ *
+ * See native_emit.h for the layout contract and return values.
  */
-int nc_begin(void)
+int nc_begin_layout(int layout)
 {
     nc_cleanup();
     nc_reset();
+    if (layout != NC_LAYOUT_LEGACY && layout != NC_LAYOUT_BUILDER) {
+        nc_fail("unknown output layout");
+        nc_started = 1;
+        return NC_ERR;
+    }
+    nc_configure_layout(layout);
     if (make_temp_dir(nc_dir) != 0) {
         nc_fail("cannot create compiler temporary directory");
         nc_started = 1;
@@ -586,6 +630,7 @@ int nc_begin(void)
     }
     nc_started = 1;
     emit_prelude();
+
     nc_builtin_pos[NC_BUILTIN_WRITE] = nc_text_used;
     emit_builtin_write();
     nc_builtin_pos[NC_BUILTIN_EXIT] = nc_text_used;
@@ -594,7 +639,45 @@ int nc_begin(void)
     emit_builtin_putchar();
     nc_builtin_pos[NC_BUILTIN_PUTS] = nc_text_used;
     emit_builtin_puts();
+
+    nc_builtin_pos[NC_BUILTIN_READ] = nc_text_used;
+    emit_builtin_syscall(SYS_READ);
+    nc_builtin_pos[NC_BUILTIN_OPEN] = nc_text_used;
+    emit_builtin_syscall(SYS_OPEN);
+    nc_builtin_pos[NC_BUILTIN_CLOSE] = nc_text_used;
+    emit_builtin_syscall(SYS_CLOSE);
+    nc_builtin_pos[NC_BUILTIN_SEEK] = nc_text_used;
+    emit_builtin_syscall(SYS_SEEK);
+    nc_builtin_pos[NC_BUILTIN_STAT] = nc_text_used;
+    emit_builtin_syscall(SYS_STAT);
+    nc_builtin_pos[NC_BUILTIN_FSTAT] = nc_text_used;
+    emit_builtin_syscall(SYS_FSTAT);
+    nc_builtin_pos[NC_BUILTIN_MKDIR] = nc_text_used;
+    emit_builtin_syscall(SYS_MKDIR);
+    nc_builtin_pos[NC_BUILTIN_RMDIR] = nc_text_used;
+    emit_builtin_syscall(SYS_RMDIR);
+    nc_builtin_pos[NC_BUILTIN_UNLINK] = nc_text_used;
+    emit_builtin_syscall(SYS_UNLINK);
+    nc_builtin_pos[NC_BUILTIN_UPTIME] = nc_text_used;
+    emit_builtin_syscall(SYS_UPTIME);
+    nc_builtin_pos[NC_BUILTIN_GETPID] = nc_text_used;
+    emit_builtin_syscall(SYS_GETPID);
+    nc_builtin_pos[NC_BUILTIN_REPLACE_FILE] = nc_text_used;
+    emit_builtin_syscall(SYS_REPLACE_FILE);
+    nc_builtin_pos[NC_BUILTIN_YIELD] = nc_text_used;
+    emit_builtin_syscall(SYS_YIELD);
+    nc_builtin_pos[NC_BUILTIN_SBRK] = nc_text_used;
+    emit_builtin_syscall(SYS_SBRK);
     return nc_failed ? NC_ERR : NC_OK;
+}
+
+/** @brief Reset the emitter and emit the startup stub plus builtins.
+ * @return NC_OK on success, or NC_ERR when a private temp directory
+ * cannot be created.
+ */
+int nc_begin(void)
+{
+    return nc_begin_layout(NC_LAYOUT_LEGACY);
 }
 
 /** @brief Emit one stack-machine or data operation.
@@ -645,15 +728,22 @@ int nc_emit(int op, int operand)
         emit_load(R_A0, R_A0, funct3, 0);
         push_a0();
     } else if (op == NC_OP_STORE8 || op == NC_OP_STORE16 ||
-               op == NC_OP_STORE32) {
+               op == NC_OP_STORE32 || op == NC_OP_STORE8_KEEP ||
+               op == NC_OP_STORE16_KEEP || op == NC_OP_STORE32_KEEP) {
         int funct3 = 2;
-        if (op == NC_OP_STORE8)
+        int keep = 0;
+        if (op == NC_OP_STORE8 || op == NC_OP_STORE8_KEEP)
             funct3 = 0;
-        else if (op == NC_OP_STORE16)
+        else if (op == NC_OP_STORE16 || op == NC_OP_STORE16_KEEP)
             funct3 = 1;
+        if (op == NC_OP_STORE8_KEEP || op == NC_OP_STORE16_KEEP ||
+            op == NC_OP_STORE32_KEEP)
+            keep = 1;
         pop_reg(R_A1);
         pop_reg(R_A0);
         emit_store(R_A1, R_A0, funct3, 0);
+        if (keep)
+            push_reg(R_A1);
     } else if (op == NC_OP_LEA_LOCAL) {
         local_addr(R_A0, operand);
         push_a0();
@@ -666,7 +756,7 @@ int nc_emit(int op, int operand)
         local_addr(R_T1, operand);
         emit_store(R_A0, R_T1, 2, 0);
     } else if (op == NC_OP_LEA_DATA) {
-        emit_li(R_A0, NC_DATA_BASE + operand);
+        emit_li(R_A0, nc_data_base_addr + operand);
         push_a0();
     } else if (op == NC_OP_LOAD_ARG) {
         if (operand < 0 || operand >= NC_MAX_ARGS)
@@ -779,17 +869,22 @@ int nc_emit(int op, int operand)
             offset = (operand - pos) * 4;
         emit_jal(R_ZERO, offset);
     } else if (op == NC_OP_JZ || op == NC_OP_JNZ) {
-        int pos;
+        int jal_pos;
         int offset = 0;
         pop_reg(R_A0);
-        pos = nc_text_used;
-        nc_last_branch_word = pos;
-        if (operand >= 0)
-            offset = (operand - pos) * 4;
+        /* Conditional branches have a +/-4 KiB range, which a large stage
+           easily exceeds.  Emit an inverse branch over an unconditional
+           JAL and expose the JAL as the patch site (the last word), matching
+           the frontend's cc_out_jump() contract. */
         if (op == NC_OP_JZ)
-            emit_branch(R_A0, R_ZERO, 0, offset);
+            emit_branch(R_A0, R_ZERO, 1, 8); /* not zero: skip the JAL */
         else
-            emit_branch(R_A0, R_ZERO, 1, offset);
+            emit_branch(R_A0, R_ZERO, 0, 8); /* zero: skip the JAL */
+        jal_pos = nc_text_used;
+        nc_last_branch_word = jal_pos;
+        if (operand >= 0)
+            offset = (operand - jal_pos) * 4;
+        emit_jal(R_ZERO, offset);
     } else if (op == NC_OP_CALL) {
         int i;
         if (operand < 0 || operand > NC_MAX_ARGS) {
@@ -813,8 +908,8 @@ int nc_emit(int op, int operand)
     } else if (op == NC_OP_FUNC_BEGIN) {
         emit_func_begin(operand);
     } else if (op == NC_OP_DATA_BYTE) {
-        if (nc_data_bytes >= NC_DATA_MAX_BYTES) {
-            nc_fail("program data exceeds 8 KiB");
+        if (nc_data_bytes >= nc_data_limit_bytes) {
+            nc_fail("program data exceeds the selected layout limit");
         } else {
             nc_data_buf[nc_data_count] = (unsigned char)(operand & 0xff);
             nc_data_count++;
@@ -868,14 +963,103 @@ int nc_data_size(void)
     return nc_data_bytes;
 }
 
+/** @brief Return the absolute base address of the selected data window. */
+int nc_data_base(void)
+{
+    return nc_data_base_addr;
+}
+
+/** @brief Patch an already-allocated data initializer in place.
+ *
+ * Flushes the stream buffer first, writes the little-endian value at the
+ * requested offset, then restores the scratch descriptor to the stream end.
+ * That leaves nc_data_bytes and all later appends untouched.
+ */
+int nc_data_value_at(int offset, int size, unsigned value)
+{
+    unsigned char bytes[4];
+    int i;
+
+    if (!nc_started) {
+        if (nc_begin() != NC_OK)
+            return NC_ERR;
+    }
+    if (nc_failed)
+        return NC_ERR;
+    if (size != 1 && size != 2 && size != 4) {
+        nc_fail("data initializer width must be 1, 2, or 4");
+        return NC_ERR;
+    }
+    if (offset < 0 || offset > nc_data_bytes - size) {
+        nc_fail("data initializer is outside allocated data");
+        return NC_ERR;
+    }
+    nc_flush_data();
+    if (nc_failed)
+        return NC_ERR;
+    i = 0;
+    while (i < size) {
+        bytes[i] = (unsigned char)((value >> (8 * i)) & 0xffu);
+        ++i;
+    }
+    if (seek(nc_data_fd, offset, SEEK_SET) < 0) {
+        nc_fail("cannot seek to data initializer");
+        return NC_ERR;
+    }
+    if (write_full(nc_data_fd, bytes, size) != 0) {
+        nc_fail("cannot write data initializer");
+        return NC_ERR;
+    }
+    if (seek(nc_data_fd, nc_data_bytes, SEEK_SET) < 0) {
+        nc_fail("cannot restore compiler data stream");
+        return NC_ERR;
+    }
+    return NC_OK;
+}
+
+/** @brief Patch a 32-bit data initializer in place. */
+int nc_data_word_at(int offset, unsigned value)
+{
+    return nc_data_value_at(offset, 4, value);
+}
+
 /** @brief Return the text word index of a generated builtin.
  * @return Word index, or -1 for an unknown id.
  */
 int nc_builtin(int id)
 {
-    if (id < 0 || id > 4)
+    if (id < 0 || id > NC_BUILTIN_MAX)
         return -1;
     return nc_builtin_pos[id];
+}
+
+/** @brief Return the argument count expected by a builtin.
+ * @return Argument count, or -1 for an unknown id.
+ */
+int nc_builtin_arity(int id)
+{
+    if (id >= NC_BUILTIN_WRITE && id <= NC_BUILTIN_PUTS) {
+        if (id == NC_BUILTIN_WRITE)
+            return 3;
+        if (id == NC_BUILTIN_EXIT)
+            return 1;
+        if (id == NC_BUILTIN_PUTCHAR)
+            return 1;
+        return 1; /* puts */
+    }
+    if (id == NC_BUILTIN_READ || id == NC_BUILTIN_SEEK)
+        return 3;
+    if (id == NC_BUILTIN_OPEN || id == NC_BUILTIN_STAT ||
+        id == NC_BUILTIN_FSTAT || id == NC_BUILTIN_REPLACE_FILE)
+        return 2;
+    if (id == NC_BUILTIN_CLOSE || id == NC_BUILTIN_MKDIR ||
+        id == NC_BUILTIN_RMDIR || id == NC_BUILTIN_UNLINK ||
+        id == NC_BUILTIN_SBRK)
+        return 1;
+    if (id == NC_BUILTIN_UPTIME || id == NC_BUILTIN_GETPID ||
+        id == NC_BUILTIN_YIELD)
+        return 0;
+    return -1;
 }
 
 /** @brief Read one word from the text scratch file. */
@@ -1151,6 +1335,8 @@ int nc_finish(void)
 {
     int image_fd;
     unsigned header[4];
+    unsigned image_bytes;
+    unsigned char zero;
 
     if (nc_finished)
         return nc_failed ? NC_ERR : NC_OK;
@@ -1170,20 +1356,35 @@ int nc_finish(void)
     nc_flush_data();
     if (nc_failed)
         return NC_ERR;
-    if (nc_data_bytes > NC_DATA_MAX_BYTES) {
-        nc_fail("program data exceeds 8 KiB");
+    if (nc_data_bytes > nc_data_limit_bytes) {
+        nc_fail("program data exceeds the selected layout limit");
         return NC_ERR;
     }
 
+    /* The filesystem grows a file by allocating a new contiguous extent and
+       copying the old contents.  Extending a 150-250 KiB builder image in
+       4 KiB writes would repeat that copy and can fragment badly when the
+       seed compiler is also resident.  Reserve the exact final extent once
+       with a one-byte write at the last offset, then fill it in place. */
+    image_bytes = 16u + (unsigned)nc_text_used * 4u +
+                  (unsigned)nc_data_bytes;
     image_fd = open(nc_image_path, O_RDWR | O_CREAT | O_TRUNC);
     if (image_fd < 0) {
         nc_fail("cannot create compiler image in the temp directory");
         return NC_ERR;
     }
+    zero = 0;
+    if (seek(image_fd, (int)(image_bytes - 1u), SEEK_SET) < 0 ||
+        write_full(image_fd, &zero, 1) != 0 ||
+        seek(image_fd, 0, SEEK_SET) < 0) {
+        close(image_fd);
+        nc_fail("cannot allocate compiler image extent");
+        return NC_ERR;
+    }
     header[0] = 0x4f434f52u;
     header[1] = (unsigned)nc_text_used;
     header[2] = (unsigned)(nc_data_bytes / 4);
-    header[3] = 1u;
+    header[3] = nc_header_flags;
     /* Header is little-endian on the target; keep it explicit. */
     {
         unsigned char bytes[16];

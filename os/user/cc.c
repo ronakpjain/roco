@@ -11,19 +11,21 @@
  *
  * `cc SOURCE OUTPUT` reads a source file from the RAM filesystem, runs the
  * freestanding frontend in native_cc.c, and publishes the packed roco
- * executable through native_emit.c.  The image is assembled in a private
- * directory from make_temp_dir() and published with replace_file() only
- * after the whole compile succeeds, so a diagnostic never clobbers a
- * previously working binary and concurrent cc jobs never share scratch
- * paths.
+ * executable through native_emit.c.  `cc -B SOURCE OUTPUT` selects the
+ * builder image layout (flag 5: 256 KiB text, 64 KiB data) instead of the
+ * ordinary image ABI.  The image is assembled in a private directory from
+ * make_temp_dir() and published with replace_file() only after the whole
+ * compile succeeds, so a diagnostic never clobbers a previously working
+ * binary and concurrent cc jobs never share scratch paths.
  *
- * The source is held in the 8 KiB user heap; larger inputs are rejected
- * before allocation so the frontend's parse state and the emitter's
- * scratch streams keep their own memory budgets.
+ * A builder-loaded seed compiler has a 128 KiB heap and accepts up to
+ * 120 KiB of preprocessed source.  The source is rejected before
+ * allocation when it exceeds that bound, so the frontend's parse state and
+ * the emitter's scratch streams keep their own memory budgets.
  */
 
 /// Largest source file the driver accepts in its heap workspace.
-#define CC_MAX_SOURCE 8192
+#define CC_MAX_SOURCE (120 * 1024)
 /// Kernel SYS_WRITE cap; diagnostics larger than this are split.
 #define CC_WRITE_CHUNK 4096
 
@@ -144,8 +146,8 @@ static int read_source(int fd, char *buffer, int capacity)
 
 /** @brief Compile one source file into a roco executable image.
  *
- * @param argc Argument count; must be 3.
- * @param argv Argument vector: program, source path, output path.
+ * @param argc Argument count; 3 for ordinary output or 4 with `-B`.
+ * @param argv Argument vector: program, optional `-B`, source, output.
  * @return 0 on success, or 1 after printing a diagnostic.
  */
 int main(int argc, char **argv)
@@ -158,13 +160,20 @@ int main(int argc, char **argv)
     int size;
     int got;
     int result;
+    int builder;
 
-    if (argc != 3) {
-        err("cc: usage: cc SOURCE OUTPUT\n");
+    builder = 0;
+    if (argc == 3) {
+        source_path = argv[1];
+        output_path = argv[2];
+    } else if (argc == 4 && strcmp(argv[1], "-B") == 0) {
+        builder = 1;
+        source_path = argv[2];
+        output_path = argv[3];
+    } else {
+        err("cc: usage: cc [-B] SOURCE OUTPUT\n");
         return 1;
     }
-    source_path = argv[1];
-    output_path = argv[2];
 
     if (stat(source_path, info) != 0 || info[STAT_TYPE] != FS_FILE) {
         err("cc: cannot stat source file: ");
@@ -174,7 +183,7 @@ int main(int argc, char **argv)
     }
     size = info[STAT_SIZE];
     if (size < 0 || size > CC_MAX_SOURCE) {
-        err("cc: source is too large (limit 8192 bytes)\n");
+        err("cc: source is too large (limit 122880 bytes)\n");
         return 1;
     }
     source = (char *)malloc((unsigned)(size + 1));
@@ -201,7 +210,7 @@ int main(int argc, char **argv)
     }
     source[got] = 0;
 
-    if (nc_begin() != NC_OK) {
+    if ((builder ? nc_begin_layout(NC_LAYOUT_BUILDER) : nc_begin()) != NC_OK) {
         err("cc: cannot start code generator: ");
         err(nc_error());
         err("\n");

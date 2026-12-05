@@ -19,7 +19,7 @@
  *       nc_publish(path) after a zero return.
  *
  *   Driver order:
- *       nc_begin();
+ *       nc_begin_layout(NC_LAYOUT_BUILDER);
  *       if (nc_compile(src, len) != 0) { nc_abort(); return 1; }
  *       if (nc_finish() != 0)         { nc_abort(); return 1; }
  *       if (nc_publish(output) != 0)  { nc_abort(); return 1; }
@@ -27,7 +27,7 @@
  *   nc_emit(op, operand) returns 0 on success and -1 on error.  The error
  *   text is available from nc_error().
  *
- * Program shape: nc_begin() emits a four-word startup stub at word 0:
+ * Program shape: nc_begin_layout() emits a four-word startup stub at word 0:
  *
  *       jal ra, main              (patched by nc_set_main/nc_patch(0, m))
  *       addi a7, zero, 3          (SYS_EXIT)
@@ -57,7 +57,9 @@
  *   Stores consume (address, value), with value on top.
  *   NC_OP_CALL operand = argument count; it pops that many values into
  *   a0..a(argc-1), then calls a target patched later with nc_patch().
- *   NC_OP_JZ/JNZ pop one condition.  Every stack slot is 16 bytes.
+ *   NC_OP_JZ/JNZ pop one condition and emit an inverse branch over a JAL,
+ *   so the patch site is the last word (the JAL) and targets beyond the
+ *   4 KiB branch range are safe.  Every stack slot is 16 bytes.
  *
  * Frames: NC_OP_FUNC_BEGIN operand is the number of local bytes.  The
  * emitter adds the 16-byte save area (ra, s0, s1 plus padding) and aligns
@@ -67,11 +69,38 @@
  * prologue: emit NC_OP_LOAD_ARG i followed by NC_OP_STORE_LOCAL.
  */
 
-/* Target layout, matching the kernel loader and user memory map. */
+/* Legacy output layout, used by ordinary `cc SOURCE OUTPUT`.  It matches
+ * the kernel's original 64 KiB process window. */
 #define NC_BASE 0x00400000      ///< Linked text base and entry address.
 #define NC_DATA_BASE 0x00408000 ///< Start of the writable data window.
 #define NC_TEXT_MAX_WORDS 8192  ///< 32 KiB read/execute window.
 #define NC_DATA_MAX_BYTES 8192  ///< 8 KiB writable data window.
+
+/* Builder output layout, used by `cc -B SOURCE OUTPUT` and by the
+ * builder-loaded seed compiler.  The kernel selects it from image header
+ * flag 5 (VALID | BUILDER); heap and stack sizes are listed for callers
+ * that need the complete address-space plan.  Keep every numeric value in
+ * sync with the matching USER_BUILDER_* constants in user/syscall.h. */
+#define NC_LAYOUT_LEGACY 0                 ///< 32 KiB text / 8 KiB data.
+#define NC_LAYOUT_BUILDER 1                ///< 256 KiB text / 64 KiB data.
+#define NC_BUILDER_BASE 0x00400000         ///< Builder text base.
+#define NC_BUILDER_TEXT_BYTES 0x00040000   ///< 256 KiB text window.
+#define NC_BUILDER_TEXT_MAX_WORDS 65536    ///< Text words in the builder window.
+#define NC_BUILDER_DATA_BASE 0x00440000    ///< Builder writable data base.
+#define NC_BUILDER_DATA_BYTES 0x00010000   ///< 64 KiB data window.
+#define NC_BUILDER_HEAP_BASE 0x00450000    ///< Heap follows the data window.
+#define NC_BUILDER_HEAP_BYTES 0x00020000   ///< 128 KiB heap.
+#define NC_BUILDER_GUARD_BASE 0x00470000   ///< Unmapped guard page.
+#define NC_BUILDER_STACK_BASE 0x00471000   ///< Stack after the guard page.
+#define NC_BUILDER_STACK_BYTES 0x0000f000  ///< 60 KiB user stack.
+#define NC_BUILDER_TOP 0x00480000          ///< End of builder user space.
+
+/* Packed-image header flag bits.  Ordinary images keep the historical
+ * value 1; builder images store 5. */
+#define NC_EXEC_FLAG_VALID 0x0001u
+#define NC_EXEC_FLAG_BUILDER 0x0004u
+#define NC_EXEC_FLAGS_BUILDER (NC_EXEC_FLAG_VALID | NC_EXEC_FLAG_BUILDER)
+
 #define NC_MAX_ARGS 8           ///< ABI argument registers a0 through a7.
 #define NC_LOCAL_SAVE_BYTES 16  ///< ra, s0, s1, and pad above the locals.
 #define NC_LOCAL_OFFSET(i) (4 * (i)) ///< Positive local-word operand for slot i.
@@ -81,11 +110,28 @@
 #define NC_ERR (-1)   ///< Operation failed; see nc_error().
 
 /* Builtin function ids.  nc_builtin(id) returns the text word index of
- * the generated function, suitable as an nc_call() target. */
-#define NC_BUILTIN_WRITE 1   ///< int write(int fd, const void *buf, int n)
-#define NC_BUILTIN_EXIT 2    ///< void exit(int status)
-#define NC_BUILTIN_PUTCHAR 3 ///< int putchar(int c); returns 1 or -1
-#define NC_BUILTIN_PUTS 4    ///< int puts(const char *s); writes s then LF
+ * the generated function, suitable as an nc_call() target.  Every wrapper
+ * is a direct ecall with the standard syscall number in a7, so arguments
+ * and the result use the normal a0-a7 ABI unchanged. */
+#define NC_BUILTIN_WRITE 1        ///< int write(int fd, const void *buf, int n) [3]
+#define NC_BUILTIN_EXIT 2         ///< void exit(int status) [1]
+#define NC_BUILTIN_PUTCHAR 3      ///< int putchar(int c) [1]
+#define NC_BUILTIN_PUTS 4         ///< int puts(const char *s) [1]
+#define NC_BUILTIN_READ 5         ///< int read(int fd, void *buf, int n) [3]
+#define NC_BUILTIN_OPEN 6         ///< int open(const char *path, int flags) [2]
+#define NC_BUILTIN_CLOSE 7        ///< int close(int fd) [1]
+#define NC_BUILTIN_SEEK 8         ///< int seek(int fd, int off, int whence) [3]
+#define NC_BUILTIN_STAT 9         ///< int stat(const char *path, int *info) [2]
+#define NC_BUILTIN_FSTAT 10       ///< int fstat(int fd, int *info) [2]
+#define NC_BUILTIN_MKDIR 11       ///< int mkdir(const char *path) [1]
+#define NC_BUILTIN_RMDIR 12       ///< int rmdir(const char *path) [1]
+#define NC_BUILTIN_UNLINK 13      ///< int unlink(const char *path) [1]
+#define NC_BUILTIN_UPTIME 14      ///< int uptime(void) [0]
+#define NC_BUILTIN_GETPID 15      ///< int getpid(void) [0]
+#define NC_BUILTIN_REPLACE_FILE 16 ///< int replace_file(const char *from, const char *to) [2]
+#define NC_BUILTIN_YIELD 17       ///< int yield(void) [0]
+#define NC_BUILTIN_SBRK 18        ///< void *sbrk(int delta) [1]
+#define NC_BUILTIN_MAX NC_BUILTIN_SBRK ///< Highest builtin id.
 
 /* Emitter operations.  Values are stable and part of the frontend ABI. */
 #define NC_OP_NOP 0          ///< No operation.
@@ -106,7 +152,7 @@
 #define NC_OP_LEA_LOCAL 15   ///< Push &local_byte[operand].
 #define NC_OP_LOAD_LOCAL 16  ///< Push local word at byte offset operand.
 #define NC_OP_STORE_LOCAL 17 ///< Pop value into local word at offset operand.
-#define NC_OP_LEA_DATA 18    ///< Push NC_DATA_BASE + operand.
+#define NC_OP_LEA_DATA 18    ///< Push layout data base + operand.
 #define NC_OP_LOAD_ARG 19    ///< Push a(operand), 0..7; function entry only.
 
 #define NC_OP_ADD 20         ///< Pop rhs and lhs, push lhs + rhs.
@@ -150,6 +196,9 @@
 #define NC_OP_RET 54         ///< Pop return value, epilogue, ret.
 #define NC_OP_RET_VOID 55    ///< a0 = 0, epilogue, ret.
 #define NC_OP_FUNC_BEGIN 56  ///< Operand = local bytes; prologue.
+#define NC_OP_STORE8_KEEP 57 ///< Pop value and address, store byte, push value.
+#define NC_OP_STORE16_KEEP 58 ///< Pop value and address, store half, push value.
+#define NC_OP_STORE32_KEEP 59 ///< Pop value and address, store word, push value.
 
 #define NC_OP_DATA_BYTE 100  ///< Append low byte of operand.
 #define NC_OP_DATA_HALF 101  ///< Append low halfword of operand.
@@ -159,12 +208,25 @@
 
 /** @brief Reset the emitter and emit the startup stub plus builtins.
  *
- * Calling it again resets everything, including any emitted text.
+ * This selects NC_LAYOUT_LEGACY, which keeps ordinary `cc SOURCE OUTPUT`
+ * images at the historical 32 KiB text / 8 KiB data ABI.  Calling it again
+ * resets everything, including any emitted text.
  *
  * @return NC_OK on success, or NC_ERR when a private temp directory
  * cannot be created.
  */
 int nc_begin(void);
+
+/** @brief Reset the emitter for a specific output layout.
+ *
+ * Must be called before the first emission.  The frontend only calls
+ * nc_begin() when nc_position() is zero, so the driver can select
+ * NC_LAYOUT_BUILDER here and then call nc_compile() directly.
+ *
+ * @param layout NC_LAYOUT_LEGACY or NC_LAYOUT_BUILDER.
+ * @return NC_OK on success, or NC_ERR with nc_error() set.
+ */
+int nc_begin_layout(int layout);
 
 /** @brief Emit one stack-machine or data operation.
  *
@@ -225,6 +287,13 @@ const char *nc_error(void);
  */
 int nc_builtin(int id);
 
+/** @brief Return the argument count expected by a builtin.
+ *
+ * @param id NC_BUILTIN_* identifier.
+ * @return Argument count, or -1 for an unknown id.
+ */
+int nc_builtin_arity(int id);
+
 /** @brief Return the emitted text word count.
  *
  * @return Number of text words emitted so far.
@@ -236,6 +305,40 @@ int nc_text_words(void);
  * @return Number of data bytes emitted so far.
  */
 int nc_data_size(void);
+
+/** @brief Return the absolute base address of the selected data window.
+ *
+ * This is NC_DATA_BASE for the legacy layout and NC_BUILDER_DATA_BASE for
+ * the builder layout.  A frontend can use it to form relocation values.
+ *
+ * @return Absolute data base address.
+ */
+int nc_data_base(void);
+
+/** @brief Patch an already-allocated data initializer in place.
+ *
+ * `offset` is relative to nc_data_base(), and `size` is 1, 2, or 4 bytes.
+ * The value is stored little-endian.  The stream end is unchanged, so later
+ * nc_data_alloc()/nc_data_blob()/nc_data_string() calls continue exactly
+ * where they left off and any intervening zero padding survives.
+ *
+ * @param offset Byte offset inside the emitted data stream.
+ * @param size Initializer width: 1, 2, or 4.
+ * @param value Value to store at that offset.
+ * @return NC_OK on success, or NC_ERR with nc_error() set.
+ */
+int nc_data_value_at(int offset, int size, unsigned value);
+
+/** @brief Patch a 32-bit data initializer in place.
+ *
+ * Convenience wrapper for nc_data_value_at(offset, 4, value); used for
+ * global scalars and relocated pointers without disturbing the stream end.
+ *
+ * @param offset Byte offset inside the emitted data stream.
+ * @param value Word to store at that offset.
+ * @return NC_OK on success, or NC_ERR with nc_error() set.
+ */
+int nc_data_word_at(int offset, unsigned value);
 
 /** @brief Emit a call and optionally patch its target immediately.
  *
@@ -254,9 +357,12 @@ int nc_jump(int target);
 
 /** @brief Emit a conditional branch on the popped top of stack.
  *
+ * The conditional is lowered to an inverse branch plus a JAL.  The returned
+ * patch site is the JAL's word index, so targets farther than 4 KiB work.
+ *
  * @param op NC_OP_JZ or NC_OP_JNZ.
  * @param target Destination word index, or -1 to patch later.
- * @return Branch-site word index, or -1 on error.
+ * @return JAL word index, or -1 on error.
  */
 int nc_branch(int op, int target);
 

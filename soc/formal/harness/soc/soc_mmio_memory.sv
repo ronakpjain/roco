@@ -279,6 +279,15 @@ module soc_mmio_memory #(
         if (!dqm[1]) stored_word[31:24] <= dq_out[15:8];
       end
 
+      if (MmioOnly && trace_valid) begin
+        // Force the five-instruction MMIO program to actually retire; without
+        // this the checker's MMIO implications can pass with no transaction.
+        assert (!halted && retired < ProgramLength);
+        assert (trace_pc == 32'h10000000 + (32'(retired) << 2));
+        assert (trace_instr == program_word(8'(retired)));
+        if (retired == 4'd1) assert (trace_rd == 5'd2 && trace_wdata == {30'd0, buttons});
+        retired <= retired + 1'b1;
+      end
       if (!MmioOnly && trace_valid) begin
         assert (!halted && retired < ProgramLength);
         assert (trace_pc == 32'h10000000 + (32'(retired) << 2));
@@ -291,6 +300,14 @@ module soc_mmio_memory #(
           assert (trace_rd == 5'd4 && trace_wdata == expected_word);
         end
         retired <= retired + 1'b1;
+      end
+      if (MmioOnly) begin
+        assert (halted == (retired == ProgramLength));
+        if (halted) begin
+          assert (leds == {2'd0, buttons});
+          assert (exit_code == {28'd0, buttons});
+        end
+        if (cycle == 9'(Deadline)) assert (halted);
       end
       if (!MmioOnly) begin
         assert (halted == (retired == ProgramLength));

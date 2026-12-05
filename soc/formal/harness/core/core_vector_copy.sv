@@ -112,6 +112,7 @@ module core_vector_copy (
   );
 
   logic [2:0] elements, retirements;
+  logic [5:0] elapsed;
   logic [31:0] expected_offset, expected_addr, expected_word;
   logic [3:0] expected_mask;
   assign expected_offset = 32'(elements[0]) << sew;
@@ -124,7 +125,11 @@ module core_vector_copy (
     if (rst) begin
       elements <= 0;
       retirements <= 0;
+      elapsed <= 0;
     end else begin
+      // Without a progress deadline the BMC can pass on a stalled core.
+      if (elapsed == 6'd20) assert (retirements == 3'd5);
+      if (elapsed < 6'd63) elapsed <= elapsed + 1'b1;
       assert (dmem_req == dmem_valid);
       if (dmem_req && dmem_ready) begin
         assert (elements < 4);

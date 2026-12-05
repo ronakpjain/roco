@@ -34,10 +34,8 @@ logic cm_commit;
 assign cm_commit = cm_valid;
 `endif
 logic [31:0] f_arch_word, f_mem_word, f_ram_word, f_check_forward_word;
-logic [31:0] f_forward_cell[BANK_COUNT];
 logic [IDX_BITS-1:0] f_index;
 logic [OFF_BITS-1:0] f_offset;
-logic [IDX_BITS+OFF_BITS-1:0] f_location;
 logic f_cached, f_refilled, f_data_valid;
 logic f_pending, f_past_valid;
 logic [24:2] f_cpu_addr;

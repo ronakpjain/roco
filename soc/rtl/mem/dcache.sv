@@ -357,7 +357,13 @@ module dcache #(
   // The forwarding mirror is never used for writeback or flush reads.
   assign forward_raddr = read_addr[IDX_HI:2];
 `ifdef ROCO_DCACHE_MEMORY_FORMAL
-  `include "checks/mem/dcache_memory.svh"
+  // These two nets are also consumed by the forwarding-RAM generate block,
+  // so they live at module scope even when this instance's checker is off.
+  logic [31:0] f_forward_cell[BANK_COUNT];
+  logic [IDX_BITS+OFF_BITS-1:0] f_location;
+  if (FORMAL_CHECK) begin : g_dcache_memory_check
+    `include "checks/mem/dcache_memory.svh"
+  end
 `endif
   // Read and align small banks in parallel. Select one bank before the
   // register; MEM merges the resulting one-hot data with an OR tree.
@@ -378,12 +384,14 @@ module dcache #(
       bank_lane0[bank_read_addr]
     };
 `ifdef ROCO_DCACHE_MEMORY_FORMAL
-    assign f_forward_cell[bank] = {
-      bank_lane3[f_location[BANK_ADDR_BITS-1:0]],
-      bank_lane2[f_location[BANK_ADDR_BITS-1:0]],
-      bank_lane1[f_location[BANK_ADDR_BITS-1:0]],
-      bank_lane0[f_location[BANK_ADDR_BITS-1:0]]
-    };
+    if (FORMAL_CHECK) begin : g_formal_forward
+      assign f_forward_cell[bank] = {
+        bank_lane3[f_location[BANK_ADDR_BITS-1:0]],
+        bank_lane2[f_location[BANK_ADDR_BITS-1:0]],
+        bank_lane1[f_location[BANK_ADDR_BITS-1:0]],
+        bank_lane0[f_location[BANK_ADDR_BITS-1:0]]
+      };
+    end
 `endif
     always_ff @(posedge clk) begin
       forward_bank_data[bank] <= (forward_raddr >> BANK_ADDR_BITS) == bank ? format_load(

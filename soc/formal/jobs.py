@@ -169,7 +169,7 @@ _add(
         family="core",
         riscv_formal=RiscvFormal(),
         cover=RVFI_COVER,
-        description="sparse data-port refinement for RV32I loads and stores",
+        description="RVFI data-port handshake, address/mask and one-word store history",
     )
 )
 _add(
@@ -182,7 +182,7 @@ _add(
         depth=9,
         family="core",
         riscv_formal=RiscvFormal(),
-        description="data-port and retirement accounting without ISA semantics",
+        description="data-port handshake and retirement accounting without ISA semantics",
     )
 )
 _add(
@@ -456,7 +456,7 @@ _add(
         CORE_RTL + ("formal/harness/core/core_sv32_load.sv",),
         defines=("ROCO_RVFI",),
         depth=55,
-        description="fixed Sv32 load with MPRV and MXR",
+        description="fixed Sv32 MPRV load and execute-only fault",
     )
 )
 _add(

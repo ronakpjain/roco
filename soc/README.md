@@ -236,6 +236,13 @@ while releasing reset to skip flash and upload over UART immediately.
 interrupted update can require a UART upload. `make test_flash` exercises
 cold boot and the UART recovery paths with simulated SPI flash.
 
+The byte engine clocks SCK at `core clock / (2 * CLK_DIV)`, which is 6 MHz on
+the board. CCLK is driven through the ECP5 `USRMCLK` primitive, and
+`constraints/roco.lpf` releases the shared configuration pins to the fabric
+with `SYSCONFIG MASTER_SPI_PORT=DISABLE SLAVE_SPI_PORT=DISABLE`. The board
+straps, pull-ups, and bank-8 VCCIO still need schematic confirmation before
+hardware use.
+
 `scripts/boot.py` builds the packet from an ELF or flat binary, can emit
 a byte-per-line hex file for simulation, and sends it over a serial
 port:
@@ -336,6 +343,13 @@ Simulation (2026-11, Verilator 5.054 and Icarus Verilog 13):
   and writes exactly once.
 - Hello program: PASS through the backdoor preload and through the
   UART bootloader.
+- SPI flash: the directed controller bench covers the register path, cold
+  boot with and without stream backpressure, erased/malformed/truncated
+  packets, and the runtime JEDEC/write-enable/erase/program/readback
+  sequence. `test_flash` boots a packet from the simulated OS slot, falls
+  back to UART on a bad CRC, and honours the button-0 UART recovery strap.
+- The guest-built kernel (434,992-byte payload) cold-boots through the RTL
+  SPI reader and reaches the shell: `make -C os test-kernel-flash-rtl`.
 
 ## Known limitations and next steps
 

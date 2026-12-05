@@ -3,8 +3,9 @@
 `roco-model` is a fast, dependency-free C11 model of the Roco SoC. It is a
 functional model of the software-visible machine, intended for quick
 bring-up and high-volume differential testing against the Verilator RTL.
-It boots bare-metal programs and Roco OS from flat SDRAM images and runs
-until the image writes `tohost`.
+It boots bare-metal programs and Roco OS from flat SDRAM images or from a
+validated ROCO packet in an optional SPI NOR slot image, and runs until the
+image writes `tohost`.
 
 ## What it runs
 
@@ -19,7 +20,13 @@ until the image writes `tohost`.
   through the SDRAM/APB split.
 - The APB register bank at `0x8000_0000`, aliased by the low 16 address
   bits: UART, timer compare/pending registers, software interrupt pending
-  bits, boot status/base/restart, the hart 1 mailbox, and `tohost`.
+  bits, boot status/base/restart, the hart 1 mailbox, SPI flash, and `tohost`.
+- An optional W25Q128 OS-slot model at `0x8000_0200`, backed by a host file
+  representing exactly `0x00f0_0000..0x00ff_ffff`. It answers capability
+  `0x5246_4c31`, chip select/busy, JEDEC ID (`0x9f`, `ef 40 18`), read
+  status (`0x05`), write enable (`0x06`), 4 KiB sector erase (`0x20`),
+  page program (`0x02`), and read data (`0x03`). Addresses outside the slot
+  are rejected; erase and program complete instantly.
 - Shared `mtime`, advanced by exactly one tick per `machine_step()`,
   independent of which hart executed.
 - Nonblocking UART input from stdin (with a single EOT at end of input) or
@@ -40,6 +47,10 @@ Restarting via `0x8000_0108` clears halt/exit state and re-parks hart 1.
 - UART baud timing and FIFO drain timing. `tx_ready` is always set and
   emitted bytes go straight to the sink.
 - The UART boot loader, ELF loading, and boot-status sequencing.
+- The other 15 MiB of the W25Q128, SPI timing, and erase/program latency.
+  The flash controller busy bit and status WIP are always clear. Saving the
+  slot file is an ordinary atomic replacement, not a model of NOR power-loss
+  behaviour; the hardware remains responsible for publishing its header last.
 - Vector instructions.
 
 ## Fidelity gate
@@ -55,24 +66,37 @@ and regression engine that the RTL result validates.
 
 ```sh
 make                 # builds ./roco-model
-make check           # assembles and runs the hello fixture
+make check           # runs the hello fixture and the flash unit test
 ./roco-model --bin hello.bin
 ```
 
 Command line:
 
 ```text
-roco-model --bin FILE [--base ADDR] [--max-steps N] [--trace]
+roco-model [--bin FILE] [--flash FILE] [--base ADDR] [--max-steps N]
+           [--trace] [--uart-boot]
 ```
 
-- `--bin FILE` is required and names a raw flat binary.
-- `--base ADDR` is the SDRAM load address (default `0x10000000`).
+- `--bin FILE` names a raw flat binary.
+- `--flash FILE` attaches a raw 1 MiB flash OS-slot image. A missing file
+  starts erased and is only created when an erase or program changes it.
+- `--base ADDR` is the flat-binary SDRAM load address (default
+  `0x10000000`).
+- `--uart-boot` bypasses the flash cold-boot attempt and uses `--bin`.
 - `--max-steps N` stops after `N` attempted instructions (default unlimited).
 - `--trace` prints `pc`, instruction word, `mtime`, and hart per step to
   stderr.
 
-The process exits 0 on a `tohost` PASS and 1 otherwise. Results are printed
-to stderr, so guest UART output on stdout stays clean.
+At least one of `--bin` and `--flash` is required. Without `--uart-boot`, a
+present `--flash` slot is tried first: the ROCO header at slot offset zero
+must declare base `0x10000000`, a payload of at most `0x80000` bytes, and a
+matching CRC-32. A blank or invalid slot falls back to `--bin`. With only
+`--flash`, a valid installed slot boots without any other artifact, which
+exercises the persistent `install -f` then cold-restart path.
+
+The process exits 0 on a `tohost` PASS and 1 otherwise. A changed flash slot
+is saved to its backing file before exit. Results are printed to stderr, so
+guest UART output on stdout stays clean.
 
 The fixture is `tests/asm/hello.S`. `make check` assembles it
 with `riscv64-elf-as` when available, otherwise writes the same instruction
@@ -92,9 +116,11 @@ Expected guest output is `HI` followed by a newline; stderr ends with
 - `include/roco_model/machine.h` - `machine_t`, bus/devices, and the model's
   internal interfaces.
 - `src/ram.c`, `src/bus.c`, `src/uart.c`, `src/timer.c`, `src/boot.c`,
-  `src/machine.c`, `src/main.c` - the machine side.
+  `src/flash.c`, `src/machine.c`, `src/main.c` - the machine side.
 - `src/hart.c`, `src/decode.c`, `src/exec_*.c`, `src/mmu.c` - instruction
   execution, traps, and translation.
+- `tests/flash_test.c` - directed flash MMIO, save/reload, and cold-boot
+  checks, run by `make check`.
 
 This directory is standalone; it does not modify or depend on
 `soc/Makefile` or `os/Makefile`.

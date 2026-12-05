@@ -57,6 +57,7 @@ void machine_init(machine_t *m) {
   (void)ram_init(m);
   uart_init(m);
   timer_init(m);
+  flash_init(m);
   boot_init(m);
 
   m->harts[0].pc = m->boot.base;
@@ -70,9 +71,33 @@ void machine_init(machine_t *m) {
 
 /* Release every resource owned by a machine. */
 void machine_free(machine_t *m) {
+  flash_free(m);
   ram_free(m);
   memset(&m->harts, 0, sizeof(m->harts));
   m->halted = 1;
+}
+
+/* Reset both harts and boot registers for an image at a new base. */
+void machine_set_image(machine_t *m, uint32_t base) {
+  /* A fresh image resets both harts to their architectural reset state. */
+  memset(&m->harts[0], 0, sizeof(m->harts[0]));
+  memset(&m->harts[1], 0, sizeof(m->harts[1]));
+
+  m->boot.base = base;
+  m->boot.status = 1u; /* The model's load path is the boot loader. */
+  m->boot.hart1_addr = base;
+  m->boot.hart1_release = 0;
+  m->boot.restart_pending = 0;
+  m->boot.warm_entry = 0;
+  m->boot.warm_active = 0;
+  m->boot.warm_restart_pending = 0;
+
+  m->harts[0].pc = base;
+  m->harts[1].pc = base;
+  m->harts[1].halted = 1;
+  m->current = 0;
+  m->halted = 0;
+  m->exit_code = 0;
 }
 
 /* Load a flat binary image into SDRAM. */
@@ -105,25 +130,7 @@ int machine_load_bin(machine_t *m, const char *path, uint32_t base) {
     return -1;
   }
 
-  /* A fresh image resets both harts to their architectural reset state. */
-  memset(&m->harts[0], 0, sizeof(m->harts[0]));
-  memset(&m->harts[1], 0, sizeof(m->harts[1]));
-
-  m->boot.base = base;
-  m->boot.status = 1u; /* The model's load path is the boot loader. */
-  m->boot.hart1_addr = base;
-  m->boot.hart1_release = 0;
-  m->boot.restart_pending = 0;
-  m->boot.warm_entry = 0;
-  m->boot.warm_active = 0;
-  m->boot.warm_restart_pending = 0;
-
-  m->harts[0].pc = base;
-  m->harts[1].pc = base;
-  m->harts[1].halted = 1;
-  m->current = 0;
-  m->halted = 0;
-  m->exit_code = 0;
+  machine_set_image(m, base);
   return 0;
 }
 

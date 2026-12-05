@@ -15,9 +15,11 @@ LDLIBS ?=
 BUILD_DIR := build
 BIN := roco-model
 HELLO_BIN := hello.bin
+FLASH_TEST := $(BUILD_DIR)/flash_test
 
 SRCS := $(wildcard src/*.c)
 OBJS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SRCS))
+MODEL_OBJS := $(filter-out $(BUILD_DIR)/main.o,$(OBJS))
 DEPS := $(OBJS:.o=.d)
 
 RISCV_AS ?= $(shell command -v riscv64-elf-as 2>/dev/null)
@@ -51,8 +53,12 @@ $(HELLO_BIN): tests/asm/hello.S | $(BUILD_DIR)
 			'\043\240\142\000\157\000\000\000' > $@; \
 	fi
 
-check: $(BIN) $(HELLO_BIN)
+$(FLASH_TEST): tests/flash_test.c $(MODEL_OBJS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+check: $(BIN) $(HELLO_BIN) $(FLASH_TEST)
 	./$(BIN) --bin $(HELLO_BIN) --max-steps 10000
+	./$(FLASH_TEST)
 
 clean:
 	rm -rf $(BUILD_DIR) $(BIN) $(HELLO_BIN)

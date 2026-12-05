@@ -113,7 +113,28 @@
 #define ROCO_APB_WARM_BOOT 0x010Cu       ///< Warm-boot capability/entry.
 #define ROCO_APB_HART1_ADDR 0x0110u      ///< Hart 1 entry mailbox.
 #define ROCO_APB_HART1_RELEASE 0x0114u   ///< Write to release hart 1.
+#define ROCO_APB_FLASH_CAP 0x0200u       ///< SPI flash capability (`RFL1`).
+#define ROCO_APB_FLASH_CS 0x0204u        ///< SPI flash chip select and busy.
+#define ROCO_APB_FLASH_DATA 0x0208u      ///< SPI flash transmit/receive byte.
 #define ROCO_APB_TOHOST 0x1000u          ///< Test exit code; write halts both harts.
+/// @}
+
+/// @name SPI NOR flash slot
+/// The model backs only the 1 MiB OS slot in the final MiB of the W25Q128.
+/// The FPGA configuration region below it is never modelled or written.
+/// @{
+#define ROCO_FLASH_SLOT_BASE 0x00F00000u  ///< First byte of the OS slot.
+#define ROCO_FLASH_SLOT_SIZE 0x00100000u  ///< OS slot size (1 MiB).
+#define ROCO_FLASH_SLOT_END (ROCO_FLASH_SLOT_BASE + ROCO_FLASH_SLOT_SIZE) ///< End.
+#define ROCO_FLASH_PAGE_SIZE 256u         ///< Page-program unit.
+#define ROCO_FLASH_SECTOR_SIZE 4096u      ///< Sector-erase unit.
+#define ROCO_FLASH_HEADER_BYTES 16u       ///< ROCO packet header size.
+#define ROCO_FLASH_MAX_PAYLOAD 0x00080000u ///< Largest accepted payload.
+#define ROCO_FLASH_CAP_MAGIC 0x52464C31u  ///< Capability value (`RFL1`).
+#define ROCO_FLASH_CS_SELECTED 0x1u       ///< Chip select is asserted.
+#define ROCO_FLASH_CS_BUSY 0x2u           ///< Byte engine busy (always clear).
+#define ROCO_FLASH_STATUS_WIP 0x1u        ///< Write in progress.
+#define ROCO_FLASH_STATUS_WEL 0x2u        ///< Write-enable latch is set.
 /// @}
 
 /// @name Warm boot
@@ -133,6 +154,13 @@
 /// @return Nonzero when @p addr is inside the 32 MiB SDRAM window.
 static inline int roco_addr_in_sdram(uint32_t addr) {
   return (uint32_t)(addr - ROCO_SDRAM_BASE) < ROCO_SDRAM_SIZE;
+}
+
+/// @brief Test whether an address falls in the modelled flash OS slot.
+/// @param addr Byte address to classify.
+/// @return Nonzero when @p addr is inside the 1 MiB OS slot.
+static inline int roco_addr_in_flash_slot(uint32_t addr) {
+  return (uint32_t)(addr - ROCO_FLASH_SLOT_BASE) < ROCO_FLASH_SLOT_SIZE;
 }
 
 #endif

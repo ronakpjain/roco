@@ -18,6 +18,7 @@
 /// @see uart.c
 /// @see timer.c
 /// @see boot.c
+/// @see flash.c
 
 #include "roco_model/machine.h"
 
@@ -49,6 +50,10 @@ static uint32_t apb_read(machine_t *m, uint32_t offset) {
   case ROCO_APB_HART1_RELEASE:
   case ROCO_APB_TOHOST:
     return boot_read(m, offset);
+  case ROCO_APB_FLASH_CAP:
+  case ROCO_APB_FLASH_CS:
+  case ROCO_APB_FLASH_DATA:
+    return flash_read(m, offset);
   default:
     return 0;
   }
@@ -86,6 +91,11 @@ static void apb_write(machine_t *m, uint32_t offset, uint32_t value,
   case ROCO_APB_HART1_RELEASE:
   case ROCO_APB_TOHOST:
     boot_write(m, offset, value, strobes);
+    break;
+  case ROCO_APB_FLASH_CAP:
+  case ROCO_APB_FLASH_CS:
+  case ROCO_APB_FLASH_DATA:
+    flash_write(m, offset, value, strobes);
     break;
   default:
     break;

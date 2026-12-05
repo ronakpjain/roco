@@ -54,6 +54,36 @@ typedef struct {
   uint32_t swip[2];     ///< Per-hart software interrupt pending bits.
 } timer_state_t;
 
+/// @brief SPI NOR command parser and optional slot backing store.
+///
+/// @details
+/// Only the 1 MiB OS slot is modelled. The parser accepts one byte per
+/// `0x208` write while chip select is asserted and returns the full-duplex
+/// receive byte. It answers JEDEC ID (`0x9f`) as Winbond W25Q128 so an
+/// installer can confirm the 16 MiB device before touching the slot.
+/// Destructive commands commit when chip select is deasserted,
+/// matching the W25Q128 command framing. Erase and program timing is
+/// instantaneous, so status WIP is always clear; WEL is set by `0x06` and
+/// cleared when a program or erase command retires.
+typedef struct {
+  uint8_t *slot;              ///< 1 MiB slot image, or NULL when absent.
+  char *path;                 ///< Backing file path, or NULL when absent.
+  int present;                ///< Nonzero when `--flash` attached the device.
+  int dirty;                  ///< Slot differs from the backing file.
+  int cs;                     ///< Chip select is asserted.
+  int wel;                    ///< Write-enable latch is set.
+  uint8_t rx;                 ///< Most recently received byte.
+  uint8_t command;            ///< Command byte latched for this selection.
+  uint8_t phase;              ///< Command, address, data, or ignore phase.
+  unsigned address_bytes;     ///< Address bytes shifted in so far.
+  uint32_t address;           ///< Latched 24-bit command address.
+  uint32_t read_address;      ///< Next byte for an active read command.
+  unsigned id_index;          ///< Next JEDEC ID byte for an active probe.
+  int address_valid;          ///< Latched address lies inside the OS slot.
+  uint8_t program_data[ROCO_FLASH_PAGE_SIZE]; ///< Latched page-program bytes.
+  unsigned program_len;       ///< Bytes clocked into the page program.
+} flash_state_t;
+
 /// @brief Boot loader status, image base, and hart 1 mailbox registers.
 typedef struct {
   uint32_t status;        ///< Boot status bits; bit 0 is "image loaded".
@@ -82,6 +112,7 @@ struct machine {
   uint32_t exit_code;   ///< Value accumulated from `tohost` writes.
   uart_state_t uart;    ///< UART device state.
   timer_state_t timer;  ///< Timer and software interrupt state.
+  flash_state_t flash;  ///< Optional SPI NOR OS-slot state.
   boot_state_t boot;    ///< Boot and hart 1 mailbox state.
   int trace;            ///< Nonzero to trace each step to stderr.
 };
@@ -105,6 +136,44 @@ void machine_free(machine_t *m);
 /// resets the harts to their reset PCs (hart 1 parked), and clears the
 /// previous halt and exit state.
 int machine_load_bin(machine_t *m, const char *path, uint32_t base);
+
+/// @brief Reset both harts and boot registers for an image at a new base.
+/// @param m Machine to reset.
+/// @param base Word-aligned SDRAM entry address.
+///
+/// Clears both harts, records @p base as the loaded image, marks boot status
+/// done, parks hart 1, and clears any pending restart or warm-boot state.
+void machine_set_image(machine_t *m, uint32_t base);
+
+/// @brief Attach a host file as the 1 MiB flash OS-slot backing store.
+/// @param m Machine receiving the flash device.
+/// @param path Host path used for the slot image.
+/// @return Zero on success, or -1 on an unreadable file, an oversized file,
+///         or allocation failure.
+///
+/// A missing file is treated as an erased slot and is not created until a
+/// command changes the slot and the model saves it. An existing file is a
+/// raw slot image of up to 1 MiB; bytes beyond end of file read erased.
+int machine_load_flash(machine_t *m, const char *path);
+
+/// @brief Save the flash slot to its backing file if it has changed.
+/// @param m Machine whose flash device is saved.
+/// @return Zero on success or when nothing changed, or -1 on a write error.
+///
+/// The image is written to a temporary file in the destination directory,
+/// flushed, and renamed over the backing path. This gives an ordinary
+/// atomic-replacement save; it is not a model of NOR power-loss behaviour.
+int machine_save_flash(machine_t *m);
+
+/// @brief Cold-boot from a validated ROCO packet in flash slot offset zero.
+/// @param m Machine to boot.
+/// @return Zero when a valid packet was loaded, or -1 when the slot is
+///         blank, malformed, outside the slot, or fails its payload CRC.
+///
+/// The packet must declare base `0x10000000` and a payload of at most
+/// `0x80000` bytes. On success the payload is copied to SDRAM and both harts
+/// are reset as by `machine_load_bin()`.
+int machine_boot_flash(machine_t *m);
 
 /// @brief Execute one instruction and advance machine time.
 /// @param m Machine to step.
@@ -345,6 +414,33 @@ uint32_t boot_read(const machine_t *m, uint32_t offset);
 /// @param strobes Active byte strobes.
 void boot_write(machine_t *m, uint32_t offset, uint32_t value,
                 uint8_t strobes);
+
+/// @}
+
+/// @name SPI NOR OS-slot device
+/// @{
+
+/// @brief Clear the optional flash parser and backing-store state.
+/// @param m Machine owning the flash device.
+void flash_init(machine_t *m);
+
+/// @brief Save a changed slot and release the flash backing store.
+/// @param m Machine whose flash device is released.
+void flash_free(machine_t *m);
+
+/// @brief Read an SPI flash controller register word.
+/// @param m Machine owning the flash device.
+/// @param offset Word-aligned APB offset.
+/// @return Capability, chip-select/busy, or last received byte.
+uint32_t flash_read(machine_t *m, uint32_t offset);
+
+/// @brief Write an SPI flash controller register word.
+/// @param m Machine owning the flash device.
+/// @param offset Word-aligned APB offset.
+/// @param value Value shifted into its original byte lanes.
+/// @param strobes Active byte strobes.
+void flash_write(machine_t *m, uint32_t offset, uint32_t value,
+                 uint8_t strobes);
 
 /// @}
 

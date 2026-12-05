@@ -59,6 +59,7 @@ module tb_soc_boot #(
   int unsigned max_cycles;
   bit console_on;
   import "DPI-C" function int uart_console_input();
+  import "DPI-C" function void uart_console_output(input int value);
   string packet_file, reload_file;
   integer images_accepted = 0, restarts = 0;
   logic previous_boot_done = 0;
@@ -270,10 +271,7 @@ module tb_soc_boot #(
         rx_byte[bit_idx] = uart_tx;
         repeat (DIV) @(posedge clk);
       end
-      if (!console_on || !first_byte || rx_byte != "K") begin
-        $write("%c", rx_byte);
-        $fflush();
-      end
+      if (!console_on || !first_byte || rx_byte != "K") uart_console_output(int'(rx_byte));
       first_byte = 0;
     end
   end

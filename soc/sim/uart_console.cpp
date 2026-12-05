@@ -1,3 +1,4 @@
+#include <cstdio>
 #include <poll.h>
 #include <unistd.h>
 
@@ -16,4 +17,10 @@ extern "C" int uart_console_input() {
   if (count < 0 && !(input.revents & (POLLERR | POLLNVAL))) return -1;
   closed = true;
   return 4;
+}
+
+// Write a UART byte verbatim, including NUL, and keep the PTY responsive.
+extern "C" void uart_console_output(int value) {
+  std::fputc(static_cast<unsigned char>(value), stdout);
+  std::fflush(stdout);
 }

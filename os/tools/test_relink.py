@@ -37,8 +37,8 @@ def main():
             or b"ldkernel: completed successfully.\n" not in prefix
             or not tail.startswith(b"roco_os> exit\n")
             or b"tb_soc_boot: PASS (0 sdram errors)" not in tail):
-        sys.stderr.buffer.write(prefix + found + remaining[:512] + b"\n" + tail[-512:])
-        sys.exit("Guest did not produce and export the complete kernel image")
+        sys.stderr.write(prefix.decode(errors="replace"))
+        sys.exit(f"Guest did not export the expected {len(reference)} bytes and return to the shell")
     if image != reference:
         diff = next(i for i, pair in enumerate(zip(image, reference)) if pair[0] != pair[1])
         sys.exit(f"Guest output differs from the host kernel at offset {diff:#x}")

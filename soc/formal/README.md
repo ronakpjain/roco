@@ -68,8 +68,10 @@ python3 formal/run.py --all --mode prove --parallel 4
 ```
 
 Modes are `bmc`, `bmc-fast`, `cover` and `prove`. `DEPTH` overrides bounded
-runs; `SOLVER` selects the SMT solver; `PROOF_TIMEOUT` bounds `sby`; see
-[`docs/formal.md`](../docs/formal.md) for the verification scope and the full
-job descriptions.
+runs; `SOLVER` selects the SMT solver; `PROOF_TIMEOUT` bounds `sby`. For
+iteration, `ROCO_NO_TRACE=1` suppresses VCD/witness/SMT-C/testbench dumps, so a
+failed induction returns at the assertion instead of spending an hour writing
+counterexample traces. See [`docs/formal.md`](../docs/formal.md) for the
+verification scope and the full job descriptions.
 
 Logs and counterexamples are written under `build/formal/<job>/<mode>/`.

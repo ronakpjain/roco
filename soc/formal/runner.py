@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field, replace
@@ -154,6 +155,7 @@ class RunEnv:
     cover_fast: bool = False
     cover_deep: bool = False
     force_pdr: bool = False
+    no_trace: bool = False
 
     @classmethod
     def from_environ(cls) -> "RunEnv":
@@ -181,6 +183,7 @@ class RunEnv:
             cover_fast=_env_flag(env, "COVER_FAST"),
             cover_deep=_env_flag(env, "COVER_DEEP"),
             force_pdr=_env_flag(env, "ROCO_FORMAL_PDR"),
+            no_trace=_env_flag(env, "ROCO_NO_TRACE"),
         )
 
 
@@ -345,6 +348,31 @@ def _sby_headers(root: Path) -> tuple[tuple[str, str], ...]:
     return tuple(headers)
 
 
+def _no_trace_smtbmc(env: RunEnv) -> str:
+    """Return a wrapper that drops sby's expensive trace-dump arguments."""
+
+    wrapper = env.build_dir / "no_trace_smtbmc.py"
+    real = shutil.which(env.smtbmc) or env.smtbmc
+    wrapper.write_text(
+        "#!/usr/bin/env python3\n"
+        "import os, sys\n"
+        f"real = {real!r}\n"
+        "drop = {'--dump-vcd', '--dump-yw', '--dump-vlogtb', '--dump-smtc',\n"
+        "        '--dump-smt2'}\n"
+        "args, skip = [], False\n"
+        "for arg in sys.argv[1:]:\n"
+        "    if skip:\n"
+        "        skip = False\n"
+        "    elif arg in drop:\n"
+        "        skip = True\n"
+        "    else:\n"
+        "        args.append(arg)\n"
+        "os.execv(real, [real] + args)\n"
+    )
+    wrapper.chmod(0o755)
+    return str(wrapper)
+
+
 def _sby_config(spec: RunSpec, env: RunEnv) -> tuple[str, str]:
     if spec.mode == MODE_PROVE:
         sby_mode = "prove"
@@ -367,6 +395,7 @@ mode {sby_mode}
 depth {depth}
 timeout {spec.timeout}
 aigsmt {env.solver}
+{'vcd off' if env.no_trace else ''}
 
 [engines]
 {engine}
@@ -475,6 +504,8 @@ def execute(spec: RunSpec, env: RunEnv) -> int:
 
     if spec.mode in SBY_MODES:
         _, config = _sby_config(spec, env)
+        if env.no_trace:
+            os.environ["SMTBMC"] = _no_trace_smtbmc(env)
         return _run(
             [env.sby, "--yosys", env.yosys, "-f", "-d", str(out)],
             cwd=env.root,
@@ -482,6 +513,8 @@ def execute(spec: RunSpec, env: RunEnv) -> int:
         )
 
     yosys_cmd, smtbmc_cmd = _direct_commands(spec, env)
+    if env.no_trace:
+        smtbmc_cmd[0] = _no_trace_smtbmc(env)
     status = _run(yosys_cmd, cwd=env.root, timeout=spec.timeout)
     if status != 0:
         return status

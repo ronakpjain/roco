@@ -5,6 +5,11 @@
  * roco_cc supports plain C without structs, varargs, or switch statements,
  * so everything here is deliberately simple and explicit.
  *
+ * Functions the self-host bootstrap never calls are wrapped in
+ * `#ifndef LIB_BOOTSTRAP_MINIMAL` (see os/tools/mkbootstrap.py), which
+ * keeps the preprocessed compiler translation unit small. Normal builds
+ * leave the macro undefined and compile the whole file.
+ *
  * @ingroup user_runtime
  */
 
@@ -32,7 +37,11 @@ int strcmp(const char *a, const char *b)
 }
 
 /** @brief Compare up to `n` bytes of two strings.
+ *
+ * The bootstrap compiler never calls this; it is excluded from the
+ * preprocessed self-host translation unit (see mkbootstrap.py).
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 int strncmp(const char *a, const char *b, unsigned n)
 {
     while (n != 0 && *a == *b) {
@@ -46,6 +55,7 @@ int strncmp(const char *a, const char *b, unsigned n)
         return 0;
     return (int)(unsigned char)*a - (int)(unsigned char)*b;
 }
+#endif
 
 /** @brief Copy a string.
  *
@@ -69,6 +79,7 @@ char *strcpy(char *dst, const char *src)
  * @param n Destination byte count.
  * @return Destination pointer.
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 char *strncpy(char *dst, const char *src, unsigned n)
 {
     char *start = dst;
@@ -82,6 +93,7 @@ char *strncpy(char *dst, const char *src, unsigned n)
     }
     return start;
 }
+#endif
 
 /** @brief Append a string.
  *
@@ -102,6 +114,7 @@ char *strcat(char *dst, const char *src)
  * @param c Byte to find.
  * @return Pointer to the byte, or 0 when absent.
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 char *strchr(const char *s, int c)
 {
     while (*s != 0) {
@@ -113,6 +126,7 @@ char *strchr(const char *s, int c)
         return (char *)s;
     return (char *)0;
 }
+#endif
 
 /** @brief Copy bytes.
  *
@@ -121,6 +135,7 @@ char *strchr(const char *s, int c)
  * @param n Byte count.
  * @return Destination pointer.
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 void *memcpy(void *dst, const void *src, unsigned n)
 {
     char *d = (char *)dst;
@@ -131,6 +146,7 @@ void *memcpy(void *dst, const void *src, unsigned n)
     }
     return dst;
 }
+#endif
 
 /** @brief Fill bytes.
  *
@@ -139,6 +155,7 @@ void *memcpy(void *dst, const void *src, unsigned n)
  * @param n Byte count.
  * @return Destination pointer.
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 void *memset(void *dst, int value, unsigned n)
 {
     char *d = (char *)dst;
@@ -148,9 +165,14 @@ void *memset(void *dst, int value, unsigned n)
     }
     return dst;
 }
+#endif
 
 /** @brief Parse a decimal integer from a bounded span.
+ *
+ * The bootstrap compiler never calls this; it is excluded from the
+ * preprocessed self-host translation unit (see mkbootstrap.py).
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 int atoi_span(const char *s, unsigned n)
 {
     int sign = 1;
@@ -167,23 +189,38 @@ int atoi_span(const char *s, unsigned n)
     }
     return sign * value;
 }
+#endif
 
 /** @brief Parse a decimal integer.
+ *
+ * The bootstrap compiler never calls this; it is excluded from the
+ * preprocessed self-host translation unit (see mkbootstrap.py).
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 int atoi(const char *s)
 {
     return atoi_span(s, strlen(s));
 }
+#endif
 
 /** @brief Write a string to descriptor 1.
+ *
+ * The bootstrap compiler never calls this; it is excluded from the
+ * preprocessed self-host translation unit (see mkbootstrap.py).
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 int print(const char *s)
 {
     return write(1, s, (int)strlen(s));
 }
+#endif
 
 /** @brief Write an unsigned decimal integer.
+ *
+ * The bootstrap compiler never calls this; it is excluded from the
+ * preprocessed self-host translation unit (see mkbootstrap.py).
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 int print_unum(unsigned value)
 {
     char digits[12];
@@ -195,9 +232,14 @@ int print_unum(unsigned value)
     } while (value != 0);
     return write(1, digits + at, 12 - at);
 }
+#endif
 
 /** @brief Write a signed decimal integer.
+ *
+ * The bootstrap compiler never calls this; it is excluded from the
+ * preprocessed self-host translation unit (see mkbootstrap.py).
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 int print_num(int value)
 {
     if (value < 0) {
@@ -206,9 +248,14 @@ int print_num(int value)
     }
     return print_unum((unsigned)value);
 }
+#endif
 
 /** @brief Write a 32-bit value in hexadecimal.
+ *
+ * The bootstrap compiler never calls this; it is excluded from the
+ * preprocessed self-host translation unit (see mkbootstrap.py).
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 int print_hex(unsigned value)
 {
     char digits[10];
@@ -221,9 +268,14 @@ int print_hex(unsigned value)
     }
     return write(1, digits, 10);
 }
+#endif
 
 /** @brief Write all bytes, retrying SYS_AGAIN.
+ *
+ * The bootstrap compiler never calls this; it is excluded from the
+ * preprocessed self-host translation unit (see mkbootstrap.py).
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 int write_all(int fd, const void *buffer, unsigned length)
 {
     const char *p = (const char *)buffer;
@@ -241,9 +293,14 @@ int write_all(int fd, const void *buffer, unsigned length)
     }
     return (int)done;
 }
+#endif
 
 /** @brief Read one byte, retrying SYS_AGAIN.
+ *
+ * The bootstrap compiler never calls this; it is excluded from the
+ * preprocessed self-host translation unit (see mkbootstrap.py).
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 int read_byte(int fd)
 {
     unsigned char c;
@@ -258,6 +315,7 @@ int read_byte(int fd)
         return (int)c;
     }
 }
+#endif
 
 /*
  * First-fit allocator on top of sbrk. Each block starts with two words:
@@ -360,6 +418,7 @@ void free(void *p)
  * @param size Element size in bytes.
  * @return Zeroed pointer, or 0 on failure.
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 void *calloc(unsigned elements, unsigned size)
 {
     unsigned total;
@@ -376,9 +435,14 @@ void *calloc(unsigned elements, unsigned size)
         p[i] = 0;
     return (void *)p;
 }
+#endif
 
 /** @brief Read one line into a buffer.
+ *
+ * The bootstrap compiler never calls this; it is excluded from the
+ * preprocessed self-host translation unit (see mkbootstrap.py).
  */
+#ifndef LIB_BOOTSTRAP_MINIMAL
 int read_line(int fd, char *buffer, int capacity)
 {
     int n = 0;
@@ -403,3 +467,4 @@ int read_line(int fd, char *buffer, int capacity)
             buffer[n++] = (char)ch;
     }
 }
+#endif

@@ -11,6 +11,11 @@ from pathlib import Path
 SOURCE_DIR = Path(__file__).resolve().parents[1] / "user"
 UNITS = ("cc.c", "native_cc.c", "native_emit.c", "lib.c")
 HEADERS = ("native_cc.h", "native_emit.h", "syscall.h", "lib.h")
+# lib.c functions excluded from the bootstrap unit. Only the runtime pieces
+# the compiler itself calls are kept (strlen, strcmp, strcpy, strcat,
+# malloc, free, make_temp_dir); the rest would bloat the guest compile and
+# its output. Keep this in sync with the LIB_BOOTSTRAP_MINIMAL guards.
+BOOTSTRAP_DEFINE = "#define LIB_BOOTSTRAP_MINIMAL 1"
 MAX_SOURCE_BYTES = 120 * 1024
 
 
@@ -27,7 +32,11 @@ def main():
             for name in (*UNITS, *HEADERS):
                 (directory / name).write_bytes((SOURCE_DIR / name).read_bytes())
             amalgam = directory / "compiler.c"
-            amalgam.write_text("".join(f'#include "{name}"\n' for name in UNITS), encoding="utf-8")
+            amalgam.write_text(
+                BOOTSTRAP_DEFINE + "\n"
+                + "".join(f'#include "{name}"\n' for name in UNITS),
+                encoding="utf-8",
+            )
             preprocessed = directory / "compiler.i"
             subprocess.run(
                 [str(args.cc.resolve()), "-E", "-o", str(preprocessed), str(amalgam)],

@@ -23,6 +23,16 @@ always_comb assume (!snoop_valid && !snoop_writeback && !cm_amo_read);
 wire f_abandoned = 1'b0;
 wire [31:0] f_reset_word = f_initial;
 `endif
+// The real CPU holds cm_valid level-high through cache stalls, so the SoC
+// checker must commit only on the ready handshake. The unit harness supplies
+// one-shot commit pulses, so it keeps the simpler caller contract there.
+`ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
+logic cm_commit;
+assign cm_commit = cm_valid && cm_ready;
+`else
+logic cm_commit;
+assign cm_commit = cm_valid;
+`endif
 logic [31:0] f_arch_word, f_mem_word, f_ram_word, f_check_forward_word;
 logic [31:0] f_forward_cell[BANK_COUNT];
 logic [IDX_BITS-1:0] f_index;
@@ -102,7 +112,7 @@ if (FORMAL_CHECK) begin : g_dcache_memory_check
     end else begin
       // One lookup owns MEM until the ready-qualified commit. A new lookup
       // may overlap the retiring access. FENCE.I holds flush through done.
-      if (cm_valid)
+      if (cm_commit)
         `DCACHE_ENV_CHECK(f_pending && !f_abandoned && cm_ready && cm_addr == f_cpu_addr);
       if (lu_valid) `DCACHE_ENV_CHECK(!f_abandoned && (!f_pending || cm_valid));
       if (flush) `DCACHE_ENV_CHECK((!f_pending || f_abandoned) && !lu_valid);
@@ -110,9 +120,9 @@ if (FORMAL_CHECK) begin : g_dcache_memory_check
       if (lu_valid) begin
         f_pending <= 1'b1;
         {f_cpu_addr, f_cpu_offset, f_cpu_funct3} <= {lu_addr, lu_offset, lu_funct3};
-      end else if (cm_valid) f_pending <= 1'b0;
+      end else if (cm_commit) f_pending <= 1'b0;
       // The architectural copy advances exactly when the DUT retires the store.
-      if (cm_valid && cm_we && cm_addr == f_watch_addr && cm_ready) begin
+      if (cm_commit && cm_ready && cm_we && cm_addr == f_watch_addr) begin
         f_arch_word <= f_merge(f_arch_word, cm_wdata, cm_be);
       end
 
@@ -228,15 +238,15 @@ if (FORMAL_CHECK) begin : g_dcache_memory_check
       if (flush_done && $past(flush_active && flush && !flush_done)) assert (!dirty_ram[f_index]);
 
       if (flush_done && f_mem_word != f_initial) f_watch_flush <= 1'b1;
-      cover (f_watch_flush && cm_valid && !cm_we &&
+      cover (f_watch_flush && cm_commit && !cm_we &&
            cm_addr == f_watch_addr && f_arch_word != f_initial);
       cover (mem_wvalid && mem_wready && f_evicting && f_beat_addr == f_watch_addr &&
            f_mem_word != f_arch_word);
-      f_forward_pair <= cm_valid && cm_we && cm_addr == f_watch_addr && lu_valid &&
+      f_forward_pair <= cm_commit && cm_we && cm_addr == f_watch_addr && lu_valid &&
                       lu_addr == f_watch_addr && f_merge(
           f_arch_word, cm_wdata, cm_be
       ) != f_arch_word;
-      cover (f_forward_pair && cm_valid && !cm_we);
+      cover (f_forward_pair && cm_commit && !cm_we);
     end
   end
 end

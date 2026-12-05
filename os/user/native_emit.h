@@ -82,18 +82,18 @@
  * that need the complete address-space plan.  Keep every numeric value in
  * sync with the matching USER_BUILDER_* constants in user/syscall.h. */
 #define NC_LAYOUT_LEGACY 0                 ///< 32 KiB text / 8 KiB data.
-#define NC_LAYOUT_BUILDER 1                ///< 256 KiB text / 64 KiB data.
+#define NC_LAYOUT_BUILDER 1                ///< 512 KiB text / 64 KiB data.
 #define NC_BUILDER_BASE 0x00400000         ///< Builder text base.
-#define NC_BUILDER_TEXT_BYTES 0x00040000   ///< 256 KiB text window.
-#define NC_BUILDER_TEXT_MAX_WORDS 65536    ///< Text words in the builder window.
-#define NC_BUILDER_DATA_BASE 0x00440000    ///< Builder writable data base.
+#define NC_BUILDER_TEXT_BYTES 0x00080000   ///< 512 KiB text window.
+#define NC_BUILDER_TEXT_MAX_WORDS 131072   ///< Text words in the builder window.
+#define NC_BUILDER_DATA_BASE 0x00480000    ///< Builder writable data base.
 #define NC_BUILDER_DATA_BYTES 0x00010000   ///< 64 KiB data window.
-#define NC_BUILDER_HEAP_BASE 0x00450000    ///< Heap follows the data window.
+#define NC_BUILDER_HEAP_BASE 0x00490000    ///< Heap follows the data window.
 #define NC_BUILDER_HEAP_BYTES 0x00020000   ///< 128 KiB heap.
-#define NC_BUILDER_GUARD_BASE 0x00470000   ///< Unmapped guard page.
-#define NC_BUILDER_STACK_BASE 0x00471000   ///< Stack after the guard page.
+#define NC_BUILDER_GUARD_BASE 0x004b0000   ///< Unmapped guard page.
+#define NC_BUILDER_STACK_BASE 0x004b1000   ///< Stack after the guard page.
 #define NC_BUILDER_STACK_BYTES 0x0000f000  ///< 60 KiB user stack.
-#define NC_BUILDER_TOP 0x00480000          ///< End of builder user space.
+#define NC_BUILDER_TOP 0x004c0000          ///< End of builder user space.
 
 /* Packed-image header flag bits.  Ordinary images keep the historical
  * value 1; builder images store 5. */

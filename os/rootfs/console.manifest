@@ -12,4 +12,4 @@ exe /bin/chain user-chain.elf
 exe /bin/spin user-spin.elf
 exe /bin/alloc user-alloc.elf
 exe-large /bin/vi user-vi.elf
-exe-large /bin/cc user-cc.elf
+exe-builder /bin/cc user-cc.elf

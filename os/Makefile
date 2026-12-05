@@ -16,9 +16,11 @@ BUILD := build
 KERNEL_CFLAGS ?= -O2
 USER_RUNTIME := $(addprefix $(BUILD)/,user-start.o user-syscall.o user-lib.o user_layout.o)
 USER_RUNTIME_LARGE := $(filter-out $(BUILD)/user_layout.o,$(USER_RUNTIME)) $(BUILD)/user_large_layout.o
+USER_RUNTIME_BUILDER := $(filter-out $(BUILD)/user_layout.o,$(USER_RUNTIME)) $(BUILD)/user_builder_layout.o
 SHELL_OBJS := $(addprefix $(BUILD)/,user-shell.o user-shell_fs.o user-shell_jobs.o user-editor.o)
 VI_OBJS := $(addprefix $(BUILD)/,user-vi.o user-vi_buffer.o user-vi_screen.o)
 CC_OBJS := $(addprefix $(BUILD)/,user-cc.o user-native_cc.o user-native_emit.o)
+CC_SOURCES := $(addprefix user/,cc.c native_cc.c native_cc.h native_emit.c native_emit.h lib.c lib.h syscall.h)
 KERNEL_OBJS := $(addprefix $(BUILD)/,boot.o supervisor.o kernel.o fs.o)
 BOOT_SIM := $(SOC_DIR)/build/vl_tb_soc_boot/Vtb_soc_boot
 
@@ -30,6 +32,7 @@ ROOTFS_DEFAULT := $(addprefix $(BUILD)/,user-hello.elf user-worker.elf)
 ROOTFS_PROBE := $(addprefix $(BUILD)/,user-hello.elf user-probe.elf)
 ROOTFS_CONSOLE := $(addprefix $(BUILD)/,user-shell.elf user-worker.elf user-countdown.elf user-primes.elf user-chain.elf user-spin.elf user-alloc.elf user-vi.elf user-cc.elf)
 ROOTFS_BUILD := $(addprefix $(BUILD)/,user-shell.elf user-worker.elf user-countdown.elf user-ldkernel.elf kernel.rlk)
+ROOTFS_SELFHOST := $(addprefix $(BUILD)/,user-shell.elf user-worker.elf user-countdown.elf user-cc.elf cc.i)
 KERNEL_RELINK_OBJS := $(KERNEL_OBJS) $(BUILD)/rootfs-default.o $(BUILD)/ksyms-stub.o
 
 # Crash backtraces resolve addresses with symbol tables generated from
@@ -40,10 +43,10 @@ KSYM_PROGS := hello worker shell countdown primes chain spin alloc probe vi cc
 KSYM_ELFS := $(addprefix $(BUILD)/user-,$(addsuffix .elf,$(KSYM_PROGS)))
 KSYM_ARGS := $(foreach p,$(KSYM_PROGS),--program /bin/$(p)=$(BUILD)/user-$(p).map)
 
-.PHONY: all clean test test-relink console build-console boot-sim docs
+.PHONY: all clean test test-relink test-selfhost console build-console selfhost-console boot-sim docs
 # Intermediate objects and generated maps are kept so incremental rebuilds
 # can reuse them; `clean` removes the whole build/ directory.
-.SECONDARY: $(USER_RUNTIME) $(USER_RUNTIME_LARGE) $(SHELL_OBJS) $(VI_OBJS) $(CC_OBJS) $(BUILD)/ksyms.o $(BUILD)/ksyms-stub.o $(BUILD)/ksym-kernel.elf $(BUILD)/ksym-kernel.map $(BUILD)/user-hello.o $(BUILD)/user-worker.o $(BUILD)/user-countdown.o $(BUILD)/user-primes.o $(BUILD)/user-chain.o $(BUILD)/user-spin.o $(BUILD)/user-alloc.o
+.SECONDARY: $(USER_RUNTIME) $(USER_RUNTIME_LARGE) $(USER_RUNTIME_BUILDER) $(SHELL_OBJS) $(VI_OBJS) $(CC_OBJS) $(BUILD)/ksyms.o $(BUILD)/ksyms-stub.o $(BUILD)/ksym-kernel.elf $(BUILD)/ksym-kernel.map $(BUILD)/user-hello.o $(BUILD)/user-worker.o $(BUILD)/user-countdown.o $(BUILD)/user-primes.o $(BUILD)/user-chain.o $(BUILD)/user-spin.o $(BUILD)/user-alloc.o
 all: $(BUILD)/roco_os.elf $(BUILD)/roco_os.packet.hex
 
 # Render the C API and README without building any target objects.
@@ -66,6 +69,7 @@ $(BUILD)/rootfs-default.S: $(ROOTFS_DEFAULT)
 $(BUILD)/rootfs-probe.S: $(ROOTFS_PROBE)
 $(BUILD)/rootfs-console.S: $(ROOTFS_CONSOLE)
 $(BUILD)/rootfs-build.S: $(ROOTFS_BUILD)
+$(BUILD)/rootfs-selfhost.S: $(ROOTFS_SELFHOST)
 $(BUILD)/rootfs-%.S: tools/mkfs.py rootfs/%.manifest $(ROOTFS_TXT)
 	$(PYTHON) tools/mkfs.py rootfs/$*.manifest -o $@ -I $(BUILD)
 
@@ -96,8 +100,11 @@ $(BUILD)/user-shell.elf: $(USER_RUNTIME) $(SHELL_OBJS) $(roco_ld)
 $(BUILD)/user-vi.elf: $(USER_RUNTIME_LARGE) $(VI_OBJS) $(roco_ld)
 	$(roco_ld) --base 0x00400000 -Map $(BUILD)/user-vi.map -o $@ $(filter %.o,$^)
 
-$(BUILD)/user-cc.elf: $(USER_RUNTIME_LARGE) $(CC_OBJS) $(roco_ld)
+$(BUILD)/user-cc.elf: $(USER_RUNTIME_BUILDER) $(CC_OBJS) $(roco_ld)
 	$(roco_ld) --base 0x00400000 -Map $(BUILD)/user-cc.map -o $@ $(filter %.o,$^)
+
+$(BUILD)/cc.i: tools/mkbootstrap.py $(CC_SOURCES) $(roco_cc) | $(BUILD)
+	$(PYTHON) tools/mkbootstrap.py --cc $(roco_cc) -o $@
 
 # First-pass link only for the map. Appending the generated table leaves
 # every kernel symbol where this link put it (the table is .rodata last).
@@ -146,11 +153,15 @@ $(BUILD)/roco_os-console.bin: $(KERNEL_OBJS) $(BUILD)/rootfs-console.o $(BUILD)/
 $(BUILD)/roco_os-build.bin: $(KERNEL_OBJS) $(BUILD)/rootfs-build.o $(BUILD)/ksyms-stub.o $(roco_ld)
 	$(roco_ld) -o $(BUILD)/roco_os-build.elf --binary $@ $(filter %.o,$^)
 
+$(BUILD)/roco_os-selfhost.bin: $(KERNEL_OBJS) $(BUILD)/rootfs-selfhost.o $(BUILD)/ksyms-stub.o $(roco_ld)
+	$(roco_ld) -o $(BUILD)/roco_os-selfhost.elf --binary $@ $(filter %.o,$^)
+
 # Boot the requested console image interactively over the simulated UART. The
 # testbench passes host stdin to the shell and prints its stdout.
 console: $(BUILD)/roco_os-console.packet.hex
 build-console: $(BUILD)/roco_os-build.packet.hex
-console build-console: | boot-sim
+selfhost-console: $(BUILD)/roco_os-selfhost.packet.hex
+console build-console selfhost-console: | boot-sim
 	$(PYTHON) tools/console.py $(BOOT_SIM) +packet=$< +console
 
 boot-sim:
@@ -168,6 +179,9 @@ test-relink: $(BUILD)/roco_os-build.packet.hex $(BUILD)/host-relink.bin | boot-s
 	$(PYTHON) tools/test_relink.py $(BOOT_SIM) $< $(BUILD)/host-relink.bin $(BUILD)/guest-roco_os.bin
 	$(PYTHON) $(SOC_DIR)/scripts/boot.py --bin $(BUILD)/guest-roco_os.bin --emit-hex $(BUILD)/guest-roco_os.packet.hex
 	$(PYTHON) tools/test_boot.py $(BOOT_SIM) $(BUILD)/guest-roco_os.packet.hex
+
+test-selfhost: $(BUILD)/roco_os-selfhost.packet.hex | boot-sim
+	$(PYTHON) tools/test_selfhost.py $(BOOT_SIM) $< --compare-compilers
 
 clean:
 	rm -rf $(BUILD)

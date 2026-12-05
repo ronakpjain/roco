@@ -137,28 +137,28 @@
 
 /*
  * Builder process layout, selected by executable header flag 5 (valid plus
- * builder). Programs linked for this layout get a 256 KiB text window for the
+ * builder). Programs linked for this layout get a 512 KiB text window for the
  * native guest compiler while retaining the same virtual base and protection
  * rules as the smaller layouts.
  *
- *   0x00400000  text and read-only data  256 KiB, read/execute
- *   0x00440000  data and bss              64 KiB, read/write
- *   0x00450000  heap                     128 KiB, read/write
- *   0x00470000  guard page                     unmapped
- *   0x00471000  stack                     60 KiB, read/write
- *   0x00480000  end of user space
+ *   0x00400000  text and read-only data  512 KiB, read/execute
+ *   0x00480000  data and bss              64 KiB, read/write
+ *   0x00490000  heap                     128 KiB, read/write
+ *   0x004b0000  guard page                     unmapped
+ *   0x004b1000  stack                     60 KiB, read/write
+ *   0x004c0000  end of user space
  */
 #define USER_BUILDER_BASE 0x00400000u
-#define USER_BUILDER_TEXT_BYTES 0x00040000u
-#define USER_BUILDER_DATA_BASE 0x00440000u
+#define USER_BUILDER_TEXT_BYTES 0x00080000u
+#define USER_BUILDER_DATA_BASE 0x00480000u
 #define USER_BUILDER_DATA_BYTES 0x00010000u
-#define USER_BUILDER_HEAP_BASE 0x00450000u
+#define USER_BUILDER_HEAP_BASE 0x00490000u
 #define USER_BUILDER_HEAP_BYTES 0x00020000u
-#define USER_BUILDER_GUARD_BASE 0x00470000u
-#define USER_BUILDER_STACK_BASE 0x00471000u
-#define USER_BUILDER_TOP 0x00480000u
-#define USER_BUILDER_SLOT_BYTES 0x00080000u
-#define USER_BUILDER_TEXT_PAGES 64u
+#define USER_BUILDER_GUARD_BASE 0x004b0000u
+#define USER_BUILDER_STACK_BASE 0x004b1000u
+#define USER_BUILDER_TOP 0x004c0000u
+#define USER_BUILDER_SLOT_BYTES 0x000c0000u
+#define USER_BUILDER_TEXT_PAGES 128u
 #define USER_BUILDER_DATA_PAGES 16u
 #define USER_BUILDER_HEAP_PAGES 32u
 #define USER_BUILDER_STACK_PAGES 15u

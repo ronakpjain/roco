@@ -17,8 +17,8 @@
  * - `0x10000000` kernel image, loaded by the UART bootloader.
  * - `0x10040000`, `0x1005c000`, `0x10078000` one 112 KiB legacy/large slab.
  * - `0x100fd000`, `0x100ff000` supervisor stack tops for harts 1 and 0.
- * - `0x10100000` + slot * 512 KiB builder slabs, three ending at `0x10280000`.
- * - `0x10280000` 1 MiB filesystem arena ending at `0x10380000`.
+ * - `0x10100000` + slot * 768 KiB builder slabs, three ending at `0x10340000`.
+ * - `0x10340000` 768 KiB filesystem arena ending at `0x10400000`.
  *
  * The three root/leaf page-table pairs live in kernel BSS (`page_tables`),
  * one 8 KiB pair per slot.

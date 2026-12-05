@@ -13,8 +13,8 @@
 # Memory layout used here:
 #   0x10000000  kernel image and BSS
 #   0x10040000  legacy/large user backing slabs (kernel.c owns the slot layout)
-#   0x10100000  builder user backing slabs, three 512 KiB slots
-#   0x10280000  1 MiB filesystem arena ending at 0x10380000
+#   0x10100000  builder user backing slabs, three 768 KiB slots
+#   0x10340000  768 KiB filesystem arena ending at 0x10400000
 #   0x100fd000  hart 1 supervisor stack top
 #   0x100ff000  hart 0 supervisor stack top
 #   0x80000020  hart 0 timer compare low word

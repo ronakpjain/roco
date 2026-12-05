@@ -160,12 +160,28 @@ run /tmp/hello
 ```
 
 `cc SOURCE OUTPUT` runs on the guest and writes a Roco executable containing
-RV32 machine code. It accepts one source file up to 8 KiB: functions and
-parameters, integer locals and expressions, calls, `if`/`else`, `while`,
-and string literals. Built-ins are `puts`, `putchar`, `write`, and `exit`.
-It does not implement general-purpose C preprocessing, globals, arrays,
-or pointer expressions. The host toolchain is still required to compile
-the OS sources.
+RV32 machine code. It accepts one translation unit up to 120 KiB. Its
+bootstrap subset supports functions, integer and pointer expressions, fixed
+arrays, scalar globals, and `if`, `while`, `do`, and `for`. Use a preprocessed
+translation unit for inputs that use headers or macros. `cc -B SOURCE OUTPUT`
+selects the larger executable layout for the result.
+
+### Bootstrap the compiler on Roco
+
+`make selfhost-console` boots an image with a seed `/bin/cc` and
+`/src/cc.i`, the preprocessed source of the actual compiler and its
+runtime. At the guest prompt:
+
+```text
+cc -B /src/cc.i /tmp/cc1
+run /tmp/cc1 0 -- -B /src/cc.i /tmp/cc2
+```
+
+Both commands compile source to RV32 machine code on Roco. The host builds
+the initial seed and prepares the source file when packaging the boot image.
+`make test-selfhost` compares `cc1` and `cc2` byte for byte and runs programs
+compiled by both generations. Rebuilding the OS kernel from source is a
+separate task; the guest compiler still emits user programs directly.
 
 ### Link a bootable kernel in the guest
 
@@ -228,9 +244,11 @@ manifest declares `/bin`, `/dev`, `/examples`, `/home`, `/home/user`, and
 | `rootfs/probe.manifest` | `hello`, `probe` | Hart 1 runs the isolation probe |
 | `rootfs/console.manifest` | `shell`, `worker`, `countdown`, `primes`, `chain`, `spin`, `alloc`, `vi`, `cc` | Shell plus two job slots |
 | `rootfs/build.manifest` | `shell`, `worker`, `countdown`, `ldkernel` | Guest kernel linker and its object bundle |
+| `rootfs/selfhost.manifest` | `shell`, `worker`, `countdown`, `cc` | Compiler seed and preprocessed compiler source |
 
 Manifest entries are `dir /path`, `txt /path host-file`, `exe /path
-host-elf`, `exe-large /path host-elf`, or `include another.manifest`.
+host-elf`, `exe-large /path host-elf`, `exe-builder /path host-elf`, or
+`include another.manifest`.
 Paths are absolute and every
 parent directory must be declared; the packer sorts entries so directories
 are created first. It rejects duplicate paths, recursive includes, and
@@ -238,8 +256,8 @@ oversized images. The kernel admits at most 63 non-root entries, 8192 bytes
 of packed names, and 192 KiB of packed file data.
 
 An executable entry is a four-word header followed by word-aligned text and
-initialized data. Header flag 1 selects the original layout; flag 3 selects
-the extended layout. The packer requires `.text` to start at `0x00400000` and
+initialized data. Header flags 1, 3, and 5 select the original, extended,
+and compiler layouts respectively. The packer requires `.text` to start at `0x00400000` and
 rejects any allocated section other than `.text`, `.rodata`, `.data`, or
 `.bss`.
 
@@ -247,9 +265,9 @@ rejects any allocated section other than `.text`, `.rodata`, `.data`, or
 
 The kernel image embeds a small RAM filesystem built from
 `rootfs/base.manifest` by `tools/mkfs.py`. At boot the kernel copies every
-manifest entry into 512-byte blocks in a 320 KiB SDRAM arena; directories,
+manifest entry into 512-byte blocks in a 768 KiB SDRAM arena; directories,
 file data, and free space all live there until the next reset. There are 64
-inodes and 640 blocks.
+inodes and 1536 blocks.
 
 The shell works with paths the way you would expect:
 
@@ -442,14 +460,20 @@ static data at `0x00410000`, a 16 KiB heap at `0x00414000`, an unmapped
 guard page at `0x00418000`, and a 12 KiB stack at `0x00419000`. Link these
 programs with `user_large_layout.S` and pack them as `exe-large`.
 
+The compiler layout keeps the same entry and permissions with 512 KiB of
+text, 64 KiB of static data at `0x00480000`, a 128 KiB heap at `0x00490000`,
+a guard page at `0x004b0000`, and a 60 KiB stack at `0x004b1000`. Link tools
+that need this layout with `user_builder_layout.S` and pack them as
+`exe-builder`.
+
 The kernel, backing-page aliases, and MMIO are supervisor-only. The
 kernel validates user buffer ranges before reading through its own aliases.
 The UART is a shared console guarded by a spinlock; only the console owner
 may write. Background jobs that need output must redirect it to a file, so
 their lines never interrupt a shell prompt or a foreground command.
 
-Physical allocations stay in the first MiB of SDRAM to avoid aliasing in
-the SoC's simulation model:
+Physical allocations stay within the first 4 MiB of SDRAM mapped by the
+kernel and modeled by the boot simulator:
 
 | Physical range | Contents |
 | --- | --- |
@@ -457,9 +481,12 @@ the SoC's simulation model:
 | `0x10040000` | Slot 0 user backing slab (112 KiB) |
 | `0x1005c000` | Slot 1 user backing slab (112 KiB) |
 | `0x10078000` | Slot 2 user backing slab (112 KiB, console image only) |
-| `0x10094000` | 320 KiB filesystem arena |
 | `0x100fd000` | Hart 1 supervisor stack (8 KiB, grows down) |
 | `0x100ff000` | Hart 0 supervisor stack (8 KiB, grows down) |
+| `0x10100000` | Slot 0 compiler backing slab (768 KiB) |
+| `0x101c0000` | Slot 1 compiler backing slab (768 KiB) |
+| `0x10280000` | Slot 2 compiler backing slab (768 KiB) |
+| `0x10340000` | 768 KiB filesystem arena |
 
 `user/syscall.h` declares the wrappers implemented in `user/syscall.S`.
 The syscall ABI puts the number in `a7` and up to four arguments in

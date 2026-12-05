@@ -84,6 +84,7 @@ class Codegen {
     emit("  addi s1, s1, -4");
     emit("  sw " + source + ", 0(s1)");
     temp_stack_.push_back({false, std::string()});
+    max_temp_words_ = std::max(max_temp_words_, temp_stack_.size() - capacity);
     if (temp_stack_.size() > 256) {
       throw Error("expression is too deeply nested for the compiler frame");
     }
@@ -103,6 +104,9 @@ class Codegen {
   }
 
   void spill_temporaries() {
+    // The values already on the stack and the saved registers coexist
+    // across the call.
+    max_temp_words_ = std::max(max_temp_words_, temp_stack_.size());
     for (const TempValue& value : temp_stack_) {
       if (value.in_register) {
         emit("  addi s1, s1, -4");
@@ -227,6 +231,7 @@ class Codegen {
 
   void generate_function(const Function& function) {
     temp_stack_.clear();
+    max_temp_words_ = 0;
     const bool leaf = !has_call(*function.body);
 
     // In a leaf function the argument registers are not clobbered by calls,
@@ -296,8 +301,7 @@ class Codegen {
     emit(return_label_ + ":");
     emitting_body_ = false;
     const std::string body = body_output_.str();
-    const bool needs_temp_stack =
-        !optimizing(OptimizationLevel::O1) || uses_register_operand(body, "s1");
+    const bool needs_temp_stack = max_temp_words_ != 0;
     const bool uses_frame_pointer = uses_register_operand(body, "s0");
     const bool needs_frame =
         !optimizing(OptimizationLevel::O1) || !leaf ||
@@ -327,11 +331,13 @@ class Codegen {
       emit("  sw " + LocalRegisterPlan::register_name(slot) + ", " +
            std::to_string(16 + 4 * slot) + "(s0)");
     }
+    const int frame_size =
+        (function.local_area + 4 * static_cast<int>(max_temp_words_) + 15) & ~15;
+    if (frame_size > 0) {
+      emit("  addi sp, sp, -" + std::to_string(frame_size));
+    }
     if (needs_temp_stack) {
-      emit("  addi sp, sp, -" + std::to_string(function.frame_size));
       emit("  addi s1, s0, -" + std::to_string(function.local_area));
-    } else if (function.local_area > 0) {
-      emit("  addi sp, sp, -" + std::to_string(function.local_area));
     }
     output_ << body;
 
@@ -4092,6 +4098,7 @@ class Codegen {
   bool emitting_body_ = false;
   std::unordered_set<Function*> reachable_;
   std::vector<TempValue> temp_stack_;
+  std::size_t max_temp_words_ = 0;
   std::unordered_map<const Decl*, std::string> argument_registers_;
   int temp_register_base_ = 0;
   int unroll_budget_ = 0;

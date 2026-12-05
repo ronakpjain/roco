@@ -1784,7 +1784,6 @@ class Parser {
       declaration->offset = -cursor;
     }
     function->local_area = (cursor + 15) & ~15;
-    function->frame_size = (function->local_area + 1024 + 15) & ~15;
   }
 
   std::string filename_;

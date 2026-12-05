@@ -149,7 +149,6 @@ struct Function {
   StmtPtr body;
   std::vector<Decl*> locals;
   int local_area = 0;
-  int frame_size = 0;
 };
 
 struct StringLiteral {

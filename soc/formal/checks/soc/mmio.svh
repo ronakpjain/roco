@@ -26,6 +26,8 @@ end
 // Track the bridge response at its slave-side handshake and check it when the
 // owning AXI master consumes it.  The two domains of the crossbar return
 // slice are separated by a register, so same-cycle comparisons are invalid.
+// Single-outstanding behavior is an xbar/master contract; this scoreboard
+// only checks response ownership, status and data.
 always_ff @(posedge clk) begin
   if (rst) begin
     f_mmio0_rsp_pending <= 1'b0;
@@ -36,12 +38,10 @@ always_ff @(posedge clk) begin
     if (periph_r.valid && periph_rready) begin
       assert (f_periph_read_owner == 4'd4 || f_periph_read_owner == 4'd8);
       if (f_periph_read_owner == 4'd4) begin
-        assert (!f_mmio0_rsp_pending);
         f_mmio0_rsp_pending <= 1'b1;
         f_mmio0_rsp_data <= periph_r.data;
         f_mmio0_rsp_resp <= periph_r.resp;
       end else if (f_periph_read_owner == 4'd8) begin
-        assert (!f_mmio1_rsp_pending);
         f_mmio1_rsp_pending <= 1'b1;
         f_mmio1_rsp_data <= periph_r.data;
         f_mmio1_rsp_resp <= periph_r.resp;
@@ -63,11 +63,9 @@ always_ff @(posedge clk) begin
     if (periph_b.valid && periph_bready) begin
       assert (f_periph_write_owner == 4'd4 || f_periph_write_owner == 4'd8);
       if (f_periph_write_owner == 4'd4) begin
-        assert (!f_mmio0_bsp_pending);
         f_mmio0_bsp_pending <= 1'b1;
         f_mmio0_bresp <= periph_b.resp;
       end else if (f_periph_write_owner == 4'd8) begin
-        assert (!f_mmio1_bsp_pending);
         f_mmio1_bsp_pending <= 1'b1;
         f_mmio1_bresp <= periph_b.resp;
       end

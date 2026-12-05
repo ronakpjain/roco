@@ -712,6 +712,16 @@ _add(
 )
 _add(
     _job(
+        "bridge-invariant",
+        "axi_apb_contract",
+        ("rtl/bus/axi4_apb_bridge.sv", "formal/harness/bus/axi_apb_contract.sv"),
+        defines=("ROCO_APB_BRIDGE_INVARIANT_FORMAL",),
+        depth=10,
+        description="bridge state invariants under the single-beat input contract",
+    )
+)
+_add(
+    _job(
         "xbar",
         "axi_xbar_contract",
         (
@@ -1201,6 +1211,7 @@ LOCAL_CASES: dict[str, tuple[CiCase, ...]] = {
     "core-multiply": (CiCase("bmc"), CiCase("cover")),
     "core-divide-cutpoint": (CiCase("bmc-fast"),),
     "dcache-snoop": (CiCase("prove"),),
+    "bridge-invariant": (CiCase("prove"),),
     "xbar": (CiCase("prove"),),
     "soc-control": (CiCase("prove"),),
     "soc-fence": (CiCase("prove"),),

@@ -88,8 +88,8 @@ end
 always_ff @(posedge clk) begin
   f_mmio_sampled <= 1'b1;
   if (!rst) begin
-    // AXI routing and the bridge's retained PADDR are covered by the `xbar`
-    // and `bridge` jobs.  This checker owns the MMIO data and ordering path.
+    // The crossbar and bridge jobs prove the protocol; this checker re-checks
+    // the peripheral-window routing and the MMIO data/ordering path.
     if (f_mmio_read) begin
       if (paddr[15:0] == 16'h0010) assert (mmio_rdata == {28'd0, leds});
       if (paddr[15:0] == 16'h0014) assert (mmio_rdata == {30'd0, buttons});
@@ -111,18 +111,51 @@ always_ff @(posedge clk) begin
     if (mmio0_w.valid || mmio0_bready) assert (!dmem0_in_sdram && dmem0_valid && dmem0_we);
     if (mmio1_rready) assert (!dmem1_in_sdram && (dmem1_amo_read || (dmem1_valid && !dmem1_we)));
     if (mmio1_w.valid || mmio1_bready) assert (!dmem1_in_sdram && dmem1_valid && dmem1_we);
+
+    // Peripheral-window routing and single-beat MMIO requests are composition
+    // facts. The bridge's internal state is proved by `bridge-invariant`.
+    if (periph_ar.valid) begin
+      assert (periph_ar.len == 4'd0);
+      assert (periph_ar.addr[31:25] != 7'd8);
+    end
+    if (periph_aw.valid) begin
+      assert (periph_aw.len == 4'd0);
+      assert (periph_aw.addr[31:25] != 7'd8);
+    end
+    if (psel) begin
+      assert (paddr[1:0] == 2'b00);
+      assert (paddr[31:25] != 7'd8);
+      if (pwrite) begin
+        if (f_periph_write_owner == 4'd4)
+          assert (mmio0_bready);
+          else if (f_periph_write_owner == 4'd8) assert (mmio1_bready);
+      end else begin
+        if (f_periph_read_owner == 4'd4)
+          assert (mmio0_rready);
+          else if (f_periph_read_owner == 4'd8) assert (mmio1_rready);
+      end
+    end
+
     // CPU-side read/write response agreement is checked by the scoreboard
     // above, which tolerates the crossbar's registered return path.
-    // APB select/ready is the bridge's contract, proved by the `bridge` job.
+    // The bridge's APB sequencing is proved by `bridge`; the owner-aware
+    // master-ready relation is checked above.
     // dmem*_req is level-held through stalls; the transfer must be done
     // by the retire cycle (mmio*_done), not while the request is pending.
     if (dmem0_req && !dmem0_in_sdram && dmem0_valid && mmio0_done)
       assert (dmem0_we ? mmio0_write_done : mmio0_read_done);
     if (dmem1_req && !dmem1_in_sdram && dmem1_valid && mmio1_done)
       assert (dmem1_we ? mmio1_write_done : mmio1_read_done);
-    // Failed SCs retire locally without a bus transaction.  That property is
-    // proved on the reservation path (`soc-a`); a younger MMIO packet may
-    // still be completing here, so it is not re-asserted at this boundary.
+    // A failed SC has no MMIO request. It must not inherit a new AXI packet;
+    // an older packet may still be completing, so done is not constrained.
+    if (dmem0_req && !dmem0_in_sdram && !dmem0_valid) begin
+      assert (!dmem0_we && !dmem0_amo_read);
+      assert (!(mmio0_ar.valid || mmio0_aw.valid || mmio0_w.valid));
+    end
+    if (dmem1_req && !dmem1_in_sdram && !dmem1_valid) begin
+      assert (!dmem1_we && !dmem1_amo_read);
+      assert (!(mmio1_ar.valid || mmio1_aw.valid || mmio1_w.valid));
+    end
   end
 
   if (f_mmio_sampled && !rst && !$past(rst)) begin

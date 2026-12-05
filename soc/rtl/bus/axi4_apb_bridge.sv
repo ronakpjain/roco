@@ -95,20 +95,29 @@ module axi4_apb_bridge (
   assign b_payload.id = id_q;
   assign b_payload.resp = error_q ? `AXI4_RESP_SLVERR : `AXI4_RESP_OKAY;
 
-`ifdef ROCO_SOC_MMIO_FORMAL
-  // These are the bridge's local interface/state contracts.  The standalone
-  // `bridge prove` job establishes them; the SoC MMIO job composes the bridge
-  // with the real CPU/xbar and should not re-induct them from an arbitrary
-  // boundary state.
+  // The single-beat input contract is assumed by the SoC composition and by the
+  // bridge-invariant unit job.  The invariant job proves the internal state
+  // relations; the SoC job takes them as contracts after that discharge.
+`ifdef ROCO_APB_BRIDGE_INVARIANT_FORMAL
+  `define APB_BRIDGE_INPUT_CHECK assume
+  `define APB_BRIDGE_STATE_CHECK assert
+`elsif ROCO_SOC_MMIO_FORMAL
+  `define APB_BRIDGE_INPUT_CHECK assume
+  `define APB_BRIDGE_STATE_CHECK assume
+`endif
+`ifdef APB_BRIDGE_STATE_CHECK
   always_ff @(posedge clk) begin
     if (!rst) begin
-      if (ar.valid) assume (ar.len == 0);
-      if (aw.valid) assume (aw.len == 0);
-      if (state != Idle && state != AcceptRead && state != AcceptWrite) assume (remaining == 0);
-      if (state == WriteData || state == WriteReply) assume (pwrite);
-      if (state == ReadReply) assume (!pwrite);
+      if (ar.valid) `APB_BRIDGE_INPUT_CHECK(ar.len == 0);
+      if (aw.valid) `APB_BRIDGE_INPUT_CHECK(aw.len == 0);
+      if (state != Idle && state != AcceptRead && state != AcceptWrite)
+        `APB_BRIDGE_STATE_CHECK(remaining == 0);
+      if (state == WriteData || state == WriteReply) `APB_BRIDGE_STATE_CHECK(pwrite);
+      if (state == ReadReply) `APB_BRIDGE_STATE_CHECK(!pwrite);
     end
   end
+  `undef APB_BRIDGE_INPUT_CHECK
+  `undef APB_BRIDGE_STATE_CHECK
 `endif
 
   always_ff @(posedge clk or posedge rst) begin

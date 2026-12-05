@@ -83,6 +83,25 @@ static int wait_for_slot(int slot)
     return state;
 }
 
+void shell_install_kernel(char *args)
+{
+    const char *argv[3];
+    int background;
+    int count = split_args(args, argv, 2, &background);
+    int persistent = count == 2 && strcmp(argv[0], "-f") == 0;
+    int result;
+
+    if (background || (count != 1 && !persistent)) {
+        print("Usage: install [-f] PACKET\n");
+        return;
+    }
+    /* A successful install reboots and never returns here. */
+    result = syscall(SYS_INSTALL, (int)argv[persistent], persistent);
+    print("install: failed (");
+    print_num(result);
+    print(").\n");
+}
+
 /** Run a shell tool on hart 0 with the console and wait for it to finish. */
 void shell_run_tool(const char *path, char *args)
 {

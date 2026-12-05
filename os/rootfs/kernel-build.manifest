@@ -1,0 +1,11 @@
+# Tools and inputs for compiling and installing the kernel from the console.
+include base.manifest
+dir /src
+exe /bin/shell user-shell.elf
+exe /bin/worker user-worker.elf
+exe /bin/countdown user-countdown.elf
+exe-builder /bin/cc user-cc.elf
+exe /bin/mkboot user-mkboot.elf
+txt /src/kernel.i kernel.i
+txt /src/boot.bin kernel-platform.bin
+txt /src/boot.sym kernel-platform.sym

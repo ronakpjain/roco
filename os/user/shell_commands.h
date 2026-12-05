@@ -61,6 +61,9 @@ void shell_show_space(void);
 void shell_run_job(char *args);
 /** @brief Run a bundled interactive tool with arguments and console access. */
 void shell_run_tool(const char *path, char *args);
+
+/** Install a boot packet from the filesystem and reboot. */
+void shell_install_kernel(char *args);
 /** @brief Print one status line for the shell and each job slot.
  */
 void shell_show_ps(void);

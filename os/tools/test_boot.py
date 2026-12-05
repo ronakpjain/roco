@@ -152,7 +152,7 @@ def main():
             "Type help for commands, ls to browse the RAM filesystem.\n"
             "roco_os user shell; type help.\n"
             "roco_os> help\n"
-            "Commands: help, hart, echo, ls, cat, pwd, cd, mkdir, rmdir, mv, rm, df, run, jobs, ps, kill, sleep, uptime, wait, vi, cc, edit, script, exit\n"
+            "Commands: help, hart, echo, ls, cat, pwd, cd, mkdir, rmdir, mv, rm, df, run, jobs, ps, kill, sleep, uptime, wait, vi, cc, edit, script, install, exit\n"
             "run PROGRAM [0|1] [-- ARGS...] [&]; vi [FILE]; cc SOURCE OUTPUT\n"
             "roco_os> echo UART input\nUART input\n"
             "roco_os> missing\nUnknown command; try help.\n"

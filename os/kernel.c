@@ -17,6 +17,8 @@
  * - `0x100fd000`, `0x100ff000` supervisor stack tops for harts 1 and 0.
  * - `0x10100000` + slot * 768 KiB builder slabs, three ending at `0x10340000`.
  * - `0x10400000` 2 MiB filesystem arena ending at `0x10600000`.
+ * - `0x10600000` installation payload through `0x1067ffff`, followed by
+ *   its length word at `0x10680000` and trampoline at `0x10681000`.
  *
  * The three root/leaf page-table pairs live in kernel BSS (`page_tables`),
  * one 8 KiB pair per slot.
@@ -38,8 +40,10 @@
  * @defgroup kernel_core Supervisor kernel
  * @{
  */
+#define ROCO_KERNEL
 #include "user/syscall.h"
 #include "kernel_fs.h"
+#include "kernel_install.h"
 
 /// Sv32 page size and the user slab spacing.
 #define PAGE_SIZE 4096u
@@ -2393,6 +2397,17 @@ static int sys_fg(unsigned hart, unsigned slot)
     return 0;
 }
 
+/** Copy the shell's packet path before replacing the running kernel. */
+static int sys_install(unsigned path_va, unsigned persistent)
+{
+    char path[FS_MAX_PATH];
+
+    if (persistent > 1u || job_active(JOB_WORKER) || job_active(JOB_COUNTDOWN) ||
+        user_str(0, path_va, path, FS_MAX_PATH) < 0)
+        return INSTALL_EARGUMENT;
+    return install_kernel(proc_cwd[0], path, (int)persistent);
+}
+
 /** Implement SYS_SPAWN/SYS_SPAWNV/SYS_SPAWNFG by assigning `path` to an
  * inactive job slot. Argument text is staged before the job becomes runnable.
  * For a foreground launch, console ownership is granted before the state is
@@ -2633,6 +2648,8 @@ void supervisor_trap(unsigned *frame, unsigned cause, unsigned from_supervisor)
         frame[TF_A0] = (unsigned)sys_fg(hart, frame[TF_A0]);
     else if (syscall == SYS_KILL && console_image() && hart == 0 && current[0] == 0)
         frame[TF_A0] = (unsigned)sys_kill(frame[TF_A0]);
+    else if (syscall == SYS_INSTALL && console_image() && hart == 0 && current[0] == 0)
+        frame[TF_A0] = (unsigned)sys_install(frame[TF_A0], frame[TF_A1]);
     else if (hart == 0 && current[0] == 0 && syscall == SYS_JOB_STATUS && console_image() && valid_job(frame[TF_A0]))
         frame[TF_A0] = job_state[frame[TF_A0]];
     else

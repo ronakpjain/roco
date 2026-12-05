@@ -19,6 +19,15 @@ BOOTSTRAP_DEFINE = "#define LIB_BOOTSTRAP_MINIMAL 1"
 MAX_SOURCE_BYTES = 120 * 1024
 
 
+def compact_source(preprocessed):
+    """Remove blank lines and leading whitespace from preprocessed C."""
+    lines = [line.strip() for line in preprocessed.split(b"\n")]
+    source = b"\n".join(line for line in lines if line) + b"\n"
+    if not any(lines) or b"\0" in source or any(line.startswith(b"#") for line in lines):
+        raise ValueError("expected a nonempty preprocessed C translation unit")
+    return source
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cc", type=Path, required=True, help="host roco_cc executable")
@@ -42,15 +51,12 @@ def main():
                 [str(args.cc.resolve()), "-E", "-o", str(preprocessed), str(amalgam)],
                 check=True,
             )
-            lines = [line.strip() for line in preprocessed.read_bytes().split(b"\n")]
-            source = b"\n".join(line for line in lines if line) + b"\n"
-            if not any(lines) or b"\0" in source or any(line.startswith(b"#") for line in lines):
-                sys.exit("mkbootstrap: expected a nonempty preprocessed C translation unit")
+            source = compact_source(preprocessed.read_bytes())
             if len(source) > MAX_SOURCE_BYTES:
                 sys.exit(f"mkbootstrap: {len(source)} source bytes exceed the 120 KiB limit")
             preprocessed.write_bytes(source)
             preprocessed.replace(output)
-    except (OSError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f"mkbootstrap: {error}")
     print(f"mkbootstrap: wrote {output} ({len(source)} bytes)")
 

@@ -1,0 +1,5 @@
+# Console programs packaged with the boot assembly used by guest kernel builds.
+include base.manifest
+exe /bin/shell user-shell.elf
+exe /bin/worker user-worker.elf
+exe /bin/countdown user-countdown.elf

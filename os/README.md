@@ -14,6 +14,8 @@ directly to S mode and return to user mode with `sret`.
 | `supervisor.S` | S-mode trap frame, context restore, paging, spinlocks |
 | `kernel.c` | Process slots, scheduling, Sv32 mappings, syscalls, crash reports |
 | `fs.c` | RAM filesystem arena, inodes, path lookup, and block allocation |
+| `kernel_install.c`, `install_trampoline.S` | ROCO packet validation and warm boot from SDRAM |
+| `kernel_flash.c` | Erase, program, and verify the W25Q128 OS slot |
 | `kernel_fs.h` | Kernel-facing filesystem API and error codes |
 | `user/syscall.h`, `user/syscall.S` | User syscall numbers, wrappers, and memory layout |
 | `user/lib.c`, `user/lib.h` | Freestanding string, printing, line, and heap runtime |
@@ -206,6 +208,49 @@ simulator. Object compilation, assembly, and bundle preparation still run on
 the host; the guest currently performs the final relocation and image-writing
 stage.
 
+### Compile and install a kernel in the guest
+
+`make kernel-console` starts the software SoC with the kernel build tools.
+The host builds this initial OS image and its `cc` seed. It also prepares
+`/src/kernel.i` by preprocessing `kernel.c`, `fs.c`, `kernel_install.c`, and
+`kernel_flash.c` together. `/src/boot.bin` contains host-assembled startup and
+trap code plus the target root filesystem, including host-built user programs.
+`/src/boot.sym` supplies the addresses of the symbols imported from that
+platform image. Inside Roco, `cc` compiles the preprocessed kernel C to RV32
+and combines it with the platform image.
+
+```text
+cc -K /src/kernel.i /src/boot.bin /src/boot.sym /tmp/os.bin
+run mkboot 0 -- /tmp/os.bin /tmp/os.pkt
+install /tmp/os.pkt
+```
+
+`mkboot` adds the standard `ROCO` header and payload CRC. `install` validates
+the packet before rebooting into it from SDRAM, with no host upload. The new
+kernel mounts its own bundled RAM filesystem. Its shell, worker, and
+countdown programs are installed; the build tools and source files are in the
+initial build image. Stop any background jobs before installing.
+
+Use `install -f /tmp/os.pkt` in place of `install` to persist the image on a
+flash-enabled SoC. The installer writes and verifies the payload before
+committing the header in the reserved W25Q128 OS slot. Reset or power-cycle
+to boot the installed image again. Changes to the RAM filesystem are
+volatile. Hold user button 0 through reset to force the UART loader.
+
+To try persistent installation in the software SoC, run these from `os/`:
+
+```sh
+make build/roco_os-kernel-build.bin soc-model
+python3 tools/console.py ../soc/model/roco-model \
+    --bin build/roco_os-kernel-build.bin --flash build/os.flash
+# After installing with -f and exiting, start a fresh machine:
+python3 tools/console.py ../soc/model/roco-model --flash build/os.flash
+```
+
+`make test-kernel-model` verifies the SDRAM install through the guest
+console. `make test-kernel-flash-model` verifies persistent installation and
+cold boot in a fresh software SoC.
+
 ### Line editor and scripts
 
 `edit` opens a single RAM-only document (12 lines of up to 79 characters).
@@ -248,6 +293,8 @@ manifest declares `/bin`, `/dev`, `/examples`, `/home`, `/home/user`, and
 | `rootfs/console.manifest` | `shell`, `worker`, `countdown`, `primes`, `chain`, `spin`, `alloc`, `vi`, `cc` | Shell plus two job slots |
 | `rootfs/build.manifest` | `shell`, `worker`, `countdown`, `ldkernel` | Guest kernel linker and its object bundle |
 | `rootfs/selfhost.manifest` | `shell`, `worker`, `countdown`, `cc` | Compiler seed and preprocessed compiler source |
+| `rootfs/kernel-build.manifest` | `shell`, `worker`, `countdown`, `cc`, `mkboot` | Kernel build inputs and installation tools |
+| `rootfs/kernel-target.manifest` | `shell`, `worker`, `countdown` | Console filesystem bundled with the guest-built kernel |
 
 Manifest entries are `dir /path`, `txt /path host-file`, `exe /path
 host-elf`, `exe-large /path host-elf`, `exe-builder /path host-elf`, or

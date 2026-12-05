@@ -46,6 +46,7 @@
 #define SYS_EXECV 33      ///< `(path, argv)` → replaces the calling program.
 #define SYS_SPAWNFG 34    ///< `(path, hart, argv)` → foreground slot, JOB_BUSY, or -1.
 #define SYS_REPLACE_FILE 35 ///< `(staged, path)` → publish a regular file or -1.
+#define SYS_INSTALL 36      ///< `(packet, persist)` → warm boot, or a negative error.
 
 /* Job syscalls are only available to hart 0 in the console image. */
 #define JOB_IDLE 0
@@ -170,6 +171,7 @@
 #define USER_EXEC_FLAG_LARGE 0x2u
 #define USER_EXEC_FLAG_BUILDER 0x4u
 
+#ifndef ROCO_KERNEL
 /** @brief Write bytes to a descriptor.
  *
  * @param fd File descriptor.
@@ -393,7 +395,6 @@ int syscall(int number, int arg0, int arg1);
  * @return Raw result from a0.
  */
 int syscall3(int number, int arg0, int arg1, int arg2);
-/** @} */
 
 /* Prefixed aliases for callers that do not want short global names. */
 /** @brief Prefixed alias for write(). @copydoc write */
@@ -459,5 +460,8 @@ unsigned sys_uptime(void);
 void *sys_sbrk(int increment);
 /** @brief Prefixed alias for fg(). @copydoc fg */
 int sys_fg(int slot);
+
+#endif
+/** @} */
 
 #endif

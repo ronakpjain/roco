@@ -135,7 +135,7 @@ static int command(char *line, int *editing)
     }
 
     if (strcmp(line, "help") == 0)
-        print("Commands: help, hart, echo, ls, cat, pwd, cd, mkdir, rmdir, mv, rm, df, run, jobs, ps, kill, sleep, uptime, wait, vi, cc, edit, script, exit\n"
+        print("Commands: help, hart, echo, ls, cat, pwd, cd, mkdir, rmdir, mv, rm, df, run, jobs, ps, kill, sleep, uptime, wait, vi, cc, edit, script, install, exit\n"
         "run PROGRAM [0|1] [-- ARGS...] [&]; vi [FILE]; cc SOURCE OUTPUT\n");
     else if (strcmp(line, "hart") == 0) {
         if (gethart() == 0)
@@ -177,6 +177,8 @@ static int command(char *line, int *editing)
         shell_run_tool("/bin/vi", args);
     else if (strcmp(line, "cc") == 0)
         shell_run_tool("/bin/cc", args);
+    else if (strcmp(line, "install") == 0)
+        shell_install_kernel(args);
     else if (strcmp(line, "jobs") == 0)
         shell_show_job(0);
     else if (strcmp(line, "wait") == 0)

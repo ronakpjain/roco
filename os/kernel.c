@@ -9,14 +9,16 @@
  * `s_trap_vector` (`supervisor.S`), which saves a frame and calls
  * `supervisor_trap()`.
  *
- * The kernel and the per-hart stacks are identity-mapped in the first MiB
- * of SDRAM. The SoC testbench model aliases addresses above that window,
- * so every physical allocation stays below `0x10100000`:
+ * The kernel and the per-hart stacks are identity-mapped in the first 4 MiB
+ * of SDRAM. The SoC testbench model aliases addresses above that window, and
+ * the boot testbench sizes it to 4 MiB, so every physical allocation stays
+ * below `0x10400000`:
  *
  * - `0x10000000` kernel image, loaded by the UART bootloader.
- * - `0x10040000`, `0x1005c000`, `0x10078000` one 112 KiB user slab per slot.
- * - `0x10094000` 192 KiB filesystem arena.
+ * - `0x10040000`, `0x1005c000`, `0x10078000` one 112 KiB legacy/large slab.
  * - `0x100fd000`, `0x100ff000` supervisor stack tops for harts 1 and 0.
+ * - `0x10100000` + slot * 512 KiB builder slabs, three ending at `0x10280000`.
+ * - `0x10280000` 1 MiB filesystem arena ending at `0x10380000`.
  *
  * The three root/leaf page-table pairs live in kernel BSS (`page_tables`),
  * one 8 KiB pair per slot.
@@ -43,10 +45,17 @@
 
 /// Sv32 page size and the user slab spacing.
 #define PAGE_SIZE 4096u
-/* The SoC testbench SDRAM model aliases addresses above its first MiB. */
+/* Legacy and large images share the original 112 KiB slabs. Builder images
+   use separate 512 KiB slabs above them, outside the old filesystem window. */
 #define USER_RAM 0x10040000u
 #define USER_STRIDE USER_LARGE_SLOT_BYTES
+#define USER_BUILDER_RAM 0x10100000u
 #define EXEC_HEADER_BYTES 16u
+
+/// Process layouts selected by executable header flags.
+#define SLOT_LAYOUT_LEGACY 0u
+#define SLOT_LAYOUT_LARGE 1u
+#define SLOT_LAYOUT_BUILDER 2u
 
 /** @name Sv32 page-table entry bits
  * The SoC MMU stores physical addresses as `pa >> 2` in the PTE payload.
@@ -107,8 +116,9 @@
 
 /// Header word at offset 0 of every packed executable (`ROCO`).
 #define EXEC_MAGIC 0x4f434f52u
-/// Header flags accepted by this loader: valid image, optional extended layout.
-#define EXEC_FLAGS_KNOWN (USER_EXEC_FLAG_VALID | USER_EXEC_FLAG_LARGE)
+/// Header flags accepted by this loader: valid image and either extended layout.
+#define EXEC_FLAGS_KNOWN \
+    (USER_EXEC_FLAG_VALID | USER_EXEC_FLAG_LARGE | USER_EXEC_FLAG_BUILDER)
 
 extern unsigned page_tables[6144];
 extern const unsigned rootfs_count;
@@ -133,7 +143,7 @@ static int stage_launch(unsigned dest_slot, unsigned src_slot, unsigned cwd,
                         const char *path, unsigned argv_va);
 static void init_context(unsigned slot, unsigned *context, unsigned hart,
                          unsigned *cwd_out);
-static void setup_space(unsigned slot, int large);
+static void setup_space(unsigned slot, unsigned layout);
 void flush_icache(void);
 
 /* Non-console images stop when both fixed programs exit successfully. Only
@@ -182,8 +192,8 @@ static unsigned sleep_start[MAX_PROCS];
 static unsigned sleep_ticks[MAX_PROCS];
 /// Program break for sbrk(), inside the slot's heap.
 static unsigned proc_brk[MAX_PROCS];
-/// Nonzero when the slot's loaded image uses the extended process layout.
-static unsigned slot_large[MAX_PROCS];
+/// Active process layout for the slot: legacy, large, or builder.
+static unsigned slot_layout[MAX_PROCS];
 
 /*
  * Staged launch state. spawnv/execv/spawnfg copy the caller's path and argv
@@ -215,6 +225,162 @@ static int console_image(void)
     return is_console;
 }
 
+/** @brief Return the text window size for a process layout.
+ *
+ * @param layout SLOT_LAYOUT_* value.
+ * @return Text bytes.
+ */
+static unsigned layout_text_bytes(unsigned layout)
+{
+    if (layout == SLOT_LAYOUT_BUILDER)
+        return USER_BUILDER_TEXT_BYTES;
+    if (layout == SLOT_LAYOUT_LARGE)
+        return USER_LARGE_TEXT_BYTES;
+    return USER_TEXT_BYTES;
+}
+
+/** @brief Return the data base for a process layout.
+ *
+ * @param layout SLOT_LAYOUT_* value.
+ * @return Virtual data base.
+ */
+static unsigned layout_data_base(unsigned layout)
+{
+    if (layout == SLOT_LAYOUT_BUILDER)
+        return USER_BUILDER_DATA_BASE;
+    if (layout == SLOT_LAYOUT_LARGE)
+        return USER_LARGE_DATA_BASE;
+    return USER_DATA_BASE;
+}
+
+/** @brief Return the data window size for a process layout.
+ *
+ * @param layout SLOT_LAYOUT_* value.
+ * @return Data bytes.
+ */
+static unsigned layout_data_bytes(unsigned layout)
+{
+    if (layout == SLOT_LAYOUT_BUILDER)
+        return USER_BUILDER_DATA_BYTES;
+    if (layout == SLOT_LAYOUT_LARGE)
+        return USER_LARGE_DATA_BYTES;
+    return USER_DATA_BYTES;
+}
+
+/** @brief Return the heap base for a process layout.
+ *
+ * @param layout SLOT_LAYOUT_* value.
+ * @return Virtual heap base.
+ */
+static unsigned layout_heap_base(unsigned layout)
+{
+    if (layout == SLOT_LAYOUT_BUILDER)
+        return USER_BUILDER_HEAP_BASE;
+    if (layout == SLOT_LAYOUT_LARGE)
+        return USER_LARGE_HEAP_BASE;
+    return USER_HEAP_BASE;
+}
+
+/** @brief Return the heap size for a process layout.
+ *
+ * @param layout SLOT_LAYOUT_* value.
+ * @return Heap bytes.
+ */
+static unsigned layout_heap_bytes(unsigned layout)
+{
+    if (layout == SLOT_LAYOUT_BUILDER)
+        return USER_BUILDER_HEAP_BYTES;
+    if (layout == SLOT_LAYOUT_LARGE)
+        return USER_LARGE_HEAP_BYTES;
+    return USER_HEAP_BYTES;
+}
+
+/** @brief Return the stack base for a process layout.
+ *
+ * @param layout SLOT_LAYOUT_* value.
+ * @return Virtual stack base.
+ */
+static unsigned layout_stack_base(unsigned layout)
+{
+    if (layout == SLOT_LAYOUT_BUILDER)
+        return USER_BUILDER_STACK_BASE;
+    if (layout == SLOT_LAYOUT_LARGE)
+        return USER_LARGE_STACK_BASE;
+    return USER_STACK_BASE;
+}
+
+/** @brief Return the top of user space for a process layout.
+ *
+ * @param layout SLOT_LAYOUT_* value.
+ * @return Virtual end of user space.
+ */
+static unsigned layout_top(unsigned layout)
+{
+    if (layout == SLOT_LAYOUT_BUILDER)
+        return USER_BUILDER_TOP;
+    if (layout == SLOT_LAYOUT_LARGE)
+        return USER_LARGE_TOP;
+    return USER_TOP;
+}
+
+/** @brief Return the page count for each mapped window in a layout.
+ *
+ * @param layout SLOT_LAYOUT_* value.
+ * @param window 0 text, 1 data, 2 heap, 3 stack.
+ * @return Page count.
+ */
+static unsigned layout_pages(unsigned layout, unsigned window)
+{
+    if (layout == SLOT_LAYOUT_BUILDER) {
+        if (window == 0)
+            return USER_BUILDER_TEXT_PAGES;
+        if (window == 1)
+            return USER_BUILDER_DATA_PAGES;
+        if (window == 2)
+            return USER_BUILDER_HEAP_PAGES;
+        return USER_BUILDER_STACK_PAGES;
+    }
+    if (layout == SLOT_LAYOUT_LARGE) {
+        if (window == 0)
+            return USER_LARGE_TEXT_PAGES;
+        if (window == 1)
+            return USER_LARGE_DATA_PAGES;
+        if (window == 2)
+            return USER_LARGE_HEAP_PAGES;
+        return USER_LARGE_STACK_PAGES;
+    }
+    if (window == 0)
+        return USER_TEXT_PAGES;
+    if (window == 1)
+        return USER_DATA_PAGES;
+    if (window == 2)
+        return USER_HEAP_PAGES;
+    return USER_STACK_PAGES;
+}
+
+/** @brief Return the physical backing base for a slot and layout.
+ *
+ * @param slot Process slot index.
+ * @param layout SLOT_LAYOUT_* value.
+ * @return Physical SDRAM base.
+ */
+static unsigned layout_ram_base(unsigned slot, unsigned layout)
+{
+    if (layout == SLOT_LAYOUT_BUILDER)
+        return USER_BUILDER_RAM + slot * USER_BUILDER_SLOT_BYTES;
+    return USER_RAM + slot * USER_STRIDE;
+}
+
+/** @brief Return the physical slab size for a process layout.
+ *
+ * @param layout SLOT_LAYOUT_* value.
+ * @return Slab bytes.
+ */
+static unsigned layout_slot_bytes(unsigned layout)
+{
+    return layout == SLOT_LAYOUT_BUILDER ? USER_BUILDER_SLOT_BYTES : USER_STRIDE;
+}
+
 /** @brief Return the text window size for a slot's active layout.
  *
  * @param slot Process slot index.
@@ -222,7 +388,7 @@ static int console_image(void)
  */
 static unsigned slot_text_bytes(unsigned slot)
 {
-    return slot_large[slot] ? USER_LARGE_TEXT_BYTES : USER_TEXT_BYTES;
+    return layout_text_bytes(slot_layout[slot]);
 }
 
 /** @brief Return the data base for a slot's active layout.
@@ -232,7 +398,7 @@ static unsigned slot_text_bytes(unsigned slot)
  */
 static unsigned slot_data_base(unsigned slot)
 {
-    return slot_large[slot] ? USER_LARGE_DATA_BASE : USER_DATA_BASE;
+    return layout_data_base(slot_layout[slot]);
 }
 
 /** @brief Return the data window size for a slot's active layout.
@@ -242,7 +408,7 @@ static unsigned slot_data_base(unsigned slot)
  */
 static unsigned slot_data_bytes(unsigned slot)
 {
-    return slot_large[slot] ? USER_LARGE_DATA_BYTES : USER_DATA_BYTES;
+    return layout_data_bytes(slot_layout[slot]);
 }
 
 /** @brief Return the heap base for a slot's active layout.
@@ -252,7 +418,7 @@ static unsigned slot_data_bytes(unsigned slot)
  */
 static unsigned slot_heap_base(unsigned slot)
 {
-    return slot_large[slot] ? USER_LARGE_HEAP_BASE : USER_HEAP_BASE;
+    return layout_heap_base(slot_layout[slot]);
 }
 
 /** @brief Return the heap size for a slot's active layout.
@@ -262,7 +428,7 @@ static unsigned slot_heap_base(unsigned slot)
  */
 static unsigned slot_heap_bytes(unsigned slot)
 {
-    return slot_large[slot] ? USER_LARGE_HEAP_BYTES : USER_HEAP_BYTES;
+    return layout_heap_bytes(slot_layout[slot]);
 }
 
 /** @brief Return the stack base for a slot's active layout.
@@ -272,7 +438,7 @@ static unsigned slot_heap_bytes(unsigned slot)
  */
 static unsigned slot_stack_base(unsigned slot)
 {
-    return slot_large[slot] ? USER_LARGE_STACK_BASE : USER_STACK_BASE;
+    return layout_stack_base(slot_layout[slot]);
 }
 
 /** @brief Return the top of user space for a slot's active layout.
@@ -282,7 +448,17 @@ static unsigned slot_stack_base(unsigned slot)
  */
 static unsigned slot_top(unsigned slot)
 {
-    return slot_large[slot] ? USER_LARGE_TOP : USER_TOP;
+    return layout_top(slot_layout[slot]);
+}
+
+/** @brief Return the physical backing base for a slot's active layout.
+ *
+ * @param slot Process slot index.
+ * @return Physical SDRAM base.
+ */
+static unsigned slot_ram_base(unsigned slot)
+{
+    return layout_ram_base(slot, slot_layout[slot]);
 }
 
 /** @brief Return true for the two fixed job IDs the shell can submit directly.
@@ -771,7 +947,7 @@ static void crash_user_stack(unsigned slot, unsigned pc, unsigned fp,
     unsigned count = 0;
     unsigned text_lo = USER_BASE;
     unsigned text_hi = USER_BASE + slot_text_bytes(slot);
-    unsigned ram = USER_RAM + slot * USER_STRIDE;
+    unsigned ram = slot_ram_base(slot);
     unsigned stack_lo = slot_stack_base(slot);
     unsigned stack_hi = slot_top(slot);
     unsigned ino = proc_ino[slot];
@@ -971,9 +1147,9 @@ static int console_readchar(void)
 }
 
 /** Load the packed executable from inode `ino` into a stopped process slot.
- * Header flags select the legacy or extended virtual layout. All size checks
- * run before the slab or page table is touched, so a malformed image cannot
- * destroy the program already resident in the slot.
+ * Header flags select the legacy, extended, or builder virtual layout. All
+ * size checks run before the slab or page table is touched, so a malformed
+ * image cannot destroy the program already resident in the slot.
  *
  * @param slot Process slot index.
  * @param ino Executable inode.
@@ -983,15 +1159,15 @@ static int load_program(unsigned slot, int ino)
 {
     unsigned header[4];
     unsigned flags;
+    unsigned layout = SLOT_LAYOUT_LEGACY;
     unsigned text_bytes;
     unsigned data_bytes;
     unsigned data_offset;
     unsigned text_words;
     unsigned data_words;
     unsigned payload_bytes;
-    unsigned *ram = (unsigned *)(USER_RAM + slot * USER_STRIDE);
+    unsigned *ram;
     unsigned i;
-    int large = 0;
     int size;
     int ok = 0;
 
@@ -1007,12 +1183,16 @@ static int load_program(unsigned slot, int ino)
         header[0] == EXEC_MAGIC) {
         flags = header[3];
         if ((flags & USER_EXEC_FLAG_VALID) != 0 &&
-            (flags & ~EXEC_FLAGS_KNOWN) == 0) {
-            large = (flags & USER_EXEC_FLAG_LARGE) != 0;
-            text_bytes = large ? USER_LARGE_TEXT_BYTES : USER_TEXT_BYTES;
-            data_bytes = large ? USER_LARGE_DATA_BYTES : USER_DATA_BYTES;
-            data_offset = (large ? USER_LARGE_DATA_BASE : USER_DATA_BASE) -
-                          USER_BASE;
+            (flags & ~EXEC_FLAGS_KNOWN) == 0 &&
+            (flags & (USER_EXEC_FLAG_LARGE | USER_EXEC_FLAG_BUILDER)) !=
+                (USER_EXEC_FLAG_LARGE | USER_EXEC_FLAG_BUILDER)) {
+            if ((flags & USER_EXEC_FLAG_BUILDER) != 0)
+                layout = SLOT_LAYOUT_BUILDER;
+            else if ((flags & USER_EXEC_FLAG_LARGE) != 0)
+                layout = SLOT_LAYOUT_LARGE;
+            text_bytes = layout_text_bytes(layout);
+            data_bytes = layout_data_bytes(layout);
+            data_offset = layout_data_base(layout) - USER_BASE;
             text_words = header[1];
             data_words = header[2];
             if (text_words != 0 &&
@@ -1028,7 +1208,8 @@ static int load_program(unsigned slot, int ino)
     }
     if (ok) {
         /* The image is fully validated; only now wipe and copy the slab. */
-        for (i = 0; i < USER_STRIDE / 4u; ++i)
+        ram = (unsigned *)layout_ram_base(slot, layout);
+        for (i = 0; i < layout_slot_bytes(layout) / 4u; ++i)
             ram[i] = 0;
         if (fs_read_locked(ino, EXEC_HEADER_BYTES, ram, text_words * 4u) !=
             (int)(text_words * 4u))
@@ -1043,9 +1224,9 @@ static int load_program(unsigned slot, int ino)
     if (!ok)
         return -1;
     /* Install the selected layout only after a complete payload copy. */
-    setup_space(slot, large);
-    slot_large[slot] = (unsigned)large;
-    proc_brk[slot] = large ? USER_LARGE_HEAP_BASE : USER_HEAP_BASE;
+    setup_space(slot, layout);
+    slot_layout[slot] = layout;
+    proc_brk[slot] = layout_heap_base(layout);
     load_fence();
     return 0;
 }
@@ -1055,23 +1236,20 @@ static int load_program(unsigned slot, int ino)
  * unmapped and the stack remains writable.
  *
  * @param slot Process slot index.
- * @param large Nonzero for the extended process layout.
+ * @param layout SLOT_LAYOUT_* value.
  */
-static void setup_space(unsigned slot, int large)
+static void setup_space(unsigned slot, unsigned layout)
 {
     unsigned *root = page_tables + 2048u * slot;
     unsigned *leaf = root + 1024u;
-    unsigned pa = USER_RAM + slot * USER_STRIDE;
-    unsigned text_pages = large ? USER_LARGE_TEXT_PAGES : USER_TEXT_PAGES;
-    unsigned data_pages = large ? USER_LARGE_DATA_PAGES : USER_DATA_PAGES;
-    unsigned heap_pages = large ? USER_LARGE_HEAP_PAGES : USER_HEAP_PAGES;
-    unsigned stack_pages = large ? USER_LARGE_STACK_PAGES : USER_STACK_PAGES;
-    unsigned data_page = ((large ? USER_LARGE_DATA_BASE : USER_DATA_BASE) -
-                          USER_BASE) / PAGE_SIZE;
-    unsigned heap_page = ((large ? USER_LARGE_HEAP_BASE : USER_HEAP_BASE) -
-                          USER_BASE) / PAGE_SIZE;
-    unsigned stack_page = ((large ? USER_LARGE_STACK_BASE : USER_STACK_BASE) -
-                           USER_BASE) / PAGE_SIZE;
+    unsigned pa = layout_ram_base(slot, layout);
+    unsigned text_pages = layout_pages(layout, 0);
+    unsigned data_pages = layout_pages(layout, 1);
+    unsigned heap_pages = layout_pages(layout, 2);
+    unsigned stack_pages = layout_pages(layout, 3);
+    unsigned data_page = (layout_data_base(layout) - USER_BASE) / PAGE_SIZE;
+    unsigned heap_page = (layout_heap_base(layout) - USER_BASE) / PAGE_SIZE;
+    unsigned stack_page = (layout_stack_base(layout) - USER_BASE) / PAGE_SIZE;
     unsigned i;
 
     for (i = 0; i < 1024u; ++i)
@@ -1375,7 +1553,7 @@ static int user_buffer(unsigned slot, unsigned addr, unsigned len, unsigned writ
  */
 static char *user_alias(unsigned slot, unsigned addr)
 {
-    return (char *)(USER_RAM + slot * USER_STRIDE + (addr - USER_BASE));
+    return (char *)(slot_ram_base(slot) + (addr - USER_BASE));
 }
 
 /** Read one 32-bit word from a validated user address without assuming

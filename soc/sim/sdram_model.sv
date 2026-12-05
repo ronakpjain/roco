@@ -39,10 +39,10 @@ module sdram_model #(
   logic [15:0] rd_pipe[0:CL+1];
   logic [CL+1:0] rd_valid;
   logic wr_hi_valid;
-  logic [18:0] wr_hi_idx;
+  logic [WORD_AW:0] wr_hi_idx;
   logic [1:0] wr_hi_dqm;
   logic [23:0] hw_addr;
-  logic [18:0] idx;
+  logic [WORD_AW:0] idx;
   integer i;
   integer k;
 
@@ -64,7 +64,7 @@ module sdram_model #(
 
   always_comb begin
     hw_addr = ({22'd0, ba} << 22) | ({11'd0, row_reg[ba]} << 9) | {15'd0, a[8:0]};
-    idx = hw_addr[18:0];
+    idx = hw_addr[WORD_AW:0];
   end
 
   assign dq_out = rd_pipe[0];
@@ -155,7 +155,7 @@ module sdram_model #(
         errors <= errors + 32'd1;
       end
       rd_pipe[CL] <= mem[idx];
-      rd_pipe[CL+1] <= mem[idx+19'd1];
+      rd_pipe[CL+1] <= mem[idx+1'b1];
       rd_valid[CL] <= 1'b1;
       rd_valid[CL+1] <= 1'b1;
     end else if (is_write) begin
@@ -170,7 +170,7 @@ module sdram_model #(
         mem[idx][15:8] <= dq_in[15:8];
       end
       wr_hi_valid <= 1'b1;
-      wr_hi_idx <= idx + 19'd1;
+      wr_hi_idx <= idx + 1'b1;
       wr_hi_dqm <= dqm;
     end else if (is_precharge) begin
       if (a[10]) begin

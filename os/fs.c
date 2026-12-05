@@ -7,7 +7,7 @@
  * in SDRAM; after boot this file works only on the in-memory metadata and
  * never touches the packed image again.
  *
- * The arena is 320 KiB, split into 640 blocks of 512 bytes. Each file owns
+ * The arena is 1 MiB, split into 2048 blocks of 512 bytes. Each file owns
  * one contiguous extent that grows by doubling; directories are implicit
  * parent/name relationships between inodes. Inode 0 is the root. Inode
  * metadata, names, and the block bitmap live in kernel BSS, so the
@@ -28,17 +28,20 @@
  */
 
 #ifndef FS_RAM
-/* The three 112 KiB user slabs occupy 0x10040000-0x10093fff, so the arena
-   starts above them and ends below the lowest supervisor stack (0x100fb000). */
-#define FS_RAM 0x10094000u
+/* The legacy/large slabs occupy 0x10040000-0x10093fff and the builder slabs
+   occupy 0x10100000-0x1027ffff. The arena starts above both and its 1 MiB
+   size ends at 0x10380000, below the 4 MiB supervisor identity window. */
+#define FS_RAM 0x10280000u
 #endif
-#define FS_BYTES 0x50000u
+#define FS_BYTES 0x100000u
 #define FS_BLOCKS (FS_BYTES / FS_BLOCK_SIZE)
 #define FS_MAP_WORDS ((FS_BLOCKS + 31u) / 32u)
 #define FS_MAX_INODES 64u
 #define FS_MAX_CHAIN 16u
-/* Sizes of the linker-generated arrays passed to fs_init(). */
+/* Sizes of the linker-generated arrays passed to fs_init(). The packed data
+   blob is capped by mkfs.py, independently of the larger runtime arena. */
 #define FS_NAMES_BYTES 8192u
+#define FS_IMAGE_BYTES 0x30000u
 
 extern void spin_lock(unsigned *lock);
 extern void spin_unlock(unsigned *lock);
@@ -588,8 +591,8 @@ int fs_init(const unsigned *count, const unsigned *entries,
             if (names[name_end] == 0)
                 break;
         if (name_offset >= FS_NAMES_BYTES || name_end == FS_NAMES_BYTES ||
-            (data_offset & 3u) != 0 || data_offset > FS_BYTES ||
-            size > FS_BYTES - data_offset ||
+            (data_offset & 3u) != 0 || data_offset > FS_IMAGE_BYTES ||
+            size > FS_IMAGE_BYTES - data_offset ||
             (type != FS_TYPE_FILE && type != FS_TYPE_DIR))
             break;
         ino = (unsigned)fs_create_path(0, names + name_offset, (int)type,

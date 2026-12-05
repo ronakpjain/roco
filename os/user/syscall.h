@@ -82,8 +82,9 @@
 #define SYS_AGAIN -2
 
 /*
- * User virtual memory layout. A process gets 64 KiB of address space;
- * the kernel backs it with a private, contiguous 64 KiB slab of SDRAM.
+ * Default user virtual memory layout. A process using this layout gets 64 KiB
+ * of address space; the kernel backs it with a private, contiguous 112 KiB
+ * slab of SDRAM. Larger programs select the extended or builder layouts below.
  *
  *   0x00400000  text and read-only data   32 KiB, read/execute
  *   0x00408000  data and bss               8 KiB, read/write
@@ -134,10 +135,40 @@
 #define USER_LARGE_HEAP_PAGES 4u
 #define USER_LARGE_STACK_PAGES 3u
 
+/*
+ * Builder process layout, selected by executable header flag 5 (valid plus
+ * builder). Programs linked for this layout get a 256 KiB text window for the
+ * native guest compiler while retaining the same virtual base and protection
+ * rules as the smaller layouts.
+ *
+ *   0x00400000  text and read-only data  256 KiB, read/execute
+ *   0x00440000  data and bss              64 KiB, read/write
+ *   0x00450000  heap                     128 KiB, read/write
+ *   0x00470000  guard page                     unmapped
+ *   0x00471000  stack                     60 KiB, read/write
+ *   0x00480000  end of user space
+ */
+#define USER_BUILDER_BASE 0x00400000u
+#define USER_BUILDER_TEXT_BYTES 0x00040000u
+#define USER_BUILDER_DATA_BASE 0x00440000u
+#define USER_BUILDER_DATA_BYTES 0x00010000u
+#define USER_BUILDER_HEAP_BASE 0x00450000u
+#define USER_BUILDER_HEAP_BYTES 0x00020000u
+#define USER_BUILDER_GUARD_BASE 0x00470000u
+#define USER_BUILDER_STACK_BASE 0x00471000u
+#define USER_BUILDER_TOP 0x00480000u
+#define USER_BUILDER_SLOT_BYTES 0x00080000u
+#define USER_BUILDER_TEXT_PAGES 64u
+#define USER_BUILDER_DATA_PAGES 16u
+#define USER_BUILDER_HEAP_PAGES 32u
+#define USER_BUILDER_STACK_PAGES 15u
+
 /* Executable header flags: bit 0 marks a valid image, bit 1 selects the
-   extended layout. Existing images therefore keep flag word 1. */
+   extended layout, and bit 2 selects the builder layout. Existing images
+   therefore keep flag word 1; flags 1 and 3 retain their original ABI. */
 #define USER_EXEC_FLAG_VALID 0x1u
 #define USER_EXEC_FLAG_LARGE 0x2u
+#define USER_EXEC_FLAG_BUILDER 0x4u
 
 /** @brief Write bytes to a descriptor.
  *

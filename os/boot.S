@@ -12,7 +12,9 @@
 #
 # Memory layout used here:
 #   0x10000000  kernel image and BSS
-#   0x10040000  first user backing slab (kernel.c owns the slot layout)
+#   0x10040000  legacy/large user backing slabs (kernel.c owns the slot layout)
+#   0x10100000  builder user backing slabs, three 512 KiB slots
+#   0x10280000  1 MiB filesystem arena ending at 0x10380000
 #   0x100fd000  hart 1 supervisor stack top
 #   0x100ff000  hart 0 supervisor stack top
 #   0x80000020  hart 0 timer compare low word
@@ -64,7 +66,7 @@ _start:
   la t0, __bss_start
   la t1, __bss_end
   la t2, _end
-  li t3, 0x10040000       # Start of user backing RAM; keep in sync with kernel.c.
+  li t3, 0x10040000       # Start of legacy user backing RAM; keep in sync with kernel.c.
   bltu t3, t2, boot_image_too_large
   bgeu t0, t1, bss_done
 bss_align:

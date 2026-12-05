@@ -317,9 +317,9 @@ syntax of staged SystemVerilog.
 ## Verification status
 
 See [formal verification](docs/formal.md) for the RVFI/RV32I, cache, AXI4,
-SDRAM and whole-SoC checks and how to run them. Every gated job also runs
-`cover` mode, so a witness state that becomes unreachable fails CI instead of
-leaving a proof that passes vacuously:
+SDRAM and whole-SoC checks and how to run them. Gated jobs run the prove,
+bounded and cover cases listed in `soc/formal/jobs.py`; some prove-only jobs
+have no gated cover, so their non-vacuity is not guaranteed by CI:
 
 ```sh
 bash formal/run.sh soc-fetch-memory prove

@@ -16,8 +16,9 @@ stack is intentionally split into small pieces:
 ## Two kinds of source files
 
 A **harness** (`harness/.../*.sv`) is a normal SystemVerilog module. It is the
-`sby` top, instantiates the real RTL, and drives the environment. It never
-contains the checker bodies.
+`sby` top, instantiates the real RTL, and drives the environment. Some harnesses
+also include checker fragments and contain their own assertions or covers,
+especially for fixed program traces; others use only RTL-internal checkers.
 
 A **checker** (`checks/.../*.svh`) is a fragment, not a module. It is included
 inside an RTL module under an `ROCO_*_FORMAL` define, for example:

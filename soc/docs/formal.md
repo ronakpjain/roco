@@ -54,14 +54,15 @@ The automatic gate is the `CI_CASES` table in `soc/formal/jobs.py`. A planning
 job runs `python3 soc/formal/run.py --ci-matrix` and feeds that JSON to the
 verification matrix, so adding or moving a gated job is a one-file change. The
 gate runs component proofs, bounded core checks, and selected covers.
-Whole-SoC `soc-*` formal jobs are temporarily local-only while their harnesses
-are updated for SMP and the SDRAM clock crossing. `xbar prove` closes with its
-own 900 s local budget but is not gated. `core-gpr` and `core-gpr-storage`
-remain local-only because their PDR runs have not closed within the budget.
-The gated `xbar cover`, `core-atomic bmc-fast`, and `core bmc-fast` checks
-remain bounded checks, not replacements for unbounded proofs. No jobs or
-assertions have been removed from the local runner; use the commands below to
-reproduce them.
+Whole-SoC `soc-*` formal jobs are local-only while their harnesses are updated
+for SMP and the SDRAM clock crossing. `xbar prove` and `bridge-invariant prove`
+close locally but are not gated. `core-gpr` and `core-gpr-storage` are gated
+`smtbmc bitwuzla` k-induction proofs, not PDR. The gated `xbar cover`,
+`core-atomic bmc-fast`, and `core bmc-fast` checks remain bounded checks, not
+replacements for unbounded proofs. Recent MMIO work did remove the owner-aware
+`psel`/master-ready assertion because it is not inductive with the registered
+crossbar state; that relation is currently unverified. Use the commands below
+to reproduce the gated set.
 
 The workflow also runs a simulation matrix for `test_core`, `test_soc`,
 `test_boot`, `test_dcache` and `test_atomic_mmio`, building the sibling `cc`
@@ -77,14 +78,17 @@ the CI job. Changes to either `soc/` or `cc/` trigger this workflow.
 `python3 formal/run.py --local --mode prove --parallel N` runs the documented
 local obligations. The core-domain whole-SoC jobs (`soc-control`, `soc-fence`,
 `soc-gpr`, `soc-gpr-forward`, `soc-trap`, `soc-a`, `soc-v`, `soc-m`, `soc-pc`,
-`soc-ram`) are green. `soc-mmio` remains a local experiment: its induction
-still stops at the failed-SC/APB boundary. The D-cache caller-ownership job
-(PDR timed out without a counterexample) and the `soc-*-memory` data-coherence
-family remain local experiments too: their basecases pass after moving the
-adapter checker into the memory clock domain, but their induction steps still
+`soc-ram`) are green. `soc-mmio-bmc` is a bounded, asserted MMIO run that
+forces the GPIO/exit program to retire; full `soc-mmio prove` remains a local
+experiment. The D-cache caller-ownership job and the `soc-*-memory`
+data-coherence family remain local experiments: their induction steps still
 relate core-domain cache references to memory-domain adapter/pin beats across
-the CDC bridge and do not close. Those jobs stay out of the automatic gate
-until their harnesses model the remaining boundary.
+the CDC bridge and do not close. The SDRAM checker is clocked by the core
+clock while `clk_mem`/`rst_mem` are free inputs in these jobs, so the CDC is
+not formally modeled. The cache data/coherence watchers are enabled only on
+hart 0; hart 1 CPU provenance uses the same watched-word signals but hart 1
+writes are not tracked by the reference model. These jobs stay out of the
+automatic gate until those boundaries are modeled.
 
 ### Unbounded safety proofs
 
@@ -286,21 +290,18 @@ stores, or coherence between dirty cache lines and UART boot writes.
 bash formal/run.sh soc-dcache-client prove
 ```
 
-On the actual default SoC, k-induction proves that each SDRAM lookup owns a
-live MEM packet until its ready-qualified commit, with the original word
-address. A new lookup can overlap the older packet only on its commit edge.
-The job retains all `soc-ram` assertions. Supporting assertions prove that
-held ID/EX memory classes exclude scalar control/system instructions and that
-scalar and vector memory classes are mutually exclusive. No internal state
-is assumed.
+On the actual default SoC, the job checks that each SDRAM lookup owns a live
+MEM packet until its ready-qualified commit, with the original word address.
+A new lookup may overlap the older packet only on its commit edge. The job
+retains the `soc-ram` ingress assertions. It uses `smtbmc bitwuzla` k-induction,
+not PDR, and its induction does not currently close. `soc-ram` does not define
+`ROCO_SOC_DC_CLIENT_FORMAL`, so it does not include this ownership set.
 
-The real cache backing ports are checked through the actual AXI masters,
-crossbar, SDRAM adapter and controller. Independent handshake counters prove
-four ordered beats per I-cache read and eight per D-cache read, with `LAST`
-only on the final beat. D-cache requests are aligned eight-word bursts;
-native requests and write payloads remain stable under backpressure. These
-checks do not assume anything about SDRAM input data. The local `soc-ram` job
-also includes this complete assertion set.
+Beat counts, `LAST`, alignment and native-port stability are checked in the
+cache unit jobs and in the memory-composition checker, not by
+`soc-dcache-client`: this job only maintains the independent counters. The
+`soc-ram` assumptions on native request stability are not discharged inside
+this job.
 
 The ownership scoreboard starts a new epoch on CPU reset. UART boot restart
 immediately resets the CPU, then drains and cleans the D-cache before resetting
@@ -489,16 +490,17 @@ bash formal/run.sh soc-mmio prove
 bash formal/run.sh soc-mmio cover
 ```
 
-The proof uses the production `roco_soc`, with no internal cutpoints and only
-initial reset plus the ingress and bridge interface contracts documented for
-`soc-ram` and `bridge prove`. It includes the SoC control, RAM routing and
-FENCE.I invariants. It checks that SDRAM addresses never reach APB, accepted
-GPIO reads return LEDs or buttons, and only a completed LED write with byte lane
-zero enabled changes the LEDs. It also checks UART enqueue, RX pop and
-overflow-clear qualification, APB-to-AXI response data and ordering, and
-read-data agreement on the CPU side of the crossbar. D-cache caller ownership
-is the separate `soc-dcache-client` job. The inherited control assertions cover
-byte-masked syscon exit-code writes and halt ordering.
+The proof uses the production `roco_soc` with no internal cutpoints. It
+assumes initial reset plus the ingress contract from `soc-ram`; the bridge's
+internal single-beat state invariants are discharged by the local
+`bridge-invariant prove` job, and the SoC checker re-asserts that peripheral
+requests are single-beat and stay out of the SDRAM window. It checks GPIO reads
+and LED writes, UART enqueue/RX-pop/overflow-clear qualification, and CPU-side
+response data against a per-hart scoreboard that follows the registered
+crossbar return slice. The owner-aware `psel`/master-ready relation is not
+inductive and is currently unchecked. D-cache caller ownership is the separate
+`soc-dcache-client` job. The inherited control assertions cover byte-masked
+syscon exit-code writes and halt ordering.
 
 The 160-step cover run reuses the pin-level harness below with a five-instruction
 GPIO/exit program and shorter SDRAM startup. The checker observes three witnesses:

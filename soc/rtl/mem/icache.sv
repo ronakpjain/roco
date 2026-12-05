@@ -262,5 +262,8 @@ module icache #(
     `include "checks/mem/icache.svh"
     `include "checks/soc/icache_memory.svh"
   end
+`else
+  logic unused_formal_check;
+  assign unused_formal_check = FORMAL_CHECK;
 `endif
 endmodule : icache

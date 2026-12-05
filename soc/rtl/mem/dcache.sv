@@ -364,6 +364,9 @@ module dcache #(
   if (FORMAL_CHECK) begin : g_dcache_memory_check
     `include "checks/mem/dcache_memory.svh"
   end
+`else
+  logic unused_formal_check;
+  assign unused_formal_check = FORMAL_CHECK;
 `endif
   // Read and align small banks in parallel. Select one bank before the
   // register; MEM merges the resulting one-hot data with an OR tree.

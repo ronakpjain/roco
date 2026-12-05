@@ -1,4 +1,4 @@
-// SoC boot-over-UART testbench.
+// SoC boot testbench for UART packets and the SPI flash OS slot.
 //
 // The SDRAM starts empty. After the controller finishes initialisation,
 // the packet file (produced by scripts/boot.py --emit-hex) is shifted
@@ -9,7 +9,8 @@
 `timescale 1ns / 1ps
 
 module tb_soc_boot #(
-    parameter int CLK_HZ = 96_000_000
+    parameter int CLK_HZ = 96_000_000,
+    parameter bit FLASH_ENABLE = 1'b0
 );
   // Simulation-only rate: the UART pin is bit-banged here, so a high
   // baud is free and keeps boot plus console traffic responsive in the
@@ -25,6 +26,7 @@ module tb_soc_boot #(
   logic [3:0] leds;
   logic uart_rx;
   logic uart_tx;
+  logic flash_cs_n, flash_sck, flash_mosi, flash_miso;
 
   logic [12:0] sdram_a;
   logic [1:0] sdram_ba;
@@ -60,7 +62,7 @@ module tb_soc_boot #(
   bit console_on;
   import "DPI-C" function int uart_console_input();
   import "DPI-C" function void uart_console_output(input int value);
-  string packet_file, reload_file;
+  string packet_file, reload_file, flash_file;
   integer images_accepted = 0, restarts = 0;
   logic previous_boot_done = 0;
   always @(posedge clk) begin
@@ -101,7 +103,8 @@ module tb_soc_boot #(
   roco_soc #(
       .CLK_HZ(CLK_HZ),
       .BAUD(BAUD),
-      .BOOT_OVERRIDE(1'b0)
+      .BOOT_OVERRIDE(1'b0),
+      .FLASH_ENABLE(FLASH_ENABLE)
   ) u_soc (
       .clk(clk),
       .rst(rst),
@@ -111,6 +114,10 @@ module tb_soc_boot #(
       .leds(leds),
       .uart_rx(uart_rx),
       .uart_tx(uart_tx),
+      .flash_sck(flash_sck),
+      .flash_cs_n(flash_cs_n),
+      .flash_mosi(flash_mosi),
+      .flash_miso(flash_miso),
       .sdram_a(sdram_a),
       .sdram_ba(sdram_ba),
       .sdram_dqm(sdram_dqm),
@@ -125,6 +132,15 @@ module tb_soc_boot #(
       .sdram_dq_in(sdram_dq_in),
       .halted(halted),
       .exit_code(exit_code)
+  );
+
+  spi_nor_model #(
+      .MEM_BYTES(FLASH_ENABLE ? 1048576 : 1)
+  ) u_flash (
+      .cs_n(flash_cs_n),
+      .sck(flash_sck),
+      .mosi(flash_mosi),
+      .miso(flash_miso)
   );
 
   sdram_model #(
@@ -176,6 +192,7 @@ module tb_soc_boot #(
     packet_len = 0;
     scan_ret = $fscanf(fd, "%h\n", rx_byte);
     while (scan_ret == 1) begin
+      if (packet_len == $size(packet)) $fatal(1, "boot packet exceeds testbench buffer");
       packet[packet_len] = rx_byte;
       packet_len = packet_len + 1;
       scan_ret = $fscanf(fd, "%h\n", rx_byte);
@@ -189,21 +206,25 @@ module tb_soc_boot #(
 
   initial begin
     console_on = $test$plusargs("console");
-    if (!$value$plusargs("packet=%s", packet_file)) begin
-      $fatal(1, "tb_soc_boot: no +packet file");
-    end
-    load_packet(packet_file);
+    if (!$value$plusargs("packet=%s", packet_file)) packet_file = "";
+    if (!$value$plusargs("flash=%s", flash_file)) flash_file = "";
+    if (packet_file == "" && flash_file == "") $fatal(1, "expected +packet or +flash");
+    if (!FLASH_ENABLE && flash_file != "") $fatal(1, "SPI flash is disabled");
     if (!$value$plusargs("reload=%s", reload_file)) reload_file = "";
     if (console_on && reload_file != "") $fatal(1, "+console and +reload cannot be combined");
-    $display("tb_soc_boot: %0d packet bytes", packet_len);
     if (!$value$plusargs("max_cycles=%d", max_cycles)) begin
       max_cycles = console_on ? 0 : 6_000_000;
     end
     cycles = 0;
-    buttons = 2'b11;
+    buttons = (!FLASH_ENABLE || $test$plusargs("uart-recovery")) ? 2'b11 : 2'b00;
     uart_rx = 1'b1;
     rst = 1'b1;
     repeat (10) @(posedge clk);
+    if (flash_file != "") begin
+      load_packet(flash_file);
+      if (packet_len > 1048576) $fatal(1, "packet exceeds flash slot");
+      for (i = 0; i < packet_len; i++) u_flash.preload(24'hf00000 + 24'(i), packet[i]);
+    end
     // Release away from the sampling edge to avoid simulator scheduling races.
     @(negedge clk);
     rst = 1'b0;
@@ -219,10 +240,19 @@ module tb_soc_boot #(
     end
     repeat (10) @(posedge clk);
 
-    for (i = 0; i < packet_len; i = i + 1) begin
-      send_byte(packet[i]);
+    wait (!u_soc.flash_owns_boot);
+    if (u_soc.boot_done) begin
+      if (packet_file != "") $fatal(1, "flash booted instead of entering UART recovery");
+      $display("tb_soc_boot: booted flash image");
+    end else begin
+      if (packet_file == "") $fatal(1, "flash image rejected with no UART recovery packet");
+      load_packet(packet_file);
+      $display("tb_soc_boot: %0d packet bytes", packet_len);
+      for (i = 0; i < packet_len; i = i + 1) begin
+        send_byte(packet[i]);
+      end
+      $display("tb_soc_boot: packet sent");
     end
-    $display("tb_soc_boot: packet sent");
 
     guard = 0;
     while (images_accepted == 0 && guard < 200000) begin

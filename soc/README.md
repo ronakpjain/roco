@@ -187,8 +187,12 @@ reaches running traffic inside a bounded search. A timing-checking behavioural m
 | `0x8000_0100` | R | Boot status: bit0 done, bit1 busy, bit2 error, bit3 SDRAM ready |
 | `0x8000_0104` | R | Loaded image base |
 | `0x8000_0108` | W | Restart the bootloader (re-parks hart1) |
+| `0x8000_010c` | R/W | Reads warm-boot capability `0x52425731`; full-word write of an aligned SDRAM address requests a warm boot |
 | `0x8000_0110` | R/W | Hart1 boot address |
 | `0x8000_0114` | R/W | Hart1 release (any write releases hart1; reads status) |
+| `0x8000_0200` | R | SPI flash capability `0x52464c31`, or zero when disabled |
+| `0x8000_0204` | R/W | SPI chip select (bit 0, active when set); byte engine busy (bit 1, read-only) |
+| `0x8000_0208` | R/W | Transmit one SPI byte while selected; read back the last received byte |
 | `0x8000_1000` | R/W | `tohost`: write halts both cores, value is the exit code |
 
 These are physical addresses. With paging enabled, virtual pages are
@@ -207,8 +211,10 @@ before the loader can write a replacement image. Committed data outside the
 replacement image is preserved. Accepted memory transactions continue to
 drain while the CPU resets.
 
-After reset the CPU is held in reset and the loader waits for a packet
-consisting of the 4-byte magic `ROCO`, a little-endian 32-bit base, a
+Warm boot uses the same cache maintenance sequence and resets both harts.
+Hart 0 starts at the requested SDRAM entry in M mode, with hart 1 parked.
+
+The loader accepts a packet consisting of the 4-byte magic `ROCO`, a little-endian 32-bit base, a
 little-endian 32-bit length, a little-endian CRC-32 of the payload, and
 then the payload itself.
 
@@ -217,6 +223,18 @@ Payload bytes are packed into 32-bit words and written to SDRAM at
 `0x11FF_FFFF`. On success the loader sends `K`, records `base` as the
 CPU reset vector and releases the core. A framing, range or CRC error
 sends `E` and returns to the magic search; the CPU stays in reset.
+
+The board top first tries the OS slot at byte offset `0x00f0_0000` in the
+W25Q128. This reserves the last 1 MiB of the part, separate from the FPGA
+configuration at the beginning. The flash packet must load at `0x1000_0000`
+and contain a payload of at most 512 KiB. The same loader checks its CRC
+and launches the image without sending a UART acknowledgement. Missing,
+malformed, or CRC-invalid flash packets fall back to UART. Hold user button 0
+while releasing reset to skip flash and upload over UART immediately.
+
+`install -f` writes the OS slot from the Roco console. This slot holds one image; an
+interrupted update can require a UART upload. `make test_flash` exercises
+cold boot and the UART recovery paths with simulated SPI flash.
 
 `scripts/boot.py` builds the packet from an ELF or flat binary, can emit
 a byte-per-line hex file for simulation, and sends it over a serial
@@ -336,8 +354,6 @@ Simulation (2026-11, Verilator 5.054 and Icarus Verilog 13):
   the peripheral returns is the operand of the operation; the pair is not
   atomic against other bus masters, but LR/SC reservations are global: a
   committed store from either hart clears the other hart's reservation.
-- Boot is over UART only. Booting from the W25Q128 flash needs an SPI
-  controller and a flash-resident loader.
 - The SoC wires per-hart machine timer interrupts plus per-hart software
   (IPI) interrupts through the `0x50/0x54` mailboxes, but leaves the external
   interrupt input tied low and has no full CLINT. Software interrupts are
@@ -352,7 +368,7 @@ Simulation (2026-11, Verilator 5.054 and Icarus Verilog 13):
 | `rtl/core/` | Pipeline stages, decoder, ALU, CSR, regfile, MMU |
 | `rtl/mem/` | I/D caches and SDRAM controller |
 | `rtl/bus/` | AXI4 crossbar, memory adapters, and APB4 bridge |
-| `rtl/periph/` | UART and UART image loader |
+| `rtl/periph/` | UART, SPI flash controller, and boot packet loader |
 | `rtl/common/` | Shared RV32 control encodings |
 | `constraints/roco.lpf` | ECP5 pin locations and clock constraint |
 | `sim/` | Testbenches and the SDRAM behavioural model |

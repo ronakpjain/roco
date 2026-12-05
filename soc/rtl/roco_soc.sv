@@ -61,6 +61,8 @@ module roco_soc #(
     parameter int BAUD = 115200,
     /// Skip the UART image load and boot directly from SDRAM.
     parameter bit BOOT_OVERRIDE = 1'b0,
+    /// Expose the SPI flash controller and try the OS slot on cold start.
+    parameter bit FLASH_ENABLE = 1'b0,
     /// Number of instruction-cache lines per hart.
     parameter int ICACHE_LINES = 128,
     /// Number of data-cache lines per hart.
@@ -79,6 +81,10 @@ module roco_soc #(
   output logic [3:0] leds,  ///< Board LEDs.
   input logic uart_rx,  ///< UART receive line.
   output logic uart_tx,  ///< UART transmit line.
+  output logic flash_sck,  ///< SPI flash clock.
+  output logic flash_cs_n,  ///< SPI flash chip select.
+  output logic flash_mosi,  ///< SPI flash serial output.
+  input logic flash_miso,  ///< SPI flash serial input.
   /// @}
   /// @name SDRAM device pins
   /// @{
@@ -360,6 +366,12 @@ module roco_soc #(
   logic [7:0] boot_tx_data;
   logic boot_tx_valid;
   logic boot_tx_ready;
+  logic loader_tx_valid;
+  logic flash_owns_boot, flash_suppress_tx, flash_restart;
+  logic flash_rx_valid;
+  logic [7:0] flash_rx_data;
+  logic flash_mmio, flash_pready, devices_pready;
+  logic [31:0] flash_rdata, devices_rdata;
   logic boot_mem_req;
   logic boot_mem_ready;
   logic boot_mem_wvalid;
@@ -1422,10 +1434,11 @@ module roco_soc #(
   assign sdram_clk = clk_mem;
 
   // --------------------------------------------------------------- UART
+  assign boot_tx_valid = loader_tx_valid && !flash_suppress_tx;
   assign uart_tx_valid = boot_tx_valid | mmio_tx_push;
   assign uart_tx_data = boot_tx_valid ? boot_tx_data : mmio_tx_byte;
-  assign boot_tx_ready = uart_tx_ready;
-  assign uart_rx_ready = boot_rx_ready | mmio_rx_pop;
+  assign boot_tx_ready = flash_suppress_tx || uart_tx_ready;
+  assign uart_rx_ready = (boot_rx_ready && !flash_owns_boot) | mmio_rx_pop;
 
   uart #(
       .CLK_HZ(CLK_HZ),
@@ -1446,18 +1459,101 @@ module roco_soc #(
   );
 
   // ----------------------------------------------------------- Bootloader
+  if (FLASH_ENABLE) begin : g_flash
+    logic decided, try_flash, flash_active, flash_complete;
+    logic unused_flash_failed;
+    logic boot_cs, boot_start, spi_done, spi_busy;
+    logic [7:0] spi_tx, spi_rx;
+
+    // Hold UART input until the one flash attempt has finished. Sampling
+    // button 0 once at SDRAM ready prevents a later release from starting
+    // flash in the middle of a UART upload or a running program.
+    always_ff @(posedge clk or posedge rst) begin
+      if (rst) begin
+        decided <= 1'b0;
+        try_flash <= 1'b0;
+      end else if (!decided && init_done_synced) begin
+        decided <= 1'b1;
+        try_flash <= !buttons[0] && !BOOT_OVERRIDE;
+      end
+    end
+    assign flash_owns_boot = !BOOT_OVERRIDE &&
+                             (!decided || (try_flash && !flash_complete) || flash_active);
+    assign flash_mmio = paddr[15:4] == 12'h020;
+
+    roco_flash_boot u_flash_boot (
+        .clk(clk),
+        .rst(rst),
+        .enable(try_flash),
+        .sdram_ready(init_done_synced),
+        .spi_cs(boot_cs),
+        .spi_start(boot_start),
+        .spi_tx(spi_tx),
+        .spi_rx(spi_rx),
+        .spi_done(spi_done),
+        .spi_busy(spi_busy),
+        .boot_rx_data(flash_rx_data),
+        .boot_rx_valid(flash_rx_valid),
+        .boot_rx_ready(boot_rx_ready),
+        .boot_done(boot_done),
+        .boot_error(boot_error),
+        .restart_boot(flash_restart),
+        .tx_suppress(flash_suppress_tx),
+        .active(flash_active),
+        .failed(unused_flash_failed),
+        .complete(flash_complete)
+    );
+
+    roco_spi_flash u_flash (
+        .clk(clk),
+        .rst(rst),
+        .psel(psel && flash_mmio),
+        .penable(penable),
+        .pwrite(pwrite),
+        .paddr(paddr[15:0]),
+        .pwdata(pwdata),
+        .pstrb(pstrb),
+        .pready(flash_pready),
+        .prdata(flash_rdata),
+        .boot_cs(boot_cs),
+        .boot_start(boot_start),
+        .boot_tx(spi_tx),
+        .boot_rx(spi_rx),
+        .boot_done(spi_done),
+        .boot_busy(spi_busy),
+        .spi_cs_n(flash_cs_n),
+        .spi_sck(flash_sck),
+        .spi_mosi(flash_mosi),
+        .spi_miso(flash_miso)
+    );
+  end else begin : g_no_flash
+    logic unused_flash_miso;
+    assign unused_flash_miso = flash_miso;
+    assign flash_sck = 1'b0;
+    assign flash_cs_n = 1'b1;
+    assign flash_mosi = 1'b0;
+    assign flash_owns_boot = 1'b0;
+    assign flash_suppress_tx = 1'b0;
+    assign flash_restart = 1'b0;
+    assign flash_rx_data = 8'd0;
+    assign flash_rx_valid = 1'b0;
+    assign flash_mmio = 1'b0;
+    assign flash_pready = 1'b0;
+    assign flash_rdata = 32'd0;
+  end
+
   uart_boot u_boot (
 `ifdef ROCO_SOC_RAM_FORMAL
       .f_write_owned(f_boot_write_owned),
 `endif
       .clk(clk),
       .rst(rst),
-      .restart(boot_restart),
-      .rx_data(uart_rx_data),
-      .rx_valid(uart_rx_valid),
+      .restart(boot_restart || flash_restart),
+      .rx_data(flash_owns_boot ? flash_rx_data : uart_rx_data),
+      .rx_valid(flash_owns_boot ? flash_rx_valid : uart_rx_valid),
       .rx_ready(boot_rx_ready),
       .tx_data(boot_tx_data),
-      .tx_valid(boot_tx_valid),
+      .tx_valid(loader_tx_valid),
       .tx_ready(boot_tx_ready),
       .mem_req(boot_mem_req),
       .mem_ready(boot_mem_ready),
@@ -1473,17 +1569,20 @@ module roco_soc #(
   );
 
   // --------------------------------------------------------------- MMIO
+  assign pready = flash_mmio ? flash_pready : devices_pready;
+  assign mmio_rdata = flash_mmio ? flash_rdata : devices_rdata;
+
   roco_apb_peripherals u_peripherals (
       .clk(clk),
       .rst(rst),
-      .psel(psel),
+      .psel(psel && !flash_mmio),
       .penable(penable),
       .pwrite(pwrite),
       .paddr(paddr[15:0]),
       .pwdata(pwdata),
       .pstrb(pstrb),
-      .pready(pready),
-      .prdata(mmio_rdata),
+      .pready(devices_pready),
+      .prdata(devices_rdata),
       .uart_rx_data(uart_rx_data),
       .uart_rx_valid(uart_rx_valid),
       .uart_rx_overflow(uart_rx_overflow),

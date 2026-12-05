@@ -396,8 +396,28 @@ test_isa_soc: $(BUILD_DIR)/tb_soc.vvp
 	$(PYTHON) scripts/run_isa_tests.py --sim soc --riscv-prefix $(RISCV)- --suite rv32ua
 
 BOOT_SIM := $(BUILD_DIR)/vl_tb_soc_boot/Vtb_soc_boot
-$(BOOT_SIM): $(SIM_RTL) $(RTL_SVH) sim/tb_soc_boot.sv sim/sdram_model.sv sim/uart_console.cpp | build
+BOOT_SIM_SRC := $(SIM_RTL) $(RTL_SVH) sim/tb_soc_boot.sv sim/sdram_model.sv sim/spi_nor_model.sv sim/uart_console.cpp
+$(BOOT_SIM): $(BOOT_SIM_SRC) | build
 	$(VERILATOR) $(VL_FLAGS) --top-module tb_soc_boot -Mdir $(BUILD_DIR)/vl_tb_soc_boot $(filter %.sv,$^) $(abspath $(filter %.cpp,$^))
+
+FLASH_SIM := $(BUILD_DIR)/vl_tb_soc_flash/Vtb_soc_boot
+$(FLASH_SIM): $(BOOT_SIM_SRC) | build
+	$(VERILATOR) $(VL_FLAGS) --top-module tb_soc_boot -GFLASH_ENABLE=1 -Mdir $(BUILD_DIR)/vl_tb_soc_flash $(filter %.sv,$^) $(abspath $(filter %.cpp,$^))
+
+$(BUILD_DIR)/bad_crc.packet.hex: $(BUILD_DIR)/hello_boot.packet.hex
+	$(PYTHON) -c 'import pathlib, sys; data = pathlib.Path(sys.argv[1]).read_text().splitlines(); data[12] = f"{int(data[12], 16) ^ 1:02x}"; pathlib.Path(sys.argv[2]).write_text("\n".join(data) + "\n")' $< $@
+
+$(BUILD_DIR)/tb_spi_flash.vvp: rtl/periph/roco_spi_flash.sv rtl/periph/roco_flash_boot.sv \
+		rtl/periph/uart_boot.sv sim/spi_nor_model.sv sim/tb_spi_flash.sv | build
+	$(IVERILOG) -g2012 -s tb_spi_flash -o $@ $^
+
+.PHONY: test_flash
+test_flash: $(BUILD_DIR)/tb_spi_flash.vvp $(FLASH_SIM) $(BUILD_DIR)/hello_boot.packet.hex $(BUILD_DIR)/bad_crc.packet.hex
+	$(VVP) $(BUILD_DIR)/tb_spi_flash.vvp
+	$(FLASH_SIM) +flash=$(BUILD_DIR)/hello_boot.packet.hex
+	$(FLASH_SIM) +packet=$(BUILD_DIR)/hello_boot.packet.hex
+	$(FLASH_SIM) +flash=$(BUILD_DIR)/bad_crc.packet.hex +packet=$(BUILD_DIR)/hello_boot.packet.hex
+	$(FLASH_SIM) +uart-recovery +flash=$(BUILD_DIR)/hello_boot.packet.hex +packet=$(BUILD_DIR)/hello_boot.packet.hex
 
 $(BUILD_DIR)/tb_uart_boot_restart.vvp: rtl/periph/uart_boot.sv sim/tb_uart_boot_restart.sv | build
 	$(IVERILOG) -g2012 -s tb_uart_boot_restart -o $@ $^

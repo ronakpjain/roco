@@ -6,6 +6,9 @@
 BLOCK RESETPATHS;
 BLOCK ASYNCPATHS;
 
+# Release the SPI configuration pins to the fabric after FPGA configuration.
+SYSCONFIG CONFIG_IOVOLTAGE=3.3 MASTER_SPI_PORT=DISABLE SLAVE_SPI_PORT=DISABLE SLAVE_PARALLEL_PORT=DISABLE;
+
 # Reference clock (ball A4, dedicated ULC_GPLL0T_IN). Diamond buffers
 # the port into net clk_24_c and scores FREQUENCY PORT against zero
 # items, so constrain the post-buffer net explicitly (keep the PORT
@@ -38,6 +41,18 @@ LOCATE COMP "uart_tx" SITE "L5";
 IOBUF PORT "uart_tx" IO_TYPE=LVCMOS33;
 LOCATE COMP "uart_rx" SITE "M5";
 IOBUF PORT "uart_rx" IO_TYPE=LVCMOS33;
+
+# W25Q128 data and select pins. CCLK uses the dedicated USRMCLK primitive.
+LOCATE COMP "flash_mosi" SITE "W2";
+IOBUF PORT "flash_mosi" IO_TYPE=LVCMOS33;
+LOCATE COMP "flash_miso" SITE "V2";
+IOBUF PORT "flash_miso" IO_TYPE=LVCMOS33;
+LOCATE COMP "flash_cs_n" SITE "T2";
+IOBUF PORT "flash_cs_n" IO_TYPE=LVCMOS33;
+LOCATE COMP "flash_wp_n" SITE "Y2";
+IOBUF PORT "flash_wp_n" IO_TYPE=LVCMOS33;
+LOCATE COMP "flash_hold_n" SITE "W1";
+IOBUF PORT "flash_hold_n" IO_TYPE=LVCMOS33;
 
 # SDRAM data bus (bank 0).
 LOCATE COMP "sdram_dq[0]" SITE "C10";

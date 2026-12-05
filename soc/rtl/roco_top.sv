@@ -5,7 +5,7 @@
 /// A 24 MHz reference on ball A4 drives an EHXPLLL that produces a 96 MHz
 /// SDRAM clock (CLKOP) and a phase-aligned 48 MHz core clock (CLKOS with
 /// `CLKOS_DIV = 2 * CLKOP_DIV`). The SoC drives the 16-bit SDRAM, the
-/// FT2232H UART, and four user LEDs, and samples two user buttons.
+/// FT2232H UART, SPI flash, and four user LEDs, and samples two user buttons.
 ///
 /// `app_reset_n` is the active-low board reset. Its unsynchronized release
 /// is filtered in each clock domain by a three-flop synchronizer, and the
@@ -34,6 +34,11 @@ module roco_top (
   input logic uart_rx,  ///< UART receive line.
   output logic uart_tx,  ///< UART transmit line.
   output logic [3:0] user_led,  ///< User LEDs.
+  output logic flash_cs_n,  ///< Flash select after FPGA configuration.
+  output logic flash_mosi,  ///< Flash serial command and write data.
+  input logic flash_miso,  ///< Flash serial read data.
+  output logic flash_wp_n,  ///< Inactive write-protect input in SPI mode.
+  output logic flash_hold_n,  ///< Inactive hold input in SPI mode.
   /// @name SDRAM device pins
   /// @{
   output logic [12:0] sdram_a,  ///< Address and command bits.
@@ -148,12 +153,21 @@ module roco_top (
   logic [15:0] sdram_dq_out;
   logic sdram_dq_oe;
   logic [15:0] sdram_dq_in;
+  logic flash_sck;
+
+  USRMCLK u_flash_clock (
+      .USRMCLKI(flash_sck),
+      .USRMCLKTS(flash_cs_n)
+  )  /* synthesis syn_noprune=1 */;
+  assign flash_wp_n = 1'b1;
+  assign flash_hold_n = 1'b1;
 
   roco_soc #(
       .CLK_HZ(CORE_CLK_HZ),
       .MEM_CLK_HZ(MEM_CLK_HZ),
       .BAUD(115200),
       .BOOT_OVERRIDE(1'b0),
+      .FLASH_ENABLE(1'b1),
       // The 85F fits full-size caches for both harts: 2 KiB I$ and
       // 4 KiB D$ per hart. The hub and coherence protocol are
       // geometry-agnostic (see docs/bus.md).
@@ -168,6 +182,10 @@ module roco_top (
       .leds(soc_leds),
       .uart_rx(uart_rx),
       .uart_tx(uart_tx),
+      .flash_sck(flash_sck),
+      .flash_cs_n(flash_cs_n),
+      .flash_mosi(flash_mosi),
+      .flash_miso(flash_miso),
       .sdram_a(sdram_a),
       .sdram_ba(sdram_ba),
       .sdram_dqm(sdram_dqm),

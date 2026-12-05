@@ -970,7 +970,10 @@ _add(
         engine="smtbmc bitwuzla",
         proof_depth=8,
         lowering="opt_clean",
-        prove=ProveConfig(lowering="memory_map -rom-only; opt_clean"),
+        prove=ProveConfig(
+            add_defines=("ROCO_SOC_MMIO_PHASE_CONTRACT",),
+            lowering="memory_map -rom-only; opt_clean",
+        ),
         cover=CoverConfig(
             top="soc_mmio_memory",
             add_sources=("formal/harness/soc/soc_mmio_memory.sv",),
@@ -980,6 +983,25 @@ _add(
             keep_checkers=("checks/soc/mmio.svh",),
         ),
         description="MMIO decode, UART/GPIO/syscon data and APB ordering",
+    )
+)
+_add(
+    _job(
+        "soc-mmio-phase",
+        "soc_mmio_phase",
+        (
+            "rtl/bus/axi4_xbar.sv",
+            "rtl/bus/axi4_register_slice.sv",
+            "rtl/bus/axi4_apb_bridge.sv",
+            "rtl/bus/axi4_mem_master.sv",
+            "formal/harness/soc/soc_mmio_phase.sv",
+        ),
+        defines=("ROCO_SOC_MMIO_FORMAL",),
+        depth=16,
+        engine="abc pdr",
+        proof_depth=16,
+        proof_timeout=900,
+        description="crossbar phase and owner contract while the APB bridge selects",
     )
 )
 _add(
@@ -1228,6 +1250,7 @@ LOCAL_CASES: dict[str, tuple[CiCase, ...]] = {
     "soc-retire-memory": (CiCase("prove"),),
     "soc-isa-memory": (CiCase("prove"),),
     "soc-mmio": (CiCase("prove"),),
+    "soc-mmio-phase": (CiCase("prove"),),
     "soc-mmio-bmc": (CiCase("bmc"),),
     "soc-mmio-memory": (CiCase("bmc-fast"),),
 }

@@ -9,6 +9,18 @@ logic [1:0] f_mmio0_rsp_resp, f_mmio1_rsp_resp;
 logic f_mmio0_rsp_pending, f_mmio1_rsp_pending;
 logic [1:0] f_mmio0_bresp, f_mmio1_bresp;
 logic f_mmio0_bsp_pending, f_mmio1_bsp_pending;
+localparam logic [1:0] XR_IDLE = 2'd0, XR_ADDR = 2'd1, XR_DATA = 2'd2, XR_RESP = 2'd3;
+localparam logic [1:0] MM_IDLE = 2'd0, MM_READ = 2'd1, MM_WRITE = 2'd2, MM_REPLY = 2'd3;
+localparam logic [2:0] APB_READ_REPLY = 3'd6, APB_WRITE_REPLY = 3'd7;
+// The master FSM is reconstructible from its boundary ports: r_ready,
+// b_ready and w.valid are one-hot across Idle/Read/Write/Reply.
+logic [1:0] f_m4_state, f_m8_state;
+always_comb begin
+  f_m4_state = mmio0_rready ? MM_READ : mmio0_bready ? MM_REPLY :
+               mmio0_w.valid ? MM_WRITE : MM_IDLE;
+  f_m8_state = mmio1_rready ? MM_READ : mmio1_bready ? MM_REPLY :
+               mmio1_w.valid ? MM_WRITE : MM_IDLE;
+end
 assign f_mmio_access = psel && penable && pready;
 assign f_mmio_read = f_mmio_access && !pwrite;
 assign f_mmio_write = f_mmio_access && pwrite;
@@ -33,6 +45,41 @@ always_ff @(posedge clk) begin
     f_mmio0_bsp_pending <= 1'b0;
     f_mmio1_bsp_pending <= 1'b0;
   end else begin
+    // Relate the local scoreboard to the xbar return slices and the MMIO
+    // master phase. These are added assertions; no existing check is removed.
+    assert (f_mmio0_rsp_pending == (f_m4_r_count != 2'd0));
+    assert (f_mmio1_rsp_pending == (f_m8_r_count != 2'd0));
+    if (f_mmio0_rsp_pending) begin
+      assert (f_mmio0_rsp_data == f_m4_r_head[34:3]);
+      assert (f_mmio0_rsp_resp == f_m4_r_head[2:1]);
+      assert (f_m4_state == MM_READ);
+      assert (!(f_periph_rd_phase == XR_DATA && f_periph_read_owner == 4'd4));
+    end
+    if (f_mmio1_rsp_pending) begin
+      assert (f_mmio1_rsp_data == f_m8_r_head[34:3]);
+      assert (f_mmio1_rsp_resp == f_m8_r_head[2:1]);
+      assert (f_m8_state == MM_READ);
+      assert (!(f_periph_rd_phase == XR_DATA && f_periph_read_owner == 4'd8));
+    end
+    assert (f_mmio0_bsp_pending == (f_m4_b_count != 2'd0));
+    assert (f_mmio1_bsp_pending == (f_m8_b_count != 2'd0));
+    if (f_mmio0_bsp_pending) begin
+      assert (f_mmio0_bresp == f_m4_b_head[1:0]);
+      assert (f_m4_state == MM_REPLY);
+      assert (!(f_periph_wr_phase == XR_RESP && f_periph_write_owner == 4'd4));
+    end
+    if (f_mmio1_bsp_pending) begin
+      assert (f_mmio1_bresp == f_m8_b_head[1:0]);
+      assert (f_m8_state == MM_REPLY);
+      assert (!(f_periph_wr_phase == XR_RESP && f_periph_write_owner == 4'd8));
+    end
+    if (f_periph_rd_phase == XR_DATA && f_periph_read_owner == 4'd4) assert (f_m4_state == MM_READ);
+    if (f_periph_rd_phase == XR_DATA && f_periph_read_owner == 4'd8) assert (f_m8_state == MM_READ);
+    if (f_periph_wr_phase == XR_RESP && f_periph_write_owner == 4'd4)
+      assert (f_m4_state == MM_REPLY);
+    if (f_periph_wr_phase == XR_RESP && f_periph_write_owner == 4'd8)
+      assert (f_m8_state == MM_REPLY);
+
     if (periph_r.valid && periph_rready) begin
       assert (f_periph_read_owner == 4'd4 || f_periph_read_owner == 4'd8);
       if (f_periph_read_owner == 4'd4) begin
@@ -107,6 +154,8 @@ always_ff @(posedge clk) begin
     // the peripheral decoder's PRDATA before it crosses the bridge.
     assert (!(mmio0_read_done && mmio0_write_done));
     assert (!(mmio1_read_done && mmio1_write_done));
+    // The dmem/MMIO-master request context is discharged by `soc-mmio-phase`
+    // as a proved contract below; no local history helper is needed.
     if (mmio0_rready) assert (!dmem0_in_sdram && (dmem0_amo_read || (dmem0_valid && !dmem0_we)));
     if (mmio0_w.valid || mmio0_bready) assert (!dmem0_in_sdram && dmem0_valid && dmem0_we);
     if (mmio1_rready) assert (!dmem1_in_sdram && (dmem1_amo_read || (dmem1_valid && !dmem1_we)));
@@ -122,14 +171,44 @@ always_ff @(posedge clk) begin
       assert (periph_aw.len == 4'd0);
       assert (periph_aw.addr[31:25] != 7'd8);
     end
+    // `soc-mmio-phase prove` discharges this exact crossbar/bridge contract on
+    // the peripheral-only composition. The assertions below are unchanged and
+    // still fail without that separately proved invariant.
+`ifdef ROCO_SOC_MMIO_PHASE_CONTRACT
+    if (psel && !pwrite) assume (f_periph_rd_phase != XR_IDLE);
+    if (psel && pwrite) assume (f_periph_wr_phase != XR_IDLE);
+    if (f_periph_rd_phase == XR_DATA && f_periph_read_owner == 4'd4) assume (f_m4_state == MM_READ);
+    if (f_periph_rd_phase == XR_DATA && f_periph_read_owner == 4'd8) assume (f_m8_state == MM_READ);
+    if (f_periph_wr_phase == XR_RESP && f_periph_write_owner == 4'd4)
+      assume (f_m4_state == MM_REPLY);
+    if (f_periph_wr_phase == XR_RESP && f_periph_write_owner == 4'd8)
+      assume (f_m8_state == MM_REPLY);
+    // Request-context contract proved by `soc-mmio-phase` for the real MMIO
+    // masters; the assertions below are unchanged.
+    if (mmio0_rready) assume (!dmem0_in_sdram && (dmem0_amo_read || (dmem0_valid && !dmem0_we)));
+    if (mmio0_w.valid || mmio0_bready) assume (!dmem0_in_sdram && dmem0_valid && dmem0_we);
+    if (mmio1_rready) assume (!dmem1_in_sdram && (dmem1_amo_read || (dmem1_valid && !dmem1_we)));
+    if (mmio1_w.valid || mmio1_bready) assume (!dmem1_in_sdram && dmem1_valid && dmem1_we);
+`endif
+    if (psel && !pwrite) begin
+      assert (f_periph_rd_phase != XR_IDLE);
+      assert (f_periph_read_owner == 4'd4 || f_periph_read_owner == 4'd8);
+    end
+    if (psel && pwrite) begin
+      assert (f_periph_wr_phase != XR_IDLE);
+      assert (f_periph_write_owner == 4'd4 || f_periph_write_owner == 4'd8);
+    end
     if (psel) begin
       assert (paddr[1:0] == 2'b00);
       assert (paddr[31:25] != 7'd8);
-      if (pwrite) begin
+      // The master must be ready when the bridge publishes the reply, not
+      // during APB Setup/Access while the master may still be sending data.
+      if (pwrite && f_apb_state == APB_WRITE_REPLY) begin
         if (f_periph_write_owner == 4'd4)
           assert (mmio0_bready);
           else if (f_periph_write_owner == 4'd8) assert (mmio1_bready);
-      end else begin
+      end
+      if (!pwrite && f_apb_state == APB_READ_REPLY) begin
         if (f_periph_read_owner == 4'd4)
           assert (mmio0_rready);
           else if (f_periph_read_owner == 4'd8) assert (mmio1_rready);

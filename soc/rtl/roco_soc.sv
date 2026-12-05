@@ -884,6 +884,11 @@ module roco_soc #(
   logic i0_bready, d0_bready, boot_bready, mmio0_bready, ram_bready, periph_bready;
 `ifdef ROCO_SOC_MMIO_FORMAL
   logic [3:0] f_periph_read_owner, f_periph_write_owner;
+  logic [1:0] f_periph_rd_phase, f_periph_wr_phase;
+  logic [1:0] f_m4_r_count, f_m8_r_count, f_m4_b_count, f_m8_b_count;
+  logic [39:0] f_m4_r_head, f_m8_r_head;
+  logic [6:0] f_m4_b_head, f_m8_b_head;
+  logic [2:0] f_apb_state;
 `endif
 `ifdef ROCO_SOC_CONTROL_FORMAL
   logic f_warm_commit;
@@ -1168,6 +1173,16 @@ module roco_soc #(
 `ifdef ROCO_SOC_MMIO_FORMAL
       .f_periph_read_owner(f_periph_read_owner),
       .f_periph_write_owner(f_periph_write_owner),
+      .f_periph_rd_phase(f_periph_rd_phase),
+      .f_periph_wr_phase(f_periph_wr_phase),
+      .f_m4_r_count(f_m4_r_count),
+      .f_m8_r_count(f_m8_r_count),
+      .f_m4_b_count(f_m4_b_count),
+      .f_m8_b_count(f_m8_b_count),
+      .f_m4_r_head(f_m4_r_head),
+      .f_m8_r_head(f_m8_r_head),
+      .f_m4_b_head(f_m4_b_head),
+      .f_m8_b_head(f_m8_b_head),
 `endif
       .m0_ar(i0_ar),
       .m0_ar_ready(i0_arready),
@@ -1378,6 +1393,9 @@ module roco_soc #(
   axi4_apb_bridge u_apb (
       .clk(clk),
       .rst(rst),
+`ifdef ROCO_SOC_MMIO_FORMAL
+      .f_apb_state(f_apb_state),
+`endif
       .ar(periph_ar),
       .ar_ready(periph_arready),
       .r(periph_r),

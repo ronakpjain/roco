@@ -32,6 +32,10 @@ module axi4_register_slice #(
   input logic [WIDTH-1:0] s_data,  ///< `{valid, payload}` from upstream.
   output logic s_ready,  ///< Upstream may push; low only when full.
   output logic [WIDTH-1:0] m_data,  ///< `{valid, payload}` downstream.
+`ifdef ROCO_SOC_MMIO_FORMAL
+  output logic [1:0] f_count,  ///< Formal FIFO occupancy.
+  output logic [WIDTH-1:0] f_head,  ///< Formal head payload (valid when count != 0).
+`endif
   input logic m_ready  ///< Downstream accepts the current beat.
 );
 
@@ -45,6 +49,10 @@ module axi4_register_slice #(
   // Gate the payload on empty: e0 keeps its last beat after drain and its
   // embedded VALID bit would otherwise read as a phantom beat downstream.
   assign m_data = valid_out ? e0 : '0;
+`ifdef ROCO_SOC_MMIO_FORMAL
+  assign f_count = count;
+  assign f_head = e0;
+`endif
   assign push = s_data[WIDTH-1] && s_ready;
   assign pop = valid_out && m_ready;
 

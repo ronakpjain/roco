@@ -25,6 +25,9 @@
 module axi4_apb_bridge (
   input logic clk,  ///< AXI/APB clock.
   input logic rst,  ///< Asynchronous, active-high reset.
+`ifdef ROCO_SOC_MMIO_FORMAL
+  output logic [2:0] f_apb_state,  ///< Formal bridge phase.
+`endif
   /// @name AXI4 read channel
   /// @{
   input axi4_ar_t ar,  ///< Read address.
@@ -66,6 +69,9 @@ module axi4_apb_bridge (
     WriteReply
   } state_t;
   state_t state;
+`ifdef ROCO_SOC_MMIO_FORMAL
+  assign f_apb_state = state;
+`endif
   logic prefer_write, error_q;
   logic [3:0] id_q;
   logic [7:0] remaining;
@@ -108,12 +114,22 @@ module axi4_apb_bridge (
 `ifdef APB_BRIDGE_STATE_CHECK
   always_ff @(posedge clk) begin
     if (!rst) begin
-      if (ar.valid) `APB_BRIDGE_INPUT_CHECK(ar.len == 0);
-      if (aw.valid) `APB_BRIDGE_INPUT_CHECK(aw.len == 0);
+      if (ar.valid) begin
+        `APB_BRIDGE_INPUT_CHECK(ar.len == 0);
+        `APB_BRIDGE_INPUT_CHECK(ar.addr[1:0] == 2'b00);
+        `APB_BRIDGE_INPUT_CHECK(ar.addr[31:25] != 7'd8);
+      end
+      if (aw.valid) begin
+        `APB_BRIDGE_INPUT_CHECK(aw.len == 0);
+        `APB_BRIDGE_INPUT_CHECK(aw.addr[1:0] == 2'b00);
+        `APB_BRIDGE_INPUT_CHECK(aw.addr[31:25] != 7'd8);
+      end
       if (state != Idle && state != AcceptRead && state != AcceptWrite)
         `APB_BRIDGE_STATE_CHECK(remaining == 0);
       if (state == WriteData || state == WriteReply) `APB_BRIDGE_STATE_CHECK(pwrite);
       if (state == ReadReply) `APB_BRIDGE_STATE_CHECK(!pwrite);
+      `APB_BRIDGE_STATE_CHECK(paddr[1:0] == 2'b00);
+      `APB_BRIDGE_STATE_CHECK(paddr[31:25] != 7'd8);
     end
   end
   `undef APB_BRIDGE_INPUT_CHECK

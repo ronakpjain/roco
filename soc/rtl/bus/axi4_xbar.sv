@@ -46,6 +46,16 @@ module axi4_xbar (
   /// @{
   output logic [3:0] f_periph_read_owner,
   output logic [3:0] f_periph_write_owner,
+  output logic [1:0] f_periph_rd_phase,
+  output logic [1:0] f_periph_wr_phase,
+  output logic [1:0] f_m4_r_count,
+  output logic [1:0] f_m8_r_count,
+  output logic [1:0] f_m4_b_count,
+  output logic [1:0] f_m8_b_count,
+  output logic [39:0] f_m4_r_head,
+  output logic [39:0] f_m8_r_head,
+  output logic [6:0] f_m4_b_head,
+  output logic [6:0] f_m8_b_head,
   /// @}
 `endif
   /// @name Master 0: hart0 I-cache
@@ -217,6 +227,19 @@ module axi4_xbar (
 `ifdef ROCO_SOC_MMIO_FORMAL
   assign f_periph_read_owner = ro[1];
   assign f_periph_write_owner = wo[1];
+  assign f_periph_rd_phase = rd[1];
+  assign f_periph_wr_phase = wr[1];
+  logic [1:0] f_r_count[9], f_b_count[9];
+  logic [39:0] f_r_head[9];
+  logic [6:0] f_b_head[9];
+  assign f_m4_r_count = f_r_count[4];
+  assign f_m8_r_count = f_r_count[8];
+  assign f_m4_b_count = f_b_count[4];
+  assign f_m8_b_count = f_b_count[8];
+  assign f_m4_r_head = f_r_head[4];
+  assign f_m8_r_head = f_r_head[8];
+  assign f_m4_b_head = f_b_head[4];
+  assign f_m8_b_head = f_b_head[8];
 `endif
   logic [3:0] r_pick[2], w_pick[2];
   logic [8:0] r_reserved, w_reserved;
@@ -554,6 +577,10 @@ axi4_aw_t f_saw0;
         .s_data((r0 && rd[0] == Data) ? sr[0] : (r1 && rd[1] == Data) ? sr[1] : '0),
         .s_ready(mr_sr[m]),
         .m_data(mr[m]),
+`ifdef ROCO_SOC_MMIO_FORMAL
+        .f_count(f_r_count[m]),
+        .f_head(f_r_head[m]),
+`endif
         .m_ready(mrr[m])
     );
     axi4_register_slice #(
@@ -564,6 +591,10 @@ axi4_aw_t f_saw0;
         .s_data((w0 && wr[0] == Response) ? sb[0] : (w1 && wr[1] == Response) ? sb[1] : '0),
         .s_ready(mb_sr[m]),
         .m_data(mb[m]),
+`ifdef ROCO_SOC_MMIO_FORMAL
+        .f_count(f_b_count[m]),
+        .f_head(f_b_head[m]),
+`endif
         .m_ready(mbr[m])
     );
   end

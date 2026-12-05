@@ -130,9 +130,8 @@ module tb_soc_boot #(
   sdram_model #(
       .REFRESH_MAX(CLK_HZ / 130_000 + 400),
       .CL(3),
-      // The OS maps 4 MiB of SDRAM: legacy/builder slabs plus the 1 MiB
-      // filesystem arena ending at 0x10380000.
-      .WORD_AW(20)
+      // The OS maps 8 MiB of SDRAM, including the filesystem at 0x10400000.
+      .WORD_AW(21)
   ) u_sdram (
       .clk(clk),
       .cke(sdram_cke),

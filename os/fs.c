@@ -28,12 +28,10 @@
  */
 
 #ifndef FS_RAM
-/* The legacy/large slabs occupy 0x10040000-0x10093fff and the builder slabs
-   occupy 0x10100000-0x1033ffff. The arena starts above both and its 768 KiB
-   size ends at 0x10400000, the end of the 4 MiB supervisor identity window. */
-#define FS_RAM 0x10340000u
+#define FS_RAM FS_RAM_BASE
 #endif
-#define FS_BYTES 0xc0000u
+/* Holds both compiler generations and the scratch extents used to build them. */
+#define FS_BYTES 0x200000u
 #define FS_BLOCKS (FS_BYTES / FS_BLOCK_SIZE)
 #define FS_MAP_WORDS ((FS_BLOCKS + 31u) / 32u)
 #define FS_MAX_INODES 64u

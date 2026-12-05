@@ -9,16 +9,14 @@
  * `s_trap_vector` (`supervisor.S`), which saves a frame and calls
  * `supervisor_trap()`.
  *
- * The kernel and the per-hart stacks are identity-mapped in the first 4 MiB
- * of SDRAM. The SoC testbench model aliases addresses above that window, and
- * the boot testbench sizes it to 4 MiB, so every physical allocation stays
- * below `0x10400000`:
+ * The kernel identity-maps the first 8 MiB of SDRAM for supervisor use.
+ * The boot testbench backs the same range:
  *
  * - `0x10000000` kernel image, loaded by the UART bootloader.
  * - `0x10040000`, `0x1005c000`, `0x10078000` one 112 KiB legacy/large slab.
  * - `0x100fd000`, `0x100ff000` supervisor stack tops for harts 1 and 0.
  * - `0x10100000` + slot * 768 KiB builder slabs, three ending at `0x10340000`.
- * - `0x10340000` 768 KiB filesystem arena ending at `0x10400000`.
+ * - `0x10400000` 2 MiB filesystem arena ending at `0x10600000`.
  *
  * The three root/leaf page-table pairs live in kernel BSS (`page_tables`),
  * one 8 KiB pair per slot.
@@ -153,6 +151,8 @@ static volatile unsigned completed[2];
    hart may run the slot and publish completion, allowing reuse on either.
    JOB_IDLE, JOB_DONE+status, and JOB_FAULT+cause are terminal states. */
 static volatile unsigned job_state[MAX_PROCS];
+/// Kill requests from the shell to hart 1, cleared by hart 1 after retirement.
+static volatile unsigned kill_pending[MAX_PROCS];
 /// Saved-context flag per slot: 1 resumes `contexts`, 0 reloads the program.
 static unsigned saved[MAX_PROCS];
 /// Saved integer register file and PC for a preempted slot.
@@ -1021,6 +1021,10 @@ void crash_fatal(unsigned hart, unsigned *frame, unsigned cause, unsigned tval,
     unsigned epc = frame[TF_PC];
     int recoverable = user && console_image() && slot != 0;
 
+    /* A user trap cannot hold the UART lock. Drain any message already
+       being written by the peer before printing the report. */
+    if (user)
+        spin_lock(&uart_lock);
     panic_mode = 1;
     put_byte('\n');
     put_str(recoverable ? "*** roco_os fault: " : "*** roco_os panic: ");
@@ -1052,6 +1056,10 @@ void crash_fatal(unsigned hart, unsigned *frame, unsigned cause, unsigned tval,
         crash_user_stack(slot, epc, frame[8], frame[2]);
     else
         crash_kernel_stack(hart, epc, frame[8], frame[2]);
+    if (recoverable)
+        panic_mode = 0;
+    if (user)
+        spin_unlock(&uart_lock);
 }
 
 /** @brief Report a fatal machine-mode trap and halt.
@@ -1123,11 +1131,11 @@ static void console_write(unsigned pid, const char *src, unsigned len)
 
     if (console_image() && pid != console_owner)
         return;
-    if (panic_mode)
-        return;
     spin_lock(&uart_lock);
-    for (i = 0; i < len; ++i)
-        put_byte(src[i]);
+    if (!panic_mode) {
+        for (i = 0; i < len; ++i)
+            put_byte(src[i]);
+    }
     spin_unlock(&uart_lock);
 }
 
@@ -1269,6 +1277,7 @@ static void setup_space(unsigned slot, unsigned layout)
     root[USER_BASE >> 22] = pte((unsigned)leaf, 0);
     /* Supervisor-only identity mappings: RAM (kernel, aliases, stacks), MMIO. */
     root[0x10000000u >> 22] = pte(0x10000000u, PTE_RW | PTE_X | PTE_A | PTE_D);
+    root[FS_RAM_BASE >> 22] = pte(FS_RAM_BASE, PTE_RW | PTE_A | PTE_D);
     root[0x80000000u >> 22] = pte(0x80000000u, PTE_RW | PTE_A | PTE_D);
 }
 
@@ -1430,6 +1439,37 @@ static unsigned next_slot(unsigned hart)
     return MAX_PROCS;
 }
 
+/** Release the process slot after its hart has stopped using its context. */
+static void retire_job(unsigned slot, unsigned state)
+{
+    saved[slot] = 0;
+    sleep_start[slot] = 0;
+    sleep_ticks[slot] = 0;
+    if (console_owner == slot + 1u)
+        console_owner = 1;
+    job_state[slot] = state;
+}
+
+/** Acknowledge kills on hart 1 and report whether its outgoing frame died.
+ *
+ * @param outgoing Slot with a live trap frame, or MAX_PROCS in the idle loop.
+ * @return Nonzero if the outgoing frame must be discarded.
+ */
+static int reap_worker_kills(unsigned outgoing)
+{
+    unsigned slot;
+    int discard = 0;
+
+    for (slot = 1; slot < MAX_PROCS; ++slot) {
+        if (kill_pending[slot]) {
+            retire_job(slot, JOB_IDLE);
+            discard = discard || slot == outgoing;
+            kill_pending[slot] = 0;
+        }
+    }
+    return discard;
+}
+
 /** Run the next eligible console-image task on `hart`.
  * A saved slot resumes its register context; a fresh launch resets its
  * writable memory, descriptors, and context. Returns to user mode through
@@ -1446,6 +1486,8 @@ void worker_loop(unsigned stack_top, unsigned hart)
 
     set_scratch(stack_top);
     do {
+        if (hart == 1)
+            reap_worker_kills(MAX_PROCS);
         id = next_slot(hart);
     } while (id == MAX_PROCS);
     current[hart] = id;
@@ -1458,12 +1500,7 @@ void worker_loop(unsigned stack_top, unsigned hart)
            the native compiler or a file write since its last launch, so a
            cached-text shortcut would execute stale code. */
         if (load_program(id, ino) != 0) {
-            /* A failed launch must not leave the console owned by a slot that
-               never ran; the shell could no longer read input. */
-            if (console_owner == id + 1u)
-                console_owner = 1;
-            job_state[id] = JOB_FAULT;
-            saved[id] = 0;
+            retire_job(id, JOB_FAULT);
             restart_worker(stack_top, hart);
         }
         fd_reset(id);
@@ -2311,27 +2348,25 @@ static int submit_job(unsigned id, unsigned hart, unsigned cwd)
 }
 
 /** Implement SYS_KILL for job slots (PIDs 2 and 3).
- * Retires the slot immediately, clears a sleep, and returns the console to
- * the shell. The owning hart notices on its next scheduling pass.
+ * Wait for hart 1 to discard any live context before the shell can reuse
+ * its slot. A local job is already paused because the shell is running.
  *
- * @param hart Hart id (0 or 1).
  * @param pid Process id (2 or 3).
  * @return 0 on success, or -1 for an invalid pid.
  */
-static int sys_kill(unsigned hart, unsigned pid)
+static int sys_kill(unsigned pid)
 {
     unsigned slot;
 
-    (void)hart;
     if (pid < 2u || pid > MAX_PROCS)
         return -1;
     slot = pid - 1u;
-    saved[slot] = 0;
-    sleep_start[slot] = 0;
-    sleep_ticks[slot] = 0;
-    job_state[slot] = JOB_IDLE;
-    if (console_owner == slot + 1u)
-        console_owner = 1;
+    if (job_state[slot] == JOB_ACTIVE + 1u) {
+        kill_pending[slot] = 1;
+        while (kill_pending[slot]) {}
+    } else {
+        retire_job(slot, JOB_IDLE);
+    }
     return 0;
 }
 
@@ -2437,6 +2472,8 @@ static void reschedule(unsigned *frame)
     unsigned slot = current[hart];
     unsigned *context;
 
+    if (hart == 1 && reap_worker_kills(slot))
+        restart_worker((unsigned)(frame + TF_WORDS), hart);
     if (next_slot(hart) != slot) {
         context = contexts + slot * TF_SAVED;
         for (i = 0; i < TF_SAVED; ++i)
@@ -2474,15 +2511,9 @@ void supervisor_trap(unsigned *frame, unsigned cause, unsigned from_supervisor)
             if (cause != 8u) {
                 /* A faulting job is recoverable: report it, then retire it. */
                 crash_fatal(hart, frame, cause, read_stval(), 1);
-                panic_mode = 0;
             }
-            saved[slot] = 0;
-            if (console_owner == slot + 1u)
-                console_owner = 1;
-            if (cause != 8u)
-                job_state[slot] = JOB_FAULT | (cause & 0xffu);
-            else
-                job_state[slot] = JOB_DONE | (frame[TF_A0] & 0xffu);
+            retire_job(slot, cause != 8u ? JOB_FAULT | (cause & 0xffu)
+                                         : JOB_DONE | (frame[TF_A0] & 0xffu));
             restart_worker((unsigned)(frame + TF_WORDS), hart);
         }
     }
@@ -2595,7 +2626,7 @@ void supervisor_trap(unsigned *frame, unsigned cause, unsigned from_supervisor)
     else if (syscall == SYS_FG && console_image() && hart == 0 && current[0] == 0)
         frame[TF_A0] = (unsigned)sys_fg(hart, frame[TF_A0]);
     else if (syscall == SYS_KILL && console_image() && hart == 0 && current[0] == 0)
-        frame[TF_A0] = (unsigned)sys_kill(hart, frame[TF_A0]);
+        frame[TF_A0] = (unsigned)sys_kill(frame[TF_A0]);
     else if (hart == 0 && current[0] == 0 && syscall == SYS_JOB_STATUS && console_image() && valid_job(frame[TF_A0]))
         frame[TF_A0] = job_state[frame[TF_A0]];
     else

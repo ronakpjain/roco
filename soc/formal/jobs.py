@@ -164,14 +164,11 @@ _add(
         "rvfi_rv32i",
         RVFI_SOURCES,
         defines=RVFI_BASE,
-        parameters=_p(CoherentMemory=1),
+        parameters=_p(CoherentMemory=1, StallMemory=1),
         depth=9,
         family="core",
         riscv_formal=RiscvFormal(),
-        cover=replace(
-            RVFI_COVER,
-            parameters=_p(CoherentMemory=1, StallMemory=1),
-        ),
+        cover=RVFI_COVER,
         description="sparse data-port refinement for RV32I loads and stores",
     )
 )

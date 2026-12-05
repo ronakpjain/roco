@@ -254,6 +254,10 @@ module rvfi_rv32i #(
         end
         cover (rvfi_access && rvfi_mem_addr[31:2] == watched_addr &&
                |(rvfi_mem_rmask & written_lanes) && architectural_word != initial_word);
+        cover ($past(
+            dmem_req && !dmem_ready
+        ) && rvfi_access && rvfi_mem_addr[31:2] == watched_addr &&
+            |(rvfi_mem_rmask & written_lanes));
       end
     end
   end else begin : g_unconstrained_memory

@@ -12,8 +12,11 @@
  *
  * Supported source:
  *   - RV32 char, short, int, long, and pointer types;
- *   - scalar objects and fixed arrays at file and block scope, with
- *     integer constant initializers for scalar globals;
+ *   - scalar objects and one- or two-dimensional fixed arrays at file and
+ *     block scope, with integer, string, or string-pointer initializers for
+ *     file-scope objects;
+ *   - `extern` file-scope object declarations resolved against a symbol
+ *     table in kernel mode;
  *   - function definitions and prototypes with up to eight parameters;
  *   - local declarations with comma-separated declarators and initializers;
  *   - return, if/else, while, do/while, for, break, continue, blocks, expression
@@ -27,8 +30,8 @@
  *     external builtins.
  *
  * The bootstrap subset excludes structs, unions, enums, function pointers,
- * multi-dimensional arrays, switch, goto, floating point, 64-bit integers,
- * variadic functions, and macro expansion.
+ * arrays with more than two dimensions, switch, goto, floating point,
+ * 64-bit integers, variadic functions, and macro expansion.
  *
  * Integration assumptions (see native_emit.h):
  *   - NC_OP_FUNC_BEGIN reserves NC_CC_FRAME_BYTES for locals;
@@ -54,6 +57,14 @@
 #define NC_CC_FRAME_BYTES 256
 /** @brief Longest decoded string literal, including its NUL. */
 #define NC_CC_STRING_MAX 256
+/** @brief Kernel entry slots passed to nc_set_kernel_entry(). */
+#define NC_CC_KERNEL_INIT 0      ///< kernel_init
+#define NC_CC_KERNEL_SUPERVISOR 1 ///< supervisor_main
+#define NC_CC_KERNEL_TRAP 2      ///< supervisor_trap
+#define NC_CC_KERNEL_FATAL 3     ///< machine_fatal
+#define NC_CC_KERNEL_WORKER 4    ///< worker_loop
+/** @brief Number of kernel entry slots. */
+#define NC_CC_KERNEL_ENTRIES 5
 
 /** @brief Compile one C translation unit and drive the native emitter.
  * @ingroup native_compiler
@@ -68,6 +79,27 @@
  * @return 0 on success, -1 on a parse or emission error.
  */
 int nc_compile(const char *source, int length);
+
+/** @brief Compile the supervisor kernel against a template symbol table.
+ * @ingroup native_compiler
+ *
+ * The driver must have initialized the emitter with NC_LAYOUT_KERNEL before
+ * calling.  The frontend emits only kernel text and data; it never starts a
+ * program layout, requires no `main`, and does not resolve undefined names to
+ * user syscall builtins.  `symbols` is NUL-terminated text holding one
+ * `name 8hexadecimaldigits\n` record per assembly or data symbol in the
+ * platform template.  Defined functions named kernel_init, supervisor_main,
+ * supervisor_trap, machine_fatal, and worker_loop are published with
+ * nc_set_kernel_entry(); unresolved declared functions are patched to their
+ * absolute template address with nc_patch_kernel_call().  File-scope
+ * `extern` objects are addressed through the same table and allocate no data.
+ *
+ * @param source Source bytes.
+ * @param length Source length in bytes.
+ * @param symbols Template symbol records, or 0 when none are required.
+ * @return 0 on success, -1 on a parse or emission error.
+ */
+int nc_compile_kernel(const char *source, int length, const char *symbols);
 
 /** @brief Whether the most recent nc_compile() failed.
  * @ingroup native_compiler

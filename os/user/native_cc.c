@@ -69,6 +69,8 @@
 
 /* Decoded string literal buffer, including the terminating NUL. */
 static char g_str_buf[NC_CC_STRING_MAX];
+static int g_str_len;
+static int g_lex_dry;
 
 /* Lexer state.  The source is caller-owned and not modified. */
 static const char *g_src;
@@ -84,6 +86,11 @@ static int g_tok_unsigned;
 static int g_err;
 static int g_err_pos;
 static const char *g_err_msg;
+
+/* Kernel mode selects absolute template symbols instead of host builtins. */
+static int g_kernel_mode;
+static const char *g_symbols;
+static int g_kernel_entry_mask;
 
 /* Function symbols.  A negative entry or stub means "not yet placed". */
 static int g_fn_count;
@@ -104,6 +111,8 @@ static int g_lc_name_len[NC_MAX_LOCALS];
 static int g_lc_offset[NC_MAX_LOCALS];
 static int g_lc_type[NC_MAX_LOCALS];
 static int g_lc_elements[NC_MAX_LOCALS];
+static int g_lc_cols[NC_MAX_LOCALS];
+static int g_lc_size[NC_MAX_LOCALS];
 static int g_lc_depth[NC_MAX_LOCALS];
 static int g_local_bytes;
 static int g_scope_depth;
@@ -112,8 +121,11 @@ static int g_object_count;
 static int g_object_name_off[NC_MAX_GLOBALS];
 static int g_object_name_len[NC_MAX_GLOBALS];
 static int g_object_offset[NC_MAX_GLOBALS];
+static int g_object_addr[NC_MAX_GLOBALS];
 static int g_object_type[NC_MAX_GLOBALS];
 static int g_object_elements[NC_MAX_GLOBALS];
+static int g_object_cols[NC_MAX_GLOBALS];
+static int g_object_extern[NC_MAX_GLOBALS];
 
 /* Loop nesting for break and continue. */
 static int g_loop_depth;
@@ -125,6 +137,11 @@ static int g_loop_break_pos[NC_MAX_LOOPS * NC_MAX_BREAKS];
 static int g_expr_type;
 static int g_expr_lvalue;
 static int g_expr_count;
+static int g_expr_cols;
+
+/* Set while consuming declaration specifiers; `extern` objects are not
+ * allocated and are addressed through the kernel template symbol table. */
+static int g_extern_decl;
 
 /* Parameter names collected while parsing a function declarator. */
 static int g_param_count;
@@ -136,6 +153,8 @@ static int g_param_type[NC_MAX_PARAMS];
 /* Forward declarations.  Each definition below carries its Doxygen block. */
 static void cc_fail(const char *msg, int pos);
 static void cc_lex_next(void);
+static void cc_lex_save(int *state);
+static void cc_lex_restore(const int *state);
 static void cc_parse_translation_unit(void);
 static void cc_parse_params(void);
 static void cc_parse_block_body(void);
@@ -340,6 +359,65 @@ static int cc_span_eq_span(int off1, int len1, int off2, int len2)
     return 1;
 }
 
+/** @brief Look up an absolute address in the kernel template symbol table.
+ * @ingroup native_compiler
+ * @param off Name offset in the source.
+ * @param len Name length.
+ * @param address Receives the byte address when the name is present.
+ * @return 1 when found, else 0.
+ *
+ * The table is a NUL-terminated sequence of `name 8hexadecimaldigits\n`
+ * records.  It is scanned in place, so the frontend holds no copy and uses
+ * no memory proportional to the platform image.
+ */
+static int cc_symbol_address(int off, int len, unsigned *address)
+{
+    const char *p;
+    unsigned value;
+    int i;
+    int d;
+    int match;
+
+    p = g_symbols;
+    if (p == 0 || len <= 0) {
+        return 0;
+    }
+    while (*p != 0) {
+        match = 1;
+        for (i = 0; i < len; i++) {
+            if (p[i] == 0 || p[i] == ' ' || p[i] == '\n' ||
+                p[i] != g_src[off + i]) {
+                match = 0;
+                break;
+            }
+        }
+        if (match && p[len] == ' ') {
+            p += len + 1;
+            value = 0;
+            for (i = 0; i < 8; i++) {
+                d = cc_hex_value((unsigned char)p[i]);
+                if (d < 0) {
+                    value = 0;
+                    match = 0;
+                    break;
+                }
+                value = (value << 4) | (unsigned)d;
+            }
+            if (match) {
+                *address = value;
+                return 1;
+            }
+        }
+        while (*p != 0 && *p != '\n') {
+            p++;
+        }
+        if (*p == '\n') {
+            p++;
+        }
+    }
+    return 0;
+}
+
 /** @brief Decode one escape sequence after the backslash.
  * @ingroup native_compiler
  * @return Decoded byte value.
@@ -510,7 +588,12 @@ static void cc_lex_string(void)
     }
     g_pos++;
     g_str_buf[n] = 0;
+    g_str_len = n;
     g_tok = T_STRING;
+    if (g_lex_dry) {
+        g_tok_val = 0;
+        return;
+    }
     g_tok_val = nc_data_blob(g_str_buf, n + 1);
     if (g_tok_val < 0) {
         cc_fail("string data area overflow", g_tok_pos);
@@ -530,6 +613,7 @@ static void cc_lex_next(void)
     g_tok_len = 0;
     g_tok_val = 0;
     g_tok_unsigned = 0;
+    g_str_len = 0;
     if (g_err) {
         g_tok = T_EOF;
         return;
@@ -684,6 +768,9 @@ static int cc_out_jump(int op)
  */
 static int cc_builtin_id(int off, int len)
 {
+    if (g_kernel_mode) {
+        return 0;
+    }
     if (cc_span_eq(off, len, "write")) {
         return NC_BUILTIN_WRITE;
     }
@@ -745,6 +832,27 @@ static int cc_builtin_arity(int id)
         return 1;
     if (id == NC_BUILTIN_UPTIME || id == NC_BUILTIN_GETPID || id == NC_BUILTIN_YIELD)
         return 0;
+    return -1;
+}
+
+/** @brief Map a kernel function name to its nc_set_kernel_entry() slot.
+ * @ingroup native_compiler
+ * @param off Name offset in the source.
+ * @param len Name length.
+ * @return Slot 0 through 4, or -1 when the name is not a kernel entry.
+ */
+static int cc_kernel_entry_slot(int off, int len)
+{
+    if (cc_span_eq(off, len, "kernel_init"))
+        return NC_CC_KERNEL_INIT;
+    if (cc_span_eq(off, len, "supervisor_main"))
+        return NC_CC_KERNEL_SUPERVISOR;
+    if (cc_span_eq(off, len, "supervisor_trap"))
+        return NC_CC_KERNEL_TRAP;
+    if (cc_span_eq(off, len, "machine_fatal"))
+        return NC_CC_KERNEL_FATAL;
+    if (cc_span_eq(off, len, "worker_loop"))
+        return NC_CC_KERNEL_WORKER;
     return -1;
 }
 
@@ -861,9 +969,20 @@ static void cc_resolve_stubs(void)
     int i;
     int target;
     int arity;
+    unsigned address;
 
     for (i = 0; i < g_fn_count; i++) {
         if (g_fn_stub[i] < 0 || g_fn_defined[i]) {
+            continue;
+        }
+        if (g_kernel_mode) {
+            if (!cc_symbol_address(g_fn_name_off[i], g_fn_name_len[i], &address)) {
+                cc_fail("undefined function", g_fn_name_off[i]);
+                continue;
+            }
+            if (nc_patch_kernel_call(g_fn_stub[i], address) != NC_OK) {
+                cc_fail(nc_error(), g_fn_name_off[i]);
+            }
             continue;
         }
         if (g_fn_builtin[i] > 0) {
@@ -928,17 +1047,27 @@ static int cc_object_count(int id)
     return id >= 0 ? g_lc_elements[id] : g_object_elements[-id - 2];
 }
 
+/** Return zero for non-arrays or the inner dimension of a 2-D array. */
+static int cc_object_cols(int id)
+{
+    return id >= 0 ? g_lc_cols[id] : g_object_cols[-id - 2];
+}
+
 /** Emit the address of an object in the stack frame or data section. */
 static void cc_emit_object_addr(int id)
 {
-    if (id >= 0)
+    if (id >= 0) {
         cc_out(NC_OP_LEA_LOCAL, g_lc_offset[id]);
-    else
+    } else if (g_object_extern[-id - 2]) {
+        cc_out(NC_OP_IMM, g_object_addr[-id - 2]);
+    } else {
         cc_out(NC_OP_LEA_DATA, g_object_offset[-id - 2]);
+    }
 }
 
 /** Allocate a local and add its symbol at the requested scope depth. */
-static int cc_add_local(int off, int len, int depth, int type, int elements)
+static int cc_add_local(int off, int len, int depth, int type, int elements,
+                        int cols)
 {
     int size = cc_type_size(type);
     int i;
@@ -972,6 +1101,8 @@ static int cc_add_local(int off, int len, int depth, int type, int elements)
     g_lc_offset[i] = g_local_bytes - 4;
     g_lc_type[i] = type;
     g_lc_elements[i] = elements;
+    g_lc_cols[i] = cols;
+    g_lc_size[i] = size;
     g_lc_depth[i] = depth;
     return i;
 }
@@ -979,11 +1110,17 @@ static int cc_add_local(int off, int len, int depth, int type, int elements)
 /** @brief Remove locals declared at a scope depth.
  * @ingroup native_compiler
  * @param depth Scope depth being left.
+ *
+ * Locals are allocated in declaration order, so the removed entries are the
+ * tail of the table.  Releasing their bytes lets sibling branches and later
+ * blocks reuse the same frame slots; this matters for kernel functions with
+ * a 96-byte path buffer in each arm of a long else-if chain.
  */
 static void cc_remove_locals(int depth)
 {
     while (g_lc_count > 0 && g_lc_depth[g_lc_count - 1] >= depth) {
         g_lc_count--;
+        g_local_bytes -= g_lc_size[g_lc_count];
     }
 }
 
@@ -1043,9 +1180,12 @@ static int cc_parse_base_type(void)
     int type = -1;
     int sign = 0;
     int word = cc_type_word();
+    g_extern_decl = 0;
     while (word != -1) {
         if (word == TYPE_UNSIGNED || word == TYPE_SIGNED)
             sign = word;
+        else if (word == TYPE_QUALIFIER && cc_tok_is("extern"))
+            g_extern_decl = 1;
         else if (word >= 0 && (type < 0 || word != TYPE_INT))
             type = word;
         cc_lex_next();
@@ -1187,8 +1327,14 @@ static void cc_parse_function(int name_off, int name_len, int result_type)
         return;
     }
     if (g_fn_params[idx] >= 0 && g_fn_params[idx] != g_param_count) {
-        cc_fail("function parameter count mismatch", name_off);
-        return;
+        if (!g_kernel_mode) {
+            cc_fail("function parameter count mismatch", name_off);
+            return;
+        }
+        /* A kernel translation unit may carry a userspace prototype for a
+         * name that kernel.c defines with a wider internal signature.  The
+         * definition is authoritative in kernel mode; user mode keeps the
+         * strict declaration check. */
     }
     g_fn_params[idx] = g_param_count;
     g_fn_type[idx] = result_type;
@@ -1201,7 +1347,16 @@ static void cc_parse_function(int name_off, int name_len, int result_type)
     if (g_fn_stub[idx] >= 0) {
         nc_patch(g_fn_stub[idx], entry);
     }
-    if (cc_span_eq(name_off, name_len, "main")) {
+    if (g_kernel_mode) {
+        int slot = cc_kernel_entry_slot(name_off, name_len);
+        if (slot >= 0) {
+            if (nc_set_kernel_entry(slot, entry) != NC_OK) {
+                cc_fail(nc_error(), name_off);
+                return;
+            }
+            g_kernel_entry_mask |= 1 << slot;
+        }
+    } else if (cc_span_eq(name_off, name_len, "main")) {
         g_main_index = idx;
         if (nc_set_main(entry) != NC_OK) {
             cc_fail(nc_error(), name_off);
@@ -1211,7 +1366,7 @@ static void cc_parse_function(int name_off, int name_len, int result_type)
     cc_clear_locals();
     for (i = 0; i < g_param_count; i++) {
         int id = cc_add_local(g_param_name_off[i], g_param_name_len[i],
-                              1, g_param_type[i], 0);
+                              1, g_param_type[i], 0, 0);
         if (id < 0)
             return;
         cc_out(NC_OP_LOAD_ARG, i);
@@ -1256,9 +1411,21 @@ static int cc_constant_atom(void)
 static int cc_constant_product(void)
 {
     int value = cc_constant_atom();
-    while (g_tok == '*' && !g_err) {
+    while ((g_tok == '*' || g_tok == '/' || g_tok == '%') && !g_err) {
+        int op = g_tok;
+        int right;
         cc_lex_next();
-        value = (int)((unsigned)value * (unsigned)cc_constant_atom());
+        right = cc_constant_atom();
+        if (op == '*') {
+            value = (int)((unsigned)value * (unsigned)right);
+        } else if (right == 0) {
+            cc_fail("division by zero in constant expression", g_tok_pos);
+            return 0;
+        } else if (op == '/') {
+            value = value / right;
+        } else {
+            value = value % right;
+        }
     }
     return value;
 }
@@ -1280,66 +1447,298 @@ static int cc_constant_sum(void)
     return value;
 }
 
-/** Parse an optional, one-dimensional fixed array declarator. */
-static int cc_array_length(void)
+/** Parse zero, one, or two array bounds for a declarator.
+ * @param rows Receives the outer bound, -1 when `[]`, or 0 when absent.
+ * @param cols Receives the inner bound, or 0 when absent.
+ */
+static void cc_parse_array_dims(int *rows, int *cols)
 {
-    int count;
-    if (g_tok != '[')
-        return 0;
+    *rows = 0;
+    *cols = 0;
+    if (g_tok != '[') {
+        return;
+    }
     cc_lex_next();
-    count = cc_constant_sum();
-    if (count <= 0)
-        cc_fail("array length must be positive", g_tok_pos);
-    cc_expect(']');
+    if (g_tok == ']') {
+        *rows = -1;
+        cc_lex_next();
+    } else {
+        *rows = cc_constant_sum();
+        if (*rows <= 0) {
+            cc_fail("array length must be positive", g_tok_pos);
+        }
+        cc_expect(']');
+    }
+    if (g_tok == '[') {
+        cc_lex_next();
+        if (g_tok == ']') {
+            cc_fail("inner array bound is required", g_tok_pos);
+            return;
+        }
+        *cols = cc_constant_sum();
+        if (*cols <= 0) {
+            cc_fail("array length must be positive", g_tok_pos);
+        }
+        cc_expect(']');
+    }
+    if (g_tok == '[') {
+        cc_fail("arrays with more than two dimensions are not supported",
+                g_tok_pos);
+    }
+}
+
+/** Count a flat brace initializer without emitting string data.
+ * @return Number of initializer elements.
+ *
+ * The real parse follows immediately, so the string table grows only once.
+ * Nested braces are rejected; the kernel and filesystem use a single flat
+ * list for string pointers and integer tables.
+ */
+static int cc_count_initializer(void)
+{
+    int state[6];
+    int count = 0;
+
+    if (g_tok != '{') {
+        return 0;
+    }
+    cc_lex_save(state);
+    g_lex_dry = 1;
+    cc_lex_next();
+    while (!g_err && g_tok != '}' && g_tok != T_EOF) {
+        if (g_tok == '{') {
+            cc_fail("nested initializers are not supported", g_tok_pos);
+            break;
+        }
+        count++;
+        while (!g_err && g_tok != ',' && g_tok != '}' && g_tok != T_EOF) {
+            cc_lex_next();
+        }
+        if (g_tok == ',') {
+            cc_lex_next();
+            continue;
+        }
+        break;
+    }
+    g_lex_dry = 0;
+    cc_lex_restore(state);
+    g_str_len = 0;
     return count;
 }
 
-/** Allocate and register a file-scope object. */
-static void cc_define_global(int off, int len, int type)
+/** Parse one constant or string value from an initializer list.
+ * @param is_string Receives 1 for a string literal, else 0.
+ * @return Integer constant, or the string's data offset.
+ */
+static int cc_parse_init_value(int *is_string)
 {
-    int count = cc_array_length();
-    int size = cc_type_size(type);
-    int index = g_object_count;
-    int data_offset;
+    int value;
 
-    if (g_err)
-        return;
-    if (type == TYPE_VOID || index == NC_MAX_GLOBALS ||
-        cc_find_object(off, len) != -1 || count > 65536 / size) {
-        cc_fail("invalid or duplicate global object", off);
-        return;
+    if (g_tok == T_STRING) {
+        *is_string = 1;
+        value = g_tok_val;
+        cc_lex_next();
+        return value;
     }
-    if (g_tok == '=') {
-        unsigned char bytes[4];
-        unsigned value;
-        int i;
-        if (count != 0) {
-            cc_fail("array initializers are not supported", off);
+    *is_string = 0;
+    value = cc_constant_sum();
+    return value;
+}
+
+/** Store one initializer value in the emitted data stream. */
+static void cc_patch_init(int offset, int size, int is_string, int value)
+{
+    if (is_string) {
+        if (size != 4) {
+            cc_fail("string initializer requires a pointer", 0);
             return;
         }
+        if (nc_data_word_at(offset, (unsigned)(nc_data_base() + value))
+                != NC_OK) {
+            cc_fail(nc_error(), 0);
+        }
+        return;
+    }
+    if (nc_data_value_at(offset, size, (unsigned)value) != NC_OK) {
+        cc_fail(nc_error(), 0);
+    }
+}
+
+/** Allocate and register a file-scope object. */
+static void cc_define_global(int off, int len, int type, int is_extern)
+{
+    int rows;
+    int cols;
+    int size;
+    int total;
+    int index;
+    int data_offset;
+    int has_init;
+    int i;
+    int is_string;
+    int value;
+    unsigned address;
+
+    cc_parse_array_dims(&rows, &cols);
+    if (g_err)
+        return;
+    size = cc_type_size(type);
+    if (type == TYPE_VOID) {
+        cc_fail("invalid global object", off);
+        return;
+    }
+    if (is_extern && g_tok == '=') {
+        cc_fail("extern object cannot have an initializer", off);
+        return;
+    }
+    has_init = g_tok == '=';
+    if (has_init) {
         cc_lex_next();
-        value = (unsigned)cc_constant_sum();
-        if (g_err)
+    }
+    if (rows < 0) {
+        if (!has_init) {
+            cc_fail("array length is required", off);
             return;
-        if (nc_data_align(size) < 0) {
+        }
+        if (g_tok == '{') {
+            rows = cc_count_initializer();
+        } else if (g_tok == T_STRING && cols == 0 &&
+                   (type == TYPE_CHAR || type == TYPE_UCHAR)) {
+            rows = g_str_len + 1;
+        } else {
+            cc_fail("array length is required", off);
+            return;
+        }
+        if (rows <= 0 || g_err) {
+            cc_fail("array length must be positive", off);
+            return;
+        }
+    }
+    total = rows == 0 ? 1 : rows;
+    if (cols > 0) {
+        if (rows > 0x1000000 / cols) {
+            cc_fail("global object is too large", off);
+            return;
+        }
+        total = rows * cols;
+    }
+    if (g_object_count >= NC_MAX_GLOBALS) {
+        cc_fail("too many global objects", off);
+        return;
+    }
+    index = g_object_count;
+    if (cc_find_object(off, len) != -1) {
+        if (is_extern) {
+            return;
+        }
+        cc_fail("duplicate global object", off);
+        return;
+    }
+    if (is_extern) {
+        if (!cc_symbol_address(off, len, &address)) {
+            cc_fail("unknown external symbol", off);
+            return;
+        }
+        g_object_name_off[index] = off;
+        g_object_name_len[index] = len;
+        g_object_offset[index] = -1;
+        g_object_addr[index] = (int)address;
+        g_object_type[index] = type;
+        g_object_elements[index] = rows == 0 ? 0 : total;
+        g_object_cols[index] = cols;
+        g_object_extern[index] = 1;
+        ++g_object_count;
+        return;
+    }
+    if (rows != 0 && total > 65536 / size) {
+        cc_fail("global object is too large", off);
+        return;
+    }
+    if (rows == 0) {
+        data_offset = nc_data_alloc(size, size);
+        if (data_offset < 0) {
             cc_fail(nc_error(), off);
             return;
         }
-        for (i = 0; i < size; ++i)
-            bytes[i] = (unsigned char)(value >> (i * 8));
-        data_offset = nc_data_blob(bytes, size);
+        if (has_init) {
+            value = cc_parse_init_value(&is_string);
+            if (!g_err) {
+                cc_patch_init(data_offset, size, is_string, value);
+            }
+        }
+    } else if (has_init && g_tok == T_STRING) {
+        if (cols != 0 || (type != TYPE_CHAR && type != TYPE_UCHAR)) {
+            cc_fail("string initializer requires a character array", off);
+            return;
+        }
+        if (total < g_str_len) {
+            cc_fail("initializer string is too long", off);
+            return;
+        }
+        data_offset = nc_data_alloc(total, 1);
+        if (data_offset < 0) {
+            cc_fail(nc_error(), off);
+            return;
+        }
+        for (i = 0; i < total && i <= g_str_len && !g_err; i++) {
+            if (nc_data_value_at(data_offset + i, 1,
+                                 (unsigned char)g_str_buf[i]) != NC_OK) {
+                cc_fail(nc_error(), off);
+            }
+        }
+        cc_lex_next();
     } else {
-        data_offset = nc_data_alloc(size * (count == 0 ? 1 : count), size);
+        data_offset = nc_data_alloc(total * size, size);
+        if (data_offset < 0) {
+            cc_fail(nc_error(), off);
+            return;
+        }
+        if (has_init) {
+            if (g_tok != '{') {
+                cc_fail("expected an initializer list", g_tok_pos);
+                return;
+            }
+            cc_lex_next();
+            i = 0;
+            while (g_tok != '}' && g_tok != T_EOF && !g_err) {
+                if (g_tok == '{') {
+                    cc_fail("nested initializers are not supported", g_tok_pos);
+                    break;
+                }
+                if (i >= total) {
+                    cc_fail("too many initializers", g_tok_pos);
+                    break;
+                }
+                value = cc_parse_init_value(&is_string);
+                if (!g_err) {
+                    if (is_string && type < TYPE_PTR) {
+                        cc_fail("string initializer requires a pointer",
+                                g_tok_pos);
+                    } else {
+                        cc_patch_init(data_offset + i * size, size, is_string,
+                                      value);
+                    }
+                }
+                i++;
+                if (g_tok != ',') {
+                    break;
+                }
+                cc_lex_next();
+            }
+            cc_expect('}');
+        }
     }
-    if (data_offset < 0) {
-        cc_fail(nc_error(), off);
+    if (g_err) {
         return;
     }
     g_object_name_off[index] = off;
     g_object_name_len[index] = len;
     g_object_offset[index] = data_offset;
+    g_object_addr[index] = 0;
     g_object_type[index] = type;
-    g_object_elements[index] = count;
+    g_object_elements[index] = rows == 0 ? 0 : total;
+    g_object_cols[index] = cols;
+    g_object_extern[index] = 0;
     ++g_object_count;
 }
 
@@ -1353,6 +1752,7 @@ static void cc_parse_translation_unit(void)
     int base;
     int type;
     int idx;
+    int is_extern;
 
     while (g_tok != T_EOF && !g_err) {
         if (g_tok == ';') {
@@ -1360,6 +1760,7 @@ static void cc_parse_translation_unit(void)
             continue;
         }
         base = cc_parse_base_type();
+        is_extern = g_extern_decl;
         type = cc_parse_pointers(base < 0 ? TYPE_INT : base);
         if (g_tok != T_IDENT) {
             cc_fail("expected function name", g_tok_pos);
@@ -1369,7 +1770,7 @@ static void cc_parse_translation_unit(void)
         name_len = g_tok_len;
         cc_lex_next();
         if (g_tok != '(') {
-            cc_define_global(name_off, name_len, type);
+            cc_define_global(name_off, name_len, type, is_extern);
             while (g_tok == ',' && !g_err) {
                 cc_lex_next();
                 type = cc_parse_pointers(base < 0 ? TYPE_INT : base);
@@ -1380,7 +1781,7 @@ static void cc_parse_translation_unit(void)
                 name_off = g_tok_pos;
                 name_len = g_tok_len;
                 cc_lex_next();
-                cc_define_global(name_off, name_len, type);
+                cc_define_global(name_off, name_len, type, is_extern);
             }
             cc_expect(';');
             continue;
@@ -1495,6 +1896,8 @@ static void cc_parse_declaration(void)
         int name_off = g_tok_pos;
         int name_len = g_tok_len;
         int count;
+        int cols;
+        int total;
         int id;
         int size;
         if (g_tok != T_IDENT) {
@@ -1502,12 +1905,24 @@ static void cc_parse_declaration(void)
             return;
         }
         cc_lex_next();
-        count = cc_array_length();
+        cc_parse_array_dims(&count, &cols);
+        if (count < 0) {
+            cc_fail("local array length is required", name_off);
+            return;
+        }
+        total = count;
+        if (cols > 0) {
+            if (count > 0x1000000 / cols) {
+                cc_fail("local array is too large", name_off);
+                return;
+            }
+            total = count * cols;
+        }
         if (type <= TYPE_VOID || g_err) {
             cc_fail("invalid local type", name_off);
             return;
         }
-        id = cc_add_local(name_off, name_len, g_scope_depth, type, count);
+        id = cc_add_local(name_off, name_len, g_scope_depth, type, total, cols);
         if (id < 0)
             return;
         if (count == 0) {
@@ -1926,8 +2341,14 @@ static void cc_expr_rvalue(void)
         return;
     }
     if (g_expr_count > 0) {
+        if (g_expr_cols > 0) {
+            cc_fail("decay of a two-dimensional array is not supported",
+                    g_tok_pos);
+            return;
+        }
         g_expr_type += TYPE_PTR;
         g_expr_count = 0;
+        g_expr_cols = 0;
         g_expr_lvalue = 0;
         return;
     }
@@ -2576,10 +2997,18 @@ static void cc_parse_unary(void)
 static void cc_parse_index(void)
 {
     int element_type;
+    int cols;
+    int remaining;
+    int step;
 
+    cols = 0;
+    remaining = 0;
     if (g_expr_lvalue && g_expr_count > 0) {
         element_type = g_expr_type;
-        g_expr_count = 0;
+        cols = g_expr_cols;
+        if (cols > 0) {
+            remaining = cols;
+        }
     } else {
         if (!cc_expr_is_pointer(g_expr_type)) {
             cc_fail("indexing requires an array or pointer", g_tok_pos);
@@ -2597,11 +3026,16 @@ static void cc_parse_index(void)
     if (g_err) {
         return;
     }
-    cc_expr_scale_top(cc_type_size(element_type));
+    step = cc_type_size(element_type);
+    if (cols > 0) {
+        step *= cols;
+    }
+    cc_expr_scale_top(step);
     cc_out(NC_OP_ADD, 0);
     g_expr_type = element_type;
     g_expr_lvalue = 1;
-    g_expr_count = 0;
+    g_expr_count = remaining;
+    g_expr_cols = 0;
 }
 
 /** @brief Parse a postfix expression.
@@ -2881,6 +3315,7 @@ static void cc_parse_primary(void)
         cc_emit_object_addr(id);
         g_expr_type = cc_object_type(id);
         g_expr_count = cc_object_count(id);
+        g_expr_cols = cc_object_cols(id);
         g_expr_lvalue = 1;
         return;
     }
@@ -2900,9 +3335,14 @@ static void cc_reset(void)
     g_tok_len = 0;
     g_tok_val = 0;
     g_tok_unsigned = 0;
+    g_str_len = 0;
+    g_lex_dry = 0;
     g_err = 0;
     g_err_pos = 0;
     g_err_msg = "";
+    g_kernel_mode = 0;
+    g_symbols = 0;
+    g_kernel_entry_mask = 0;
     g_fn_count = 0;
     g_object_count = 0;
     g_main_index = -1;
@@ -2913,6 +3353,8 @@ static void cc_reset(void)
     g_expr_lvalue = 0;
     g_expr_type = TYPE_INT;
     g_expr_count = 0;
+    g_expr_cols = 0;
+    g_extern_decl = 0;
     g_param_count = 0;
 }
 
@@ -2946,6 +3388,57 @@ int nc_compile(const char *source, int length)
     if (!g_err) {
         if (g_main_index < 0 || !g_fn_defined[g_main_index]) {
             cc_fail("missing main function", 0);
+        }
+    }
+    if (g_err) {
+        return -1;
+    }
+    return 0;
+}
+
+/** @brief Compile the supervisor kernel against a template symbol table.
+ * @ingroup native_compiler
+ */
+int nc_compile_kernel(const char *source, int length, const char *symbols)
+{
+    int required;
+
+    cc_reset();
+    if (source == 0) {
+        cc_fail("null source", 0);
+        return -1;
+    }
+    if (length < 0) {
+        length = 0;
+    }
+    g_kernel_mode = 1;
+    g_symbols = symbols == 0 ? "" : symbols;
+    g_src = source;
+    g_src_len = length;
+    g_pos = 0;
+    cc_lex_next();
+    cc_parse_translation_unit();
+    if (!g_err) {
+        cc_resolve_stubs();
+    }
+    if (!g_err) {
+        required = 0;
+        while (required < NC_CC_KERNEL_ENTRIES) {
+            if ((g_kernel_entry_mask & (1 << required)) == 0) {
+                break;
+            }
+            required++;
+        }
+        if (required == NC_CC_KERNEL_INIT) {
+            cc_fail("missing kernel_init", 0);
+        } else if (required == NC_CC_KERNEL_SUPERVISOR) {
+            cc_fail("missing supervisor_main", 0);
+        } else if (required == NC_CC_KERNEL_TRAP) {
+            cc_fail("missing supervisor_trap", 0);
+        } else if (required == NC_CC_KERNEL_FATAL) {
+            cc_fail("missing machine_fatal", 0);
+        } else if (required == NC_CC_KERNEL_WORKER) {
+            cc_fail("missing worker_loop", 0);
         }
     }
     if (g_err) {

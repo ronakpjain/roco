@@ -144,81 +144,105 @@ static int read_source(int fd, char *buffer, int capacity)
     return done;
 }
 
-/** @brief Compile one source file into a roco executable image.
+/** Read a complete regular text input and append its terminator. */
+static char *load_text(const char *path, int limit, int *length)
+{
+    int info[4];
+    int fd;
+    int size;
+    int got;
+    char *text;
+
+    if (stat(path, info) != 0 || info[STAT_TYPE] != FS_FILE)
+        return (char *)0;
+    size = info[STAT_SIZE];
+    if (size < 0 || size > limit)
+        return (char *)0;
+    text = (char *)malloc((unsigned)(size + 1));
+    if (text == (char *)0)
+        return text;
+    fd = open(path, O_RDONLY);
+    if (fd < 0) {
+        free(text);
+        return (char *)0;
+    }
+    got = read_source(fd, text, size);
+    close(fd);
+    if (got != size) {
+        free(text);
+        return (char *)0;
+    }
+    text[got] = 0;
+    *length = got;
+    return text;
+}
+
+/** @brief Compile one source file into a user executable or a kernel image.
  *
- * @param argc Argument count; 3 for ordinary output or 4 with `-B`.
- * @param argv Argument vector: program, optional `-B`, source, output.
+ * @param argc Argument count.
+ * @param argv Source, output, and the platform inputs for `-K`.
  * @return 0 on success, or 1 after printing a diagnostic.
  */
 int main(int argc, char **argv)
 {
     const char *source_path;
     const char *output_path;
+    const char *platform_path = (const char *)0;
     char *source;
-    int info[4];
-    int fd;
-    int size;
+    char *symbols = (char *)0;
     int got;
     int result;
-    int builder;
+    int layout = NC_LAYOUT_LEGACY;
 
-    builder = 0;
     if (argc == 3) {
         source_path = argv[1];
         output_path = argv[2];
     } else if (argc == 4 && strcmp(argv[1], "-B") == 0) {
-        builder = 1;
+        layout = NC_LAYOUT_BUILDER;
         source_path = argv[2];
         output_path = argv[3];
+    } else if (argc == 6 && strcmp(argv[1], "-K") == 0) {
+        int symbols_length;
+        layout = NC_LAYOUT_KERNEL;
+        source_path = argv[2];
+        platform_path = argv[3];
+        output_path = argv[5];
+        symbols = load_text(argv[4], 4096, &symbols_length);
+        if (symbols == (char *)0) {
+            err("cc: cannot read platform symbols: ");
+            err(argv[4]);
+            err("\n");
+            return 1;
+        }
     } else {
         err("cc: usage: cc [-B] SOURCE OUTPUT\n");
+        err("           cc -K SOURCE PLATFORM SYMBOLS OUTPUT\n");
         return 1;
     }
 
-    if (stat(source_path, info) != 0 || info[STAT_TYPE] != FS_FILE) {
-        err("cc: cannot stat source file: ");
-        err(source_path);
-        err("\n");
-        return 1;
-    }
-    size = info[STAT_SIZE];
-    if (size < 0 || size > CC_MAX_SOURCE) {
-        err("cc: source is too large (limit 122880 bytes)\n");
-        return 1;
-    }
-    source = (char *)malloc((unsigned)(size + 1));
+    source = load_text(source_path, CC_MAX_SOURCE, &got);
     if (source == (char *)0) {
-        err("cc: out of memory reading source\n");
-        return 1;
-    }
-    fd = open(source_path, O_RDONLY);
-    if (fd < 0) {
-        err("cc: cannot open source file: ");
+        err("cc: cannot read source (limit 122880 bytes): ");
         err(source_path);
         err("\n");
-        free(source);
+        free(symbols);
         return 1;
     }
-    got = read_source(fd, source, size);
-    close(fd);
-    if (got < 0) {
-        err("cc: read failed: ");
-        err(source_path);
-        err("\n");
-        free(source);
-        return 1;
-    }
-    source[got] = 0;
 
-    if ((builder ? nc_begin_layout(NC_LAYOUT_BUILDER) : nc_begin()) != NC_OK) {
+    if (nc_begin_layout(layout) != NC_OK) {
         err("cc: cannot start code generator: ");
         err(nc_error());
         err("\n");
         free(source);
+        free(symbols);
         nc_abort();
         return 1;
     }
-    result = nc_compile(source, got);
+    if (layout == NC_LAYOUT_KERNEL)
+        result = nc_compile_kernel(source, got, symbols);
+    else
+        result = nc_compile(source, got);
+    free(symbols);
     if (result != 0) {
         if (nc_compile_error()) {
             report_source_error(source_path, source, got,
@@ -234,7 +258,8 @@ int main(int argc, char **argv)
         return 1;
     }
     free(source);
-    if (nc_finish() != NC_OK) {
+    result = layout == NC_LAYOUT_KERNEL ? nc_finish_kernel(platform_path) : nc_finish();
+    if (result != NC_OK) {
         err("cc: cannot finalize output: ");
         err(nc_error());
         err("\n");

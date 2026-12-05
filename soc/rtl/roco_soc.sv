@@ -739,6 +739,11 @@ module roco_soc #(
       .rvfi_gpr_watch_addr(f_gpr_watch_addr),
       .rvfi_gpr_watch_value(),
 `endif
+`ifdef ROCO_SOC_FETCH_MEMORY_FORMAL
+      .formal_watch_word(cell_addr),
+      .formal_watch_data(f_dc_arch_data),
+      .formal_instruction_coherent(f_instruction_coherent),
+`endif
       .clk(clk),
       .rst(core1_rst),
       .boot_addr(hart1_boot_addr),

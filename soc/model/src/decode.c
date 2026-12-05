@@ -5,27 +5,28 @@
 /// This file owns the architectural decode rules of the RTL decoder
 /// (`soc/rtl/core/roco_cpu_decoder.sv`): the opcode, funct3, funct7, and
 /// funct5 checks that separate an implemented instruction from an illegal
-/// encoding, plus the two no-op memory-ordering instructions and the
-/// milestone-1 SYSTEM behavior. Once an instruction is known to be
-/// implemented it is handed to the matching execution file:
+/// encoding, plus the two no-op memory-ordering instructions. Once an
+/// instruction is known to be implemented it is handed to the matching
+/// execution file:
 ///
 /// - `src/exec_i.c` for RV32I integer, control-transfer, and memory access;
 /// - `src/exec_m.c` for the RV32M multiply/divide group;
-/// - `src/exec_a.c` for RV32A `.w` atomics.
+/// - `src/exec_a.c` for RV32A `.w` atomics;
+/// - `src/hart.c` for every SYSTEM encoding (CSR access, ECALL, EBREAK,
+///   MRET, SRET, WFI, and SFENCE.VMA).
 ///
-/// Milestone 1 has no trap machinery and no CSR file. An illegal encoding,
-/// a SYSTEM encoding that milestone 1 cannot execute, or a misaligned
-/// access therefore asks the hart to halt. A halt request is encoded as
-/// `(int)cause + 1`, where `cause` is one of the `ROCO_CAUSE_*` values in
-/// `roco_model/arch.h`; zero means the instruction retired. Using
-/// `cause + 1` keeps cause zero (an instruction-address-misaligned fault)
-/// distinguishable from success. `src/hart.c` is the only file that turns
-/// that code into machine state.
+/// An illegal encoding or a misaligned access returns a trap request. A
+/// request is encoded as `(int)cause + 1`, where `cause` is one of the
+/// `ROCO_CAUSE_*` values in `roco_model/arch.h`; zero means the instruction
+/// retired. Using `cause + 1` keeps cause zero (an
+/// instruction-address-misaligned fault) distinguishable from success.
+/// `src/hart.c` turns that code into precise trap state.
 ///
 /// @note The RTL treats `WFI` as a hint and retires it as a no-op. FENCE and
 /// FENCE.I have no work to do in a model without caches, so all three are
-/// retired here. Every other SYSTEM encoding is illegal until the
-/// privilege/trap milestone supplies CSRs, MRET/SRET, and SFENCE.VMA.
+/// retired here. The SYSTEM group is validated and executed by
+/// `roco_exec_system()`, which raises the illegal-instruction cause for an
+/// unknown encoding.
 ///
 /// @see roco_model/machine.h
 /// @see roco_model/arch.h
@@ -65,6 +66,14 @@ int roco_exec_m(machine_t *m, hart_t *h, uint32_t insn, uint32_t pc);
 int roco_exec_a(machine_t *m, hart_t *h, uint32_t insn, uint32_t pc);
 
 /// @}
+
+/// @brief Execute a SYSTEM instruction.
+/// @param m Machine owning memory and devices.
+/// @param h Hart executing the instruction.
+/// @param insn SYSTEM instruction word; validated by the callee.
+/// @param pc Address of the instruction.
+/// @return Zero when retired, or a trap request.
+int roco_exec_system(machine_t *m, hart_t *h, uint32_t insn, uint32_t pc);
 
 /// @brief Convert a trap cause into the internal halt-request code.
 /// @param cause `ROCO_CAUSE_*` value describing why the hart stopped.
@@ -183,23 +192,8 @@ int roco_decode_execute(machine_t *m, hart_t *h, uint32_t insn, uint32_t pc) {
     }
     return illegal_instruction();
 
-  case 0x73u: /* SYSTEM */
-    if (funct3 != 0u) {
-      /* CSRs and the reserved funct3 = 100 encoding are milestone 2. */
-      return illegal_instruction();
-    }
-    switch (insn >> 20) {
-    case 0x000u: /* ECALL: temporary exit until SBI/traps exist. */
-      return halt_request(ROCO_CAUSE_ECALL_M);
-    case 0x001u: /* EBREAK */
-      return halt_request(ROCO_CAUSE_BREAKPOINT);
-    case 0x105u: /* WFI: architecturally a hint, retire as a no-op. */
-      h->pc = pc + 4u;
-      return 0;
-    default:
-      /* MRET, SRET, SFENCE.VMA, and all other SYSTEM encodings. */
-      return illegal_instruction();
-    }
+  case 0x73u: /* SYSTEM: CSR access, traps, xRET, WFI, and SFENCE.VMA. */
+    return roco_exec_system(m, h, insn, pc);
 
   default:
     return illegal_instruction();

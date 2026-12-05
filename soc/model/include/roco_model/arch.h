@@ -10,9 +10,8 @@
 /// register through the low 16 address bits, so software may reach a
 /// register through any address whose low half-word matches.
 ///
-/// Milestone 1 only executes M-mode code without translation. The CSR
-/// numbers are listed here so the milestone-2 execution files can share the
-/// same definitions rather than restating the architecture.
+/// The CSR numbers are listed here so all execution files share the same
+/// definitions rather than restating the architecture.
 ///
 /// @see machine.h
 /// @see hart.h

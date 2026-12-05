@@ -12,10 +12,10 @@
 /// Loads and stores always go through `bus_read()` and `bus_write()`;
 /// this file performs no host I/O and touches no device registers directly.
 ///
-/// Misaligned data accesses and misaligned jump/branch targets stop the
-/// hart because milestone 1 has no trap delivery. The halt request is
-/// `(int)ROCO_CAUSE_* + 1`; zero means the instruction retired. Milestone 2
-/// replaces these halts with precise traps (causes 0, 4, and 6).
+/// Misaligned data accesses and misaligned jump/branch targets return a
+/// trap request: `(int)ROCO_CAUSE_* + 1`; zero means the instruction
+/// retired. `src/hart.c` turns the request into precise trap state
+/// (causes 0, 4, and 6).
 ///
 /// @see decode.c
 /// @see roco_model/machine.h
@@ -293,7 +293,13 @@ int roco_exec_i(machine_t *m, hart_t *h, uint32_t insn, uint32_t pc) {
     if (!is_aligned(addr, size)) {
       return halt_request(ROCO_CAUSE_LOAD_MISALIGNED);
     }
-    uint32_t value = bus_read(m, addr, size);
+    uint32_t paddr = addr;
+    const uint32_t page_cause =
+        roco_mmu_translate(m, h, addr, ROCO_MMU_LOAD, &paddr);
+    if (page_cause != 0u) {
+      return halt_request(page_cause);
+    }
+    uint32_t value = bus_read(m, paddr, size);
     if (funct3 == 0x0u) { /* LB */
       value = sign_extend(value, 8u);
     } else if (funct3 == 0x1u) { /* LH */
@@ -310,7 +316,14 @@ int roco_exec_i(machine_t *m, hart_t *h, uint32_t insn, uint32_t pc) {
     if (!is_aligned(addr, size)) {
       return halt_request(ROCO_CAUSE_STORE_MISALIGNED);
     }
-    bus_write(m, addr, size, h->x[rs2]);
+    uint32_t paddr = addr;
+    const uint32_t page_cause =
+        roco_mmu_translate(m, h, addr, ROCO_MMU_STORE, &paddr);
+    if (page_cause != 0u) {
+      roco_reservation_clear();
+      return halt_request(page_cause);
+    }
+    bus_write(m, paddr, size, h->x[rs2]);
     roco_reservation_clear();
     h->pc = next_pc;
     return 0;

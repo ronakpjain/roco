@@ -3,7 +3,7 @@
 `roco-model` is a fast, dependency-free C11 model of the Roco SoC. It is a
 functional model of the software-visible machine, intended for quick
 bring-up and high-volume differential testing against the Verilator RTL.
-Milestone 1 boots a hand-written M-mode flat binary in SDRAM and runs it
+It boots a hand-written M-mode flat binary in SDRAM and runs it
 until the image writes `tohost`.
 
 ## What it runs
@@ -39,7 +39,7 @@ clears halt/exit state and re-parks hart 1.
   emitted bytes go straight to the sink.
 - The UART boot loader, ELF loading, and boot-status sequencing.
 - MMU/Sv32 translation, privilege modes other than M-mode, traps, CSRs, and
-  interrupt delivery. Those arrive with milestone 2.
+  interrupt delivery.
 
 ## Fidelity gate
 
@@ -54,7 +54,7 @@ and regression engine that the RTL result validates.
 
 ```sh
 make                 # builds ./roco-model
-make check           # assembles and runs the milestone-1 fixture
+make check           # assembles and runs the hello fixture
 ./roco-model --bin hello.bin
 ```
 
@@ -73,7 +73,7 @@ roco-model --bin FILE [--base ADDR] [--max-steps N] [--trace]
 The process exits 0 on a `tohost` PASS and 1 otherwise. Results are printed
 to stderr, so guest UART output on stdout stays clean.
 
-The milestone-1 fixture is `tests/asm/hello.S`. `make check` assembles it
+The fixture is `tests/asm/hello.S`. `make check` assembles it
 with `riscv64-elf-as` when available, otherwise writes the same instruction
 stream directly, then runs:
 

@@ -36,7 +36,7 @@ $(BUILD_DIR)/%.o: src/%.c
 
 -include $(DEPS)
 
-# Assemble the milestone-1 image when a RISC-V binutils install is present.
+# Assemble tests/asm/hello.S when a RISC-V binutils install is present.
 # Otherwise emit the same 44-byte instruction stream directly, so make check
 # has no toolchain dependency.
 $(HELLO_BIN): tests/asm/hello.S | $(BUILD_DIR)

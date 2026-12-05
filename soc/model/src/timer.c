@@ -5,8 +5,8 @@
 /// `mtime` is a 64-bit counter shared by both harts and advanced by
 /// `machine_step()`. Each hart has an independent 64-bit compare register
 /// and a software interrupt pending bit. The timer pending registers expose
-/// the same comparison the RTL uses (`mtime >= mtimecmp`), but milestone 1
-/// does not deliver interrupts into the harts.
+/// the same comparison the RTL uses (`mtime >= mtimecmp`); interrupts are
+/// not delivered into the harts.
 ///
 /// Writes to either half of a compare register merge only the byte lanes
 /// selected by the APB strobes.

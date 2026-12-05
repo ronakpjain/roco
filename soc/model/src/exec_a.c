@@ -5,7 +5,7 @@
 /// Implements LR.W, SC.W, and the nine AMO word operations. The machine
 /// model is single-threaded and executes one hart at a time, so the
 /// reservation is one file-scope word record rather than per-hart state.
-/// That is the "simple global reservation" agreed for milestone 1:
+/// That is the simple global reservation used here:
 ///
 /// - LR.W reads a word and replaces the reservation with that word address;
 /// - SC.W succeeds only when the reservation is live and covers the same
@@ -121,27 +121,41 @@ int roco_exec_a(machine_t *m, hart_t *h, uint32_t insn, uint32_t pc) {
   const uint32_t addr = h->x[rs1];
 
   if (!is_word_aligned(addr)) {
-    /* A trap clears the reservation in the RTL; milestone 1 halts. */
+    /* A trap clears the reservation in the RTL, so clear it here before
+       requesting the trap. */
     roco_reservation_clear();
     return halt_request((funct5 == 0x02u) ? ROCO_CAUSE_LOAD_MISALIGNED
                                           : ROCO_CAUSE_STORE_MISALIGNED);
   }
 
-  if (funct5 == 0x02u) { /* LR.W */
-    const uint32_t old_word = bus_read(m, addr, 4u);
+  if (funct5 == 0x02u) { /* LR.W: load permission, cause 13 on fault. */
+    uint32_t paddr = addr;
+    const uint32_t page_cause =
+        roco_mmu_translate(m, h, addr, ROCO_MMU_LOAD, &paddr);
+    if (page_cause != 0u) {
+      return halt_request(page_cause);
+    }
+    const uint32_t old_word = bus_read(m, paddr, 4u);
     reservation_valid = 1;
-    reservation_addr = addr;
+    reservation_addr = paddr;
     write_rd(h, rd, old_word);
     h->pc = pc + 4u;
     return 0;
   }
 
-  if (funct5 == 0x03u) { /* SC.W */
+  if (funct5 == 0x03u) { /* SC.W: store permission, cause 15 on fault. */
+    uint32_t paddr = addr;
+    const uint32_t page_cause =
+        roco_mmu_translate(m, h, addr, ROCO_MMU_STORE, &paddr);
+    if (page_cause != 0u) {
+      roco_reservation_clear();
+      return halt_request(page_cause);
+    }
     const int success =
-        (reservation_valid != 0) && (reservation_addr == addr);
+        (reservation_valid != 0) && (reservation_addr == paddr);
     reservation_valid = 0;
     if (success != 0) {
-      bus_write(m, addr, 4u, h->x[rs2]);
+      bus_write(m, paddr, 4u, h->x[rs2]);
     }
     write_rd(h, rd, (success != 0) ? 0u : 1u);
     h->pc = pc + 4u;
@@ -149,9 +163,16 @@ int roco_exec_a(machine_t *m, hart_t *h, uint32_t insn, uint32_t pc) {
   }
 
   /* AMOSWAP, AMOADD, AMOXOR, AMOAND, AMOOR, AMOMIN/MAX, AMOMINU/MAXU. */
-  const uint32_t old_word = bus_read(m, addr, 4u);
+  uint32_t paddr = addr;
+  const uint32_t page_cause =
+      roco_mmu_translate(m, h, addr, ROCO_MMU_STORE, &paddr);
+  if (page_cause != 0u) {
+    roco_reservation_clear();
+    return halt_request(page_cause);
+  }
+  const uint32_t old_word = bus_read(m, paddr, 4u);
   const uint32_t new_word = amo_result(funct5, old_word, h->x[rs2]);
-  bus_write(m, addr, 4u, new_word);
+  bus_write(m, paddr, 4u, new_word);
   roco_reservation_clear();
   write_rd(h, rd, old_word);
   h->pc = pc + 4u;

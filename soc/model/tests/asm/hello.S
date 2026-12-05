@@ -1,4 +1,4 @@
-# Milestone-1 fixture for the fast Roco model.
+# Bring-up fixture for the fast Roco model.
 #
 # Transmit "HI\n" through the memory-mapped UART, then write 1 to the
 # tohost register. The model reports PASS exit=1 when the tohost write

@@ -65,10 +65,11 @@ typedef struct {
 
 /// @brief Complete state of the fast Roco model.
 ///
-/// @note The first fields are the milestone-1 architectural state. Device
-///       fields follow the prescribed ordering so the execution side can
-///       rely on `harts`, `ram`, `mtime`, `current`, `halted`, and
-///       `exit_code` without knowing about peripheral layout.
+/// @note The state is laid out with harts, memory, time, scheduling, and
+///       halt fields first. Device fields follow the prescribed ordering
+///       so the execution side can rely on `harts`, `ram`, `mtime`,
+///       `current`, `halted`, and `exit_code` without knowing about
+///       peripheral layout.
 struct machine {
   hart_t harts[2];      ///< Hart 0 and hart 1 architectural state.
   uint8_t *ram;         ///< 32 MiB SDRAM backing store.
@@ -130,6 +131,38 @@ void machine_release_hart1(machine_t *m);
 /// @brief Restart the loaded image: clear halt/exit and re-park hart 1.
 /// @param m Machine to restart.
 void machine_restart(machine_t *m);
+
+/// @name Privilege, traps, and interrupts
+/// @{
+
+/// @brief Deliver a synchronous exception or interrupt to a hart.
+/// @param m Machine owning the hart.
+/// @param h Hart taking the trap.
+/// @param cause Trap cause; bit 31 set for interrupts.
+/// @param tval Value written to `mtval`/`stval`.
+/// @param epc PC written to `mepc`/`sepc` (low two bits cleared).
+///
+/// Applies delegation (`medeleg`/`mideleg`), saves the interrupt-enable
+/// stack in `mstatus`, switches to the target privilege, and redirects the
+/// hart to the (optionally vectored) `mtvec`/`stvec` entry. Intended for
+/// the execution core and for the MMU, which reports page faults here.
+void hart_take_trap(machine_t *m, hart_t *h, uint32_t cause, uint32_t tval,
+                    uint32_t epc);
+
+/// @brief Select the highest-priority interrupt a hart may take.
+/// @param m Machine owning the hart.
+/// @param h Hart to inspect.
+/// @param cause Receives `0x8000_0000 | code` when an interrupt is eligible.
+/// @return Nonzero when an interrupt is pending and enabled.
+///
+/// Implements the `roco_cpu_irq` filter: pending = `mip` plus the wired
+/// timer and software lines, masked by `mie & 0xAAA`; machine candidates
+/// win over supervisor candidates; within the winning set the order is
+/// MEI, MSI, MTI, SEI, SSI, STI.
+int hart_pending_interrupt(const machine_t *m, const hart_t *h,
+                           uint32_t *cause);
+
+/// @}
 
 /// @name SDRAM backing store
 /// @{
@@ -260,8 +293,8 @@ uint64_t timer_mtime(const machine_t *m);
 /// @param hart Hart index (0 or 1).
 /// @return Nonzero when `mtime >= mtimecmp[hart]`.
 ///
-/// Milestone 1 exposes this state through the pending registers only;
-/// interrupt delivery is a milestone-2 feature.
+/// The condition is level-sensitive and visible through the pending
+/// registers; taking it as an interrupt is the execution side's decision.
 int timer_pending(const machine_t *m, int hart);
 
 /// @brief Read a timer or software-interrupt register word.

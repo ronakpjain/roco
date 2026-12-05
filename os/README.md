@@ -256,7 +256,7 @@ Paths are absolute and every
 parent directory must be declared; the packer sorts entries so directories
 are created first. It rejects duplicate paths, recursive includes, and
 oversized images. The kernel admits at most 63 non-root entries, 8192 bytes
-of packed names, and 192 KiB of packed file data.
+of packed names, and 384 KiB of packed file data.
 
 An executable entry is a four-word header followed by word-aligned text and
 initialized data. Header flags 1, 3, and 5 select the original, extended,

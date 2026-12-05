@@ -30,6 +30,7 @@
 #define FS_MAX_PATH 96u
 #define FS_BLOCK_SIZE 512u
 #define FS_RAM_BASE 0x10400000u ///< Supervisor-only SDRAM arena.
+#define FS_IMAGE_WORDS 98304u   ///< Maximum packed rootfs data (384 KiB).
 
 #ifndef FS_OPEN_FLAGS
 #define FS_OPEN_FLAGS

@@ -122,7 +122,7 @@ extern unsigned page_tables[6144];
 extern const unsigned rootfs_count;
 extern const unsigned rootfs_entries[256];
 extern const char rootfs_names[8192];
-extern const unsigned rootfs_data[49152];
+extern const unsigned rootfs_data[FS_IMAGE_WORDS];
 
 /* Assembly entry points from boot.S and supervisor.S. */
 void enable_paging(unsigned satp_value);

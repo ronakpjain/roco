@@ -27,7 +27,7 @@ followed by word-aligned text and initialized-data images. The generated
 assembly defines the ``rootfs_*`` symbols consumed by ``fs_init()``.
 
 The output must fit the kernel's fixed tables: 63 non-root entries, 8192
-bytes of names, and a 192 KiB data arena.
+bytes of names, and a 384 KiB data arena.
 """
 
 import argparse
@@ -55,7 +55,7 @@ MAX_PATH = 96
 # kernel.c/fs.c. The root directory is implicit, so only 63 entries remain.
 MAX_ENTRIES = 63
 MAX_NAMES_BYTES = 8192
-MAX_DATA_BYTES = 0x30000
+MAX_DATA_BYTES = 0x60000
 
 
 def read_elf(path):

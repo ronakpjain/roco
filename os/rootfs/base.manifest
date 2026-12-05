@@ -3,7 +3,7 @@
 # Paths must be absolute. Every parent directory must be declared somewhere
 # in the image; mkfs.py sorts entries so directories are created first.
 # `include` is resolved relative to this file. The kernel allows at most 63
-# non-root entries, 8192 bytes of packed names, and a 192 KiB data arena.
+# non-root entries, 8192 bytes of packed names, and a 384 KiB data arena.
 dir /bin
 dir /dev
 dir /examples

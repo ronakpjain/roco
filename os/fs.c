@@ -39,7 +39,7 @@
 /* Sizes of the linker-generated arrays passed to fs_init(). The packed data
    blob is capped by mkfs.py, independently of the larger runtime arena. */
 #define FS_NAMES_BYTES 8192u
-#define FS_IMAGE_BYTES 0x30000u
+#define FS_IMAGE_BYTES (4u * FS_IMAGE_WORDS)
 
 extern void spin_lock(unsigned *lock);
 extern void spin_unlock(unsigned *lock);

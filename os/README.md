@@ -481,9 +481,9 @@ kernel and modeled by the boot simulator:
 | Physical range | Contents |
 | --- | --- |
 | `0x10000000` | Kernel image, BSS, and Sv32 page tables |
-| `0x10040000` | Slot 0 user backing slab (112 KiB) |
-| `0x1005c000` | Slot 1 user backing slab (112 KiB) |
-| `0x10078000` | Slot 2 user backing slab (112 KiB, console image only) |
+| `0x10080000` | Slot 0 user backing slab (112 KiB) |
+| `0x1009c000` | Slot 1 user backing slab (112 KiB) |
+| `0x100b8000` | Slot 2 user backing slab (112 KiB, console image only) |
 | `0x100fd000` | Hart 1 supervisor stack (8 KiB, grows down) |
 | `0x100ff000` | Hart 0 supervisor stack (8 KiB, grows down) |
 | `0x10100000` | Slot 0 compiler backing slab (768 KiB) |

@@ -13,7 +13,7 @@
  * The boot testbench backs the same range:
  *
  * - `0x10000000` kernel image, loaded by the UART bootloader.
- * - `0x10040000`, `0x1005c000`, `0x10078000` one 112 KiB legacy/large slab.
+ * - `0x10080000`, `0x1009c000`, `0x100b8000` one 112 KiB legacy/large slab.
  * - `0x100fd000`, `0x100ff000` supervisor stack tops for harts 1 and 0.
  * - `0x10100000` + slot * 768 KiB builder slabs, three ending at `0x10340000`.
  * - `0x10400000` 2 MiB filesystem arena ending at `0x10600000`.
@@ -43,9 +43,9 @@
 
 /// Sv32 page size and the user slab spacing.
 #define PAGE_SIZE 4096u
-/* Legacy and large images share the original 112 KiB slabs. Builder images
-   use separate 512 KiB slabs above them, outside the old filesystem window. */
-#define USER_RAM 0x10040000u
+/* Legacy and large images share the 112 KiB slabs. Builder images use
+   separate 768 KiB slabs. */
+#define USER_RAM 0x10080000u
 #define USER_STRIDE USER_LARGE_SLOT_BYTES
 #define USER_BUILDER_RAM 0x10100000u
 #define EXEC_HEADER_BYTES 16u
@@ -611,12 +611,18 @@ static volatile unsigned panic_mode;
 
 static char *user_alias(unsigned slot, unsigned addr);
 
-static const char *crash_reg_names[] = {
-    "zero", "ra", "sp", "gp", "tp", "t0", "t1", "t2",
-    "s0", "s1", "a0", "a1", "a2", "a3", "a4", "a5",
-    "a6", "a7", "s2", "s3", "s4", "s5", "s6", "s7",
-    "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
-};
+/** Return an ABI register name from fixed five-byte entries. */
+static const char *crash_reg_name(unsigned reg)
+{
+    unsigned offset = (reg & 7u) * 5u;
+    if (reg < 8u)
+        return "zero\0ra\0\0\0sp\0\0\0gp\0\0\0tp\0\0\0t0\0\0\0t1\0\0\0t2\0\0" + offset;
+    if (reg < 16u)
+        return "s0\0\0\0s1\0\0\0a0\0\0\0a1\0\0\0a2\0\0\0a3\0\0\0a4\0\0\0a5\0\0" + offset;
+    if (reg < 24u)
+        return "a6\0\0\0a7\0\0\0s2\0\0\0s3\0\0\0s4\0\0\0s5\0\0\0s6\0\0\0s7\0\0" + offset;
+    return "s8\0\0\0s9\0\0\0s10\0\0s11\0\0t3\0\0\0t4\0\0\0t5\0\0\0t6\0\0" + offset;
+}
 
 /** @brief Print a NUL-terminated string directly to the UART.
  *
@@ -922,7 +928,7 @@ static void crash_registers(unsigned *frame)
     for (i = 0; i < 32; i += 4) {
         for (r = i; r < i + 4u; ++r) {
             put_byte(' ');
-            put_str(crash_reg_names[r]);
+            put_str(crash_reg_name(r));
             put_byte(' ');
             put_hex(r == 0 ? 0 : frame[r]);
         }

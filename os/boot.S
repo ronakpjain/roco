@@ -7,12 +7,12 @@
 #
 # Hart 0 owns the boot image: it clears .bss, calls kernel_init() with paging
 # still disabled, then fences so the page tables and loaded user images are
-# visible before releasing hart 1. The image must end below 0x10040000,
+# visible before releasing hart 1. The image must end at or below 0x10080000,
 # where the per-slot user backing RAM begins.
 #
 # Memory layout used here:
 #   0x10000000  kernel image and BSS
-#   0x10040000  legacy/large user backing slabs (kernel.c owns the slot layout)
+#   0x10080000  legacy/large user backing slabs (kernel.c owns the slot layout)
 #   0x10100000  builder user backing slabs, three 768 KiB slots
 #   0x10400000  2 MiB filesystem arena ending at 0x10600000
 #   0x100fd000  hart 1 supervisor stack top
@@ -66,7 +66,7 @@ _start:
   la t0, __bss_start
   la t1, __bss_end
   la t2, _end
-  li t3, 0x10040000       # Start of legacy user backing RAM; keep in sync with kernel.c.
+  li t3, 0x10080000       # Start of legacy user backing RAM; keep in sync with kernel.c.
   bltu t3, t2, boot_image_too_large
   bgeu t0, t1, bss_done
 bss_align:

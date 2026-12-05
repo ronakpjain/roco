@@ -11,13 +11,14 @@
  * nc_publish() on success.
  *
  * Supported source:
- *   - int, char, short, long, unsigned, signed, const, volatile, static
- *     spellings (all scalar values are 32-bit ints);
+ *   - RV32 char, short, int, long, and pointer types;
+ *   - scalar objects and fixed arrays at file and block scope, with
+ *     integer constant initializers for scalar globals;
  *   - function definitions and prototypes with up to eight parameters;
- *   - int locals, including comma-separated declarations and initializers;
- *   - return, if/else, while, break, continue, blocks, expression
+ *   - local declarations with comma-separated declarators and initializers;
+ *   - return, if/else, while, do/while, for, break, continue, blocks, expression
  *     statements;
- *   - assignment and compound assignment to locals;
+ *   - assignment, compound assignment, pointer arithmetic, and subscripts;
  *   - + - * / % << >> & | ^ ~ !, comparisons, && ||, ?:, calls,
  *     pre/post ++ and --, parentheses, character literals, integer
  *     literals, and string literals;
@@ -25,26 +26,26 @@
  *     includes that the driver has already resolved or that only declare
  *     external builtins.
  *
- * Deliberately not supported: global variables, arrays, pointers in
- * expressions, structs/unions/enums, switch/goto, floating point, 64-bit
- * integers, and variadic functions.  A construct outside the subset fails
- * with a source offset; it is never silently miscompiled.
+ * The bootstrap subset excludes structs, unions, enums, function pointers,
+ * multi-dimensional arrays, switch, goto, floating point, 64-bit integers,
+ * variadic functions, and macro expansion.
  *
  * Integration assumptions (see native_emit.h):
- *   - NC_OP_FUNC_BEGIN uses a fixed NC_FRAME_BYTES local area per function;
- *     the emitter must also reserve an expression-stack area below those
- *     locals, because the frontend leaves an operand live across a call;
+ *   - NC_OP_FUNC_BEGIN reserves NC_CC_FRAME_BYTES for locals;
+ *     the evaluation stack grows below the frame and preserves live operands
+ *     across calls;
  *   - local slot i uses byte offset 4*i with native_emit.c's local_addr
  *     convention (s0 - NC_LOCAL_SAVE_BYTES - offset);
  *   - call arguments are pushed left to right and the emitter's
  *     NC_OP_CALL assigns the first argument to a0;
  *   - NC_OP_JMP/JZ/JNZ emit their branch as the last word, so the patch
  *     site is nc_position() - 1 after the emit;
- *   - builtins write/exit/putchar/puts are resolved by name.
+ *   - builtins provide console output and the filesystem and heap syscalls
+ *     required by the compiler runtime.
  */
 
 /** @brief Upper bound on distinct function symbols in one source file. */
-#define NC_CC_MAX_FUNCS 64
+#define NC_CC_MAX_FUNCS 384
 /** @brief Upper bound on local/parameter slots in one function. */
 #define NC_CC_MAX_LOCALS 64
 /** @brief Upper bound on parameters in one function (roco ABI). */

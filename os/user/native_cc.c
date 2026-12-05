@@ -45,20 +45,27 @@
 #define P_SHL_EQ 318
 #define P_SHR_EQ 319
 
-/* Parser limits.  Keep these small enough for the 8 KiB data window. */
-#define NC_MAX_FUNCS 64
-#define NC_MAX_LOCALS 64
-#define NC_MAX_PARAMS 8
+/* Parser limits for a single translation unit. */
+#define NC_MAX_FUNCS NC_CC_MAX_FUNCS
+#define NC_MAX_LOCALS NC_CC_MAX_LOCALS
+#define NC_MAX_GLOBALS 96
+#define NC_MAX_PARAMS NC_CC_MAX_PARAMS
 #define NC_MAX_LOOPS 8
 #define NC_MAX_BREAKS 8
 
-/* Local word address inside the emitter frame.  native_emit.c's
- * local_addr() starts at s0 - NC_LOCAL_SAVE_BYTES and subtracts the
- * operand, so slot i is at s0 - 16 - 4*i with operand 4*i.  The macro in
- * native_emit.h currently spells this -16-4*i; using the emitter's actual
- * convention keeps the frontend correct while the backend header is
- * reconciled. */
-#define CC_LOCAL_OFFSET(i) (4 * (i))
+/* Add one pointer step per level of indirection. The low bits retain the
+   scalar type, so reducing a pointer by one step gives its element type. */
+#define TYPE_VOID 0
+#define TYPE_CHAR 1
+#define TYPE_UCHAR 2
+#define TYPE_SHORT 3
+#define TYPE_USHORT 4
+#define TYPE_INT 5
+#define TYPE_UINT 6
+#define TYPE_PTR 8
+#define TYPE_QUALIFIER -2
+#define TYPE_SIGNED -3
+#define TYPE_UNSIGNED -4
 
 /* Decoded string literal buffer, including the terminating NUL. */
 static char g_str_buf[NC_CC_STRING_MAX];
@@ -71,11 +78,12 @@ static int g_tok;
 static int g_tok_pos;
 static int g_tok_len;
 static int g_tok_val;
+static int g_tok_unsigned;
 
 /* Front-end error state. */
 static int g_err;
 static int g_err_pos;
-static const char *g_err_msg = "";
+static const char *g_err_msg;
 
 /* Function symbols.  A negative entry or stub means "not yet placed". */
 static int g_fn_count;
@@ -86,16 +94,26 @@ static int g_fn_defined[NC_MAX_FUNCS];
 static int g_fn_entry[NC_MAX_FUNCS];
 static int g_fn_stub[NC_MAX_FUNCS];
 static int g_fn_builtin[NC_MAX_FUNCS];
+static int g_fn_type[NC_MAX_FUNCS];
 static int g_main_index;
 
-/* Local symbols.  Slots are never reused within one function. */
+/* Local symbols are dropped when their lexical scope ends. */
 static int g_lc_count;
 static int g_lc_name_off[NC_MAX_LOCALS];
 static int g_lc_name_len[NC_MAX_LOCALS];
-static int g_lc_slot[NC_MAX_LOCALS];
+static int g_lc_offset[NC_MAX_LOCALS];
+static int g_lc_type[NC_MAX_LOCALS];
+static int g_lc_elements[NC_MAX_LOCALS];
 static int g_lc_depth[NC_MAX_LOCALS];
-static int g_local_slots;
+static int g_local_bytes;
 static int g_scope_depth;
+
+static int g_object_count;
+static int g_object_name_off[NC_MAX_GLOBALS];
+static int g_object_name_len[NC_MAX_GLOBALS];
+static int g_object_offset[NC_MAX_GLOBALS];
+static int g_object_type[NC_MAX_GLOBALS];
+static int g_object_elements[NC_MAX_GLOBALS];
 
 /* Loop nesting for break and continue. */
 static int g_loop_depth;
@@ -103,15 +121,17 @@ static int g_loop_start[NC_MAX_LOOPS];
 static int g_loop_break_n[NC_MAX_LOOPS];
 static int g_loop_break_pos[NC_MAX_LOOPS * NC_MAX_BREAKS];
 
-/* The most recent primary expression, used to recognise assignment. */
-static int g_is_lvalue;
-static int g_lvalue_slot;
+/* The expression stack's top is either a value or an lvalue address. */
+static int g_expr_type;
+static int g_expr_lvalue;
+static int g_expr_count;
 
 /* Parameter names collected while parsing a function declarator. */
 static int g_param_count;
 static int g_param_name_off[NC_MAX_PARAMS];
 static int g_param_name_len[NC_MAX_PARAMS];
 static int g_param_has_name[NC_MAX_PARAMS];
+static int g_param_type[NC_MAX_PARAMS];
 
 /* Forward declarations.  Each definition below carries its Doxygen block. */
 static void cc_fail(const char *msg, int pos);
@@ -123,6 +143,8 @@ static void cc_parse_statement(void);
 static void cc_parse_declaration(void);
 static void cc_parse_if(void);
 static void cc_parse_while(void);
+static void cc_parse_for(void);
+static void cc_parse_do(void);
 static void cc_parse_return(void);
 static void cc_parse_break(void);
 static void cc_parse_continue(void);
@@ -386,8 +408,8 @@ static int cc_lex_escape(void)
 /** @brief Lex one integer literal.
  * @ingroup native_compiler
  *
- * Decimal and 0x hexadecimal forms are accepted.  Integer suffixes u/U
- * and l/L are ignored.  Values wrap in 32 bits.
+ * Decimal and hexadecimal forms are accepted. The u/U suffix marks unsigned
+ * arithmetic; long and int both have 32 bits on this target.
  */
 static void cc_lex_number(void)
 {
@@ -416,6 +438,8 @@ static void cc_lex_number(void)
     while (g_pos < g_src_len) {
         c = (unsigned char)g_src[g_pos];
         if (c == 'u' || c == 'U' || c == 'l' || c == 'L') {
+            if (c == 'u' || c == 'U')
+                g_tok_unsigned = 1;
             g_pos++;
             continue;
         }
@@ -423,6 +447,8 @@ static void cc_lex_number(void)
     }
     g_tok = T_NUMBER;
     g_tok_val = (int)v;
+    if (v > 0x7fffffffu)
+        g_tok_unsigned = 1;
 }
 
 /** @brief Lex one character literal.
@@ -503,6 +529,7 @@ static void cc_lex_next(void)
     g_tok_pos = g_pos;
     g_tok_len = 0;
     g_tok_val = 0;
+    g_tok_unsigned = 0;
     if (g_err) {
         g_tok = T_EOF;
         return;
@@ -669,6 +696,34 @@ static int cc_builtin_id(int off, int len)
     if (cc_span_eq(off, len, "puts")) {
         return NC_BUILTIN_PUTS;
     }
+    if (cc_span_eq(off, len, "read"))
+        return NC_BUILTIN_READ;
+    if (cc_span_eq(off, len, "open"))
+        return NC_BUILTIN_OPEN;
+    if (cc_span_eq(off, len, "close"))
+        return NC_BUILTIN_CLOSE;
+    if (cc_span_eq(off, len, "seek"))
+        return NC_BUILTIN_SEEK;
+    if (cc_span_eq(off, len, "stat"))
+        return NC_BUILTIN_STAT;
+    if (cc_span_eq(off, len, "fstat"))
+        return NC_BUILTIN_FSTAT;
+    if (cc_span_eq(off, len, "mkdir"))
+        return NC_BUILTIN_MKDIR;
+    if (cc_span_eq(off, len, "rmdir"))
+        return NC_BUILTIN_RMDIR;
+    if (cc_span_eq(off, len, "unlink"))
+        return NC_BUILTIN_UNLINK;
+    if (cc_span_eq(off, len, "uptime"))
+        return NC_BUILTIN_UPTIME;
+    if (cc_span_eq(off, len, "getpid"))
+        return NC_BUILTIN_GETPID;
+    if (cc_span_eq(off, len, "replace_file"))
+        return NC_BUILTIN_REPLACE_FILE;
+    if (cc_span_eq(off, len, "yield"))
+        return NC_BUILTIN_YIELD;
+    if (cc_span_eq(off, len, "sbrk"))
+        return NC_BUILTIN_SBRK;
     return 0;
 }
 
@@ -679,18 +734,17 @@ static int cc_builtin_id(int off, int len)
  */
 static int cc_builtin_arity(int id)
 {
-    if (id == NC_BUILTIN_WRITE) {
+    if (id == NC_BUILTIN_WRITE || id == NC_BUILTIN_READ || id == NC_BUILTIN_SEEK)
         return 3;
-    }
-    if (id == NC_BUILTIN_EXIT) {
+    if (id == NC_BUILTIN_OPEN || id == NC_BUILTIN_STAT || id == NC_BUILTIN_FSTAT ||
+        id == NC_BUILTIN_REPLACE_FILE)
+        return 2;
+    if (id == NC_BUILTIN_EXIT || id == NC_BUILTIN_PUTCHAR || id == NC_BUILTIN_PUTS ||
+        id == NC_BUILTIN_CLOSE || id == NC_BUILTIN_MKDIR || id == NC_BUILTIN_RMDIR ||
+        id == NC_BUILTIN_UNLINK || id == NC_BUILTIN_SBRK)
         return 1;
-    }
-    if (id == NC_BUILTIN_PUTCHAR) {
-        return 1;
-    }
-    if (id == NC_BUILTIN_PUTS) {
-        return 1;
-    }
+    if (id == NC_BUILTIN_UPTIME || id == NC_BUILTIN_GETPID || id == NC_BUILTIN_YIELD)
+        return 0;
     return -1;
 }
 
@@ -735,6 +789,7 @@ static int cc_add_func(int off, int len)
     g_fn_entry[i] = -1;
     g_fn_stub[i] = -1;
     g_fn_builtin[i] = cc_builtin_id(off, len);
+    g_fn_type[i] = TYPE_INT;
     return i;
 }
 
@@ -753,6 +808,13 @@ static int cc_find_or_add_func(int off, int len)
         return i;
     }
     return cc_add_func(off, len);
+}
+
+/** Return the declared result type, or int for an implicit call. */
+static int cc_function_type(int off, int len)
+{
+    int index = cc_find_func(off, len);
+    return index < 0 ? TYPE_INT : g_fn_type[index];
 }
 
 /** @brief Emit an out-of-line forward-call stub for a function.
@@ -822,42 +884,75 @@ static void cc_resolve_stubs(void)
     }
 }
 
-/** @brief Find a local variable by source span.
+/** @brief Find an object by name, preferring the innermost lexical scope.
  * @ingroup native_compiler
  * @param off Name offset.
  * @param len Name length.
- * @return Local slot, or -1 when not in scope.
+ * @return Local table index, -2 minus a global index, or -1 when not found.
  */
-static int cc_find_local(int off, int len)
+static int cc_find_object(int off, int len)
 {
     int i;
 
     for (i = g_lc_count - 1; i >= 0; i--) {
         if (cc_span_eq_span(g_lc_name_off[i], g_lc_name_len[i], off, len)) {
-            return g_lc_slot[i];
+            return i;
         }
+    }
+    for (i = g_object_count - 1; i >= 0; --i) {
+        if (cc_span_eq_span(g_object_name_off[i], g_object_name_len[i], off, len))
+            return -i - 2;
     }
     return -1;
 }
 
-/** @brief Add a local entry with a specified slot.
- * @ingroup native_compiler
- * @param off Name offset.
- * @param len Name length.
- * @param depth Scope depth.
- * @param slot Frame slot.
- * @return Slot on success, or -1 on error.
- */
-static int cc_add_local_at(int off, int len, int depth, int slot)
+/** Return the byte size of a scalar or pointer on RV32. */
+static int cc_type_size(int type)
 {
+    if (type == TYPE_CHAR || type == TYPE_UCHAR)
+        return 1;
+    if (type == TYPE_SHORT || type == TYPE_USHORT)
+        return 2;
+    return 4;
+}
+
+/** Return a symbol's scalar type, or its element type for an array. */
+static int cc_object_type(int id)
+{
+    return id >= 0 ? g_lc_type[id] : g_object_type[-id - 2];
+}
+
+/** Return zero for scalar objects or the number of array elements. */
+static int cc_object_count(int id)
+{
+    return id >= 0 ? g_lc_elements[id] : g_object_elements[-id - 2];
+}
+
+/** Emit the address of an object in the stack frame or data section. */
+static void cc_emit_object_addr(int id)
+{
+    if (id >= 0)
+        cc_out(NC_OP_LEA_LOCAL, g_lc_offset[id]);
+    else
+        cc_out(NC_OP_LEA_DATA, g_object_offset[-id - 2]);
+}
+
+/** Allocate a local and add its symbol at the requested scope depth. */
+static int cc_add_local(int off, int len, int depth, int type, int elements)
+{
+    int size = cc_type_size(type);
     int i;
 
-    if (slot < 0 || slot >= NC_MAX_LOCALS) {
-        cc_fail("too many locals", off);
-        return -1;
+    if (elements > 0) {
+        if (elements > NC_CC_FRAME_BYTES / size) {
+            cc_fail("local array is too large", off);
+            return -1;
+        }
+        size *= elements;
     }
-    if (g_lc_count >= NC_MAX_LOCALS) {
-        cc_fail("too many locals", off);
+    size = (size + 3) & ~3;
+    if (g_lc_count >= NC_MAX_LOCALS || g_local_bytes + size > NC_CC_FRAME_BYTES) {
+        cc_fail("function locals exceed the frame limit", off);
         return -1;
     }
     for (i = g_lc_count - 1; i >= 0; i--) {
@@ -873,31 +968,12 @@ static int cc_add_local_at(int off, int len, int depth, int slot)
     g_lc_count++;
     g_lc_name_off[i] = off;
     g_lc_name_len[i] = len;
-    g_lc_slot[i] = slot;
+    g_local_bytes += size;
+    g_lc_offset[i] = g_local_bytes - 4;
+    g_lc_type[i] = type;
+    g_lc_elements[i] = elements;
     g_lc_depth[i] = depth;
-    return slot;
-}
-
-/** @brief Allocate the next local slot and add a symbol for it.
- * @ingroup native_compiler
- * @param off Name offset.
- * @param len Name length.
- * @return Slot on success, or -1 on error.
- */
-static int cc_add_local(int off, int len)
-{
-    int slot;
-
-    if (g_local_slots >= NC_MAX_LOCALS) {
-        cc_fail("too many locals", off);
-        return -1;
-    }
-    slot = g_local_slots;
-    if (cc_add_local_at(off, len, g_scope_depth, slot) < 0) {
-        return -1;
-    }
-    g_local_slots++;
-    return slot;
+    return i;
 }
 
 /** @brief Remove locals declared at a scope depth.
@@ -917,7 +993,7 @@ static void cc_remove_locals(int depth)
 static void cc_clear_locals(void)
 {
     g_lc_count = 0;
-    g_local_slots = 0;
+    g_local_bytes = 0;
     g_scope_depth = 0;
 }
 
@@ -934,40 +1010,71 @@ static int cc_tok_is(const char *s)
     return cc_span_eq(g_tok_pos, g_tok_len, s);
 }
 
-/** @brief Return whether the current token starts a type specifier.
- * @ingroup native_compiler
- * @return 1 for a supported declaration keyword, else 0.
- */
-static int cc_is_type_word(void)
+/** Classify the current declaration token, returning -1 for other tokens. */
+static int cc_type_word(void)
 {
-    if (cc_tok_is("int") || cc_tok_is("void") || cc_tok_is("char") ||
-        cc_tok_is("short") || cc_tok_is("long") || cc_tok_is("unsigned") ||
-        cc_tok_is("signed") || cc_tok_is("const") || cc_tok_is("volatile") ||
-        cc_tok_is("static")) {
-        return 1;
-    }
-    return 0;
+    if (cc_tok_is("int") || cc_tok_is("long"))
+        return TYPE_INT;
+    if (cc_tok_is("void"))
+        return TYPE_VOID;
+    if (cc_tok_is("char"))
+        return TYPE_CHAR;
+    if (cc_tok_is("short"))
+        return TYPE_SHORT;
+    if (cc_tok_is("signed"))
+        return TYPE_SIGNED;
+    if (cc_tok_is("unsigned"))
+        return TYPE_UNSIGNED;
+    if (cc_tok_is("const") || cc_tok_is("volatile") || cc_tok_is("static") ||
+        cc_tok_is("extern") || cc_tok_is("restrict"))
+        return TYPE_QUALIFIER;
+    return -1;
 }
 
-/** @brief Consume a sequence of type-specifier keywords.
- * @ingroup native_compiler
- * @param saw_void Set to 1 when a void keyword was consumed.
- * @return 1 when at least one type keyword was consumed, else 0.
- */
-static int cc_skip_type_words(int *saw_void)
+/** Return whether the token begins a supported declaration. */
+static int cc_is_type_word(void)
 {
-    int any;
+    return cc_type_word() != -1;
+}
 
-    any = 0;
-    *saw_void = 0;
-    while (cc_is_type_word()) {
-        if (cc_tok_is("void")) {
-            *saw_void = 1;
-        }
-        any = 1;
+/** Consume the shared base type of a declaration, before any pointer stars. */
+static int cc_parse_base_type(void)
+{
+    int type = -1;
+    int sign = 0;
+    int word = cc_type_word();
+    while (word != -1) {
+        if (word == TYPE_UNSIGNED || word == TYPE_SIGNED)
+            sign = word;
+        else if (word >= 0 && (type < 0 || word != TYPE_INT))
+            type = word;
         cc_lex_next();
+        word = cc_type_word();
     }
-    return any;
+    if (type < 0)
+        type = sign == 0 ? -1 : TYPE_INT;
+    if (sign == TYPE_UNSIGNED && type > TYPE_VOID)
+        ++type;
+    return type;
+}
+
+/** Add the pointer levels and qualifiers from one declarator. */
+static int cc_parse_pointers(int type)
+{
+    while (g_tok == '*') {
+        type += TYPE_PTR;
+        cc_lex_next();
+        while (cc_tok_is("const") || cc_tok_is("volatile") || cc_tok_is("restrict"))
+            cc_lex_next();
+    }
+    return type;
+}
+
+/** Parse a type name as used by a cast or sizeof. */
+static int cc_parse_type(void)
+{
+    int base = cc_parse_base_type();
+    return base < 0 ? -1 : cc_parse_pointers(base);
 }
 
 /** @brief Consume one token, failing when it is not the expected token.
@@ -1019,59 +1126,37 @@ static void cc_skip_array_suffix(void)
  */
 static void cc_parse_params(void)
 {
-    int saw_void;
-    int star;
-    int i;
-
     g_param_count = 0;
-    if (g_tok == ')') {
+    if (g_tok == ')')
         return;
-    }
-    saw_void = 0;
-    cc_skip_type_words(&saw_void);
-    star = 0;
-    while (g_tok == '*') {
-        star = 1;
-        cc_lex_next();
-    }
-    if (saw_void && !star && g_tok == ')') {
-        return;
-    }
-    g_param_has_name[0] = 0;
-    g_param_name_off[0] = 0;
-    g_param_name_len[0] = 0;
-    if (g_tok == T_IDENT) {
-        g_param_has_name[0] = 1;
-        g_param_name_off[0] = g_tok_pos;
-        g_param_name_len[0] = g_tok_len;
-        cc_lex_next();
-        cc_skip_array_suffix();
-    }
-    g_param_count = 1;
-
-    while (g_tok == ',') {
-        cc_lex_next();
-        if (g_param_count >= NC_MAX_PARAMS) {
+    for (;;) {
+        int type = cc_parse_type();
+        int i = g_param_count;
+        if (type == TYPE_VOID && i == 0 && g_tok == ')')
+            return;
+        if (type <= TYPE_VOID) {
+            cc_fail("expected parameter type", g_tok_pos);
+            return;
+        }
+        if (i == NC_MAX_PARAMS) {
             cc_fail("too many parameters", g_tok_pos);
             return;
         }
-        saw_void = 0;
-        cc_skip_type_words(&saw_void);
-        while (g_tok == '*') {
-            cc_lex_next();
-        }
-        i = g_param_count;
-        g_param_has_name[i] = 0;
-        g_param_name_off[i] = 0;
-        g_param_name_len[i] = 0;
+        g_param_has_name[i] = g_tok == T_IDENT;
         if (g_tok == T_IDENT) {
-            g_param_has_name[i] = 1;
             g_param_name_off[i] = g_tok_pos;
             g_param_name_len[i] = g_tok_len;
             cc_lex_next();
+        }
+        if (g_tok == '[') {
+            type += TYPE_PTR;
             cc_skip_array_suffix();
         }
+        g_param_type[i] = type;
         g_param_count++;
+        if (g_tok != ',')
+            return;
+        cc_lex_next();
     }
 }
 
@@ -1079,8 +1164,9 @@ static void cc_parse_params(void)
  * @ingroup native_compiler
  * @param name_off Function name offset.
  * @param name_len Function name length.
+ * @param result_type Declared return type.
  */
-static void cc_parse_function(int name_off, int name_len)
+static void cc_parse_function(int name_off, int name_len, int result_type)
 {
     int idx;
     int entry;
@@ -1105,6 +1191,7 @@ static void cc_parse_function(int name_off, int name_len)
         return;
     }
     g_fn_params[idx] = g_param_count;
+    g_fn_type[idx] = result_type;
     g_fn_defined[idx] = 1;
     entry = nc_position();
     g_fn_entry[idx] = entry;
@@ -1121,15 +1208,15 @@ static void cc_parse_function(int name_off, int name_len)
             return;
         }
     }
-    for (i = 0; i < g_param_count; i++) {
-        cc_out(NC_OP_LOAD_ARG, i);
-        cc_out(NC_OP_STORE_LOCAL, CC_LOCAL_OFFSET(i));
-    }
     cc_clear_locals();
     for (i = 0; i < g_param_count; i++) {
-        cc_add_local_at(g_param_name_off[i], g_param_name_len[i], 1, i);
+        int id = cc_add_local(g_param_name_off[i], g_param_name_len[i],
+                              1, g_param_type[i], 0);
+        if (id < 0)
+            return;
+        cc_out(NC_OP_LOAD_ARG, i);
+        cc_out(NC_OP_STORE_LOCAL, g_lc_offset[id]);
     }
-    g_local_slots = g_param_count;
     g_scope_depth = 0;
     cc_parse_block_body();
     if (!g_err) {
@@ -1139,6 +1226,123 @@ static void cc_parse_function(int name_off, int name_len)
     cc_clear_locals();
 }
 
+static int cc_constant_sum(void);
+
+/** Parse a signed literal or a parenthesized constant. */
+static int cc_constant_atom(void)
+{
+    int value;
+    int sign = 1;
+    if (g_tok == '-' || g_tok == '+') {
+        if (g_tok == '-')
+            sign = -1;
+        cc_lex_next();
+    }
+    if (g_tok == '(') {
+        cc_lex_next();
+        value = cc_constant_sum();
+        cc_expect(')');
+    } else if (g_tok == T_NUMBER || g_tok == T_CHAR) {
+        value = g_tok_val;
+        cc_lex_next();
+    } else {
+        cc_fail("expected an integer constant", g_tok_pos);
+        return 0;
+    }
+    return (int)((unsigned)sign * (unsigned)value);
+}
+
+/** Parse a constant product used in array lengths and static initializers. */
+static int cc_constant_product(void)
+{
+    int value = cc_constant_atom();
+    while (g_tok == '*' && !g_err) {
+        cc_lex_next();
+        value = (int)((unsigned)value * (unsigned)cc_constant_atom());
+    }
+    return value;
+}
+
+/** Evaluate the arithmetic needed by fixed array bounds. */
+static int cc_constant_sum(void)
+{
+    int value = cc_constant_product();
+    while ((g_tok == '+' || g_tok == '-') && !g_err) {
+        int op = g_tok;
+        int right;
+        cc_lex_next();
+        right = cc_constant_product();
+        if (op == '+')
+            value = (int)((unsigned)value + (unsigned)right);
+        else
+            value = (int)((unsigned)value - (unsigned)right);
+    }
+    return value;
+}
+
+/** Parse an optional, one-dimensional fixed array declarator. */
+static int cc_array_length(void)
+{
+    int count;
+    if (g_tok != '[')
+        return 0;
+    cc_lex_next();
+    count = cc_constant_sum();
+    if (count <= 0)
+        cc_fail("array length must be positive", g_tok_pos);
+    cc_expect(']');
+    return count;
+}
+
+/** Allocate and register a file-scope object. */
+static void cc_define_global(int off, int len, int type)
+{
+    int count = cc_array_length();
+    int size = cc_type_size(type);
+    int index = g_object_count;
+    int data_offset;
+
+    if (g_err)
+        return;
+    if (type == TYPE_VOID || index == NC_MAX_GLOBALS ||
+        cc_find_object(off, len) != -1 || count > 65536 / size) {
+        cc_fail("invalid or duplicate global object", off);
+        return;
+    }
+    if (g_tok == '=') {
+        unsigned char bytes[4];
+        unsigned value;
+        int i;
+        if (count != 0) {
+            cc_fail("array initializers are not supported", off);
+            return;
+        }
+        cc_lex_next();
+        value = (unsigned)cc_constant_sum();
+        if (g_err)
+            return;
+        if (nc_data_align(size) < 0) {
+            cc_fail(nc_error(), off);
+            return;
+        }
+        for (i = 0; i < size; ++i)
+            bytes[i] = (unsigned char)(value >> (i * 8));
+        data_offset = nc_data_blob(bytes, size);
+    } else {
+        data_offset = nc_data_alloc(size * (count == 0 ? 1 : count), size);
+    }
+    if (data_offset < 0) {
+        cc_fail(nc_error(), off);
+        return;
+    }
+    g_object_name_off[index] = off;
+    g_object_name_len[index] = len;
+    g_object_offset[index] = data_offset;
+    g_object_type[index] = type;
+    g_object_elements[index] = count;
+    ++g_object_count;
+}
+
 /** @brief Parse the translation unit.
  * @ingroup native_compiler
  */
@@ -1146,7 +1350,8 @@ static void cc_parse_translation_unit(void)
 {
     int name_off;
     int name_len;
-    int saw_void;
+    int base;
+    int type;
     int idx;
 
     while (g_tok != T_EOF && !g_err) {
@@ -1154,11 +1359,8 @@ static void cc_parse_translation_unit(void)
             cc_lex_next();
             continue;
         }
-        saw_void = 0;
-        cc_skip_type_words(&saw_void);
-        while (g_tok == '*') {
-            cc_lex_next();
-        }
+        base = cc_parse_base_type();
+        type = cc_parse_pointers(base < 0 ? TYPE_INT : base);
         if (g_tok != T_IDENT) {
             cc_fail("expected function name", g_tok_pos);
             return;
@@ -1167,8 +1369,21 @@ static void cc_parse_translation_unit(void)
         name_len = g_tok_len;
         cc_lex_next();
         if (g_tok != '(') {
-            cc_fail("only function definitions are supported", name_off);
-            return;
+            cc_define_global(name_off, name_len, type);
+            while (g_tok == ',' && !g_err) {
+                cc_lex_next();
+                type = cc_parse_pointers(base < 0 ? TYPE_INT : base);
+                if (g_tok != T_IDENT) {
+                    cc_fail("expected global name", g_tok_pos);
+                    return;
+                }
+                name_off = g_tok_pos;
+                name_len = g_tok_len;
+                cc_lex_next();
+                cc_define_global(name_off, name_len, type);
+            }
+            cc_expect(';');
+            continue;
         }
         cc_lex_next();
         cc_parse_params();
@@ -1179,6 +1394,7 @@ static void cc_parse_translation_unit(void)
         if (g_tok == ';') {
             idx = cc_find_or_add_func(name_off, name_len);
             if (idx >= 0) {
+                g_fn_type[idx] = type;
                 if (g_fn_defined[idx]) {
                     if (g_fn_params[idx] != g_param_count) {
                         cc_fail("prototype mismatch", name_off);
@@ -1195,7 +1411,7 @@ static void cc_parse_translation_unit(void)
             return;
         }
         cc_lex_next();
-        cc_parse_function(name_off, name_len);
+        cc_parse_function(name_off, name_len, type);
     }
 }
 
@@ -1243,6 +1459,14 @@ static void cc_parse_statement(void)
         cc_parse_while();
         return;
     }
+    if (cc_tok_is("for")) {
+        cc_parse_for();
+        return;
+    }
+    if (cc_tok_is("do")) {
+        cc_parse_do();
+        return;
+    }
     if (cc_tok_is("break")) {
         cc_parse_break();
         return;
@@ -1265,39 +1489,41 @@ static void cc_parse_statement(void)
  */
 static void cc_parse_declaration(void)
 {
-    int saw_void;
-    int name_off;
-    int name_len;
-    int slot;
-
-    saw_void = 0;
-    cc_skip_type_words(&saw_void);
-    while (1) {
-        while (g_tok == '*') {
-            cc_lex_next();
-        }
+    int base = cc_parse_base_type();
+    for (;;) {
+        int type = cc_parse_pointers(base);
+        int name_off = g_tok_pos;
+        int name_len = g_tok_len;
+        int count;
+        int id;
+        int size;
         if (g_tok != T_IDENT) {
             cc_fail("expected variable name", g_tok_pos);
             return;
         }
-        name_off = g_tok_pos;
-        name_len = g_tok_len;
         cc_lex_next();
-        if (g_tok == '[') {
-            cc_fail("arrays are not supported", name_off);
+        count = cc_array_length();
+        if (type <= TYPE_VOID || g_err) {
+            cc_fail("invalid local type", name_off);
             return;
         }
-        slot = cc_add_local(name_off, name_len);
-        if (slot < 0) {
+        id = cc_add_local(name_off, name_len, g_scope_depth, type, count);
+        if (id < 0)
             return;
-        }
-        if (g_tok == '=') {
-            cc_lex_next();
-            cc_parse_assignment();
-            cc_out(NC_OP_STORE_LOCAL, CC_LOCAL_OFFSET(slot));
-        } else {
-            cc_out(NC_OP_IMM, 0);
-            cc_out(NC_OP_STORE_LOCAL, CC_LOCAL_OFFSET(slot));
+        if (count == 0) {
+            cc_emit_object_addr(id);
+            if (g_tok == '=') {
+                cc_lex_next();
+                cc_parse_assignment();
+            } else {
+                cc_out(NC_OP_IMM, 0);
+            }
+            size = cc_type_size(type);
+            cc_out(size == 1 ? NC_OP_STORE8 :
+                   (size == 2 ? NC_OP_STORE16 : NC_OP_STORE32), 0);
+        } else if (g_tok == '=') {
+            cc_fail("array initializers are not supported", g_tok_pos);
+            return;
         }
         if (g_tok != ',') {
             break;
@@ -1338,17 +1564,37 @@ static void cc_parse_if(void)
     }
 }
 
-/** @brief Parse a while statement.
- * @ingroup native_compiler
- */
+/** Start a loop scope with a known destination for continue. */
+static int cc_enter_loop(int again)
+{
+    if (g_loop_depth >= NC_MAX_LOOPS) {
+        cc_fail("loops nested too deeply", g_tok_pos);
+        return 0;
+    }
+    g_loop_start[g_loop_depth] = again;
+    g_loop_break_n[g_loop_depth] = 0;
+    ++g_loop_depth;
+    return 1;
+}
+
+/** Patch breaks and a conditional exit to the first instruction after a loop. */
+static void cc_leave_loop(int condition_exit)
+{
+    int d = g_loop_depth - 1;
+    int end = nc_position();
+    int i;
+    if (condition_exit >= 0)
+        nc_patch(condition_exit, end);
+    for (i = 0; i < g_loop_break_n[d]; ++i)
+        nc_patch(g_loop_break_pos[d * NC_MAX_BREAKS + i], end);
+    g_loop_depth--;
+}
+
+/** Parse a while statement and branch back to its condition. */
 static void cc_parse_while(void)
 {
     int start;
     int jz;
-    int end;
-    int d;
-    int i;
-    int base;
 
     cc_lex_next();
     cc_expect('(');
@@ -1356,25 +1602,86 @@ static void cc_parse_while(void)
     cc_parse_assignment();
     cc_expect(')');
     jz = cc_out_jump(NC_OP_JZ);
-    if (g_loop_depth >= NC_MAX_LOOPS) {
-        cc_fail("loops nested too deeply", g_tok_pos);
+    if (!cc_enter_loop(start))
         return;
-    }
-    d = g_loop_depth;
-    g_loop_depth++;
-    g_loop_start[d] = start;
-    g_loop_break_n[d] = 0;
     cc_parse_statement();
     cc_out(NC_OP_JMP, start);
-    end = nc_position();
-    if (jz >= 0) {
-        nc_patch(jz, end);
+    cc_leave_loop(jz);
+}
+
+/** Parse a for loop, emitting the update before the loop body. */
+static void cc_parse_for(void)
+{
+    int test;
+    int exit_jump = -1;
+    int skip_update;
+    int update;
+
+    cc_lex_next();
+    cc_expect('(');
+    ++g_scope_depth;
+    if (cc_is_type_word()) {
+        cc_parse_declaration();
+    } else {
+        if (g_tok != ';') {
+            cc_parse_assignment();
+            cc_out(NC_OP_DROP, 0);
+        }
+        cc_expect(';');
     }
-    base = d * NC_MAX_BREAKS;
-    for (i = 0; i < g_loop_break_n[d]; i++) {
-        nc_patch(g_loop_break_pos[base + i], end);
+    test = nc_position();
+    if (g_tok != ';') {
+        cc_parse_assignment();
+        exit_jump = cc_out_jump(NC_OP_JZ);
     }
-    g_loop_depth--;
+    cc_expect(';');
+    skip_update = cc_out_jump(NC_OP_JMP);
+    update = nc_position();
+    if (g_tok != ')') {
+        cc_parse_assignment();
+        cc_out(NC_OP_DROP, 0);
+    }
+    cc_expect(')');
+    cc_out(NC_OP_JMP, test);
+    if (skip_update >= 0)
+        nc_patch(skip_update, nc_position());
+    if (cc_enter_loop(update)) {
+        cc_parse_statement();
+        cc_out(NC_OP_JMP, update);
+        cc_leave_loop(exit_jump);
+    }
+    cc_remove_locals(g_scope_depth);
+    --g_scope_depth;
+}
+
+/** Parse a do/while loop with a forward stub for continue. */
+static void cc_parse_do(void)
+{
+    int first;
+    int again;
+    int body;
+    cc_lex_next();
+    first = cc_out_jump(NC_OP_JMP);
+    again = cc_out_jump(NC_OP_JMP);
+    body = nc_position();
+    if (first >= 0)
+        nc_patch(first, body);
+    if (!cc_enter_loop(again))
+        return;
+    cc_parse_statement();
+    if (again >= 0)
+        nc_patch(again, nc_position());
+    if (!cc_tok_is("while")) {
+        cc_fail("expected while after do", g_tok_pos);
+    } else {
+        cc_lex_next();
+        cc_expect('(');
+        cc_parse_assignment();
+        cc_expect(')');
+        cc_expect(';');
+        cc_out(NC_OP_JNZ, body);
+    }
+    cc_leave_loop(-1);
 }
 
 /** @brief Parse a return statement.
@@ -1435,13 +1742,238 @@ static void cc_parse_continue(void)
     cc_expect(';');
 }
 
-/** @brief Map an assignment operator to its arithmetic operation.
+/** @brief Return the scalar base type of an encoded type.
+ * @ingroup native_compiler
+ * @param type Encoded type.
+ * @return Base type with all pointer levels removed.
+ */
+static int cc_expr_base(int type)
+{
+    return type & (TYPE_PTR - 1);
+}
+
+/** @brief Return whether a type contains at least one pointer level.
+ * @ingroup native_compiler
+ * @param type Encoded type.
+ * @return 1 for a pointer type, else 0.
+ */
+static int cc_expr_is_pointer(int type)
+{
+    return type >= TYPE_PTR;
+}
+
+/** @brief Apply the integer promotions to a type.
+ * @ingroup native_compiler
+ * @param type Encoded type.
+ * @return Promoted type; pointers are unchanged.
+ */
+static int cc_expr_promote(int type)
+{
+    if (cc_expr_is_pointer(type)) {
+        return type;
+    }
+    if (type == TYPE_UINT) {
+        return TYPE_UINT;
+    }
+    return TYPE_INT;
+}
+
+/** @brief Return whether a type is unsigned for arithmetic purposes.
+ * @ingroup native_compiler
+ * @param type Encoded type.
+ * @return 1 for an unsigned integer or any pointer, else 0.
+ */
+static int cc_expr_is_unsigned(int type)
+{
+    if (cc_expr_is_pointer(type)) {
+        return 1;
+    }
+    type = cc_expr_base(type);
+    if (type == TYPE_UCHAR || type == TYPE_USHORT || type == TYPE_UINT) {
+        return 1;
+    }
+    return 0;
+}
+
+/** @brief Return whether a binary operation uses unsigned conversions.
+ * @ingroup native_compiler
+ * @param left Left operand type.
+ * @param right Right operand type.
+ * @return 1 when the operation is unsigned, else 0.
+ */
+static int cc_expr_unsigned_pair(int left, int right)
+{
+    if (cc_expr_is_pointer(left) || cc_expr_is_pointer(right)) {
+        return 1;
+    }
+    left = cc_expr_promote(left);
+    right = cc_expr_promote(right);
+    if (left == TYPE_UINT || right == TYPE_UINT) {
+        return 1;
+    }
+    return 0;
+}
+
+/** @brief Compute the result type of integer arithmetic.
+ * @ingroup native_compiler
+ * @param left Left operand type.
+ * @param right Right operand type.
+ * @return TYPE_INT or TYPE_UINT after the usual conversions.
+ */
+static int cc_expr_arith_type(int left, int right)
+{
+    left = cc_expr_promote(left);
+    right = cc_expr_promote(right);
+    if (left == TYPE_UINT || right == TYPE_UINT) {
+        return TYPE_UINT;
+    }
+    return TYPE_INT;
+}
+
+/** @brief Compute the common type of a conditional operator's arms.
+ * @ingroup native_compiler
+ * @param left True-arm type.
+ * @param right False-arm type.
+ * @return Common encoded type.
+ */
+static int cc_expr_common_type(int left, int right)
+{
+    if (cc_expr_is_pointer(left)) {
+        return left;
+    }
+    if (cc_expr_is_pointer(right)) {
+        return right;
+    }
+    return cc_expr_arith_type(left, right);
+}
+
+/** @brief Load the scalar addressed by the top of the evaluator stack.
+ * @ingroup native_compiler
+ * @param type Type of the addressed object.
+ */
+static void cc_expr_load(int type)
+{
+    int size = cc_type_size(type);
+
+    if (size == 1) {
+        cc_out(type == TYPE_CHAR ? NC_OP_LOAD8S : NC_OP_LOAD8, 0);
+    } else if (size == 2) {
+        cc_out(type == TYPE_SHORT ? NC_OP_LOAD16S : NC_OP_LOAD16, 0);
+    } else {
+        cc_out(NC_OP_LOAD32, 0);
+    }
+}
+
+/** @brief Store the top value through the address below it and keep it.
+ * @ingroup native_compiler
+ * @param type Type of the addressed object.
+ */
+static void cc_expr_store_keep(int type)
+{
+    int size = cc_type_size(type);
+
+    if (size == 1) {
+        cc_out(NC_OP_STORE8_KEEP, 0);
+    } else if (size == 2) {
+        cc_out(NC_OP_STORE16_KEEP, 0);
+    } else {
+        cc_out(NC_OP_STORE32_KEEP, 0);
+    }
+}
+
+/** @brief Convert the top value to a type, truncating small integers.
+ * @ingroup native_compiler
+ * @param type Destination type.
+ */
+static void cc_expr_cast_top(int type)
+{
+    if (type == TYPE_CHAR) {
+        cc_out(NC_OP_SEXT8, 0);
+    } else if (type == TYPE_UCHAR) {
+        cc_out(NC_OP_ZEXT8, 0);
+    } else if (type == TYPE_SHORT) {
+        cc_out(NC_OP_SEXT16, 0);
+    } else if (type == TYPE_USHORT) {
+        cc_out(NC_OP_ZEXT16, 0);
+    }
+    g_expr_type = type;
+    g_expr_lvalue = 0;
+    g_expr_count = 0;
+}
+
+/** @brief Scale the top value by an element size.
+ * @ingroup native_compiler
+ * @param size Element size in bytes.
+ */
+static void cc_expr_scale_top(int size)
+{
+    if (size != 1) {
+        cc_out(NC_OP_IMM, size);
+        cc_out(NC_OP_MUL, 0);
+    }
+}
+
+/** @brief Materialize the top lvalue as an rvalue.
+ * @ingroup native_compiler
+ *
+ * An lvalue keeps its address on the evaluator stack.  Arrays decay to a
+ * pointer to their first element; scalars are loaded with the operation
+ * selected by their declared type.
+ */
+static void cc_expr_rvalue(void)
+{
+    if (!g_expr_lvalue) {
+        return;
+    }
+    if (g_expr_count > 0) {
+        g_expr_type += TYPE_PTR;
+        g_expr_count = 0;
+        g_expr_lvalue = 0;
+        return;
+    }
+    cc_expr_load(g_expr_type);
+    g_expr_lvalue = 0;
+}
+
+/** @brief Save the one-token lexer state for a lookahead.
+ * @ingroup native_compiler
+ * @param state Six-word save area.
+ */
+static void cc_lex_save(int *state)
+{
+    state[0] = g_pos;
+    state[1] = g_tok;
+    state[2] = g_tok_pos;
+    state[3] = g_tok_len;
+    state[4] = g_tok_val;
+    state[5] = g_tok_unsigned;
+}
+
+/** @brief Restore the one-token lexer state after a lookahead.
+ * @ingroup native_compiler
+ * @param state Six-word save area filled by cc_lex_save().
+ */
+static void cc_lex_restore(const int *state)
+{
+    g_pos = state[0];
+    g_tok = state[1];
+    g_tok_pos = state[2];
+    g_tok_len = state[3];
+    g_tok_val = state[4];
+    g_tok_unsigned = state[5];
+}
+
+/** @brief Map a compound-assignment operator to its arithmetic operation.
  * @ingroup native_compiler
  * @param tok Assignment token code.
+ * @param left Left-hand-side type.
+ * @param right Right-hand-side type.
  * @return NC_OP_* operation, or NC_OP_NOP when not a compound operator.
  */
-static int cc_binary_op(int tok)
+static int cc_binary_op(int tok, int left, int right)
 {
+    int uns = cc_expr_unsigned_pair(left, right);
+
     if (tok == P_PLUS_EQ) {
         return NC_OP_ADD;
     }
@@ -1452,10 +1984,10 @@ static int cc_binary_op(int tok)
         return NC_OP_MUL;
     }
     if (tok == P_SLASH_EQ) {
-        return NC_OP_DIV;
+        return uns ? NC_OP_DIVU : NC_OP_DIV;
     }
     if (tok == P_PERCENT_EQ) {
-        return NC_OP_REM;
+        return uns ? NC_OP_REMU : NC_OP_REM;
     }
     if (tok == P_AMP_EQ) {
         return NC_OP_AND;
@@ -1470,44 +2002,86 @@ static int cc_binary_op(int tok)
         return NC_OP_SLL;
     }
     if (tok == P_SHR_EQ) {
+        if (cc_expr_is_unsigned(cc_expr_promote(left))) {
+            return NC_OP_SRL;
+        }
         return NC_OP_SRA;
     }
     return NC_OP_NOP;
 }
 
-/** @brief Parse an assignment expression.
+/** @brief Parse an assignment expression without materializing its value.
+ * @ingroup native_compiler
+ *
+ * The left operand is parsed lazily, so any addressable object or
+ * dereference may be assigned through.  The result remains an lvalue only
+ * when no assignment operator was present.
+ */
+static void cc_parse_assignment_expr(void)
+{
+    int left_type;
+    int right_type;
+    int op;
+    int value_op;
+
+    cc_parse_conditional();
+    if (g_tok != '=' && g_tok != P_PLUS_EQ && g_tok != P_MINUS_EQ &&
+        g_tok != P_STAR_EQ && g_tok != P_SLASH_EQ && g_tok != P_PERCENT_EQ &&
+        g_tok != P_AMP_EQ && g_tok != P_PIPE_EQ && g_tok != P_CARET_EQ &&
+        g_tok != P_SHL_EQ && g_tok != P_SHR_EQ) {
+        return;
+    }
+    if (!g_expr_lvalue) {
+        cc_fail("assignment requires an lvalue", g_tok_pos);
+        return;
+    }
+    if (g_expr_count > 0) {
+        cc_fail("assignment to an array is not supported", g_tok_pos);
+        return;
+    }
+    left_type = g_expr_type;
+    op = g_tok;
+    cc_lex_next();
+    if (op == '=') {
+        cc_parse_assignment_expr();
+        if (g_err) {
+            return;
+        }
+        cc_expr_rvalue();
+        cc_expr_cast_top(left_type);
+    } else {
+        cc_out(NC_OP_DUP, 0);
+        cc_expr_load(left_type);
+        cc_parse_assignment_expr();
+        if (g_err) {
+            return;
+        }
+        cc_expr_rvalue();
+        right_type = g_expr_type;
+        if (cc_expr_is_pointer(left_type)) {
+            if (op != P_PLUS_EQ && op != P_MINUS_EQ) {
+                cc_fail("invalid pointer compound assignment", g_tok_pos);
+                return;
+            }
+            cc_expr_scale_top(cc_type_size(left_type - TYPE_PTR));
+        }
+        value_op = cc_binary_op(op, left_type, right_type);
+        cc_out(value_op, 0);
+        cc_expr_cast_top(left_type);
+    }
+    cc_expr_store_keep(left_type);
+    g_expr_type = left_type;
+    g_expr_lvalue = 0;
+    g_expr_count = 0;
+}
+
+/** @brief Parse an assignment expression and leave its rvalue.
  * @ingroup native_compiler
  */
 static void cc_parse_assignment(void)
 {
-    int slot;
-    int op;
-
-    cc_parse_conditional();
-    if (g_tok == '=' || g_tok == P_PLUS_EQ || g_tok == P_MINUS_EQ ||
-        g_tok == P_STAR_EQ || g_tok == P_SLASH_EQ || g_tok == P_PERCENT_EQ ||
-        g_tok == P_AMP_EQ || g_tok == P_PIPE_EQ || g_tok == P_CARET_EQ ||
-        g_tok == P_SHL_EQ || g_tok == P_SHR_EQ) {
-        if (!g_is_lvalue) {
-            cc_fail("assignment requires a local variable", g_tok_pos);
-            return;
-        }
-        slot = g_lvalue_slot;
-        op = g_tok;
-        cc_lex_next();
-        if (op == '=') {
-            cc_out(NC_OP_DROP, 0);
-            cc_parse_assignment();
-            cc_out(NC_OP_DUP, 0);
-            cc_out(NC_OP_STORE_LOCAL, CC_LOCAL_OFFSET(slot));
-        } else {
-            cc_parse_assignment();
-            cc_out(cc_binary_op(op), 0);
-            cc_out(NC_OP_DUP, 0);
-            cc_out(NC_OP_STORE_LOCAL, CC_LOCAL_OFFSET(slot));
-        }
-        g_is_lvalue = 0;
-    }
+    cc_parse_assignment_expr();
+    cc_expr_rvalue();
 }
 
 /** @brief Parse a conditional expression.
@@ -1517,23 +2091,32 @@ static void cc_parse_conditional(void)
 {
     int jz;
     int jmp;
+    int true_type;
+    int false_type;
 
     cc_parse_logical_or();
-    if (g_tok == '?') {
-        cc_lex_next();
-        jz = cc_out_jump(NC_OP_JZ);
-        cc_parse_assignment();
-        cc_expect(':');
-        jmp = cc_out_jump(NC_OP_JMP);
-        if (jz >= 0) {
-            nc_patch(jz, nc_position());
-        }
-        cc_parse_conditional();
-        if (jmp >= 0) {
-            nc_patch(jmp, nc_position());
-        }
-        g_is_lvalue = 0;
+    if (g_tok != '?') {
+        return;
     }
+    cc_expr_rvalue();
+    cc_lex_next();
+    jz = cc_out_jump(NC_OP_JZ);
+    cc_parse_assignment();
+    true_type = g_expr_type;
+    cc_expect(':');
+    jmp = cc_out_jump(NC_OP_JMP);
+    if (jz >= 0) {
+        nc_patch(jz, nc_position());
+    }
+    cc_parse_conditional();
+    cc_expr_rvalue();
+    false_type = g_expr_type;
+    if (jmp >= 0) {
+        nc_patch(jmp, nc_position());
+    }
+    g_expr_type = cc_expr_common_type(true_type, false_type);
+    g_expr_lvalue = 0;
+    g_expr_count = 0;
 }
 
 /** @brief Parse a logical-or expression.
@@ -1547,9 +2130,11 @@ static void cc_parse_logical_or(void)
 
     cc_parse_logical_and();
     while (g_tok == P_OR_OR) {
+        cc_expr_rvalue();
         cc_lex_next();
         jnz1 = cc_out_jump(NC_OP_JNZ);
         cc_parse_logical_and();
+        cc_expr_rvalue();
         jnz2 = cc_out_jump(NC_OP_JNZ);
         cc_out(NC_OP_IMM, 0);
         jmp = cc_out_jump(NC_OP_JMP);
@@ -1563,7 +2148,9 @@ static void cc_parse_logical_or(void)
         if (jmp >= 0) {
             nc_patch(jmp, nc_position());
         }
-        g_is_lvalue = 0;
+        g_expr_type = TYPE_INT;
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
     }
 }
 
@@ -1578,9 +2165,11 @@ static void cc_parse_logical_and(void)
 
     cc_parse_bit_or();
     while (g_tok == P_AND_AND) {
+        cc_expr_rvalue();
         cc_lex_next();
         jz1 = cc_out_jump(NC_OP_JZ);
         cc_parse_bit_or();
+        cc_expr_rvalue();
         jz2 = cc_out_jump(NC_OP_JZ);
         cc_out(NC_OP_IMM, 1);
         jmp = cc_out_jump(NC_OP_JMP);
@@ -1594,7 +2183,9 @@ static void cc_parse_logical_and(void)
         if (jmp >= 0) {
             nc_patch(jmp, nc_position());
         }
-        g_is_lvalue = 0;
+        g_expr_type = TYPE_INT;
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
     }
 }
 
@@ -1603,12 +2194,19 @@ static void cc_parse_logical_and(void)
  */
 static void cc_parse_bit_or(void)
 {
+    int left_type;
+
     cc_parse_bit_xor();
     while (g_tok == '|') {
+        cc_expr_rvalue();
+        left_type = g_expr_type;
         cc_lex_next();
         cc_parse_bit_xor();
+        cc_expr_rvalue();
         cc_out(NC_OP_OR, 0);
-        g_is_lvalue = 0;
+        g_expr_type = cc_expr_arith_type(left_type, g_expr_type);
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
     }
 }
 
@@ -1617,12 +2215,19 @@ static void cc_parse_bit_or(void)
  */
 static void cc_parse_bit_xor(void)
 {
+    int left_type;
+
     cc_parse_bit_and();
     while (g_tok == '^') {
+        cc_expr_rvalue();
+        left_type = g_expr_type;
         cc_lex_next();
         cc_parse_bit_and();
+        cc_expr_rvalue();
         cc_out(NC_OP_XOR, 0);
-        g_is_lvalue = 0;
+        g_expr_type = cc_expr_arith_type(left_type, g_expr_type);
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
     }
 }
 
@@ -1631,12 +2236,19 @@ static void cc_parse_bit_xor(void)
  */
 static void cc_parse_bit_and(void)
 {
+    int left_type;
+
     cc_parse_equality();
     while (g_tok == '&') {
+        cc_expr_rvalue();
+        left_type = g_expr_type;
         cc_lex_next();
         cc_parse_equality();
+        cc_expr_rvalue();
         cc_out(NC_OP_AND, 0);
-        g_is_lvalue = 0;
+        g_expr_type = cc_expr_arith_type(left_type, g_expr_type);
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
     }
 }
 
@@ -1646,18 +2258,20 @@ static void cc_parse_bit_and(void)
 static void cc_parse_equality(void)
 {
     int op;
+    int tok;
 
     cc_parse_relational();
     while (g_tok == P_EQ || g_tok == P_NE) {
-        if (g_tok == P_EQ) {
-            op = NC_OP_EQ;
-        } else {
-            op = NC_OP_NE;
-        }
+        cc_expr_rvalue();
+        tok = g_tok;
         cc_lex_next();
         cc_parse_relational();
+        cc_expr_rvalue();
+        op = tok == P_EQ ? NC_OP_EQ : NC_OP_NE;
         cc_out(op, 0);
-        g_is_lvalue = 0;
+        g_expr_type = TYPE_INT;
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
     }
 }
 
@@ -1667,22 +2281,32 @@ static void cc_parse_equality(void)
 static void cc_parse_relational(void)
 {
     int op;
+    int tok;
+    int left_type;
+    int uns;
 
     cc_parse_shift();
     while (g_tok == '<' || g_tok == '>' || g_tok == P_LE || g_tok == P_GE) {
-        if (g_tok == '<') {
-            op = NC_OP_LT;
-        } else if (g_tok == '>') {
-            op = NC_OP_GT;
-        } else if (g_tok == P_LE) {
-            op = NC_OP_LE;
-        } else {
-            op = NC_OP_GE;
-        }
+        cc_expr_rvalue();
+        left_type = g_expr_type;
+        tok = g_tok;
         cc_lex_next();
         cc_parse_shift();
+        cc_expr_rvalue();
+        uns = cc_expr_unsigned_pair(left_type, g_expr_type);
+        if (tok == '<') {
+            op = uns ? NC_OP_LTU : NC_OP_LT;
+        } else if (tok == '>') {
+            op = uns ? NC_OP_GTU : NC_OP_GT;
+        } else if (tok == P_LE) {
+            op = uns ? NC_OP_LEU : NC_OP_LE;
+        } else {
+            op = uns ? NC_OP_GEU : NC_OP_GE;
+        }
         cc_out(op, 0);
-        g_is_lvalue = 0;
+        g_expr_type = TYPE_INT;
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
     }
 }
 
@@ -1692,19 +2316,86 @@ static void cc_parse_relational(void)
 static void cc_parse_shift(void)
 {
     int op;
+    int tok;
+    int left_type;
 
     cc_parse_additive();
     while (g_tok == P_SHL || g_tok == P_SHR) {
-        if (g_tok == P_SHL) {
+        cc_expr_rvalue();
+        left_type = g_expr_type;
+        tok = g_tok;
+        cc_lex_next();
+        cc_parse_additive();
+        cc_expr_rvalue();
+        if (tok == P_SHL) {
             op = NC_OP_SLL;
+        } else if (cc_expr_is_unsigned(cc_expr_promote(left_type))) {
+            op = NC_OP_SRL;
         } else {
             op = NC_OP_SRA;
         }
-        cc_lex_next();
-        cc_parse_additive();
         cc_out(op, 0);
-        g_is_lvalue = 0;
+        g_expr_type = cc_expr_promote(left_type);
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
     }
+}
+
+/** @brief Emit one additive operation with pointer scaling.
+ * @ingroup native_compiler
+ * @param tok '+' or '-'.
+ * @param left Left operand type.
+ * @param right Right operand type.
+ */
+static void cc_emit_additive(int tok, int left, int right)
+{
+    int size;
+
+    if (tok == '+') {
+        if (cc_expr_is_pointer(left)) {
+            if (cc_expr_is_pointer(right)) {
+                cc_fail("cannot add two pointers", g_tok_pos);
+                return;
+            }
+            cc_expr_scale_top(cc_type_size(left - TYPE_PTR));
+            cc_out(NC_OP_ADD, 0);
+            g_expr_type = left;
+        } else if (cc_expr_is_pointer(right)) {
+            cc_out(NC_OP_SWAP, 0);
+            cc_expr_scale_top(cc_type_size(right - TYPE_PTR));
+            cc_out(NC_OP_SWAP, 0);
+            cc_out(NC_OP_ADD, 0);
+            g_expr_type = right;
+        } else {
+            cc_out(NC_OP_ADD, 0);
+            g_expr_type = cc_expr_arith_type(left, right);
+        }
+    } else {
+        if (cc_expr_is_pointer(left)) {
+            if (cc_expr_is_pointer(right)) {
+                cc_out(NC_OP_SUB, 0);
+                size = cc_type_size(left - TYPE_PTR);
+                if (size != 1) {
+                    cc_out(NC_OP_IMM, size);
+                    cc_out(NC_OP_DIV, 0);
+                }
+                g_expr_type = TYPE_INT;
+            } else {
+                cc_expr_scale_top(cc_type_size(left - TYPE_PTR));
+                cc_out(NC_OP_SUB, 0);
+                g_expr_type = left;
+            }
+        } else {
+            if (cc_expr_is_pointer(right)) {
+                cc_fail("cannot subtract a pointer from an integer", g_tok_pos);
+                return;
+            }
+            cc_out(NC_OP_SUB, 0);
+            g_expr_type = cc_expr_arith_type(left, right);
+        }
+    }
+    g_expr_lvalue = 0;
+    g_expr_count = 0;
 }
 
 /** @brief Parse an additive expression.
@@ -1712,19 +2403,18 @@ static void cc_parse_shift(void)
  */
 static void cc_parse_additive(void)
 {
-    int op;
+    int tok;
+    int left_type;
 
     cc_parse_multiplicative();
     while (g_tok == '+' || g_tok == '-') {
-        if (g_tok == '+') {
-            op = NC_OP_ADD;
-        } else {
-            op = NC_OP_SUB;
-        }
+        cc_expr_rvalue();
+        left_type = g_expr_type;
+        tok = g_tok;
         cc_lex_next();
         cc_parse_multiplicative();
-        cc_out(op, 0);
-        g_is_lvalue = 0;
+        cc_expr_rvalue();
+        cc_emit_additive(tok, left_type, g_expr_type);
     }
 }
 
@@ -1734,20 +2424,32 @@ static void cc_parse_additive(void)
 static void cc_parse_multiplicative(void)
 {
     int op;
+    int tok;
+    int left_type;
+    int right_type;
 
     cc_parse_unary();
     while (g_tok == '*' || g_tok == '/' || g_tok == '%') {
-        if (g_tok == '*') {
-            op = NC_OP_MUL;
-        } else if (g_tok == '/') {
-            op = NC_OP_DIV;
-        } else {
-            op = NC_OP_REM;
-        }
+        cc_expr_rvalue();
+        left_type = g_expr_type;
+        tok = g_tok;
         cc_lex_next();
         cc_parse_unary();
+        cc_expr_rvalue();
+        right_type = g_expr_type;
+        if (tok == '*') {
+            op = NC_OP_MUL;
+        } else if (tok == '/') {
+            op = cc_expr_unsigned_pair(left_type, right_type) ?
+                 NC_OP_DIVU : NC_OP_DIV;
+        } else {
+            op = cc_expr_unsigned_pair(left_type, right_type) ?
+                 NC_OP_REMU : NC_OP_REM;
+        }
         cc_out(op, 0);
-        g_is_lvalue = 0;
+        g_expr_type = cc_expr_arith_type(left_type, right_type);
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
     }
 }
 
@@ -1757,56 +2459,149 @@ static void cc_parse_multiplicative(void)
 static void cc_parse_unary(void)
 {
     int inc;
-    int slot;
+    int type;
+    int step;
+    int state[6];
 
     if (g_tok == '+') {
         cc_lex_next();
         cc_parse_unary();
-        g_is_lvalue = 0;
+        cc_expr_rvalue();
+        g_expr_type = cc_expr_promote(g_expr_type);
         return;
     }
     if (g_tok == '-') {
         cc_lex_next();
         cc_parse_unary();
+        cc_expr_rvalue();
         cc_out(NC_OP_NEG, 0);
-        g_is_lvalue = 0;
+        g_expr_type = cc_expr_promote(g_expr_type);
         return;
     }
     if (g_tok == '!') {
         cc_lex_next();
         cc_parse_unary();
+        cc_expr_rvalue();
         cc_out(NC_OP_LNOT, 0);
-        g_is_lvalue = 0;
+        g_expr_type = TYPE_INT;
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
         return;
     }
     if (g_tok == '~') {
         cc_lex_next();
         cc_parse_unary();
+        cc_expr_rvalue();
         cc_out(NC_OP_NOT, 0);
-        g_is_lvalue = 0;
+        g_expr_type = cc_expr_promote(g_expr_type);
+        return;
+    }
+    if (g_tok == '&') {
+        cc_lex_next();
+        cc_parse_unary();
+        if (!g_expr_lvalue) {
+            cc_fail("address-of requires an lvalue", g_tok_pos);
+            return;
+        }
+        g_expr_type += TYPE_PTR;
+        g_expr_count = 0;
+        g_expr_lvalue = 0;
+        return;
+    }
+    if (g_tok == '*') {
+        cc_lex_next();
+        cc_parse_unary();
+        if (g_expr_lvalue && g_expr_count > 0) {
+            g_expr_count = 0;
+            return;
+        }
+        if (!cc_expr_is_pointer(g_expr_type)) {
+            cc_fail("dereference requires a pointer", g_tok_pos);
+            return;
+        }
+        cc_expr_rvalue();
+        g_expr_type -= TYPE_PTR;
+        g_expr_lvalue = 1;
+        g_expr_count = 0;
         return;
     }
     if (g_tok == P_INC || g_tok == P_DEC) {
-        inc = (g_tok == P_INC);
+        inc = g_tok == P_INC;
         cc_lex_next();
         cc_parse_unary();
-        if (!g_is_lvalue) {
-            cc_fail("++/-- requires a local variable", g_tok_pos);
+        if (!g_expr_lvalue || g_expr_count > 0) {
+            cc_fail("++/-- requires a scalar lvalue", g_tok_pos);
             return;
         }
-        slot = g_lvalue_slot;
-        cc_out(NC_OP_IMM, 1);
-        if (inc) {
-            cc_out(NC_OP_ADD, 0);
-        } else {
-            cc_out(NC_OP_SUB, 0);
+        type = g_expr_type;
+        step = 1;
+        if (cc_expr_is_pointer(type)) {
+            step = cc_type_size(type - TYPE_PTR);
         }
         cc_out(NC_OP_DUP, 0);
-        cc_out(NC_OP_STORE_LOCAL, CC_LOCAL_OFFSET(slot));
-        g_is_lvalue = 0;
+        cc_expr_load(type);
+        cc_out(NC_OP_IMM, step);
+        cc_out(inc ? NC_OP_ADD : NC_OP_SUB, 0);
+        cc_expr_cast_top(type);
+        cc_expr_store_keep(type);
+        g_expr_type = type;
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
         return;
     }
+    if (g_tok == '(') {
+        cc_lex_save(state);
+        cc_lex_next();
+        if (cc_is_type_word()) {
+            type = cc_parse_type();
+            cc_expect(')');
+            if (g_err) {
+                return;
+            }
+            cc_parse_unary();
+            cc_expr_rvalue();
+            cc_expr_cast_top(type);
+            return;
+        }
+        cc_lex_restore(state);
+    }
     cc_parse_postfix();
+}
+
+/** @brief Parse one postfix index operation.
+ * @ingroup native_compiler
+ *
+ * The base value or lvalue is already on the evaluator stack.
+ */
+static void cc_parse_index(void)
+{
+    int element_type;
+
+    if (g_expr_lvalue && g_expr_count > 0) {
+        element_type = g_expr_type;
+        g_expr_count = 0;
+    } else {
+        if (!cc_expr_is_pointer(g_expr_type)) {
+            cc_fail("indexing requires an array or pointer", g_tok_pos);
+            return;
+        }
+        element_type = g_expr_type - TYPE_PTR;
+        cc_expr_rvalue();
+    }
+    cc_lex_next();
+    cc_parse_assignment();
+    if (g_err) {
+        return;
+    }
+    cc_expect(']');
+    if (g_err) {
+        return;
+    }
+    cc_expr_scale_top(cc_type_size(element_type));
+    cc_out(NC_OP_ADD, 0);
+    g_expr_type = element_type;
+    g_expr_lvalue = 1;
+    g_expr_count = 0;
 }
 
 /** @brief Parse a postfix expression.
@@ -1815,25 +2610,48 @@ static void cc_parse_unary(void)
 static void cc_parse_postfix(void)
 {
     int inc;
-    int slot;
+    int type;
+    int step;
 
     cc_parse_primary();
-    while (g_tok == P_INC || g_tok == P_DEC) {
-        if (!g_is_lvalue) {
-            cc_fail("++/-- requires a local variable", g_tok_pos);
+    while (!g_err) {
+        if (g_tok == '[') {
+            cc_parse_index();
+            continue;
+        }
+        if (g_tok != P_INC && g_tok != P_DEC) {
+            break;
+        }
+        if (!g_expr_lvalue || g_expr_count > 0) {
+            cc_fail("++/-- requires a scalar lvalue", g_tok_pos);
             return;
         }
-        inc = (g_tok == P_INC);
-        slot = g_lvalue_slot;
-        cc_out(NC_OP_DUP, 0);
-        cc_out(NC_OP_IMM, 1);
-        if (inc) {
-            cc_out(NC_OP_ADD, 0);
-        } else {
-            cc_out(NC_OP_SUB, 0);
+        inc = g_tok == P_INC;
+        type = g_expr_type;
+        step = 1;
+        if (cc_expr_is_pointer(type)) {
+            step = cc_type_size(type - TYPE_PTR);
         }
-        cc_out(NC_OP_STORE_LOCAL, CC_LOCAL_OFFSET(slot));
-        g_is_lvalue = 0;
+        /* Postfix yields the old value: keep the loaded value aside,
+           store the adjusted value through the address, and leave only
+           the old value behind. */
+        cc_out(NC_OP_DUP, 0);
+        cc_expr_load(type);
+        cc_out(NC_OP_SWAP, 0);
+        cc_out(NC_OP_DUP, 0);
+        cc_expr_load(type);
+        cc_out(NC_OP_IMM, step);
+        cc_out(inc ? NC_OP_ADD : NC_OP_SUB, 0);
+        cc_expr_cast_top(type);
+        if (cc_type_size(type) == 1)
+            cc_out(NC_OP_STORE8, 0);
+        else if (cc_type_size(type) == 2)
+            cc_out(NC_OP_STORE16, 0);
+        else
+            cc_out(NC_OP_STORE32, 0);
+        g_expr_type = type;
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
         cc_lex_next();
     }
 }
@@ -1879,7 +2697,9 @@ static void cc_parse_call(int name_off, int name_len)
     int argc;
     int idx;
     int target;
+    int result_type;
 
+    result_type = cc_function_type(name_off, name_len);
     cc_parse_call_args(&argc);
     cc_expect(')');
     if (g_err) {
@@ -1907,7 +2727,102 @@ static void cc_parse_call(int name_off, int name_len)
         cc_fail(nc_error(), name_off);
         return;
     }
-    g_is_lvalue = 0;
+    g_expr_type = result_type;
+    g_expr_lvalue = 0;
+    g_expr_count = 0;
+    if (result_type != TYPE_VOID) {
+        cc_expr_cast_top(result_type);
+    }
+}
+
+/** @brief Return the byte size of a type or array operand.
+ * @ingroup native_compiler
+ * @param type Element type.
+ * @param count Array element count, or zero for a scalar.
+ * @return Size in bytes.
+ */
+static int cc_sizeof_type(int type, int count)
+{
+    int size = cc_type_size(type);
+
+    if (count > 0) {
+        size *= count;
+    }
+    return size;
+}
+
+/** @brief Parse a sizeof operand and return its size.
+ * @ingroup native_compiler
+ *
+ * Type names, simple object names, and general expressions are accepted.
+ * A simple name is resolved without emitting code.
+ * @return Size in bytes.
+ */
+static int cc_sizeof_size(void)
+{
+    int state[6];
+    int type;
+    int count;
+    int id;
+    int off;
+    int len;
+
+    if (g_tok == '(') {
+        cc_lex_save(state);
+        cc_lex_next();
+        if (cc_is_type_word()) {
+            type = cc_parse_type();
+            cc_expect(')');
+            if (g_err) {
+                return 0;
+            }
+            return cc_type_size(type);
+        }
+        cc_lex_restore(state);
+        cc_lex_next();
+        if (g_tok == T_IDENT) {
+            off = g_tok_pos;
+            len = g_tok_len;
+            cc_lex_next();
+            if (g_tok == ')') {
+                id = cc_find_object(off, len);
+                if (id != -1) {
+                    type = cc_object_type(id);
+                    count = cc_object_count(id);
+                    cc_lex_next();
+                    return cc_sizeof_type(type, count);
+                }
+            }
+        }
+        cc_lex_restore(state);
+        cc_lex_next();
+        cc_parse_assignment_expr();
+        type = g_expr_type;
+        count = g_expr_count;
+        cc_out(NC_OP_DROP, 0);
+        cc_expect(')');
+        return cc_sizeof_type(type, count);
+    }
+    cc_parse_unary();
+    type = g_expr_type;
+    count = g_expr_count;
+    cc_out(NC_OP_DROP, 0);
+    return cc_sizeof_type(type, count);
+}
+
+/** @brief Parse sizeof and push its result.
+ * @ingroup native_compiler
+ */
+static void cc_parse_sizeof(void)
+{
+    int size;
+
+    cc_lex_next();
+    size = cc_sizeof_size();
+    cc_out(NC_OP_IMM, size);
+    g_expr_type = TYPE_INT;
+    g_expr_lvalue = 0;
+    g_expr_count = 0;
 }
 
 /** @brief Parse a primary expression.
@@ -1917,23 +2832,35 @@ static void cc_parse_primary(void)
 {
     int name_off;
     int name_len;
-    int slot;
+    int id;
 
+    if (cc_tok_is("sizeof")) {
+        cc_parse_sizeof();
+        return;
+    }
     if (g_tok == T_NUMBER || g_tok == T_CHAR) {
         cc_out(NC_OP_IMM, g_tok_val);
+        if (g_tok == T_NUMBER && g_tok_unsigned) {
+            g_expr_type = TYPE_UINT;
+        } else {
+            g_expr_type = TYPE_INT;
+        }
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
         cc_lex_next();
-        g_is_lvalue = 0;
         return;
     }
     if (g_tok == T_STRING) {
         cc_out(NC_OP_LEA_DATA, g_tok_val);
+        g_expr_type = TYPE_CHAR + TYPE_PTR;
+        g_expr_lvalue = 0;
+        g_expr_count = 0;
         cc_lex_next();
-        g_is_lvalue = 0;
         return;
     }
     if (g_tok == '(') {
         cc_lex_next();
-        cc_parse_assignment();
+        cc_parse_assignment_expr();
         cc_expect(')');
         return;
     }
@@ -1946,14 +2873,15 @@ static void cc_parse_primary(void)
             cc_parse_call(name_off, name_len);
             return;
         }
-        slot = cc_find_local(name_off, name_len);
-        if (slot < 0) {
-            cc_fail("unknown local variable", name_off);
+        id = cc_find_object(name_off, name_len);
+        if (id == -1) {
+            cc_fail("unknown object", name_off);
             return;
         }
-        cc_out(NC_OP_LOAD_LOCAL, CC_LOCAL_OFFSET(slot));
-        g_is_lvalue = 1;
-        g_lvalue_slot = slot;
+        cc_emit_object_addr(id);
+        g_expr_type = cc_object_type(id);
+        g_expr_count = cc_object_count(id);
+        g_expr_lvalue = 1;
         return;
     }
     cc_fail("expected expression", g_tok_pos);
@@ -1964,8 +2892,6 @@ static void cc_parse_primary(void)
  */
 static void cc_reset(void)
 {
-    int i;
-
     g_src = 0;
     g_src_len = 0;
     g_pos = 0;
@@ -1973,45 +2899,21 @@ static void cc_reset(void)
     g_tok_pos = 0;
     g_tok_len = 0;
     g_tok_val = 0;
+    g_tok_unsigned = 0;
     g_err = 0;
     g_err_pos = 0;
     g_err_msg = "";
     g_fn_count = 0;
+    g_object_count = 0;
     g_main_index = -1;
-    for (i = 0; i < NC_MAX_FUNCS; i++) {
-        g_fn_name_off[i] = 0;
-        g_fn_name_len[i] = 0;
-        g_fn_params[i] = -1;
-        g_fn_defined[i] = 0;
-        g_fn_entry[i] = -1;
-        g_fn_stub[i] = -1;
-        g_fn_builtin[i] = 0;
-    }
     g_lc_count = 0;
-    g_local_slots = 0;
+    g_local_bytes = 0;
     g_scope_depth = 0;
-    for (i = 0; i < NC_MAX_LOCALS; i++) {
-        g_lc_name_off[i] = 0;
-        g_lc_name_len[i] = 0;
-        g_lc_slot[i] = 0;
-        g_lc_depth[i] = 0;
-    }
     g_loop_depth = 0;
-    for (i = 0; i < NC_MAX_LOOPS; i++) {
-        g_loop_start[i] = 0;
-        g_loop_break_n[i] = 0;
-    }
-    for (i = 0; i < NC_MAX_LOOPS * NC_MAX_BREAKS; i++) {
-        g_loop_break_pos[i] = 0;
-    }
-    g_is_lvalue = 0;
-    g_lvalue_slot = -1;
+    g_expr_lvalue = 0;
+    g_expr_type = TYPE_INT;
+    g_expr_count = 0;
     g_param_count = 0;
-    for (i = 0; i < NC_MAX_PARAMS; i++) {
-        g_param_name_off[i] = 0;
-        g_param_name_len[i] = 0;
-        g_param_has_name[i] = 0;
-    }
 }
 
 /** @brief Compile one C translation unit and drive the native emitter.
@@ -2073,5 +2975,5 @@ int nc_compile_error_offset(void)
  */
 const char *nc_compile_error_message(void)
 {
-    return g_err_msg;
+    return g_err_msg == 0 ? "" : g_err_msg;
 }

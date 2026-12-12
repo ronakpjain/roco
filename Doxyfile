@@ -1,0 +1,78 @@
+# Doxygen configuration for the top-level roco documentation site.
+DOXYFILE_ENCODING      = UTF-8
+PROJECT_NAME           = "roco"
+PROJECT_BRIEF          = "Ronak's Computer — Lattice ECP5 board, dual-hart RV32 SoC, C toolchain, and freestanding OS"
+OUTPUT_DIRECTORY       = docs
+CREATE_SUBDIRS         = NO
+ALLOW_UNICODE_NAMES    = YES
+OUTPUT_LANGUAGE        = English
+
+INPUT                  = README.md \
+                         docs/theme.md \
+                         pcb/README.md \
+                         pcb/docs/parts_selection.md \
+                         pcb/docs/power_budget.md \
+                         pcb/docs/README.md \
+                         soc/README.md \
+                         soc/docs/bus.md \
+                         soc/docs/interfaces.md \
+                         soc/docs/formal.md \
+                         soc/docs/rtl_style.md \
+                         soc/docs/timing.md \
+                         soc/model/README.md \
+                         soc/formal/README.md \
+                         soc/diamond/README.md \
+                         cc/README.md \
+                         cc/docs/architecture.md \
+                         cc/docs/compiler.md \
+                         cc/docs/optimizations.md \
+                         cc/docs/target.md \
+                         cc/docs/assembler.md \
+                         cc/docs/linker.md \
+                         cc/docs/testing.md \
+                         os/README.md
+FILE_PATTERNS          = *.md
+RECURSIVE              = NO
+EXCLUDE                = docs/html
+IMAGE_PATH             = soc/docs
+USE_MDFILE_AS_MAINPAGE = README.md
+
+MARKDOWN_SUPPORT       = YES
+MARKDOWN_ID_STYLE      = GITHUB
+AUTOLINK_SUPPORT       = YES
+
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_IF_INCOMPLETE_DOC = YES
+WARN_NO_PARAMDOC       = NO
+WARN_AS_ERROR          = NO
+WARN_LOGFILE           = docs/doxygen-warnings.log
+
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+HTML_FILE_EXTENSION    = .html
+# Doxygen Awesome's sidebar-only layout with roco's ronakpjain.com-inspired override.
+HTML_COLORSTYLE        = LIGHT
+HTML_DYNAMIC_MENUS     = YES
+HTML_DYNAMIC_SECTIONS  = NO
+GENERATE_TREEVIEW      = YES
+FULL_SIDEBAR           = NO
+HTML_EXTRA_STYLESHEET  = docs/theme/doxygen-awesome.css \
+                         docs/theme/doxygen-awesome-sidebar-only.css \
+                         docs/theme/roco-theme.css
+HTML_EXTRA_FILES       = docs/theme/Hack-Regular.woff2 \
+                         docs/theme/Hack-Bold.woff2
+DISABLE_INDEX          = NO
+SEARCHENGINE           = YES
+SERVER_BASED_SEARCH    = NO
+GENERATE_DOCSET        = NO
+GENERATE_HTMLHELP      = NO
+
+GENERATE_LATEX         = NO
+GENERATE_XML           = NO
+GENERATE_MAN           = NO
+GENERATE_RTF           = NO
+
+HAVE_DOT               = NO

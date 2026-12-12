@@ -16,3 +16,7 @@ __pycache__/
 # CPU build artifacts and fetched ISA tests
 soc/build/
 soc/third_party/
+
+# Generated top-level documentation
+docs/html/
+docs/doxygen-warnings.log

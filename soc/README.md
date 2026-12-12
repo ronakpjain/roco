@@ -386,9 +386,21 @@ Simulation (2026-11, Verilator 5.054 and Icarus Verilog 13):
 | `rtl/common/` | Shared RV32 control encodings |
 | `constraints/roco.lpf` | ECP5 pin locations and clock constraint |
 | `sim/` | Testbenches and the SDRAM behavioural model |
+| `model/` | Fast standalone C11 functional model (`roco-model`) |
 | `formal/` | SymbiYosys jobs, RTL checkers and RVFI harnesses |
+| `diamond/` | Lattice Diamond Docker batch flow for A/B timing |
 | `sw/` | Startup code, linker script, and standalone demos |
 | `sw/tests/` | Directed RV32 programs loaded by the core and SoC testbenches |
 | `tests/` | riscv-tests environment and linker script |
-| `scripts/` | ISA runner, image converter, host bootloader |
-| `docs/` | Bus, timing and formal documentation, block diagram |
+| `scripts/` | ISA runner, image converter, host bootloader, RTL doc generator |
+| `docs/` | Bus, interface, timing, style, and formal documentation, block diagram |
+
+## Documentation
+
+| Topic | Reference |
+| --- | --- |
+| AXI4 crossbar, coherence, and APB4 routing | [Bus architecture](docs/bus.md) |
+| Module ports, fence sequencing, and RTL reference | [RTL interfaces](docs/interfaces.md), [RTL style](docs/rtl_style.md) |
+| ECP5 synthesis, routing, and Fmax notes | [FPGA timing](docs/timing.md), [Lattice Diamond flow](diamond/README.md) |
+| Formal proof scope and harness layout | [Formal verification](docs/formal.md), [Formal harnesses](formal/README.md) |
+| Fast C11 functional simulator | [roco-model](model/README.md) |

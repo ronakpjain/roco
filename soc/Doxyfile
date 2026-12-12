@@ -12,6 +12,9 @@ INPUT                  = README.md \
                          docs/formal.md \
                          docs/rtl_style.md \
                          docs/timing.md \
+                         model/README.md \
+                         formal/README.md \
+                         diamond/README.md \
                          build/docs/rtl
 FILE_PATTERNS          = *.md
 RECURSIVE              = YES
@@ -20,7 +23,16 @@ IMAGE_PATH             = docs
 USE_MDFILE_AS_MAINPAGE = README.md
 MARKDOWN_SUPPORT       = YES
 GENERATE_HTML          = YES
+HTML_COLORSTYLE        = LIGHT
+HTML_DYNAMIC_MENUS     = YES
+HTML_DYNAMIC_SECTIONS  = NO
 GENERATE_TREEVIEW      = YES
+FULL_SIDEBAR           = NO
+HTML_EXTRA_STYLESHEET  = ../docs/theme/doxygen-awesome.css \
+                         ../docs/theme/doxygen-awesome-sidebar-only.css \
+                         ../docs/theme/roco-theme.css
+HTML_EXTRA_FILES       = ../docs/theme/Hack-Regular.woff2 \
+                         ../docs/theme/Hack-Bold.woff2
 GENERATE_LATEX         = NO
 HAVE_DOT               = NO
 QUIET                  = YES

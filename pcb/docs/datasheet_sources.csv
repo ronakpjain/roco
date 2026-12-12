@@ -1,4 +1,6 @@
 file,download_url,official_url,source_kind,sha256
+datasheets/TE-292303.pdf,https://datasheet.lcsc.com/datasheet/pdf/61fcebf75f0743e08272c11c2e6305c1.pdf,https://www.te.com/en/product-292303-1.html,third-party mirror,acb5f45d3f0bb6639c52c0659e5f4d9fb0372775634d773b1add2312dce6dc29
+datasheets/JST-VH.pdf,https://www.jst.com/wp-content/uploads/2025/06/eVH.pdf,https://www.jst.com/wp-content/uploads/2025/06/eVH.pdf,manufacturer,28b1d7884cfbd74914cf8e026a6d048d422fe45fa12b0a65148fde914497bfa9
 datasheets/93LC56B.pdf,https://ww1.microchip.com/downloads/en/DeviceDoc/21794G.pdf,https://ww1.microchip.com/downloads/en/DeviceDoc/21794G.pdf,manufacturer,f9a7698e3531a357602a7ab0baebf1ab157771c9b15fa84c9248e6a6b87acf3f
 datasheets/ABM3B.pdf,https://abracon.com/Resonators/ABM3B.pdf,https://abracon.com/Resonators/ABM3B.pdf,manufacturer,17b7417ea2fa9bdde04c2dd11db78dea61bf362fbbf2009aa94b340d74ecc210
 datasheets/ASV.pdf,https://abracon.com/Oscillators/ASV.pdf,https://abracon.com/Oscillators/ASV.pdf,manufacturer,1e9c5f54ef800f33c4d11970d5f281a4f4d0c36f8fc59bcbf636a5e6dc3d2b8e
@@ -10,7 +12,7 @@ datasheets/ECP5-sysCONFIG.pdf,https://www.latticesemi.com/view_document?document
 datasheets/FT2232H.pdf,https://raw.githubusercontent.com/KnCMiner/jupiter-hw-docs/master/DS_FT2232H.pdf,https://ftdichip.com/wp-content/uploads/2024/09/DS_FT2232H.pdf,third-party mirror,07b3e8b4999b9ad95e296c661767f293eaaec2795ed4fe2a60a13998cc9e592c
 datasheets/FT232H.pdf,https://wiki.stepfpga.com/_media/ds_ft232h.pdf,https://ftdichip.com/wp-content/uploads/2024/09/DS_FT232H.pdf,third-party mirror,37614c3b44603005a810c5a000c0c5433e3521a35419863de6eb8889107e7863
 datasheets/IS42S16160J.pdf,https://raw.githubusercontent.com/Wasabichicken/rc10r/master/42-45S83200J-16160J.pdf,https://www.issi.com/WW/pdf/42-45S83200J-16160J.pdf,third-party mirror,e4b41e6ec10c3dc82c13eff97122abc146e2d6436edc8e745079fdb02381a4ee
-datasheets/Keystone-5015.pdf,https://www.keyelco.com/userAssets/file/M65p57.pdf,https://www.keyelco.com/userAssets/file/M65p57.pdf,manufacturer,e661e5956b3354c0145c6188b638772afef1154dcee2900b84243e9667b50a0d
+datasheets/Keystone-5015.pdf,https://www.keyelco.com/userAssets/file/M65p55.pdf,https://www.keyelco.com/userAssets/file/M65p55.pdf,manufacturer,ef1bf216e240986f5717bcd71309afdf5689f1eda962462b2b44cae4c8dae060
 datasheets/Kingbright-LED.pdf,https://www.kingbrightusa.com/images/catalog/SPEC/APT1608SGC.pdf,https://www.kingbrightusa.com/images/catalog/SPEC/APT1608SGC.pdf,manufacturer,3256acec755bc1983a85e4183d22de785a223d4ed97ea438d87f6f766bed8e31
 datasheets/SN74LVC125A.pdf,https://www.ti.com/lit/ds/symlink/sn74lvc125a.pdf,https://www.ti.com/lit/ds/symlink/sn74lvc125a.pdf,manufacturer,06ff124c6c762b7c8e0e6f2df79edd1dacb1368a40039542da0b5cedb7c54b28
 datasheets/SRP4020TA.pdf,https://www.bourns.com/docs/product-datasheets/srp4020ta.pdf,https://www.bourns.com/docs/product-datasheets/srp4020ta.pdf,manufacturer,601b2bd60f01531d3dd98df00eab15635fa971ebc03cf7ae4ccb5679faf03485

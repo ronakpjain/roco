@@ -1,6 +1,6 @@
 
 (footprint BGA381C80P20X20_1700X1700X176N (layer F.Cu) (tedit 6AF276DF)
-  (descr "")
+  (descr "Lattice ECP5U-85 CABGA381, 17 x 17 mm, 0.8 mm pitch")
   (attr smd)
   (fp_text reference REF** (at -5.71893 -10.80994 0) (layer F.SilkS)
     (effects (font (size 1.00069291339 1.00069291339) (thickness 0.15)))
@@ -408,8 +408,8 @@
   (fp_circle (center -10.27 -7.8) (end -10.15 -7.8) (layer F.SilkS) (width 0.24))
   (fp_circle (center -10.27 -7.8) (end -10.15 -7.8) (layer F.Fab) (width 0.24))
   (model "${KIPRJMOD}/libraries/3dmodels/LFE5U-85F-6BG381C.step"
-    (offset (xyz 0 0 0))
+    (offset (xyz 0 0 0.3))
     (scale (xyz 1 1 1))
-    (rotate (xyz 0 0 0))
+    (rotate (xyz -90 0 180))
   )
 )

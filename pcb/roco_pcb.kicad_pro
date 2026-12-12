@@ -306,7 +306,7 @@
       "method": 0,
       "sort_order": 0
     },
-    "bom_export_filename": "${PROJECTNAME}.csv",
+    "bom_export_filename": "build/${PROJECTNAME}.csv",
     "bom_fmt_presets": [],
     "bom_fmt_settings": {
       "field_delimiter": ",",
@@ -419,7 +419,7 @@
       "version": 1
     },
     "page_layout_descr_file": "",
-    "plot_directory": "",
+    "plot_directory": "build",
     "reuse_designators": true,
     "subpart_first_id": 65,
     "subpart_id_separator": 0,
@@ -503,7 +503,10 @@
       "Expansion"
     ]
   ],
-  "text_variables": {},
+  "text_variables": {
+    "BOARD_REV": "B",
+    "FPGA_PART": "LFE5U-85F-6BG381C"
+  },
   "tuning_profiles": {
     "meta": {
       "version": 0

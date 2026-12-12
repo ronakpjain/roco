@@ -17,27 +17,27 @@ sdram_dq[14],D7,0,PT9B,-,inout,
 sdram_dq[15],C6,0,PT11A,-,inout,
 sdram_dqm[0],E7,0,PT9A,-,output,
 sdram_dqm[1],D6,0,PT6B,-,output,
-sdram_a[0],B19,1,PT119B,-,output,48 MHz initial SDRAM target
-sdram_a[1],A18,1,PT119A,-,output,48 MHz initial SDRAM target
-sdram_a[2],B18,1,PT116B,-,output,48 MHz initial SDRAM target
-sdram_a[3],C17,1,PT114B,-,output,48 MHz initial SDRAM target
-sdram_a[4],A17,1,PT116A,-,output,48 MHz initial SDRAM target
-sdram_a[5],B17,1,PT114A,-,output,48 MHz initial SDRAM target
-sdram_a[6],D16,1,PT112B,-,output,48 MHz initial SDRAM target
-sdram_a[7],B16,1,PT110B,-,output,48 MHz initial SDRAM target
-sdram_a[8],C16,1,PT112A,-,output,48 MHz initial SDRAM target
-sdram_a[9],A16,1,PT110A,-,output,48 MHz initial SDRAM target
-sdram_a[10],E15,1,PT107B,-,output,48 MHz initial SDRAM target
-sdram_a[11],C15,1,PT105B,-,output,48 MHz initial SDRAM target
-sdram_a[12],D15,1,PT107A,-,output,48 MHz initial SDRAM target
-sdram_ba[0],B15,1,PT105A,-,output,48 MHz initial SDRAM target
-sdram_ba[1],A15,1,PT103A,-,output,48 MHz initial SDRAM target
-sdram_ras_n,E14,1,PT85B,-,output,48 MHz initial SDRAM target
-sdram_cas_n,C14,1,PT83B,-,output,48 MHz initial SDRAM target
-sdram_we_n,D14,1,PT85A,-,output,48 MHz initial SDRAM target
-sdram_cs_n,A14,1,PT83A,-,output,48 MHz initial SDRAM target
-sdram_cke,E13,1,PT80B,-,output,48 MHz initial SDRAM target
-sdram_clk,C13,1,PT78B,-,output,48 MHz initial SDRAM target
+sdram_a[0],B19,1,PT119B,-,output,
+sdram_a[1],A18,1,PT119A,-,output,
+sdram_a[2],B18,1,PT116B,-,output,
+sdram_a[3],C17,1,PT114B,-,output,
+sdram_a[4],A17,1,PT116A,-,output,
+sdram_a[5],B17,1,PT114A,-,output,
+sdram_a[6],D16,1,PT112B,-,output,
+sdram_a[7],B16,1,PT110B,-,output,
+sdram_a[8],C16,1,PT112A,-,output,
+sdram_a[9],A16,1,PT110A,-,output,
+sdram_a[10],E15,1,PT107B,-,output,
+sdram_a[11],C15,1,PT105B,-,output,
+sdram_a[12],D15,1,PT107A,-,output,
+sdram_ba[0],B15,1,PT105A,-,output,
+sdram_ba[1],A15,1,PT103A,-,output,
+sdram_ras_n,E14,1,PT85B,-,output,
+sdram_cas_n,C14,1,PT83B,-,output,
+sdram_we_n,D14,1,PT85A,-,output,
+sdram_cs_n,A14,1,PT83A,-,output,
+sdram_cke,E13,1,PT80B,-,output,
+sdram_clk,C13,1,PT78B,-,output,96 MHz SDR SDRAM clock
 fifo_clk_60,J20,2,PR44C,PCLKT2_0,input,PCLKT2_0; FT232H clock domain; includes bus-switch path
 fifo_d[0],K18,2,PR41D,-,inout,Through Ioff-capable bus isolation
 fifo_d[1],H20,2,PR41B,-,inout,Through Ioff-capable bus isolation
@@ -96,13 +96,13 @@ flash_cs_n,T2,8,PB13A,SN/CSN,output,Bank 8 configuration dual-use pin; recovery/
 flash_wp_n,Y2,8,PB9B,D2/IO2,output,Bank 8 configuration dual-use pin; recovery/application sharing via sysCONFIG rules
 flash_hold_n,W1,8,PB9A,D3/IO3,output,Bank 8 configuration dual-use pin; recovery/application sharing via sysCONFIG rules
 CCLK,U3,8,CCLK,MCLK/SCK,dedicated,Dedicated function; CCLK application access requires USRMCLK primitive
-PROGRAMN,W3,8,PROGRAMN,-,dedicated,Dedicated function; CCLK application access requires USRMCLK primitive
-INITN,V3,8,INITN,-,dedicated,Dedicated function; CCLK application access requires USRMCLK primitive
-DONE,Y3,8,DONE,-,dedicated,Dedicated function; CCLK application access requires USRMCLK primitive
-CFG_0,U4,8,CFG_0,-,dedicated,Dedicated function; CCLK application access requires USRMCLK primitive
-CFG_1,T4,8,CFG_1,-,dedicated,Dedicated function; CCLK application access requires USRMCLK primitive
-CFG_2,R4,8,CFG_2,-,dedicated,Dedicated function; CCLK application access requires USRMCLK primitive
-TCK,T5,40,TCK,-,dedicated,Dedicated function; CCLK application access requires USRMCLK primitive
-TMS,U5,40,TMS,-,dedicated,Dedicated function; CCLK application access requires USRMCLK primitive
-TDI,R5,40,TDI,-,dedicated,Dedicated function; CCLK application access requires USRMCLK primitive
-TDO,V4,40,TDO,-,dedicated,Dedicated function; CCLK application access requires USRMCLK primitive
+PROGRAMN,W3,8,PROGRAMN,-,dedicated,Active-low reconfiguration request
+INITN,V3,8,INITN,-,dedicated,Configuration initialization and error status
+DONE,Y3,8,DONE,-,dedicated,Configuration complete
+CFG_0,U4,8,CFG_0,-,dedicated,Configuration mode strap
+CFG_1,T4,8,CFG_1,-,dedicated,Configuration mode strap
+CFG_2,R4,8,CFG_2,-,dedicated,Configuration mode strap
+TCK,T5,40,TCK,-,dedicated,JTAG clock
+TMS,U5,40,TMS,-,dedicated,JTAG mode select
+TDI,R5,40,TDI,-,dedicated,JTAG data in
+TDO,V4,40,TDO,-,dedicated,JTAG data out

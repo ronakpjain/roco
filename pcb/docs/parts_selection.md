@@ -1,5 +1,9 @@
 # Parts selection
 
+These are planning quantities for Rev B. Use the [CAD catalog](../libraries/parts.csv)
+to find symbols and land patterns. The external adapter, housing and crimp
+contacts are harness items. Rows without a part number still need selection.
+
 ## Power
 
 | Part | Qty | Purpose / short justification |
@@ -15,7 +19,7 @@
 | TI TPS3808G01DBVR | TBD | Startup/reset supervision and source qualification. |
 | TI SN74LVC2G02DCUR / SN74LVC1G08DBVR / SN74LVC1G32DBVR | TBD | Hardware enable and source-qualification logic; final circuit TBD. |
 | TI TPD2E2U06DRLR | Candidate | CC ESD protection, subject to final sink circuit. |
-| CC termination/current detector | TBD | Detects the laptop's advertised current before enabling board loads. |
+| TI TUSB320LAIRWBR | 1 | USB-C attach and current detection on the power sheet. Review sink mode, dead-battery behavior and load gating. |
 | USB TVS and input bulk | TBD | Must suit the completed 5 V protection/inrush circuit. |
 | JST B2P-VH(LF)(SN) | 1 optional | Keyed external 5 V connector. |
 | VHR-2N + SVH-21T-P1.1 contacts | 1 housing + 2 contacts, optional | Matching external-power harness using 18 AWG wire. |
@@ -25,7 +29,7 @@
 
 | Part | Qty | Purpose / short justification |
 |---|---:|---|
-| Lattice LFE5U-85F-6BG381C | 1 | ECP5 FPGA; Rev B dual-core device. Same CABGA381 footprint and ballout as the previous revision (all used balls keep bank and function class; K16/K17 change from NC to bank-2 IO and stay unconnected). |
+| Lattice LFE5U-85F-6BG381C | 1 | CABGA381 FPGA for the dual-hart design. Leave bank 2 balls K16 and K17 unused. |
 | Winbond W25Q128JVSIQ | 1 | 16 MiB SPI configuration/application flash. |
 | ISSI IS42S16160J-7TLI | 1 | 32 MiB x16 SDR SDRAM. |
 | Abracon ASV-24.000MHZ-LJ-T | 1 | 24 MHz reference for FPGA PLL clocks. |

@@ -1,0 +1,5 @@
+/build/
+fp-info-cache
+_autosave-*
+*.kicad_sch~
+*.kicad_pcb~

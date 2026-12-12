@@ -1,0 +1,147 @@
+"""Offline checks for the Rev B project, pin plan and reference archive."""
+
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parent
+DOCS = ROOT / "docs"
+LIB = ROOT / "libraries"
+SUPPORT = Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport")
+if not SUPPORT.is_dir():
+    SUPPORT = Path("/usr/share/kicad")
+FOOTPRINTS = Path(os.getenv("KICAD10_FOOTPRINT_DIR", SUPPORT / "footprints"))
+MODELS = Path(os.getenv("KICAD10_3DMODEL_DIR", SUPPORT / "3dmodels"))
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+def check_project():
+    project = json.loads((ROOT / "roco_pcb.kicad_pro").read_text())
+    top, = project["schematic"]["top_level_sheets"]
+    pending = [ROOT / top["filename"]]
+    seen = set()
+    while pending:
+        path = pending.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        text = path.read_text()
+        if len(seen) == 1:
+            require(f'(uuid "{top["uuid"]}")' in text, "Root UUID mismatch")
+        for child in re.findall(r'\(property "Sheetfile" "([^"]+)"', text):
+            pending.append(path.parent / child)
+    require(seen == set(ROOT.glob("*.kicad_sch")), "Check for detached sheets")
+    for table in ("sym-lib-table", "fp-lib-table"):
+        for uri in re.findall(r'\(uri "([^"]+)"', (ROOT / table).read_text()):
+            require(Path(uri.replace("${KIPRJMOD}", str(ROOT))).exists(), uri)
+    print(f"{len(seen)} sheets")
+
+
+def check_catalog():
+    libraries = {p.stem: p.read_text() for p in LIB.glob("*.kicad_sym")}
+    models = set()
+    packages = set()
+    parts = set()
+    with (LIB / "parts.csv").open() as source:
+        rows = list(csv.DictReader(source))
+    for row in rows:
+        name = row["part"]
+        require(name not in parts, f"Duplicate part: {name}")
+        parts.add(name)
+        if row["datasheet"]:
+            require((DOCS / "datasheets" / (row["datasheet"] + ".pdf")).is_file(), name)
+        library = {"roco": "roco", "roco_power": "power"}.get(
+            row["symbol"].split(":")[0], "parts")
+        # Extract one top-level symbol, including all its units.
+        text = libraries[library]
+        start = text.find(f'(symbol "{name}"')
+        require(start >= 0, f"Missing symbol: {name}")
+        depth = 0
+        for token in re.finditer(r'"(?:\\.|[^"\\])*"|[()]', text[start:]):
+            depth += (token[0] == "(") - (token[0] == ")")
+            if depth == 0:
+                break
+        block = text[start:start + token.end()]
+        fp = row["footprint"]
+        require(f'(property "Footprint" "{fp}"' in block, f"Wrong footprint: {name}")
+        lib, package = fp.split(":")
+        folder = LIB / "roco.pretty" if lib == "roco" else FOOTPRINTS / (lib + ".pretty")
+        path = folder / (package + ".kicad_mod")
+        require(path.is_file(), f"Missing footprint: {path} (check KICAD10_FOOTPRINT_DIR)")
+        mod = path.read_text()
+        pins = set(re.findall(r'\(number "([^"]+)"', block))
+        pads = set(re.findall(r'\(pad "?([^"\s]+)"? ', mod))
+        require(pins and pins == pads, f"{name} pin/pad mismatch: {pins ^ pads}")
+        packages.add(fp)
+        refs = re.findall(r'\(model "([^"]+)"', mod)
+        require(refs, f"Missing model reference: {fp}")
+        for ref in refs:
+            model = Path(ref.replace("${KIPRJMOD}", str(ROOT))
+                         .replace("${KICAD10_3DMODEL_DIR}", str(MODELS)))
+            require(model.is_file(), f"Missing model: {model} (check KICAD10_3DMODEL_DIR)")
+            with model.open("rb") as step:
+                require(step.read(12) == b"ISO-10303-21", f"Invalid STEP: {model}")
+            models.add(model)
+    print(f"{len(parts)} catalog entries, {len(packages)} footprints, {len(models)} STEP models")
+
+
+def check_pins():
+    with (LIB / "sources/ECP5U-85-pinout.csv").open() as source:
+        rows = csv.reader(source)
+        header = next(row for row in rows if row[0] == "PAD")
+        column = header.index("CABGA381")
+        pins = {row[column]: row[1:4] for row in rows if len(row) > column}
+    with (DOCS / "pin_plan.csv").open() as source:
+        plan = list(csv.DictReader(source))
+    for key in ("signal", "ball"):
+        require(len({r[key] for r in plan}) == len(plan), f"Duplicate {key}")
+    for row in plan:
+        ball = row["ball"]
+        expected = [row[k] for k in ("pin_function", "bank", "dual_function")]
+        require(pins.get(ball) == expected, f"Pinout mismatch: {ball}")
+
+    lpf = (ROOT.parent / "soc/constraints/roco.lpf").read_text()
+    locations = re.findall(r'^\s*LOCATE\s+COMP\s+"([^"]+)"\s+SITE\s+"([^"]+)"\s*;',
+                           lpf, re.MULTILINE)
+    active = {}
+    reserved = []
+    for row in plan:
+        signal = row["signal"]
+        if row["direction"] == "dedicated":
+            continue
+        if (signal.startswith(("fifo_", "usb_", "host_", "exp_", "pmod[", "gpio["))
+                or signal == "full_power_valid"):
+            reserved.append(signal)
+        else:
+            active[signal] = row["ball"]
+    require(sorted(locations) == sorted(active.items()),
+            f"Check duplicate or changed LPF locations: {set(locations) ^ set(active.items())}")
+    print(f"{len(plan)} pins: {len(active)} constrained, {len(reserved)} reserved, "
+          f"{len(plan) - len(active) - len(reserved)} dedicated")
+
+
+def check_sources():
+    files = set(DOCS.rglob("*.pdf"))
+    with (DOCS / "datasheet_sources.csv").open() as source:
+        for row in csv.DictReader(source):
+            path = DOCS / row["file"]
+            require(path in files, f"Missing or duplicate PDF: {path}")
+            files.remove(path)
+            require(hashlib.sha256(path.read_bytes()).hexdigest() == row["sha256"],
+                    f"Digest mismatch: {path}")
+    require(not files, f"Unindexed PDFs: {files}")
+    print("All datasheet hashes match")
+
+
+if __name__ == "__main__":
+    check_project()
+    check_catalog()
+    check_pins()
+    check_sources()

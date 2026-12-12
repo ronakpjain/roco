@@ -11,6 +11,7 @@ OUTPUT_LANGUAGE        = English
 INPUT                  = README.md \
                          docs/architecture.md \
                          docs/compiler.md \
+                         docs/optimizations.md \
                          docs/target.md \
                          docs/assembler.md \
                          docs/linker.md \
@@ -51,6 +52,11 @@ HTML_DYNAMIC_MENUS     = YES
 HTML_DYNAMIC_SECTIONS  = NO
 GENERATE_TREEVIEW      = YES
 FULL_SIDEBAR           = NO
+HTML_EXTRA_STYLESHEET  = ../docs/theme/doxygen-awesome.css \
+                         ../docs/theme/doxygen-awesome-sidebar-only.css \
+                         ../docs/theme/roco-theme.css
+HTML_EXTRA_FILES       = ../docs/theme/Hack-Regular.woff2 \
+                         ../docs/theme/Hack-Bold.woff2
 DISABLE_INDEX          = NO
 SEARCHENGINE           = YES
 SERVER_BASED_SEARCH    = NO

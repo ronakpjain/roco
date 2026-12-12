@@ -99,3 +99,16 @@ diagnostic instead of producing code that traps on hardware.
 
 See [architecture](docs/architecture.md) for the component view and
 [testing](docs/testing.md) for the verification strategy.
+
+## Documentation
+
+| Topic | Reference |
+| --- | --- |
+| Pipeline stages and component boundaries | [Architecture](docs/architecture.md) |
+| Supported C subset and code generation | [Compiler](docs/compiler.md), [Optimizations](docs/optimizations.md) |
+| RV32 support boundary and hardware costs | [Target profile](docs/target.md) |
+| Assembly syntax, relocations, and ELF layout | [Assembler](docs/assembler.md), [Linker](docs/linker.md) |
+| Unit tests, e2e suites, and cycle benchmarks | [Testing](docs/testing.md) |
+
+With Doxygen installed, `cmake --build build --target docs` generates the HTML
+reference in `docs/html/index.html`.

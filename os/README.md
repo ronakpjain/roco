@@ -14,8 +14,8 @@ directly to S mode and return to user mode with `sret`.
 | `supervisor.S` | S-mode trap frame, context restore, paging, spinlocks |
 | `kernel.c` | Process slots, scheduling, Sv32 mappings, syscalls, crash reports |
 | `fs.c` | RAM filesystem arena, inodes, path lookup, and block allocation |
-| `kernel_install.c`, `install_trampoline.S` | ROCO packet validation and warm boot from SDRAM |
-| `kernel_flash.c` | Erase, program, and verify the W25Q128 OS slot |
+| `kernel_install.c`, `kernel_install.h`, `install_trampoline.S` | ROCO packet validation and warm boot from SDRAM |
+| `kernel_flash.c`, `kernel_flash.h` | Erase, program, and verify the W25Q128 OS slot |
 | `kernel_fs.h` | Kernel-facing filesystem API and error codes |
 | `user/syscall.h`, `user/syscall.S` | User syscall numbers, wrappers, and memory layout |
 | `user/lib.c`, `user/lib.h` | Freestanding string, printing, line, and heap runtime |

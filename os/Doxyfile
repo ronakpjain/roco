@@ -3,7 +3,15 @@
 PROJECT_NAME           = roco_os
 PROJECT_BRIEF          = "Freestanding supervisor kernel and user programs for Roco"
 OUTPUT_DIRECTORY       = build/docs
-INPUT                  = README.md kernel.c fs.c kernel_fs.h user
+INPUT                  = README.md \
+                         kernel.c \
+                         fs.c \
+                         kernel_fs.h \
+                         kernel_install.c \
+                         kernel_install.h \
+                         kernel_flash.c \
+                         kernel_flash.h \
+                         user
 FILE_PATTERNS          = *.md *.c *.h
 RECURSIVE              = YES
 USE_MDFILE_AS_MAINPAGE = README.md
@@ -13,7 +21,16 @@ SOURCE_BROWSER         = YES
 MARKDOWN_SUPPORT       = YES
 MARKDOWN_ID_STYLE      = GITHUB
 GENERATE_HTML          = YES
+HTML_COLORSTYLE        = LIGHT
+HTML_DYNAMIC_MENUS     = YES
+HTML_DYNAMIC_SECTIONS  = NO
 GENERATE_TREEVIEW      = YES
+FULL_SIDEBAR           = NO
+HTML_EXTRA_STYLESHEET  = ../docs/theme/doxygen-awesome.css \
+                         ../docs/theme/doxygen-awesome-sidebar-only.css \
+                         ../docs/theme/roco-theme.css
+HTML_EXTRA_FILES       = ../docs/theme/Hack-Regular.woff2 \
+                         ../docs/theme/Hack-Bold.woff2
 GENERATE_LATEX         = NO
 HAVE_DOT               = NO
 QUIET                  = YES

@@ -1,3 +1,12 @@
+// The memory device model is sampled in the domain of the pins.
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+`define SDRAM_MEM_CLK clk_mem
+`define SDRAM_MEM_RST rst_mem
+`else
+`define SDRAM_MEM_CLK clk
+`define SDRAM_MEM_RST rst
+`endif
+
 // One arbitrary SDRAM word. The device copy changes only at the pins;
 // the architectural copy changes only on accepted AXI W beats. No coherence
 // is required of any other word, so aliases with unrelated traffic are tested.
@@ -24,8 +33,8 @@ function automatic logic [15:0] overlay(input logic [15:0] prior, input logic [1
   overlay = {mask[1] ? payload[15:8] : prior[15:8], mask[0] ? payload[7:0] : prior[7:0]};
 endfunction
 
-always_ff @(posedge clk) begin
-  if (rst) begin
+always_ff @(posedge `SDRAM_MEM_CLK) begin
+  if (`SDRAM_MEM_RST) begin
     pin_cell <= initial_cell;
     axi_cell <= initial_cell;
     {high_write, expect_low, expect_high, accepted_data, accepted_mask, read_valid_pipe} <= '0;

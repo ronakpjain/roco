@@ -1,4 +1,13 @@
 // Reused on the standalone adapter and on the actual SoC slave wires.
+// The SoC composition observes the memory-side slave and controller, so it
+// must sample on the memory clock; the standalone harness has one clock.
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+`define AXI_SDRAM_CLK clk_mem
+`define AXI_SDRAM_RST rst_mem
+`else
+`define AXI_SDRAM_CLK clk
+`define AXI_SDRAM_RST rst
+`endif
 `ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
 `define AXI_SDRAM_MASTER_CHECK assume
 `else
@@ -24,13 +33,13 @@ endfunction
 
 // A scoreboard derived from public handshakes, not the DUT state or RAM.
 // Checking a symbolic beat proves the data relation for every buffer entry.
-always_ff @(posedge clk) begin
+always_ff @(posedge `AXI_SDRAM_CLK) begin
   past_valid <= 1'b1;
-  if (rst) begin
+  if (`AXI_SDRAM_RST) begin
     {active, writing, supported, issued, final_w, drained} <= '0;
     {base, id, length, transferred, received, watched_data} <= '0;
   end else begin
-    if (past_valid && !$past(rst)) begin
+    if (past_valid && !$past(`AXI_SDRAM_RST)) begin
       if ($past(ar.valid && !ar_ready)) `AXI_SDRAM_MASTER_CHECK($stable(ar));
       if ($past(aw.valid && !aw_ready)) `AXI_SDRAM_MASTER_CHECK($stable(aw));
       if ($past(w.valid && !w_ready)) `AXI_SDRAM_MASTER_CHECK($stable(w));
@@ -159,3 +168,5 @@ always_ff @(posedge clk) begin
   end
 end
 `undef AXI_SDRAM_MASTER_CHECK
+`undef AXI_SDRAM_CLK
+`undef AXI_SDRAM_RST

@@ -328,14 +328,35 @@ module axi4_xbar (
     next_master = m == 4'd8 ? 4'd0 : m + 4'd1;
   endfunction
 
+  function automatic logic [3:0] first_one(input logic [8:0] bits);
+    if (bits[0]) first_one = 4'd0;
+    else if (bits[1]) first_one = 4'd1;
+    else if (bits[2]) first_one = 4'd2;
+    else if (bits[3]) first_one = 4'd3;
+    else if (bits[4]) first_one = 4'd4;
+    else if (bits[5]) first_one = 4'd5;
+    else if (bits[6]) first_one = 4'd6;
+    else if (bits[7]) first_one = 4'd7;
+    else if (bits[8]) first_one = 4'd8;
+    else first_one = NO_OWNER;
+  endfunction
+
   function automatic logic [3:0] pick(input logic [8:0] req, input logic [3:0] first);
-    logic [3:0] m;
-    m = first;
-    pick = NO_OWNER;
-    for (int i = 0; i < 9; i++) begin
-      if (pick == NO_OWNER && req[m]) pick = m;
-      m = next_master(m);
-    end
+    logic [8:0] mask, masked;
+    case (first)
+      4'd0: mask = 9'b111111111;
+      4'd1: mask = 9'b111111110;
+      4'd2: mask = 9'b111111100;
+      4'd3: mask = 9'b111111000;
+      4'd4: mask = 9'b111110000;
+      4'd5: mask = 9'b111100000;
+      4'd6: mask = 9'b111000000;
+      4'd7: mask = 9'b110000000;
+      4'd8: mask = 9'b100000000;
+      default: mask = 9'b111111111;
+    endcase
+    masked = req & mask;
+    pick = (|masked) ? first_one(masked) : first_one(req);
   endfunction
 
   always_comb begin

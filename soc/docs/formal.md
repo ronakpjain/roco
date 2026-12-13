@@ -81,14 +81,26 @@ local obligations. The core-domain whole-SoC jobs (`soc-control`, `soc-fence`,
 `soc-ram`) are green. `soc-mmio-bmc` is a bounded, asserted MMIO run that
 forces the GPIO/exit program to retire; full `soc-mmio prove` remains a local
 experiment. The D-cache caller-ownership job and the `soc-*-memory`
-data-coherence family remain local experiments: their induction steps still
-relate core-domain cache references to memory-domain adapter/pin beats across
-the CDC bridge and do not close. The SDRAM checker is clocked by the core
-clock while `clk_mem`/`rst_mem` are free inputs in these jobs, so the CDC is
-not formally modeled. The cache data/coherence watchers are enabled only on
-hart 0; hart 1 CPU provenance uses the same watched-word signals but hart 1
-writes are not tracked by the reference model. These jobs stay out of the
-automatic gate until those boundaries are modeled.
+data-coherence family remain local experiments. The mem-side AXI and pin
+checkers now sample `clk_mem`/`rst_mem` in integrated jobs, but SymbiYosys's
+`formalff -clk2ff` pass assumes one implicit global clock and collapses all
+clocked flip-flops onto it. The SoC model therefore still does not compose two
+independent clock domains: a minimal two-counter BMC test cannot distinguish
+`clk` from `clk_mem` under this flow. The remaining induction gap is the
+core/memory reset epoch. `checks/soc/sdram_memory.svh` relates the core-domain
+`f_ram_write_left`/`native_cell` state to memory-domain adapter and pin
+beats; a core-only reset makes those diverge. In the representative
+`soc-sdram-memory` induction witness, step 60 has `rst=1`, `rst_mem=0`,
+`f_ram_write_left=0`, `active=1`, `length=12`, `transferred=4`, with
+`native_cell` reset to `initial_cell` while `axi_cell` retains the accepted
+write. At step 90 both resets are low, but `f_ram_write_left=0` while the
+memory burst still has seven beats outstanding. `roco_top` asserts both
+resets from the same `app_reset_n`/PLL-lock source, but `roco_soc` exposes
+independent `rst`/`rst_mem` inputs, so the integrated proof does not assume
+they are merged. The cache data/coherence watchers are enabled only on hart 0;
+hart 1 CPU provenance uses the same watched-word signals but hart 1 writes are
+not tracked by the reference model. These jobs stay out of the automatic gate
+until those boundaries are modeled.
 
 ### Unbounded safety proofs
 
@@ -269,7 +281,14 @@ from the actual WRITE pins and byte masks; AXI reads of that word must return
 the resulting value, and B cannot precede completion at the pins.
 
 The standalone `sdram-memory` job and this job share the handshake scoreboard,
-pin-cell model and induction assertions. The adapter's upstream AXI contract
+pin-cell model and induction assertions. The mem-side checkers sample
+`clk_mem`/`rst_mem` in this integrated job; the standalone harness keeps its
+single `clk`/`rst`. SymbiYosys still runs `formalff -clk2ff`, which assumes
+one implicit global clock, so the SoC job does not formally model two
+independent clock domains. Its remaining induction failure is the independent
+core/memory reset epoch described in the local-status section above, so
+`soc-sdram-memory` remains a local experiment. The standalone `sdram-link`
+and `sdram-memory` jobs remain green. The adapter's upstream AXI contract
 (stability, WLAST and burst shape) is assumed at the CDC composition boundary,
 just as in the standalone job; `xbar` proves the core-side routing and payload
 preservation. The SoC job focuses on pin data, coherence and cache ownership.

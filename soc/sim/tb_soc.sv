@@ -9,14 +9,110 @@
 `timescale 1ns / 1ps
 
 module tb_soc #(
-    parameter int CLK_HZ = 96_000_000
+    parameter int CLK_HZ = 96_000_000,
+    parameter int MEM_CLK_HZ = 96_000_000
 );
   localparam int BAUD = 1_000_000;
   localparam int DIV = CLK_HZ / BAUD;
   localparam int IMAGE_WORDS = 16384;
+  // Common tick base. 384 MHz is an exact multiple of 96, 64 and 48 MHz,
+  // so a 48/96 or 64/96 pair toggles on integer ticks with no rounding.
+  localparam int TICK_HZ = 384_000_000;
 
-  logic clk;
+  logic clk_core;
+  logic clk_mem;
   logic rst;
+  logic rst_mem;
+  logic reset_request = 1'b1;
+  logic dual_clock;
+  integer core_mhz;
+  integer core_half_ticks;
+  integer mem_half_ticks;
+  integer tick;
+
+  initial begin
+    clk_core = 1'b0;
+    clk_mem = 1'b0;
+    tick = 0;
+    dual_clock = $test$plusargs("dual_clock");
+    if (!dual_clock && (CLK_HZ != MEM_CLK_HZ))
+      $fatal(1, "CLK_HZ != MEM_CLK_HZ requires +dual_clock");
+    core_mhz = CLK_HZ / 1_000_000;
+    if ((TICK_HZ % (2 * CLK_HZ)) != 0)
+      $fatal(1, "CLK_HZ=%0d does not divide the %0d Hz tick base", CLK_HZ, TICK_HZ);
+    if ((TICK_HZ % (2 * MEM_CLK_HZ)) != 0)
+      $fatal(1, "MEM_CLK_HZ=%0d does not divide the %0d Hz tick base", MEM_CLK_HZ, TICK_HZ);
+    core_half_ticks = TICK_HZ / (2 * CLK_HZ);
+    mem_half_ticks = TICK_HZ / (2 * MEM_CLK_HZ);
+    // Default single-clock behavior ties both domains to one edge. Opt-in
+    // +dual_clock drives clk_core from the compiled CLK_HZ against the
+    // compiled MEM_CLK_HZ. The tick counter is the exact common time base;
+    // one tick is 1/(TICK_HZ) of simulated time, so no edge ever rounds.
+    forever begin
+      if (dual_clock) begin
+        #1;
+        tick = tick + 1;
+        if ((tick % core_half_ticks) == 0) clk_core = ~clk_core;
+        if ((tick % mem_half_ticks) == 0) clk_mem = ~clk_mem;
+      end else begin
+        #(500_000_000.0 / CLK_HZ);
+        clk_core = ~clk_core;
+        clk_mem = clk_core;
+      end
+    end
+  end
+
+  // Board-style reset: the raw request is held, then released independently
+  // in each domain through a three-flop synchronizer, as in roco_top.
+  logic [2:0] rst_core_sync, rst_mem_sync;
+  always_ff @(posedge clk_core or posedge reset_request) begin
+    if (reset_request) rst_core_sync <= '0;
+    else rst_core_sync <= {rst_core_sync[1:0], 1'b1};
+  end
+  always_ff @(posedge clk_mem or posedge reset_request) begin
+    if (reset_request) rst_mem_sync <= '0;
+    else rst_mem_sync <= {rst_mem_sync[1:0], 1'b1};
+  end
+  assign rst = dual_clock ? ~rst_core_sync[2] : reset_request;
+  assign rst_mem = dual_clock ? ~rst_mem_sync[2] : reset_request;
+
+  // Reset fidelity: in dual mode each domain must leave reset after exactly
+  // three of its own edges, independently of the other domain.
+  int unsigned core_rst_hold, mem_rst_hold;
+  logic core_rst_checked, mem_rst_checked;
+  always @(posedge clk_core) begin
+    if (reset_request) begin
+      core_rst_hold <= 0;
+      core_rst_checked <= 1'b0;
+    end else if (rst) begin
+      core_rst_hold <= core_rst_hold + 1;
+    end else if (dual_clock && !core_rst_checked) begin
+      if (core_rst_hold != 3) $fatal(1, "core reset released after %0d edges", core_rst_hold);
+      core_rst_checked <= 1'b1;
+    end
+  end
+  always @(posedge clk_mem) begin
+    if (reset_request) begin
+      mem_rst_hold <= 0;
+      mem_rst_checked <= 1'b0;
+    end else if (rst_mem) begin
+      mem_rst_hold <= mem_rst_hold + 1;
+    end else if (dual_clock && !mem_rst_checked) begin
+      if (mem_rst_hold != 3) $fatal(1, "memory reset released after %0d edges", mem_rst_hold);
+      mem_rst_checked <= 1'b1;
+    end
+  end
+
+  // Tick-phase fidelity: every generated edge must land on the common tick
+  // grid. A rounded or drifted edge is a benchmark harness bug.
+  always @(posedge clk_core) begin
+    if (dual_clock && ((tick % core_half_ticks) != 0))
+      $fatal(1, "core clock edge off the exact tick grid at tick %0d", tick);
+  end
+  always @(posedge clk_mem) begin
+    if (dual_clock && ((tick % mem_half_ticks) != 0))
+      $fatal(1, "memory clock edge off the exact tick grid at tick %0d", tick);
+  end
   logic [1:0] buttons;
   logic [3:0] leds;
   logic uart_rx;
@@ -48,7 +144,7 @@ module tb_soc #(
   // A stalled atomic must prevent every younger lookup from starting.
   // Check the instruction encoding and public memory interfaces, including
   // real SDRAM backpressure rather than only warmed hit behavior.
-  always @(posedge clk) begin
+  always @(posedge clk_core) begin
     if (!rst && check_atomic_order && u_soc.u_hart0.u_cpu.exmem_valid &&
         (u_soc.u_hart0.u_cpu.exmem_instr[6:0] == 7'b0101111) && !u_soc.u_hart0.dmem_ready) begin
       atomic_wait_cycles <= atomic_wait_cycles + 1;
@@ -66,6 +162,91 @@ module tb_soc #(
   int first_retire_cycle = -1;
   int unsigned cycles;
   int unsigned max_cycles;
+  int unsigned mem_cycles;
+  int unsigned retired0;
+  int unsigned retired1;
+
+  // Optional phase windows: +phaseN_start=<pc> +phaseN_end=<pc>. They report
+  // core cycles and retirements between the two retirement points, including
+  // stall bubbles, so startup/preload/steady-state can be separated without
+  // changing the workload.
+  localparam int NPHASE = 4;
+  logic [31:0] phase_start[0:NPHASE-1];
+  logic [31:0] phase_end[0:NPHASE-1];
+  logic phase_on[0:NPHASE-1];
+  logic phase_active[0:NPHASE-1];
+  logic phase_done[0:NPHASE-1];
+  int unsigned phase_cycles[0:NPHASE-1];
+  int unsigned phase_retired[0:NPHASE-1];
+
+  initial begin
+    for (int pi = 0; pi < NPHASE; pi = pi + 1) begin
+      phase_active[pi] = 1'b0;
+      phase_done[pi] = 1'b0;
+      phase_cycles[pi] = 0;
+      phase_retired[pi] = 0;
+      phase_on[pi] = 1'b0;
+    end
+    phase_on[0] = $value$plusargs("phase0_start=%h", phase_start[0]);
+    phase_on[1] = $value$plusargs("phase1_start=%h", phase_start[1]);
+    phase_on[2] = $value$plusargs("phase2_start=%h", phase_start[2]);
+    phase_on[3] = $value$plusargs("phase3_start=%h", phase_start[3]);
+    if (phase_on[0] && !$value$plusargs("phase0_end=%h", phase_end[0]))
+      $fatal(1, "phase0_start given without phase0_end");
+    if (phase_on[1] && !$value$plusargs("phase1_end=%h", phase_end[1]))
+      $fatal(1, "phase1_start given without phase1_end");
+    if (phase_on[2] && !$value$plusargs("phase2_end=%h", phase_end[2]))
+      $fatal(1, "phase2_start given without phase2_end");
+    if (phase_on[3] && !$value$plusargs("phase3_end=%h", phase_end[3]))
+      $fatal(1, "phase3_start given without phase3_end");
+  end
+
+  always @(posedge clk_core) begin
+    if (rst) begin
+      retired0 <= 0;
+      retired1 <= 0;
+    end else begin
+      if (u_soc.trace0_valid && !u_soc.u_hart0.u_cpu.vec_element_commit) retired0 <= retired0 + 1;
+      if (u_soc.trace1_valid) retired1 <= retired1 + 1;
+    end
+  end
+
+  always @(posedge clk_mem) begin
+    if (rst_mem) mem_cycles <= 0;
+    else mem_cycles <= mem_cycles + 1;
+  end
+
+  always @(posedge clk_core) begin
+    if (rst) begin
+      for (int pi = 0; pi < NPHASE; pi = pi + 1) begin
+        phase_active[pi] <= 1'b0;
+        phase_done[pi] <= 1'b0;
+        phase_cycles[pi] <= 0;
+        phase_retired[pi] <= 0;
+      end
+    end else begin
+      for (int pi = 0; pi < NPHASE; pi = pi + 1) begin
+        if (phase_on[pi] && !phase_done[pi]) begin
+          if (!phase_active[pi]) begin
+            if (u_soc.trace0_valid && u_soc.trace0_pc == phase_start[pi]) begin
+              phase_active[pi] <= 1'b1;
+              phase_cycles[pi] <= 0;
+              phase_retired[pi] <= 0;
+            end
+          end else begin
+            phase_cycles[pi] <= phase_cycles[pi] + 1;
+            if (u_soc.trace0_valid) begin
+              phase_retired[pi] <= phase_retired[pi] + 1;
+              if (u_soc.trace0_pc == phase_end[pi]) begin
+                phase_active[pi] <= 1'b0;
+                phase_done[pi] <= 1'b1;
+              end
+            end
+          end
+        end
+      end
+    end
+  end
   logic [7:0] rx_byte;
   integer bit_idx;
 
@@ -78,7 +259,7 @@ module tb_soc #(
   logic tx_busy_q = 0;
   integer dbg_cnt2 = 0;
   cpi_monitor u_cpi (
-      .clk(clk),
+      .clk(clk_core),
       .rst(rst),
       .halt(halted),
       .retire_valid(u_soc.trace0_valid && !u_soc.u_hart0.u_cpu.vec_element_commit),
@@ -87,7 +268,7 @@ module tb_soc #(
 
   initial trace_on = $test$plusargs("trace");
 
-  always @(posedge clk) begin
+  always @(posedge clk_core) begin
     if (trace_on && u_soc.trace1_valid)
       $display(
           "  retire1 pc=%08x instr=%08x rd=%0d data=%08x",
@@ -96,16 +277,16 @@ module tb_soc #(
           u_soc.trace1_rd,
           u_soc.trace1_wdata
       );
-    if (!rst && u_soc.u_hart0.u_dcache.mem_req && u_soc.u_hart0.u_dcache.mem_ready)
+    if (trace_on && !rst && u_soc.u_hart0.u_dcache.mem_req && u_soc.u_hart0.u_dcache.mem_ready)
       $display(
           "  dc0mem we=%b a=%h len=%0d",
           u_soc.u_hart0.u_dcache.mem_we,
           u_soc.u_hart0.u_dcache.mem_word_addr,
           u_soc.u_hart0.u_dcache.mem_len
       );
-    if (!rst && u_soc.u_hart0.u_dcache.mem_wvalid && u_soc.u_hart0.u_dcache.mem_wready)
+    if (trace_on && !rst && u_soc.u_hart0.u_dcache.mem_wvalid && u_soc.u_hart0.u_dcache.mem_wready)
       $display("  dc0wr d=%h", u_soc.u_hart0.u_dcache.mem_wdata);
-    if (!rst && u_soc.u_hart0.u_dcache.mem_rvalid)
+    if (trace_on && !rst && u_soc.u_hart0.u_dcache.mem_rvalid)
       $display(
           "  dc0rd d=%h last=%b", u_soc.u_hart0.u_dcache.mem_rdata, u_soc.u_hart0.u_dcache.mem_rlast
       );
@@ -166,7 +347,7 @@ module tb_soc #(
     end
   end
 
-  always @(posedge clk) begin
+  always @(posedge clk_core) begin
     if (rst) begin
       push_cnt <= 0;
       start_cnt <= 0;
@@ -194,13 +375,14 @@ module tb_soc #(
 
   roco_soc #(
       .CLK_HZ(CLK_HZ),
+      .MEM_CLK_HZ(MEM_CLK_HZ),
       .BAUD(BAUD),
       .BOOT_OVERRIDE(1'b1)
   ) u_soc (
-      .clk(clk),
+      .clk(clk_core),
       .rst(rst),
-      .clk_mem(clk),
-      .rst_mem(rst),
+      .clk_mem(clk_mem),
+      .rst_mem(rst_mem),
       .buttons(buttons),
       .leds(leds),
       .uart_rx(uart_rx),
@@ -226,10 +408,12 @@ module tb_soc #(
   );
 
   sdram_model #(
-      .REFRESH_MAX(CLK_HZ / 130_000 + 400),
+      // Refresh is a memory-domain event: count it at 96 MHz, not at the
+      // core parameter.
+      .REFRESH_MAX(MEM_CLK_HZ / 130_000 + 400),
       .CL(3)
   ) u_sdram (
-      .clk(clk),
+      .clk(clk_mem),
       .cke(sdram_cke),
       .cs_n(sdram_cs_n),
       .ras_n(sdram_ras_n),
@@ -243,11 +427,6 @@ module tb_soc #(
       .dq_oe(model_dq_oe),
       .errors(sdram_errors)
   );
-
-  initial begin
-    clk = 1'b0;
-    forever #(500_000_000.0 / CLK_HZ) clk = ~clk;
-  end
 
   initial begin
     if (!$value$plusargs("hex=%s", hexfile)) begin
@@ -278,21 +457,21 @@ module tb_soc #(
     cycles = 0;
     buttons = 2'b11;
     uart_rx = 1'b1;
-    rst = 1'b1;
-    repeat (10) @(posedge clk);
+    reset_request = 1'b1;
+    repeat (10) @(posedge clk_core);
     // Release away from the sampling edge to avoid simulator scheduling races.
-    @(negedge clk);
-    rst = 1'b0;
+    @(negedge clk_core);
+    reset_request = 1'b0;
   end
 
   // UART receiver on the transmit pin.
   initial begin
     forever begin
       @(negedge uart_tx);
-      repeat (DIV + DIV / 2) @(posedge clk);
+      repeat (DIV + DIV / 2) @(posedge clk_core);
       for (bit_idx = 0; bit_idx < 8; bit_idx = bit_idx + 1) begin
         rx_byte[bit_idx] = uart_tx;
-        repeat (DIV) @(posedge clk);
+        repeat (DIV) @(posedge clk_core);
       end
       if (uart_tx !== 1'b1) begin
         $fatal(1, "UART stop bit missing");
@@ -307,7 +486,7 @@ module tb_soc #(
     end
   end
 
-  always @(posedge clk) begin
+  always @(posedge clk_core) begin
     if (!rst && !halted) begin
       cycles <= cycles + 1;
       if (u_soc.trace0_valid && first_retire_cycle < 0) first_retire_cycle <= cycles;
@@ -321,7 +500,7 @@ module tb_soc #(
   // the registered-event implementation. Lookup events win over clear.
   logic [31:0] expected_ic_hits, expected_ic_misses;
   int counter_clear_count, counter_collision_count;
-  always @(posedge clk or posedge rst) begin
+  always @(posedge clk_core or posedge rst) begin
     if (rst) begin
       expected_ic_hits <= '0;
       expected_ic_misses <= '0;
@@ -341,13 +520,13 @@ module tb_soc #(
       if (u_soc.ic0_miss || u_soc.ic1_miss) expected_ic_misses <= expected_ic_misses + 1;
     end
   end
-  always @(negedge clk) begin
+  always @(negedge clk_core) begin
     if (!rst && (u_soc.u_peripherals.ic_hits !== expected_ic_hits ||
                  u_soc.u_peripherals.ic_misses !== expected_ic_misses))
       $fatal(1, "I-cache statistics changed timing or clear priority");
   end
 
-  always @(negedge clk) begin
+  always @(negedge clk_core) begin
     if (!rst && u_soc.u_hart0.dmem_valid &&
         (u_soc.u_hart0.dmem_in_sdram !== (u_soc.u_hart0.dmem_addr[31:25] == 7'd8)))
       $fatal(1, "staged memory target differs from active MEM address");
@@ -355,7 +534,7 @@ module tb_soc #(
 
   logic apb_completed, apb_last_we;
   logic [31:0] apb_last_addr;
-  always @(posedge clk or posedge rst) begin
+  always @(posedge clk_core or posedge rst) begin
     if (rst) apb_completed <= 1'b0;
     else if (u_soc.psel && u_soc.penable && u_soc.pready) begin
       // An uncached atomic reads its old value in the prepare phase, so that
@@ -389,10 +568,21 @@ module tb_soc #(
     end
   end
 
-  always @(posedge clk) begin
+  always @(posedge clk_core) begin
     if (!rst && halted) begin
       if ($test$plusargs("measure_execution"))
         $display("EXECUTION cycles=%0d active_cycles=%0d", cycles, cycles - first_retire_cycle);
+      $display(
+          "tb_soc: clock dual=%0d core_mhz=%0d mem_mhz=%0d rst_core_hold=%0d rst_mem_hold=%0d tick_hz=%0d ticks=%0d core_cycles=%0d mem_cycles=%0d startup_cycles=%0d execution_cycles=%0d retired0=%0d retired1=%0d",
+          dual_clock, core_mhz, MEM_CLK_HZ / 1_000_000, core_rst_hold, mem_rst_hold, TICK_HZ, tick,
+          cycles, mem_cycles, first_retire_cycle, cycles - first_retire_cycle, retired0, retired1);
+      for (int pi = 0; pi < NPHASE; pi = pi + 1) begin
+        if (phase_on[pi]) begin
+          if (!phase_done[pi]) $fatal(1, "phase%0d window did not complete", pi);
+          $display("tb_soc: phase%0d cycles=%0d retired=%0d", pi, phase_cycles[pi],
+                   phase_retired[pi]);
+        end
+      end
       $display("tb_soc: bench cycles=%0d instret=%0d pushes=%0d starts=%0d full=%0d",
                u_soc.u_peripherals.dbg0, u_soc.u_peripherals.dbg1, push_cnt, start_cnt,
                full_push_cnt);

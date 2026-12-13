@@ -16,6 +16,10 @@ SIM ?= verilator
 ifeq ($(SIM),verilator)
 CORE_SIM := $(BUILD_DIR)/vl_tb_core/tb_core_vl
 SOC_SIM := $(BUILD_DIR)/vl_tb_soc/tb_soc_vl
+# Separate top-level parameterizations so the UART divisor, mtime timebase
+# and SDRAM timing all see the same CLK_HZ/MEM_CLK_HZ as the clock generator.
+CLK48_SIM := $(BUILD_DIR)/vl_tb_soc_clk48/tb_soc_clk48_vl
+CLK64_SIM := $(BUILD_DIR)/vl_tb_soc_clk64/tb_soc_clk64_vl
 CORE_SIM_DEP := $(CORE_SIM)
 SOC_SIM_DEP := $(SOC_SIM)
 else
@@ -246,6 +250,18 @@ $(BUILD_DIR)/vl_tb_soc/tb_soc_vl: $(SIM_RTL) $(RTL_SVH) sim/tb_soc.sv sim/cpi_mo
 	$(VERILATOR) $(VL_FLAGS) --top-module tb_soc -Mdir $(BUILD_DIR)/vl_tb_soc \
 		-o tb_soc_vl sim/tb_soc.sv sim/cpi_monitor.sv sim/sdram_model.sv $(SIM_RTL)
 
+# Parameterized 48/96 and 64/96 builds for the clock-ratio benchmark. The
+# default tb_soc binary above stays at 96/96 and remains the normal test path.
+$(CLK48_SIM): $(SIM_RTL) $(RTL_SVH) sim/tb_soc.sv sim/cpi_monitor.sv sim/sdram_model.sv | build
+	$(VERILATOR) $(VL_FLAGS) --top-module tb_soc -GCLK_HZ=48000000 -GMEM_CLK_HZ=96000000 \
+		-Mdir $(BUILD_DIR)/vl_tb_soc_clk48 -o tb_soc_clk48_vl \
+		sim/tb_soc.sv sim/cpi_monitor.sv sim/sdram_model.sv $(SIM_RTL)
+
+$(CLK64_SIM): $(SIM_RTL) $(RTL_SVH) sim/tb_soc.sv sim/cpi_monitor.sv sim/sdram_model.sv | build
+	$(VERILATOR) $(VL_FLAGS) --top-module tb_soc -GCLK_HZ=64000000 -GMEM_CLK_HZ=96000000 \
+		-Mdir $(BUILD_DIR)/vl_tb_soc_clk64 -o tb_soc_clk64_vl \
+		sim/tb_soc.sv sim/cpi_monitor.sv sim/sdram_model.sv $(SIM_RTL)
+
 $(BUILD_DIR)/tb_core.vvp: $(SIM_RTL) $(RTL_SVH) sim/tb_core.sv sim/cpi_monitor.sv | build
 	$(IVERILOG) -g2012 -I$(RTL_DIR)/common -s tb_core -o $@ sim/tb_core.sv sim/cpi_monitor.sv $(SIM_RTL)
 
@@ -457,6 +473,19 @@ test_vector_retire: $(BUILD_DIR)/vector_retire.hex $(CORE_SIM_DEP) $(SOC_SIM_DEP
 .PHONY: test_cpi
 test_cpi: $(BUILD_DIR)/cpi_jalr.hex $(BUILD_DIR)/cpi_vm.hex $(BUILD_DIR)/cpi_forward.hex $(BUILD_DIR)/cpi_vector.hex $(CORE_SIM_DEP) $(SOC_SIM_DEP)
 	$(PYTHON) scripts/run_cpi_tests.py
+
+# Compare identical workloads with the core at 48 or 64 MHz against the
+# unchanged 96 MHz memory clock. Each mode uses a binary compiled with the
+# matching CLK_HZ/MEM_CLK_HZ parameters, not a runtime clock override.
+ifeq ($(SIM),verilator)
+.PHONY: test_clock_bench
+test_clock_bench: $(BUILD_DIR)/perf_mem.hex $(BUILD_DIR)/cpi_jalr.hex $(BUILD_DIR)/cpi_vm.hex $(BUILD_DIR)/cpi_forward.hex $(BUILD_DIR)/cpi_vector.hex $(CLK48_SIM) $(CLK64_SIM) $(SOC_SIM_DEP)
+	$(PYTHON) scripts/run_clock_bench.py --sim48 $(CLK48_SIM) --sim64 $(CLK64_SIM) --sim96 $(SOC_SIM)
+else
+.PHONY: test_clock_bench
+test_clock_bench:
+	@echo "test_clock_bench requires SIM=verilator"; exit 1
+endif
 
 test_vm: $(BUILD_DIR)/vm.hex $(CORE_SIM_DEP) $(SOC_SIM_DEP)
 	$(CORE_SIM) +hex=$(BUILD_DIR)/vm.hex

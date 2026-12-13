@@ -82,6 +82,8 @@ module roco_apb_peripherals (
   input logic mmio_commit1,  ///< Hart1 retired the APB access.
   output logic boot_restart,  ///< Restart the boot loader.
   output logic halted,  ///< Test harness requested halt.
+  output logic halted_hart0,  ///< Replicated halt flag for hart0 placement.
+  output logic halted_hart1,  ///< Replicated halt flag for hart1 placement.
   output logic [31:0] exit_code,  ///< Test exit code written by software.
   output logic [31:0] hart1_boot_addr,  ///< Hart1 entry address mailbox.
   output logic hart1_release,  ///< Release hart1 from reset.
@@ -103,6 +105,9 @@ module roco_apb_peripherals (
   } device_t;
   device_t device;
   logic [63:0] mtime, mtimecmp, mtimecmp1;
+  logic irq_timer0_q, irq_timer1_q;
+  (* keep = 1 *) logic halted_hart0_q;
+  (* keep = 1 *) logic halted_hart1_q;
   logic swip0, swip1;
   logic [31:0] ic_hits, ic_misses, dc_hits, dc_misses, dbg0, dbg1;
   logic [31:0] uart_data, gpio_data, timer_data, counter_data, syscon_data;
@@ -157,8 +162,8 @@ module roco_apb_peripherals (
   // GPIO and timer. Hart0 keeps the legacy 0x20/0x24/0x28 aliases; hart1
   // uses 0x60/0x64/0x2c. 0x50/0x54 are hart0/hart1 software (IPI) bits.
   assign gpio_data = paddr == 16'h0010 ? {28'd0, leds} : {30'd0, buttons};
-  assign irq_timer0 = mtime >= mtimecmp;
-  assign irq_timer1 = mtime >= mtimecmp1;
+  assign irq_timer0 = irq_timer0_q;
+  assign irq_timer1 = irq_timer1_q;
   assign irq_software0 = swip0;
   assign irq_software1 = swip1;
   always_comb begin
@@ -182,10 +187,14 @@ module roco_apb_peripherals (
       mtime <= '0;
       mtimecmp <= '0;
       mtimecmp1 <= '0;
+      irq_timer0_q <= 1'b1;
+      irq_timer1_q <= 1'b1;
       swip0 <= 1'b0;
       swip1 <= 1'b0;
     end else begin
       mtime <= mtime + 64'd1;
+      irq_timer0_q <= (mtime >= mtimecmp);
+      irq_timer1_q <= (mtime >= mtimecmp1);
       if (write_fire) begin
         case (paddr)
           16'h0010: if (pstrb[0]) leds <= pwdata[3:0];
@@ -256,9 +265,13 @@ module roco_apb_peripherals (
       default: syscon_data = '0;
     endcase
   end
+  assign halted_hart0 = halted_hart0_q;
+  assign halted_hart1 = halted_hart1_q;
   always_ff @(posedge clk or posedge rst) begin
     if (rst) begin
       halted <= 1'b0;
+      halted_hart0_q <= 1'b0;
+      halted_hart1_q <= 1'b0;
       {dbg0, dbg1, exit_code} <= '0;
       hart1_boot_addr <= 32'h1000_0000;
       hart1_release <= 1'b0;
@@ -296,14 +309,28 @@ module roco_apb_peripherals (
       if (boot_restart) hart1_release <= 1'b0;
       if (boot_restart) begin
         halted <= 1'b0;
+        halted_hart0_q <= 1'b0;
+        halted_hart1_q <= 1'b0;
         exit_code <= '0;
       end else if (warm_commit) begin
         halted <= 1'b0;
+        halted_hart0_q <= 1'b0;
+        halted_hart1_q <= 1'b0;
         exit_code <= '0;
         hart1_release <= 1'b0;
       end else if (any_commit && pwrite && (|pstrb) && paddr == 16'h1000) begin
         halted <= 1'b1;
+        halted_hart0_q <= 1'b1;
+        halted_hart1_q <= 1'b1;
       end
     end
   end
+`ifdef FORMAL
+  always_ff @(posedge clk) begin
+    if (!rst) begin
+      assert (halted_hart0_q == halted);
+      assert (halted_hart1_q == halted);
+    end
+  end
+`endif
 endmodule : roco_apb_peripherals

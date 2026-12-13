@@ -58,6 +58,8 @@ module tb_roco_apb_peripherals;
       .mmio_commit(mmio_commit),
       .boot_restart(boot_restart),
       .halted(halted),
+      .halted_hart0(),
+      .halted_hart1(),
       .exit_code(exit_code),
       .warm_entry(warm_entry),
       .warm_active(warm_active),

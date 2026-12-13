@@ -292,6 +292,7 @@ module roco_soc #(
   assign unused_boot_release = ^boot_release;
   logic [31:0] warm_entry;
   logic warm_active, warm_restart;
+  logic halted_hart0, halted_hart1;
   logic [31:0] hart1_boot_addr;
   logic hart1_release;
 
@@ -520,7 +521,7 @@ module roco_soc #(
       .core_rst(core0_rst),
       .cache_rst(cache_rst),
       .boot_addr(warm_active ? warm_entry : (BOOT_OVERRIDE ? 32'h1000_0000 : boot_addr)),
-      .halt(halted),
+      .halt(halted_hart0),
       .irq_timer(irq_timer0),
       .irq_external(1'b0),
       .irq_software(irq_software0),
@@ -693,7 +694,7 @@ module roco_soc #(
       .core_rst(core1_rst),
       .cache_rst(cache_rst),
       .boot_addr(hart1_boot_addr),
-      .halt(halted),
+      .halt(halted_hart1),
       .irq_timer(irq_timer1),
       .irq_external(1'b0),
       .irq_software(irq_software1),
@@ -1228,6 +1229,8 @@ module roco_soc #(
       .f_warm_commit(f_warm_commit),
 `endif
       .halted(halted),
+      .halted_hart0(halted_hart0),
+      .halted_hart1(halted_hart1),
       .exit_code(exit_code)
   );
 

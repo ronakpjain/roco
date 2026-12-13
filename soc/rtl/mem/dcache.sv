@@ -267,7 +267,9 @@ module dcache #(
   logic demand, read_valid_q, read_live_q, read_matches, read_live;
   logic eq_cm, eq_lu, base_ready;
   logic ex_tag_match, cm_tag_match, luq_tag_match;
-  logic ex_line_live, cm_line_live, luq_line_live, replay_line_live, demand_blocked;
+  logic ex_line_live, cm_line_live, luq_line_live, demand_blocked;
+  logic ex_line_live_q, cm_line_live_q, luq_line_live_q;
+  logic sel_lu_q, sel_cm_q, sel_luq_q;
   logic [24:2] target_addr, read_addr, read_addr_q;
   logic [IDX_BITS-1:0] target_idx, ex_idx, cm_idx, luq_idx;
   assign demand = cm_valid || cm_amo_read;
@@ -286,7 +288,6 @@ module dcache #(
   assign ex_line_live = valid_ram[ex_idx] && ex_tag_match;
   assign cm_line_live = valid_ram[cm_idx] && cm_tag_match;
   assign luq_line_live = valid_ram[luq_idx] && luq_tag_match;
-  assign replay_line_live = demand ? cm_line_live : luq_line_live;
   // Compare registered addresses in parallel before combining with late demand.
   assign eq_cm = read_addr_q == cm_addr;
   assign eq_lu = read_addr_q == lu_addr_q;
@@ -296,6 +297,29 @@ module dcache #(
   // snoop_invalidate (H_SAMPLE) and AMO reads on snoop_valid rather than
   // running a 19-bit address comparator against cross-chip snoop_addr.
   // Local stores still commit during H_PROBE and fold into snoop_q_dirty.
+  // Each candidate and a one-hot selector are registered independently, so the
+  // valid-array decode ends at a flop instead of feeding a mux ahead of the
+  // read register. Exactly one selector is set every cycle; the masked OR
+  // therefore always samples a fresh candidate and never holds a stale value.
+  always_ff @(posedge clk) begin
+    ex_line_live_q <= ex_line_live;
+    cm_line_live_q <= cm_line_live;
+    luq_line_live_q <= luq_line_live;
+  end
+  always_ff @(posedge clk or posedge rst) begin
+    if (rst) begin
+      sel_lu_q <= 1'b0;
+      sel_cm_q <= 1'b0;
+      sel_luq_q <= 1'b0;
+    end else begin
+      sel_lu_q <= lu_valid;
+      sel_cm_q <= !lu_valid && demand;
+      sel_luq_q <= !lu_valid && !demand;
+    end
+  end
+  assign read_live_q = (sel_lu_q & ex_line_live_q) |
+                       (sel_cm_q & cm_line_live_q) |
+                       (sel_luq_q & luq_line_live_q);
   assign read_live = read_live_q;
   assign demand_blocked = flush_busy || flush || probe_writeback_pending ||
                           (snoop_valid && (snoop_invalidate || cm_amo_read));
@@ -345,7 +369,6 @@ module dcache #(
       lookup_valid_q <= 1'b0;
       pending_miss <= 1'b0;
       read_valid_q <= 1'b0;
-      read_live_q <= 1'b0;
       read_addr_q <= '0;
     end else begin
       lookup_valid_q <= lu_valid && state == S_IDLE;
@@ -355,10 +378,15 @@ module dcache #(
       else if (cm_valid && cm_ready) pending_miss <= 1'b0;
       read_valid_q <= state == S_IDLE && !start_miss && !flush && !probe_writeback_pending &&
                       !(snoop_drop && snoop_q_idx == read_addr[IDX_HI:IDX_LO]);
-      read_live_q <= lu_valid ? ex_line_live : replay_line_live;
       read_addr_q <= read_addr;
     end
   end
+
+`ifdef ROCO_DCACHE_LIVE_EQUIV_FORMAL
+  // Compare the retimed liveness path against a FORMAL-only shadow of the
+  // original single flop, including reset.
+  `include "checks/mem/dcache_live_equiv.svh"
+`endif
 
   // EX can read the next word on the current commit edge. When EX is held,
   // replay the actual MEM word, not whatever address EX last looked up.

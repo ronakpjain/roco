@@ -40,6 +40,8 @@ module roco_cpu_vec_mem_seq (
   input logic idex_valid,  ///< ID/EX holds a live instruction.
   input logic is_vec,  ///< ID/EX instruction is a vector operation.
   input logic is_vec_mem,  ///< ID/EX instruction is a vector load or store.
+  input logic scalar_is_mem,  ///< ID/EX instruction is a scalar memory operation.
+  input logic scalar_mem_ready,  ///< Scalar memory address is already held.
   input logic [2:0] funct3,  ///< Vector memory width encoding.
   input logic [127:0] vd_data,  ///< Current vector destination value.
   input logic [31:0] vec_vstart,  ///< Element restart index.
@@ -151,7 +153,11 @@ module roco_cpu_vec_mem_seq (
       if (!is_vec_mem || !idex_valid || vmem_done) begin
         vmem_active <= 1'b0;
         vmem_k <= '0;
-        vmem_base <= memory_addr;
+        // Share the registered lookup address with scalar memory ops so
+        // EX drives the MMU/cache index straight out of one flop bank.
+        if (scalar_is_mem && idex_valid && !scalar_mem_ready) begin
+          vmem_base <= memory_addr;
+        end
       end else if (!vmem_active) begin
         vmem_active <= 1'b1;
         // Capture the forwarded base and restart offset before any lookup.

@@ -301,12 +301,13 @@ module roco_cpu_ex_stage #(
   logic scalar_mem_ready;
   logic scalar_is_mem;
   logic scalar_mem_prepare;
+`ifdef FORMAL
   logic lookup_is_vec_q;
-  logic [31:0] stall_alu;
+  logic [31:0] memory_addr_held;
+`endif
   logic [31:0] stall_store_data;
   logic [3:0] stall_be;
   logic [31:0] memory_addr;
-  logic [31:0] memory_addr_held;
   logic [31:0] mem_access_addr;
   logic [31:0] ex_st;
   logic [3:0] ex_be;
@@ -519,15 +520,19 @@ module roco_cpu_ex_stage #(
       ({32{idex_rs1_from_rf}} & (idex_rs1_val + idex_imm));
   assign scalar_is_mem = idex_is_load || idex_is_store || idex_is_amo || idex_is_lr || idex_is_sc;
   assign scalar_mem_prepare = idex_valid && scalar_is_mem && !scalar_mem_ready;
-  assign memory_addr_held = stall_alu;
-  // Both scalar and vector memory operations have a setup cycle. Stage
-  // lookup selectors too, so live decode flags cannot bypass the address
-  // register through MMU permission/hold logic.
+`ifdef FORMAL
+  assign memory_addr_held = vmem_addr;
+`endif
+  // Both scalar and vector memory operations share the registered address in
+  // u_vec_mem_seq so ex_lu_vaddr leaves a flop directly without a vector/scalar
+  // select mux ahead of the MMU and cache tag/valid lookup.
   always_ff @(posedge clk) begin
+`ifdef FORMAL
     lookup_is_vec_q <= is_vec_mem;
+`endif
     ex_lu_we <= idex_is_store || idex_is_amo || idex_is_sc || idex_is_vstore;
   end
-  assign mem_access_addr = lookup_is_vec_q ? vmem_addr : memory_addr_held;
+  assign mem_access_addr = vmem_addr;
   assign ex_st = is_vec_mem ? vmem_store_data : stall_store_data;
   assign ex_be = is_vec_mem ? vmem_be : stall_be;
   // Decode the mutually exclusive writeback producers in ID. EX data
@@ -814,7 +819,6 @@ module roco_cpu_ex_stage #(
   always_ff @(posedge clk or posedge rst) begin
     if (rst) begin
       scalar_mem_ready <= 1'b0;
-      stall_alu <= '0;
       stall_store_data <= '0;
       stall_be <= '0;
     end else if (cancel_ex) begin
@@ -824,7 +828,6 @@ module roco_cpu_ex_stage #(
         scalar_mem_ready <= 1'b0;
       end else if (!scalar_mem_ready) begin
         scalar_mem_ready <= 1'b1;
-        stall_alu <= memory_addr;
         stall_store_data <= ex_store_data;
         stall_be <= ex_store_be;
       end else if (!lu_stall) begin
@@ -879,6 +882,8 @@ module roco_cpu_ex_stage #(
       .idex_valid(idex_valid),
       .is_vec(idex_is_vec),
       .is_vec_mem(is_vec_mem),
+      .scalar_is_mem(scalar_is_mem),
+      .scalar_mem_ready(scalar_mem_ready),
       .funct3(idex_instr[14:12]),
       .vd_data(vec_vd_q),
       .vec_vstart(vec_vstart),

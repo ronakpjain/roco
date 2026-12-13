@@ -289,7 +289,7 @@ def resolve(job: Job, mode: str, env: RunEnv) -> RunSpec:
             )
             if cover.hart0_only:
                 cover_select = (
-                    "chformal -cover -remove c:*u_cpu1.*; " + cover_select
+                    "chformal -cover -remove c:*u_hart1.*; " + cover_select
                 )
 
     if mode == MODE_PROVE:

@@ -26,12 +26,12 @@ To reproduce explicitly, use
 85F grid (X 0..126, Y 0..95; logic lives on Y 2..93) and constrains every
 non-IO cell by hierarchical prefix:
 
-- `hart0` (X 0..85, Y 2..93): `u_soc.u_cpu0` + `u_icache0` + `u_dcache0`
-  and their private AXI masters (~44% of cells).
+- `hart0` (X 0..85, Y 2..93): `u_soc.u_hart0.*` (`u_cpu`, `u_icache`, `u_dcache`,
+  and private AXI masters; ~44% of cells).
 - `center` (X 25..102, Y 2..93): crossbar, CDC bridge, SDRAM
   adapter/controller, bootloader, UART, APB peripherals and Yosys-merged
   TOP glue (~14%).
-- `hart1` (X 42..126, Y 2..93): the hart1 counterparts (~42%).
+- `hart1` (X 42..126, Y 2..93): `u_soc.u_hart1.*` (~42%).
 
 Overlap is deliberate: tight partitioned fences deadlock heap
 legalization (`ERROR: Unable to find legal placement`) at 56% COMB

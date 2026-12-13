@@ -378,7 +378,8 @@ Simulation (2026-11, Verilator 5.054 and Icarus Verilog 13):
 | Path | Contents |
 |---|---|
 | `rtl/roco_top.sv` | Board top: PLL, reset, buttons, pins |
-| `rtl/roco_soc.sv` | SoC: roco_cpu, caches, memory, peripherals, bootloader |
+| `rtl/roco_soc.sv` | SoC top: hart tiles, fabric, memory, peripherals, bootloader |
+| `rtl/soc/` | SoC integration blocks: hart tile, coherence hub, fence, boot, flash boot |
 | `rtl/core/` | Pipeline stages, decoder, ALU, CSR, regfile, MMU |
 | `rtl/mem/` | I/D caches and SDRAM controller |
 | `rtl/bus/` | AXI4 crossbar, memory adapters, and APB4 bridge |

@@ -13,23 +13,9 @@ ctx.createRectangularRegion("hart0", 0, 2, 85, 93)
 ctx.createRectangularRegion("center", 25, 2, 102, 93)
 ctx.createRectangularRegion("hart1", 42, 2, 126, 93)
 
-HART0_PREFIXES = (
-    "u_soc.u_cpu0",
-    "u_soc.u_icache0",
-    "u_soc.u_dcache0",
-    "u_soc.u_i0_axi",
-    "u_soc.u_d0_axi",
-    "u_soc.u_mmio0_axi",
-)
+HART0_PREFIXES = ("u_soc.u_hart0.",)
 
-HART1_PREFIXES = (
-    "u_soc.u_cpu1",
-    "u_soc.u_icache1",
-    "u_soc.u_dcache1",
-    "u_soc.u_i1_axi",
-    "u_soc.u_d1_axi",
-    "u_soc.u_mmio1_axi",
-)
+HART1_PREFIXES = ("u_soc.u_hart1.",)
 
 
 def _cell_items():

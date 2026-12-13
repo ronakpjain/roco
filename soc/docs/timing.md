@@ -19,6 +19,50 @@ Defaults are seed 96 and
 To reproduce explicitly, use
 `make bitstream PNR_SEED=96 PNR_FLAGS="--router router2 --placer-heap-timingweight 50 --placer-heap-critexp 3"`.
 
+## Fixed-seed evaluation
+
+`make timing_eval` routes the existing `build/roco.json` with seeds 1, 7, 42,
+77 and 96 only. Every run uses `--router router2`,
+`--placer-heap-timingweight 100`, `--placer-heap-critexp 4` and no
+`--tmg-ripup`. Parallel routes (`TIMING_EVAL_JOBS`, default 2) and the
+per-seed timeout (`TIMING_EVAL_TIMEOUT`, default 1800 s) are bounded.
+
+The script copies `constraints/roco.lpf` and raises only the `clk_core`
+constraint to the 64 MHz probe target. `clk_mem` stays at its real 96 MHz PLL
+constraint. The distinction matters: the board PLL still generates 48 MHz on
+CLKOS, so passing at 64 MHz means the routed design could meet 64 MHz if the
+PLL were reconfigured, not that the shipped bitstream runs at 64 MHz. The
+memory result is the real 96 MHz PLL CLKOP domain.
+
+Each run writes a detailed timing report. The netlist is snapshotted into
+the run directory once, and every worker reads that snapshot so all seeds
+route identical bytes.
+
+Routed reports and logs stay under
+`build/timing-eval/sweep/<UTC>/seed<N>/`, with `summary.json` and
+`provenance.json` in the run directory. `--out` must be fresh so stale
+artifacts are never mixed in. The summary records the arithmetic mean and
+worst achieved frequency, but every one of the five seeds must meet 64 MHz
+(core probe) and 96 MHz (memory PLL). Missing, timed-out, nonzero, stale,
+nonfinite, mixed or unparseable inputs fail closed with no partial average.
+`make timing_eval_test` runs the parser and fail-closed tests. To evaluate
+retained reports without routing, pass a fresh `--out`:
+
+```sh
+RUN=build/timing-eval/sweep/20260101T000000Z  # printed by make timing_eval
+python3 scripts/timing_eval.py --out build/timing-eval/reports \
+  --report 1=$RUN/seed1/report.json \
+  --report 7=$RUN/seed7/report.json \
+  --report 42=$RUN/seed42/report.json \
+  --report 77=$RUN/seed77/report.json \
+  --report 96=$RUN/seed96/report.json
+```
+
+Report mode accepts only the core-64/memory-96 probe and rejects duplicate
+paths or duplicate contents. Imported reports keep their own hashes; the
+provenance leaves nextpnr unset instead of attributing the local version to
+their producer.
+
 ## Placement and routing
 
 `PNR_FLOORPLAN` defaults to empty in the Makefile (an override hook

@@ -63,7 +63,7 @@ FORMAL_SVH := $(shell find formal -name '*.svh')
 ALL_SV := $(RTL_SV) $(SIM_SV) $(FORMAL_SV)
 ALL_SVH := $(RTL_SVH) $(FORMAL_SVH)
 
-.PHONY: all format format_check syntax lint docs rtl_docs docs_check hooks clean test_core test_isa test_mm test_vm test_muldiv test_muldiv_core test_atomic test_vector test_vector_c test_irq test_sdram test_bus test_soc test_warm_boot test_isa_soc test_boot test_smp synth timing bitstream diamond-bitstream formal_check formal_list
+.PHONY: all format format_check syntax lint docs rtl_docs docs_check hooks clean test_core test_isa test_mm test_vm test_muldiv test_muldiv_core test_atomic test_vector test_vector_c test_irq test_sdram test_bus test_soc test_warm_boot test_isa_soc test_boot test_smp synth timing timing_eval timing_eval_test bitstream diamond-bitstream formal_check formal_list
 
 all: format_check syntax lint docs_check formal_check
 
@@ -516,6 +516,19 @@ timing: $(BUILD_DIR)/roco.json
 		--report $(BUILD_DIR)/timing_seed$(TIMING_SEED).json \
 		--detailed-timing-report --timing-allow-fail --seed $(TIMING_SEED) \
 		--log $(BUILD_DIR)/timing_seed$(TIMING_SEED).log
+
+# Fixed-seed 64 MHz core probe. The core LPF constraint is raised to 64 MHz
+# in a temporary copy; clk_mem stays at its real 96 MHz PLL constraint.
+TIMING_EVAL_JOBS ?= 2
+TIMING_EVAL_TIMEOUT ?= 1800
+TIMING_EVAL_OUT ?= $(BUILD_DIR)/timing-eval/sweep/$(shell date -u +%Y%m%dT%H%M%SZ)
+timing_eval: $(BUILD_DIR)/roco.json
+	$(PYTHON) scripts/timing_eval.py --nextpnr $(NEXTPNR) --netlist $< \
+		--out $(TIMING_EVAL_OUT) --jobs $(TIMING_EVAL_JOBS) \
+		--timeout $(TIMING_EVAL_TIMEOUT)
+
+timing_eval_test:
+	$(PYTHON) scripts/test_timing_eval.py
 
 bitstream: $(BUILD_DIR)/roco.bit
 

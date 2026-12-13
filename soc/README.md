@@ -56,7 +56,7 @@ its pipeline register:
 | `roco_cpu_if_stage.sv` | Program counter, fetch handshake, IF/ID register |
 | `roco_cpu_decoder.sv` | Combinational instruction decode |
 | `roco_cpu_id_stage.sv` | Register file, ID/EX register |
-| `roco_cpu_ex_stage.sv` | Forwarding, ALU, branches, traps, CSR file, EX/MEM |
+| `roco_cpu_ex_stage.sv` | Forwarding, ALU, CSR file, EX/MEM (`roco_cpu_ex_trap`, `roco_cpu_vec_ctrl`) |
 | `roco_cpu_mem_stage.sv` | Data memory request, load alignment, MEM/WB |
 | `roco_cpu_wb_stage.sv` | Writeback select |
 | `roco_cpu_branch_predictor.sv` | Bimodal counters and BTB |

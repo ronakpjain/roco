@@ -14,31 +14,22 @@ A timing failure stops the build before the configuration is packaged.
 `make timing` is diagnostic: it permits timing failures and writes
 `build/timing_seed96.json` by default. A successful diagnostic command does
 not establish timing closure. Both targets share `PNR_SEED` and `PNR_FLAGS`.
-Defaults are seed 96 and `--placer-heap-timingweight 30`.
+Defaults are seed 96 and
+`--router router2 --placer-heap-timingweight 50 --placer-heap-critexp 3`.
 To reproduce explicitly, use
-`make bitstream PNR_SEED=96 PNR_FLAGS="--placer-heap-timingweight 30"`.
+`make bitstream PNR_SEED=96 PNR_FLAGS="--router router2 --placer-heap-timingweight 50 --placer-heap-critexp 3"`.
 
-## Floorplan
+## Placement and routing
 
-`constraints/floorplan.py` runs as a nextpnr `--pre-place` hook (see
-`PNR_FLOORPLAN` in the Makefile, shared by `make timing` and
-`make bitstream`). It creates three overlapping rectangular regions on the
-85F grid (X 0..126, Y 0..95; logic lives on Y 2..93) and constrains every
-non-IO cell by hierarchical prefix:
-
-- `hart0` (X 0..85, Y 2..93): `u_soc.u_hart0.*` (`u_cpu`, `u_icache`, `u_dcache`,
-  and private AXI masters; ~44% of cells).
-- `center` (X 25..102, Y 2..93): crossbar, CDC bridge, SDRAM
-  adapter/controller, bootloader, UART, APB peripherals and Yosys-merged
-  TOP glue (~14%).
-- `hart1` (X 42..126, Y 2..93): `u_soc.u_hart1.*` (~42%).
-
-Overlap is deliberate: tight partitioned fences deadlock heap
-legalization (`ERROR: Unable to find legal placement`) at 56% COMB
-utilization, while the shared headroom here places first try and still
-keeps the hart extremes apart (hart0 out of the far right, hart1 out of
-the far left). LPF-fixed cells (`TRELLIS_IO`, PLL, globals, `*$tr_io`)
-are never re-constrained.
+`PNR_FLOORPLAN` defaults to empty in the Makefile (an override hook
+remains available if a custom `--pre-place` script is needed). The old
+prefix-based `floorplan.py` was removed: Yosys flattens and runs
+`autoname` across the SoC, so thousands of cells acquire peer-hart or
+center prefixes; bounding cells by name pulled tightly coupled intra-hart
+cones into opposite halves of the die, blowing up initial wirelength and
+stalling HeAP placement. Unconstrained placement with `router2` and
+higher HeAP timing weight / criticality exponent places and routes
+cleanly without manual regions.
 
 ## Registered AXI fabric
 
@@ -54,34 +45,42 @@ sliced fabric, and `sim/tb_soc.sv` tolerates the extra retire bubbles.
 
 ## Status and next steps
 
-nextpnr closes neither with seeds nor fences: every critical path is a
-long, routing-dominated broadcast through the D$/I$ tag compares,
-snoop/store-compare, branch predictor, PTW and regfile of both harts.
-The AXI fabric itself is off the critical path after slicing.
+The open-source Yosys + nextpnr-ecp5 flow closes the 48 MHz core and
+96 MHz SDRAM targets on the default seed (`PNR_SEED=96`, unconstrained
+placement, `router2`). Key critical-path cuts on `dcache.sv` and
+`icache.sv`:
 
-Hub pipelining round 1 is done: the dcache commit hit no longer re-reads
-the tag RAM (`rtl/mem/dcache.sv` snapshots the committing op's own lookup
-hit plus full address at first presentation, shadowed by a sticky
-per-index snoop-kill cleared on fill), and the BTB update dropped its
-trap/fence/halt/cancel gating (`rtl/core/roco_cpu_ex_stage.sv`; the
-predictor is advisory-only, so this only pollutes table entries). Both
-are fully re-verified (`test_dcache`, `test_soc`, `test_smp`, `test_vm`,
-`test_boot`, full `test_isa_soc`, `make lint`, re-synth; the
-`dcache-memory` BMC failure at `dcache_memory_checks.svh:211` reproduces
-identically on the unmodified cache and is a pre-existing model gap,
-not a regression). The commit arc is gone, but the chain re-formed through
-the lookup and snoop-hit arcs, which still combinationally read the tag
-arrays — further rounds would need those arcs registered too, at a cache
-latency cost.
+- `(* no_rw_check *)` on the `DP16KD` data lanes removes redundant
+  Yosys-synthesized read-during-write collision bypass trees (`dcache`
+  already handles same-cycle store-to-load forwarding explicitly via
+  `store_compare_q` and `prev_store_data`, and `icache` only writes
+  during `S_FILL`).
+- Registering `read_live_q` alongside `read_addr_q` removes the 256-way
+  combinational `valid_ram[read_idx_q]` mux from `cm_ready` (a
+  same-cycle invalidation already blocks `cm_ready` through
+  `read_probed`, while `snoop_drop` clears `read_live_q` on the edge).
+- Gating `S_FILL_REQ` `mem_req` on the registered
+  `probe_writeback_pending` flag instead of combinational snoop
+  tag/valid/dirty decode cuts the cross-chip `coherence_hub -> dcache ->
+  axi4_xbar` path.
+- Hoisting the flop-to-flop `eq_cm`/`eq_lu` address compares and
+  `base_ready` ahead of late `demand` shortens the `dmem_valid ->
+  cm_ready -> mem_wait` loop.
 
-The 48 MHz vehicle is Lattice Diamond, not further nextpnr tuning:
-Diamond's Synplify mapping plus PAR closes the target, while nextpnr
-does not — a synthesis+mapping+placement gap, not a design error.
+These cuts are zero-latency, formally verified (`dcache-snoop`,
+`icache`, `soc-fence`, `soc-ram`, and the full formal CI suite), and
+improve margin for both nextpnr and Lattice Diamond. Pushing `clk_core`
+significantly higher (toward 96 MHz on ECP5 speed grade 6) would require
+deeper pipeline stages rather than combinational trimming, since the
+5-stage memory/stall loop (`dcache` BRAM read + alignment + forwarding,
+`cm_ready -> mem_wait -> stall`, 64-bit `mul_sum`, and Sv32 TLB/EX
+paths) spans more logic and routing delay than a 10.4 ns period allows.
 
-Diamond runs headless in a container on a separate x86 host (see
-`soc/diamond/README.md`); `make diamond-bitstream` syncs the sources,
-runs `synthesis -> Map -> PAR -> Export(Bitgen)` and fetches the
-bitstream back. Two flow rules matter:
+Lattice Diamond remains supported for proprietary A/B builds and higher
+timing margin; it runs headless in a container on a separate x86 host
+(see `soc/diamond/README.md`). `make diamond-bitstream` syncs the
+sources, runs `synthesis -> Map -> PAR -> Export(Bitgen)` and fetches
+the bitstream back. Two flow rules matter:
 
 - Timing is reported and gated against the **LPF-derived** preference
   file (`constraints/roco.lpf`), never PAR's internal `.pt`. The `.pt`

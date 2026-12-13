@@ -132,9 +132,32 @@ module roco_top (
     rst_mem_sync <= {rst_mem_sync[1:0], (app_reset_n && pll_locked)};
   end
 
+  logic rst_core_raw, rst_mem_raw;
   logic rst_core, rst_mem;
-  assign rst_core = !rst_core_sync[2];
-  assign rst_mem = !rst_mem_sync[2];
+  assign rst_core_raw = !rst_core_sync[2];
+  assign rst_mem_raw = !rst_mem_sync[2];
+`ifdef YOSYS
+`ifndef FORMAL
+  // Promote high-fanout resets onto dedicated ECP5 primary global trees
+  // so nextpnr-ecp5 does not route ~3k LSR pins through fabric.
+  DCCA u_rst_core_glb (
+      .CLKI(rst_core_raw),
+      .CE(1'b1),
+      .CLKO(rst_core)
+  );
+  DCCA u_rst_mem_glb (
+      .CLKI(rst_mem_raw),
+      .CE(1'b1),
+      .CLKO(rst_mem)
+  );
+`else
+  assign rst_core = rst_core_raw;
+  assign rst_mem = rst_mem_raw;
+`endif
+`else
+  assign rst_core = rst_core_raw;
+  assign rst_mem = rst_mem_raw;
+`endif
 
   logic [3:0] soc_leds;
   logic soc_halted;

@@ -52,10 +52,38 @@ module roco_soc_boot (
     end
   end
 
+  logic core0_rst_raw, core1_rst_raw, cache_rst_raw;
   assign boot_done_eff = warm_active ? 1'b1 : (boot_override ? 1'b1 : boot_done);
-  assign core0_rst = rst || !boot_release || boot_cache_maintenance;
-  assign core1_rst = rst || !boot_release || !hart1_release || boot_cache_maintenance;
-  assign cache_rst = rst || (boot_cache_maintenance && icache_flush);
+  assign core0_rst_raw = rst || !boot_release || boot_cache_maintenance;
+  assign core1_rst_raw = rst || !boot_release || !hart1_release || boot_cache_maintenance;
+  assign cache_rst_raw = rst || (boot_cache_maintenance && icache_flush);
+`ifdef YOSYS
+`ifndef FORMAL
+  DCCA u_core0_rst_glb (
+      .CLKI(core0_rst_raw),
+      .CE(1'b1),
+      .CLKO(core0_rst)
+  );
+  DCCA u_core1_rst_glb (
+      .CLKI(core1_rst_raw),
+      .CE(1'b1),
+      .CLKO(core1_rst)
+  );
+  DCCA u_cache_rst_glb (
+      .CLKI(cache_rst_raw),
+      .CE(1'b1),
+      .CLKO(cache_rst)
+  );
+`else
+  assign core0_rst = core0_rst_raw;
+  assign core1_rst = core1_rst_raw;
+  assign cache_rst = cache_rst_raw;
+`endif
+`else
+  assign core0_rst = core0_rst_raw;
+  assign core1_rst = core1_rst_raw;
+  assign cache_rst = cache_rst_raw;
+`endif
   assign boot_mem_ready = boot_axi_ready && !boot_cache_maintenance;
 
 endmodule : roco_soc_boot

@@ -32,9 +32,12 @@ module tb_regfile;
       rs1 = 5'(r);
       rs2 = 5'(31 - r);
       #0.01;
-      // The regular WB bypass remains independent of divider priority.
-      want1 = (rs1 == 5'd0) ? 32'd0 : (we && (rd == rs1)) ? wdata : expected[rs1];
-      want2 = (rs2 == 5'd0) ? 32'd0 : (we && (rd == rs2)) ? wdata : expected[rs2];
+      // A scalar WB write only bypasses when not suppressed by a same-cycle
+      // divider write to the same register.
+      want1 = (rs1 == 5'd0) ? 32'd0 :
+          (we && (rd == rs1) && !(dwe && (drd == rs1))) ? wdata : expected[rs1];
+      want2 = (rs2 == 5'd0) ? 32'd0 :
+          (we && (rd == rs2) && !(dwe && (drd == rs2))) ? wdata : expected[rs2];
       if ((rdata1 !== want1) || (rdata2 !== want2)) begin
         $fatal(1, "register read mismatch rs1=%0d rs2=%0d", rs1, rs2);
       end

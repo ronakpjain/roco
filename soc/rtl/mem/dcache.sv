@@ -94,6 +94,8 @@ module dcache #(
   output logic [31:0] cm_rdata,  ///< Read data with store merging.
   output logic [31:0] cm_forward_data,  ///< Registered load-forward value.
   output logic cm_ready,  ///< Commit completed.
+  output logic cm_ready_hit,  ///< Flop-based commit-address hit readiness (independent of demand).
+  output logic cm_read_probed,  ///< Current registered read line is being probed by peer.
   /// @}
   /// @name Memory-side AXI-lite-like port
   /// @{
@@ -262,18 +264,21 @@ module dcache #(
   // address. Keep both tag checks independent of that decision.
   assign ex_tag_match = lookup_tag_ram[ex_idx] == lu_addr[24:IDX_HI+1];
   assign replay_tag_match = tag_ram[target_idx] == target_addr[24:IDX_HI+1];
-  assign ex_line_live = valid_ram[ex_idx] && ex_tag_match && !(snoop_drop && snoop_idx == ex_idx);
-  assign replay_line_live = valid_ram[target_idx] && replay_tag_match &&
-                            !(snoop_drop && snoop_idx == target_idx);
+  // Avoid routing snoop tag/valid/dirty decode through read_live_q; a same-cycle
+  // invalidate on the read index simply suppresses read_valid_q so the read replays.
+  assign ex_line_live = valid_ram[ex_idx] && ex_tag_match;
+  assign replay_line_live = valid_ram[target_idx] && replay_tag_match;
   // Compare registered addresses in parallel before combining with late demand.
   assign eq_cm = read_addr_q == cm_addr;
   assign eq_lu = read_addr_q == lu_addr_q;
   assign read_matches = read_valid_q && (demand ? eq_cm : eq_lu);
   assign read_probed = snoop_valid && read_addr_q[24:OFF_BITS+2] == snoop_addr[22:OFF_BITS];
+  assign cm_read_probed = read_probed;
   // Register liveness alongside the data so cm_ready does not read the
   // 256-entry valid array combinationally. A same-cycle invalidation at
   // read_addr_q already sets read_probed and blocks demand via demand_blocked,
-  // while snoop_drop clears the registered bit on the clock edge.
+  // while snoop_drop clears valid_ram on the clock edge and read_valid_q
+  // drops conservatively on any invalidate matching read_addr's index.
   assign read_live = read_live_q;
   // A matching invalidate window waits even if the probe turns out not
   // to drop the line. The CPU hold path must not read the snoop tag RAM.
@@ -283,6 +288,7 @@ module dcache #(
   assign recovery_ready = pending_miss && read_valid_q;
   assign base_ready = state == S_IDLE && !flush_busy && !flush && !probe_writeback_pending &&
                       !(read_probed && snoop_invalidate) && read_live && read_valid_q;
+  assign cm_ready_hit = base_ready && eq_cm;
   assign cm_ready = base_ready && !(read_probed && cm_amo_read) &&
                     (demand ? eq_cm : ((lookup_hit_q || recovery_ready) && eq_lu));
 
@@ -333,7 +339,8 @@ module dcache #(
       else if (cm_valid && cm_ready) lookup_hit_q <= 1'b0;
       if (start_miss) pending_miss <= 1'b1;
       else if (cm_valid && cm_ready) pending_miss <= 1'b0;
-      read_valid_q <= state == S_IDLE && !start_miss && !full_flush_entry && !probe_writeback_entry;
+      read_valid_q <= state == S_IDLE && !start_miss && !flush && !probe_writeback_pending &&
+                      !(snoop_valid && snoop_invalidate && snoop_idx == read_addr[IDX_HI:IDX_LO]);
       read_live_q <= lu_valid ? ex_line_live : replay_line_live;
       read_addr_q <= read_addr;
     end

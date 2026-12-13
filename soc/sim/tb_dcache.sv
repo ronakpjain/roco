@@ -29,6 +29,8 @@ module tb_dcache;
   logic snoop_writeback = 1'b0, snoop_writeback_done;
   logic [22:0] miss_line;
   logic flush_busy;
+  logic cm_ready_hit;
+  logic cm_read_probed;
 
   dcache #(
       .NUM_LINES(256),

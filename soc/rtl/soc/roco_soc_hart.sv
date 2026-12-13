@@ -289,7 +289,8 @@ module roco_soc_hart #(
   logic ic_cpu_miss;
   logic ic_cpu_busy;
 
-  logic dc_cm_ready;
+  logic dc_cm_ready_hit;
+  logic dc_read_probed;
   logic [31:0] dc_cm_rdata;
   logic dc_amo_retry;
   logic dc_flush_busy;
@@ -315,7 +316,7 @@ module roco_soc_hart #(
   logic mmio_read_done;
   logic mmio_write_done;
   logic [31:0] mmio_rsp_data;
-  logic unused_i_wready, unused_i_done, unused_d_done;
+  logic unused_i_wready, unused_i_done, unused_d_done, unused_dc_cm_ready;
   logic unused_mmio_accept, unused_mmio_wready, unused_mmio_rlast;
 
   assign imem_in_sdram = (imem_addr[31:25] == 7'd8);
@@ -332,9 +333,12 @@ module roco_soc_hart #(
   assign dmem_lu_in_sdram = (dmem_lu_addr[31:25] == 7'd8);
   assign i_unc_req = imem_req && !imem_in_sdram && !ic_cpu_busy;
 
-  // An uncached failed SC has no transaction to wait for. Cached SC
-  // still waits for its lookup to drain, without committing a write.
-  assign dmem_ready = dmem_in_sdram ? dc_cm_ready : (!(dmem_valid || dmem_amo_read) || mmio_done);
+  // An uncached failed SC has no transaction to wait for. Cached MEM requests
+  // always assert cm_valid or cm_amo_read, so dc_cm_ready_hit breaks the
+  // combinational loop from dmem_req through dcache.demand back to mem_wait.
+  assign dmem_ready = dmem_in_sdram
+                      ? (dc_cm_ready_hit && !(dc_read_probed && dmem_amo_read))
+                      : (!(dmem_valid || dmem_amo_read) || mmio_done);
 
   // The response-valid flop publishes this payload one cycle after the
   // request. Capturing unconditionally keeps late fetch/MMU qualification
@@ -521,7 +525,9 @@ module roco_soc_hart #(
       .cm_be(dmem_be),
       .cm_rdata(dc_cm_rdata),
       .cm_forward_data(dc_forward_data),
-      .cm_ready(dc_cm_ready),
+      .cm_ready(unused_dc_cm_ready),
+      .cm_ready_hit(dc_cm_ready_hit),
+      .cm_read_probed(dc_read_probed),
       .mem_req(dc_mem_req),
       .mem_we(dc_mem_we),
       .mem_word_addr(dc_mem_word_addr),
@@ -666,7 +672,7 @@ module roco_soc_hart #(
   assign f_dmem_we = dmem_we;
   assign f_dmem_in_sdram = dmem_in_sdram;
   assign f_dmem_addr = dmem_addr;
-  assign f_dc_cm_ready = dc_cm_ready;
+  assign f_dc_cm_ready = dc_cm_ready_hit && !(dc_read_probed && dmem_amo_read);
   assign f_dc_mem_req = dc_mem_req;
   assign f_dc_mem_ready = dc_mem_ready;
   assign f_dc_mem_we = dc_mem_we;

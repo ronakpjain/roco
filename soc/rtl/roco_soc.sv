@@ -409,7 +409,7 @@ module roco_soc #(
   // ---------------------------------------------------------------- MMIO
   logic irq_timer0;
   logic [31:0] mmio_rdata;
-  // SMP boot mailbox (hart1 entry + release); hart1 datapath lands later.
+  // SMP boot mailbox (hart1 entry + release).
   logic [31:0] hart1_boot_addr;
   logic hart1_release;
 
@@ -1492,88 +1492,36 @@ module roco_soc #(
   );
 
   // ----------------------------------------------------------- Bootloader
-  if (FLASH_ENABLE) begin : g_flash
-    logic decided, try_flash, flash_active, flash_complete;
-    logic unused_flash_failed;
-    logic boot_cs, boot_start, spi_done, spi_busy;
-    logic [7:0] spi_tx, spi_rx;
-
-    // Hold UART input until the one flash attempt has finished. Sampling
-    // button 0 once at SDRAM ready prevents a later release from starting
-    // flash in the middle of a UART upload or a running program.
-    always_ff @(posedge clk or posedge rst) begin
-      if (rst) begin
-        decided <= 1'b0;
-        try_flash <= 1'b0;
-      end else if (!decided && init_done_synced) begin
-        decided <= 1'b1;
-        try_flash <= !buttons[0] && !BOOT_OVERRIDE;
-      end
-    end
-    assign flash_owns_boot = !BOOT_OVERRIDE &&
-                             (!decided || (try_flash && !flash_complete) || flash_active);
-    assign flash_mmio = paddr[15:4] == 12'h020;
-
-    roco_flash_boot u_flash_boot (
-        .clk(clk),
-        .rst(rst),
-        .enable(try_flash),
-        .sdram_ready(init_done_synced),
-        .spi_cs(boot_cs),
-        .spi_start(boot_start),
-        .spi_tx(spi_tx),
-        .spi_rx(spi_rx),
-        .spi_done(spi_done),
-        .spi_busy(spi_busy),
-        .boot_rx_data(flash_rx_data),
-        .boot_rx_valid(flash_rx_valid),
-        .boot_rx_ready(boot_rx_ready),
-        .boot_done(boot_done),
-        .boot_error(boot_error),
-        .restart_boot(flash_restart),
-        .tx_suppress(flash_suppress_tx),
-        .active(flash_active),
-        .failed(unused_flash_failed),
-        .complete(flash_complete)
-    );
-
-    roco_spi_flash u_flash (
-        .clk(clk),
-        .rst(rst),
-        .psel(psel && flash_mmio),
-        .penable(penable),
-        .pwrite(pwrite),
-        .paddr(paddr[15:0]),
-        .pwdata(pwdata),
-        .pstrb(pstrb),
-        .pready(flash_pready),
-        .prdata(flash_rdata),
-        .boot_cs(boot_cs),
-        .boot_start(boot_start),
-        .boot_tx(spi_tx),
-        .boot_rx(spi_rx),
-        .boot_done(spi_done),
-        .boot_busy(spi_busy),
-        .spi_cs_n(flash_cs_n),
-        .spi_sck(flash_sck),
-        .spi_mosi(flash_mosi),
-        .spi_miso(flash_miso)
-    );
-  end else begin : g_no_flash
-    logic unused_flash_miso;
-    assign unused_flash_miso = flash_miso;
-    assign flash_sck = 1'b0;
-    assign flash_cs_n = 1'b1;
-    assign flash_mosi = 1'b0;
-    assign flash_owns_boot = 1'b0;
-    assign flash_suppress_tx = 1'b0;
-    assign flash_restart = 1'b0;
-    assign flash_rx_data = 8'd0;
-    assign flash_rx_valid = 1'b0;
-    assign flash_mmio = 1'b0;
-    assign flash_pready = 1'b0;
-    assign flash_rdata = 32'd0;
-  end
+  roco_soc_flash_boot #(
+      .FLASH_ENABLE(FLASH_ENABLE),
+      .BOOT_OVERRIDE(BOOT_OVERRIDE)
+  ) u_flash_subsys (
+      .clk(clk),
+      .rst(rst),
+      .button0(buttons[0]),
+      .sdram_ready(init_done_synced),
+      .psel(psel),
+      .penable(penable),
+      .pwrite(pwrite),
+      .paddr(paddr[15:0]),
+      .pwdata(pwdata),
+      .pstrb(pstrb),
+      .flash_mmio(flash_mmio),
+      .pready(flash_pready),
+      .prdata(flash_rdata),
+      .boot_rx_ready(boot_rx_ready),
+      .boot_done(boot_done),
+      .boot_error(boot_error),
+      .flash_owns_boot(flash_owns_boot),
+      .flash_rx_data(flash_rx_data),
+      .flash_rx_valid(flash_rx_valid),
+      .flash_restart(flash_restart),
+      .flash_suppress_tx(flash_suppress_tx),
+      .flash_sck(flash_sck),
+      .flash_cs_n(flash_cs_n),
+      .flash_mosi(flash_mosi),
+      .flash_miso(flash_miso)
+  );
 
   uart_boot u_boot (
 `ifdef ROCO_SOC_RAM_FORMAL

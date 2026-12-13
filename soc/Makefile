@@ -475,12 +475,12 @@ $(BUILD_DIR)/roco.json: $(RTL_SV) | build
 
 # Share routing settings between timing measurements and the shipped bitstream.
 PNR_SEED ?= 96
-PNR_FLAGS ?= --placer-heap-timingweight 30
-PNR_FLOORPLAN ?= --pre-place constraints/floorplan.py
+PNR_FLAGS ?= --router router2 --placer-heap-timingweight 50 --placer-heap-critexp 3
+PNR_FLOORPLAN ?=
 PNR_DEVICE ?= --85k
 # Diagnostic route: report timing even when the system clock target fails.
 TIMING_SEED ?= $(PNR_SEED)
-timing: $(BUILD_DIR)/roco.json constraints/floorplan.py
+timing: $(BUILD_DIR)/roco.json
 	$(NEXTPNR) $(PNR_DEVICE) --package CABGA381 --speed 6 $(PNR_FLAGS) $(PNR_FLOORPLAN) \
 		--json $< --lpf constraints/roco.lpf \
 		--textcfg $(BUILD_DIR)/timing_seed$(TIMING_SEED).config \
@@ -496,7 +496,7 @@ $(BUILD_DIR)/pnr_options: force_pnr_options | build
 	@printf '%s\n' "$(NEXTPNR)" "$(PNR_DEVICE)" "$(PNR_SEED)" "$(PNR_FLAGS)" "$(PNR_FLOORPLAN)" > $@.tmp
 	@cmp -s $@.tmp $@ || mv $@.tmp $@
 
-$(BUILD_DIR)/roco.config: $(BUILD_DIR)/roco.json constraints/roco.lpf constraints/floorplan.py Makefile $(BUILD_DIR)/pnr_options
+$(BUILD_DIR)/roco.config: $(BUILD_DIR)/roco.json constraints/roco.lpf Makefile $(BUILD_DIR)/pnr_options
 	$(NEXTPNR) $(PNR_DEVICE) --package CABGA381 --speed 6 $(PNR_FLAGS) $(PNR_FLOORPLAN) \
 		--json $(BUILD_DIR)/roco.json --lpf constraints/roco.lpf \
 		--seed $(PNR_SEED) --textcfg $@.tmp \

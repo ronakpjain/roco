@@ -98,7 +98,7 @@ module icache #(
   } state_t;
 
   state_t state;
-  logic [31:0] data_ram[0:DEPTH-1];
+  (* no_rw_check *) logic [31:0] data_ram[0:DEPTH-1];
   (* ram_style = "distributed" *) logic [TAG_BITS-1:0] tag_ram[0:NUM_LINES-1];
   logic valid_ram[0:NUM_LINES-1];
 

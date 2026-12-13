@@ -164,10 +164,10 @@ module dcache #(
   // Keep the early EX lookup copy separate from the MEM/eviction ports.
   (* ram_style = "distributed" *) logic [MEM_TAG_BITS-1:0] lookup_tag_ram[0:NUM_LINES-1];
 
-  logic [7:0] lane0[0:DEPTH-1];
-  logic [7:0] lane1[0:DEPTH-1];
-  logic [7:0] lane2[0:DEPTH-1];
-  logic [7:0] lane3[0:DEPTH-1];
+  (* no_rw_check *) logic [7:0] lane0[0:DEPTH-1];
+  (* no_rw_check *) logic [7:0] lane1[0:DEPTH-1];
+  (* no_rw_check *) logic [7:0] lane2[0:DEPTH-1];
+  (* no_rw_check *) logic [7:0] lane3[0:DEPTH-1];
 
   // A LUT-RAM mirror registers its read at the fabric edge. It supplies
   // forwarding without the block RAM's long clock-to-output delay.
@@ -249,25 +249,28 @@ module dcache #(
   // Both MEM phases name their address. A registered data read is usable
   // only if it belongs to that word and its line still has the right tag.
   // Use this same test for EX hits, replays, and recovery after a fill.
-  logic demand, read_valid_q, read_hit_q, read_matches, read_live, read_probed;
-  logic ex_tag_match, replay_tag_match, demand_blocked;
+  logic demand, read_valid_q, read_live_q, read_matches, read_live, read_probed;
+  logic ex_tag_match, replay_tag_match, ex_line_live, replay_line_live, demand_blocked;
   logic [24:2] target_addr, read_addr, read_addr_q;
-  logic [IDX_BITS-1:0] target_idx, ex_idx, read_idx_q;
+  logic [IDX_BITS-1:0] target_idx, ex_idx;
   assign demand = cm_valid || cm_amo_read;
   assign target_addr = demand ? cm_addr : lu_addr_q;
   assign target_idx = target_addr[IDX_HI:IDX_LO];
   assign ex_idx = lu_addr[IDX_HI:IDX_LO];
-  assign read_idx_q = read_addr_q[IDX_HI:IDX_LO];
   // The late EX issue/hold decision selects a hit bit, not a tag-RAM
   // address. Keep both tag checks independent of that decision.
   assign ex_tag_match = lookup_tag_ram[ex_idx] == lu_addr[24:IDX_HI+1];
   assign replay_tag_match = tag_ram[target_idx] == target_addr[24:IDX_HI+1];
+  assign ex_line_live = valid_ram[ex_idx] && ex_tag_match && !(snoop_drop && snoop_idx == ex_idx);
+  assign replay_line_live = valid_ram[target_idx] && replay_tag_match &&
+                            !(snoop_drop && snoop_idx == target_idx);
   assign read_matches = read_valid_q && (demand ? read_addr_q == cm_addr : read_addr_q == lu_addr_q);
   assign read_probed = snoop_valid && read_addr_q[24:OFF_BITS+2] == snoop_addr[22:OFF_BITS];
-  // Register the tag check alongside the data. A fill can change the tag
-  // only in S_FILL, which cannot produce a valid read. Invalidation can
-  // still race the registered read, so recheck the valid bit.
-  assign read_live = read_hit_q && valid_ram[read_idx_q];
+  // Register liveness alongside the data so cm_ready does not read the
+  // 256-entry valid array combinationally. A same-cycle invalidation at
+  // read_addr_q already sets read_probed and blocks demand via demand_blocked,
+  // while snoop_drop clears the registered bit on the clock edge.
+  assign read_live = read_live_q;
   // A matching invalidate window waits even if the probe turns out not
   // to drop the line. The CPU hold path must not read the snoop tag RAM.
   // A probe writeback likewise owns the data port before checking its tag.
@@ -316,7 +319,7 @@ module dcache #(
       lookup_valid_q <= 1'b0;
       pending_miss <= 1'b0;
       read_valid_q <= 1'b0;
-      read_hit_q <= 1'b0;
+      read_live_q <= 1'b0;
       read_addr_q <= '0;
     end else begin
       lookup_valid_q <= lu_valid && state == S_IDLE;
@@ -325,7 +328,7 @@ module dcache #(
       if (start_miss) pending_miss <= 1'b1;
       else if (cm_valid && cm_ready) pending_miss <= 1'b0;
       read_valid_q <= state == S_IDLE && !start_miss && !full_flush_entry && !probe_writeback_entry;
-      read_hit_q <= lu_valid ? ex_tag_match : replay_tag_match;
+      read_live_q <= lu_valid ? ex_line_live : replay_line_live;
       read_addr_q <= read_addr;
     end
   end
@@ -661,8 +664,8 @@ module dcache #(
       assert (!dirty_ram[f_snoop_index] || valid_ram[f_snoop_index]);
       if (valid_ram[f_snoop_index])
         assert (lookup_tag_ram[f_snoop_index] == tag_ram[f_snoop_index]);
-      if (read_valid_q && read_hit_q && read_idx_q == f_snoop_index && valid_ram[f_snoop_index])
-        assert (tag_ram[f_snoop_index] == read_addr_q[24:IDX_HI+1]);
+      if (read_valid_q && read_live_q && read_addr_q[IDX_HI:IDX_LO] == f_snoop_index)
+        assert (valid_ram[f_snoop_index] && tag_ram[f_snoop_index] == read_addr_q[24:IDX_HI+1]);
       if (cm_ready && target_idx == f_snoop_index) begin
         assert (valid_ram[f_snoop_index]);
         assert (tag_ram[f_snoop_index] == target_addr[24:IDX_HI+1]);

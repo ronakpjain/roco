@@ -290,7 +290,6 @@ module roco_soc_hart #(
   logic ic_cpu_busy;
 
   logic dc_cm_ready_hit;
-  logic dc_read_probed;
   logic [31:0] dc_cm_rdata;
   logic dc_amo_retry;
   logic dc_flush_busy;
@@ -337,7 +336,7 @@ module roco_soc_hart #(
   // always assert cm_valid or cm_amo_read, so dc_cm_ready_hit breaks the
   // combinational loop from dmem_req through dcache.demand back to mem_wait.
   assign dmem_ready = dmem_in_sdram
-                      ? (dc_cm_ready_hit && !(dc_read_probed && dmem_amo_read))
+                      ? (dc_cm_ready_hit && !(snoop_valid && dmem_amo_read))
                       : (!(dmem_valid || dmem_amo_read) || mmio_done);
 
   // The response-valid flop publishes this payload one cycle after the
@@ -527,7 +526,6 @@ module roco_soc_hart #(
       .cm_forward_data(dc_forward_data),
       .cm_ready(unused_dc_cm_ready),
       .cm_ready_hit(dc_cm_ready_hit),
-      .cm_read_probed(dc_read_probed),
       .mem_req(dc_mem_req),
       .mem_we(dc_mem_we),
       .mem_word_addr(dc_mem_word_addr),
@@ -672,7 +670,7 @@ module roco_soc_hart #(
   assign f_dmem_we = dmem_we;
   assign f_dmem_in_sdram = dmem_in_sdram;
   assign f_dmem_addr = dmem_addr;
-  assign f_dc_cm_ready = dc_cm_ready_hit && !(dc_read_probed && dmem_amo_read);
+  assign f_dc_cm_ready = dc_cm_ready_hit && !(snoop_valid && dmem_amo_read);
   assign f_dc_mem_req = dc_mem_req;
   assign f_dc_mem_ready = dc_mem_ready;
   assign f_dc_mem_we = dc_mem_we;

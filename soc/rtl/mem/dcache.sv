@@ -95,7 +95,6 @@ module dcache #(
   output logic [31:0] cm_forward_data,  ///< Registered load-forward value.
   output logic cm_ready,  ///< Commit completed.
   output logic cm_ready_hit,  ///< Flop-based commit-address hit readiness (independent of demand).
-  output logic cm_read_probed,  ///< Current registered read line is being probed by peer.
   /// @}
   /// @name Memory-side AXI-lite-like port
   /// @{
@@ -265,7 +264,7 @@ module dcache #(
   // Both MEM phases name their address. A registered data read is usable
   // only if it belongs to that word and its line still has the right tag.
   // Use this same test for EX hits, replays, and recovery after a fill.
-  logic demand, read_valid_q, read_live_q, read_matches, read_live, read_probed;
+  logic demand, read_valid_q, read_live_q, read_matches, read_live;
   logic eq_cm, eq_lu, base_ready;
   logic ex_tag_match, cm_tag_match, luq_tag_match;
   logic ex_line_live, cm_line_live, luq_line_live, replay_line_live, demand_blocked;
@@ -292,20 +291,19 @@ module dcache #(
   assign eq_cm = read_addr_q == cm_addr;
   assign eq_lu = read_addr_q == lu_addr_q;
   assign read_matches = read_valid_q && (demand ? eq_cm : eq_lu);
-  assign read_probed = (snoop_valid && read_addr_q[24:OFF_BITS+2] == snoop_addr[22:OFF_BITS]) ||
-                       (snoop_q_valid && read_addr_q[24:OFF_BITS+2] == snoop_q_line);
-  assign cm_read_probed = read_probed;
   // Register liveness alongside the data so cm_ready does not read the
-  // valid array combinationally. Allow a local store to commit during H_PROBE
-  // (preventing AMO livelock) and fold that write directly into snoop_q_dirty.
+  // valid array combinationally. Block commits directly on the single-bit
+  // snoop_invalidate (H_SAMPLE) and AMO reads on snoop_valid rather than
+  // running a 19-bit address comparator against cross-chip snoop_addr.
+  // Local stores still commit during H_PROBE and fold into snoop_q_dirty.
   assign read_live = read_live_q;
   assign demand_blocked = flush_busy || flush || probe_writeback_pending ||
-                          (read_probed && (snoop_invalidate || cm_amo_read));
+                          (snoop_valid && (snoop_invalidate || cm_amo_read));
   assign recovery_ready = pending_miss && read_valid_q;
   assign base_ready = state == S_IDLE && !flush_busy && !flush && !probe_writeback_pending &&
-                      !(read_probed && snoop_invalidate) && read_live && read_valid_q;
+                      !(snoop_valid && snoop_invalidate) && read_live && read_valid_q;
   assign cm_ready_hit = base_ready && eq_cm;
-  assign cm_ready = base_ready && !(read_probed && cm_amo_read) &&
+  assign cm_ready = base_ready && !(snoop_valid && cm_amo_read) &&
                     (demand ? eq_cm : ((lookup_hit_q || recovery_ready) && eq_lu));
 
   // Do not pin the line against probes. If ownership is revoked while the

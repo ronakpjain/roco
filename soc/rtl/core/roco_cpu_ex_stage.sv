@@ -287,7 +287,6 @@ module roco_cpu_ex_stage #(
   logic [31:0] ex_jump_target;
   logic ex_branch_taken;
   logic ex_mem_misaligned;
-  logic ex_target_misaligned;
   logic ex_trap;
   logic [31:0] ex_trap_cause;
   logic ex_redirect;
@@ -299,7 +298,6 @@ module roco_cpu_ex_stage #(
   logic [31:0] csr_trap_pc;
   logic [31:0] csr_trap_cause;
   logic [31:0] csr_trap_tval;
-  logic branch_mispredict;
   logic scalar_mem_ready;
   logic scalar_is_mem;
   logic scalar_mem_prepare;
@@ -344,8 +342,6 @@ module roco_cpu_ex_stage #(
   logic csr_tvm;
   logic csr_tsr;
   logic [1:0] csr_mpp;
-  logic ex_priv_illegal;
-  logic [31:0] ex_ecall_cause;
   logic csr_mret_en;
   logic csr_sret_en;
   logic [4:0] vec_vl;
@@ -364,20 +360,8 @@ module roco_cpu_ex_stage #(
   logic div_engine_busy;
   logic div_write_pending;
 
-  // Only LMUL=1 is supported: VLMAX is VLEN/SEW elements, which for the
-  // 128-bit register file is 16 lanes at e8, 8 at e16 and 4 at e32.
-  logic [2:0] vec_sew_cur;
-  logic vec_vta_cur;
   logic is_vec_mem;
   logic vec_fault;
-  logic [7:0] vset_vt;
-  logic vset_rsvd;
-  logic [31:0] vset_new_vtype;
-  logic [31:0] vset_new_vl;
-  logic [31:0] vset_avl;
-  logic [4:0] vset_vlmax;
-  logic vset_vill;
-  logic vset_reg_form;
   logic [31:0] vec_scalar_b;
   logic vec_exec_eligible;
   logic vec_operand_ready;
@@ -386,7 +370,6 @@ module roco_cpu_ex_stage #(
   logic [127:0] vec_pipeline_result;
   logic [127:0] vec_vs1_q, vec_vs2_q, vec_vd_q;
   logic [31:0] vec_scalar_q;
-  logic [4:0] vec_write_vl;
   logic [15:0] vec_active_bytes, vec_fill_bytes, vec_active_q, vec_fill_q;
   logic [127:0] vec_reduce_input, vec_reduce_q;
   logic [2:0] vec_sew_q;
@@ -666,150 +649,65 @@ module roco_cpu_ex_stage #(
     endcase
   end
 
-  // ------------------------------------ Privilege and exception selection
-  always_comb begin
-    ex_priv_illegal = 1'b0;
-    ex_ecall_cause = `RV32_CAUSE_ECALL_M;
-    if (idex_valid) begin
-      if (idex_mret && (csr_priv != `RV32_PRIV_M)) begin
-        ex_priv_illegal = 1'b1;
-      end
-      if (idex_sret &&
-          ((csr_priv == `RV32_PRIV_U) || ((csr_priv == `RV32_PRIV_S) && csr_tsr))) begin
-        ex_priv_illegal = 1'b1;
-      end
-      if (idex_is_sfence &&
-          ((csr_priv == `RV32_PRIV_U) || ((csr_priv == `RV32_PRIV_S) && csr_tvm))) begin
-        ex_priv_illegal = 1'b1;
-      end
-      case (csr_priv)
-        `RV32_PRIV_U: begin
-          ex_ecall_cause = `RV32_CAUSE_ECALL_U;
-        end
-        `RV32_PRIV_S: begin
-          ex_ecall_cause = `RV32_CAUSE_ECALL_S;
-        end
-        default: begin
-          ex_ecall_cause = `RV32_CAUSE_ECALL_M;
-        end
-      endcase
-    end
-  end
-
   // ---------------------------------------- Branch, trap, redirect, MRET
-  always_comb begin
-    ex_branch_taken = 1'b0;
-    ex_mem_misaligned = 1'b0;
-    ex_target_misaligned = 1'b0;
-    ex_trap = 1'b0;
-    ex_trap_cause = 32'd0;
-    ex_trap_tval = 32'd0;
-    ex_redirect = 1'b0;
-    branch_mispredict = 1'b0;
-    if (idex_valid) begin
-      if (idex_is_branch) begin
-        case (idex_funct3)
-          3'b000: begin
-            ex_branch_taken = branch_equal;
-          end
-          3'b001: begin
-            ex_branch_taken = !branch_equal;
-          end
-          3'b100: begin
-            ex_branch_taken = branch_signed_lt;
-          end
-          3'b101: begin
-            ex_branch_taken = !branch_signed_lt;
-          end
-          3'b110: begin
-            ex_branch_taken = branch_unsigned_lt;
-          end
-          3'b111: begin
-            ex_branch_taken = !branch_unsigned_lt;
-          end
-          default: begin
-            ex_branch_taken = 1'b0;
-          end
-        endcase
-      end
-
-      if ((scalar_is_mem && scalar_mem_ready) || (is_vec_mem && vmem_active && !vmem_done)) begin
-        case (idex_funct3 == 3'b110 ? 3'b010 : idex_funct3)
-          3'b001, 3'b101: begin
-            ex_mem_misaligned = mem_access_addr[0];
-          end
-          3'b010: begin
-            ex_mem_misaligned = |mem_access_addr[1:0];
-          end
-          default: begin
-            ex_mem_misaligned = 1'b0;
-          end
-        endcase
-      end
-
-      if (idex_is_branch && ex_branch_taken) begin
-        ex_target_misaligned = |ex_branch_target[1:0];
-      end else if (idex_is_jal) begin
-        ex_target_misaligned = |ex_branch_target[1:0];
-      end else if (idex_is_jalr) begin
-        ex_target_misaligned = ex_jump_target[1];
-      end
-
-      // A branch can also have a misaligned fall-through address. Check
-      // its origin without involving the late branch direction compare.
-      if (idex_is_branch && (|idex_pc[1:0])) begin
-        ex_trap = 1'b1;
-        ex_trap_cause = `RV32_CAUSE_INSTR_MISALIGNED;
-        ex_trap_tval = idex_pc;
-      end else if (idex_ifault) begin
-        ex_trap = 1'b1;
-        ex_trap_cause = `RV32_CAUSE_INSTR_PAGE_FAULT;
-        ex_trap_tval = idex_pc;
-      end else if (idex_illegal || ex_csr_illegal || ex_priv_illegal || vec_start_illegal ||
-                   vec_mem_sew_illegal) begin
-        ex_trap = 1'b1;
-        ex_trap_cause = `RV32_CAUSE_ILLEGAL;
-        ex_trap_tval = idex_instr;
-      end else if (idex_ebreak) begin
-        ex_trap = 1'b1;
-        ex_trap_cause = `RV32_CAUSE_BREAKPOINT;
-      end else if (idex_ecall) begin
-        ex_trap = 1'b1;
-        ex_trap_cause = ex_ecall_cause;
-      end else if (ex_target_misaligned) begin
-        ex_trap = 1'b1;
-        ex_trap_cause = `RV32_CAUSE_INSTR_MISALIGNED;
-        ex_trap_tval = idex_is_jalr ? ex_jump_target : ex_branch_target;
-      end else if (dmem_lu_fault) begin
-        ex_trap = 1'b1;
-        ex_trap_cause = {28'd0, dmem_lu_fault_cause};
-        ex_trap_tval = mem_access_addr;
-      end else if (ex_mem_misaligned) begin
-        ex_trap = 1'b1;
-        ex_trap_cause = (idex_is_store || idex_is_amo || idex_is_sc || idex_is_vstore) ?
-                        `RV32_CAUSE_STORE_MISALIGNED : `RV32_CAUSE_LOAD_MISALIGNED;
-        ex_trap_tval = mem_access_addr;
-      end
-
-      if (idex_is_branch) begin
-        branch_mispredict = (ex_branch_taken != idex_pred_taken) ||
-                            (ex_branch_taken && !idex_pred_target_match);
-      end else if (idex_is_jal) begin
-        branch_mispredict = !(idex_pred_taken && idex_pred_target_match);
-      end else if (idex_is_jalr) begin
-        branch_mispredict = !idex_pred_taken || !idex_pred_jalr_aligned ||
-                            ((rs1_fwd[0] && idex_imm[0]) ?
-                             (rs1_fwd[31:1] != idex_pred_jalr_carry[30:0]) :
-                             (rs1_fwd[31:1] != idex_pred_jalr_base[30:0]));
-      end else begin
-        // A stale taken prediction must also be repaired if the fetched
-        // word is no longer a control transfer (e.g. after an alias).
-        branch_mispredict = idex_pred_taken && !lu_stall && !vec_mem_hold;
-      end
-
-      ex_redirect = ex_trap || is_satp_write || idex_mret || idex_sret || branch_mispredict;
-    end
-  end
+  roco_cpu_ex_trap u_ex_trap (
+      .idex_valid(idex_valid),
+      .idex_pc(idex_pc),
+      .idex_instr(idex_instr),
+      .idex_funct3(idex_funct3),
+      .idex_imm_lsb(idex_imm[0]),
+      .rs1_fwd(rs1_fwd),
+      .idex_is_branch(idex_is_branch),
+      .idex_is_jal(idex_is_jal),
+      .idex_is_jalr(idex_is_jalr),
+      .idex_is_store(idex_is_store),
+      .idex_is_amo(idex_is_amo),
+      .idex_is_sc(idex_is_sc),
+      .idex_is_vstore(idex_is_vstore),
+      .idex_mret(idex_mret),
+      .idex_sret(idex_sret),
+      .idex_is_sfence(idex_is_sfence),
+      .idex_illegal(idex_illegal),
+      .idex_ifault(idex_ifault),
+      .idex_ebreak(idex_ebreak),
+      .idex_ecall(idex_ecall),
+      .ex_csr_illegal(ex_csr_illegal),
+      .is_satp_write(is_satp_write),
+      .vec_start_illegal(vec_start_illegal),
+      .vec_mem_sew_illegal(vec_mem_sew_illegal),
+      .csr_priv(csr_priv),
+      .csr_tsr(csr_tsr),
+      .csr_tvm(csr_tvm),
+      .scalar_is_mem(scalar_is_mem),
+      .scalar_mem_ready(scalar_mem_ready),
+      .is_vec_mem(is_vec_mem),
+      .vmem_active(vmem_active),
+      .vmem_done(vmem_done),
+      .mem_access_addr(mem_access_addr),
+      .dmem_lu_fault(dmem_lu_fault),
+      .dmem_lu_fault_cause(dmem_lu_fault_cause),
+      .branch_equal(branch_equal),
+      .branch_signed_lt(branch_signed_lt),
+      .branch_unsigned_lt(branch_unsigned_lt),
+      .ex_branch_target(ex_branch_target),
+      .ex_jump_target(ex_jump_target),
+      .idex_pred_taken(idex_pred_taken),
+      .idex_pred_target_match(idex_pred_target_match),
+      .idex_pred_jalr_aligned(idex_pred_jalr_aligned),
+      .idex_pred_jalr_base(idex_pred_jalr_base),
+      .idex_pred_jalr_carry(idex_pred_jalr_carry),
+      .lu_stall(lu_stall),
+      .vec_mem_hold(vec_mem_hold),
+      .ex_branch_taken(ex_branch_taken),
+      .ex_mem_misaligned(ex_mem_misaligned),
+      .ex_trap(ex_trap),
+      .ex_trap_cause(ex_trap_cause),
+      .ex_trap_tval(ex_trap_tval),
+      .ex_redirect(ex_redirect),
+      .sync_cause_candidate(sync_cause_candidate),
+      .sync_tval_candidate(sync_tval_candidate),
+      .sync_target_candidate(sync_target_candidate)
+  );
 
   // Ordinary control transfers retain their EX resolution. Trap payload
   // and entry are delayed one cycle, keeping forwarded load data off CSR
@@ -836,35 +734,6 @@ module roco_cpu_ex_stage #(
     else if (!(trap_pending && csr_commit_q)) trap_pending <= trap_capture;
   end
 
-  // Payload class is known independently of exception validity. Capture
-  // synchronous and interrupt candidates before the late branch/target
-  // decision; one registered event-kind bit selects them during entry.
-  always_comb begin
-    sync_cause_candidate = (idex_is_store || idex_is_amo || idex_is_sc || idex_is_vstore) ?
-                           `RV32_CAUSE_STORE_MISALIGNED : `RV32_CAUSE_LOAD_MISALIGNED;
-    sync_tval_candidate = mem_access_addr;
-    sync_target_candidate = 1'b0;
-    if (idex_is_branch && (|idex_pc[1:0])) begin
-      sync_cause_candidate = `RV32_CAUSE_INSTR_MISALIGNED;
-      sync_tval_candidate = idex_pc;
-    end else if (idex_ifault) begin
-      sync_cause_candidate = `RV32_CAUSE_INSTR_PAGE_FAULT;
-      sync_tval_candidate = idex_pc;
-    end else if (idex_illegal || ex_csr_illegal || ex_priv_illegal || vec_start_illegal ||
-                 vec_mem_sew_illegal) begin
-      sync_cause_candidate = `RV32_CAUSE_ILLEGAL;
-      sync_tval_candidate = idex_instr;
-    end else if (idex_ebreak || idex_ecall) begin
-      sync_cause_candidate = idex_ebreak ? `RV32_CAUSE_BREAKPOINT : ex_ecall_cause;
-      sync_tval_candidate = 32'd0;
-    end else if (idex_is_branch || idex_is_jal || idex_is_jalr) begin
-      sync_cause_candidate = `RV32_CAUSE_INSTR_MISALIGNED;
-      sync_tval_candidate = 32'd0;
-      sync_target_candidate = 1'b1;
-    end else if (dmem_lu_fault) begin
-      sync_cause_candidate = {28'd0, dmem_lu_fault_cause};
-    end
-  end
   always_ff @(posedge clk) begin
     if (!trap_pending) begin
       trap_is_irq_q <= irq_take;
@@ -964,46 +833,34 @@ module roco_cpu_ex_stage #(
     end
   end
 
-  // Only LMUL=1 is supported: VLMAX is VLEN/SEW elements, which for the
-  // 128-bit register file is 16 lanes at e8, 8 at e16 and 4 at e32.
-
-  assign vec_sew_cur = vec_vtype_sew;
-  assign vec_vta_cur = vec_vtype_vta;
+  // ------------------------------------------------ Vector control & masks
   assign is_vec_mem = idex_is_vload || idex_is_vstore;
-  // Reductions are not restartable; all other implemented vector forms
-  // either honor vstart or have the ISA's scalar-element move semantics.
-  assign vec_start_illegal = idex_is_vec && !idex_is_vset && !is_vec_mem &&
-                             (idex_instr[14:12] == 3'b010) &&
-                             (idex_vec_funct6 != `RV32_VOP_SCALAR) && (vec_vstart != 32'd0);
-  // vsetvli / vsetivli / vsetvl. An unsupported SEW or LMUL raises vill
-  // and yields vl = 0.
-  assign vset_reg_form = (idex_instr[31:25] == 7'b1000000);
-  // Only vtype[7:0] carries configuration: the reserved upper bits must
-  // be zero, and are reported through vill otherwise.
-  assign vset_vt = vset_reg_form ? rs2_fwd[7:0] : idex_instr[27:20];
-  assign vset_rsvd = vset_reg_form ? (|rs2_fwd[30:8]) :
-                     idex_instr[31] ? (|idex_instr[29:28]) : (|idex_instr[30:28]);
-  assign vset_vill = vset_rsvd || (vset_reg_form && rs2_fwd[31]) ||
-                     (vset_vt[5:3] > 3'd2) || (vset_vt[2:0] != 3'd0);
-  assign vset_new_vtype = vset_vill ? 32'h8000_0000 : {24'd0, vset_vt[7:3], 3'd0};
-  assign vset_vlmax = 5'd16 >> vset_vt[5:3];
-  assign vset_avl = idex_instr[31] && !vset_reg_form ? {27'd0, idex_instr[19:15]} :
-                    (idex_instr[19:15] == 5'd0) ? {27'd0, vset_vlmax} : rs1_fwd;
-  assign vset_new_vl = vset_vill ? 32'd0 :
-                       (vset_avl > {27'd0, vset_vlmax}) ? {27'd0, vset_vlmax} : vset_avl;
 
-  assign vec_scalar_b = (idex_instr[14:12] == 3'b011) ?
-                        {{27{idex_instr[19]}}, idex_instr[19:15]} : rs1_fwd;
-  // Select scalar vector results by instruction class, without the
-  // fault/hold write-enable cone. EX/MEM validity qualifies their commit.
-  assign vec_scalar_wb = idex_is_vset ||
-                        (idex_is_vec && !is_vec_mem &&
-                         (idex_vec_funct6 == `RV32_VOP_SCALAR) && (idex_instr[14:12] == 3'b010));
-  assign vec_scalar_wdata = idex_is_vset ? vset_new_vl :
-                            (vec_sew_q == 3'd0) ?
-                            {{24{vec_vs2_q[7]}}, vec_vs2_q[7:0]} :
-                            (vec_sew_q == 3'd1) ?
-                            {{16{vec_vs2_q[15]}}, vec_vs2_q[15:0]} : vec_vs2_q[31:0];
+  roco_cpu_vec_ctrl u_vec_ctrl (
+      .idex_instr(idex_instr),
+      .idex_is_vec(idex_is_vec),
+      .idex_is_vset(idex_is_vset),
+      .is_vec_mem(is_vec_mem),
+      .idex_vec_funct6(idex_vec_funct6),
+      .rs1_fwd(rs1_fwd),
+      .rs2_fwd(rs2_fwd),
+      .vec_vs2_data(vec_vs2_data),
+      .vec_vs2_q(vec_vs2_q),
+      .vec_sew_q(vec_sew_q),
+      .vec_vl(vec_vl),
+      .vec_vtype_sew(vec_vtype_sew),
+      .vec_vtype_vta(vec_vtype_vta),
+      .vec_vstart(vec_vstart),
+      .vec_start_illegal(vec_start_illegal),
+      .vec_vset_vl(vec_vset_vl),
+      .vec_vset_vtype(vec_vset_vtype),
+      .vec_scalar_b(vec_scalar_b),
+      .vec_scalar_wb(vec_scalar_wb),
+      .vec_scalar_wdata(vec_scalar_wdata),
+      .vec_active_bytes(vec_active_bytes),
+      .vec_fill_bytes(vec_fill_bytes),
+      .vec_reduce_input(vec_reduce_input)
+  );
 
   // The payload register advances every cycle. Cancellation/reset/hold
   // qualify only its write-valid bit, not the wide result selection mux.
@@ -1012,8 +869,6 @@ module roco_cpu_ex_stage #(
                              !halt && !cancel_ex;
   assign vec_vset_en = vec_exec_eligible && idex_is_vset;
 
-  assign vec_vset_vl = vset_new_vl[4:0];
-  assign vec_vset_vtype = vset_new_vtype;
   assign vec_ex_we = vec_exec_eligible && !idex_is_vset && !is_vec_mem &&
                      !vec_start_illegal && (vec_vstart[4:0] < vec_vl) &&
                      !((idex_vec_funct6 == `RV32_VOP_SCALAR) && (idex_instr[14:12] == 3'b010));
@@ -1060,26 +915,6 @@ module roco_cpu_ex_stage #(
       .vec_vstart_data(vec_vstart_data)
   );
 
-  // Resolve lane masks while preparing operands, before reduction carry
-  // compression and result selection. Masks are byte-granular so tail
-  // handling does not add an SEW mux after the vector arithmetic.
-  assign vec_write_vl = ((idex_instr[31:26] == `RV32_VOP_SCALAR) && (idex_instr[14:12] == 3'b110)) ||
-                        ((idex_instr[31:26] != `RV32_VOP_SCALAR) && (idex_instr[14:12] == 3'b010)) ?
-                        5'd1 : vec_vl;
-  always_comb begin
-    for (int byte_index = 0; byte_index < 16; byte_index++) begin
-      int element;
-      element = byte_index >> ((vec_sew_cur == 0) ? 0 : (vec_sew_cur == 1) ? 1 : 2);
-      vec_active_bytes[byte_index] = (element < int'(vec_write_vl)) &&
-          ((element >= int'(vec_vstart[4:0])) ||
-           ((element == 0) && (idex_instr[31:26] == `RV32_VOP_SCALAR) &&
-            (idex_instr[14:12] == 3'b110)));
-      vec_fill_bytes[byte_index] = vec_vta_cur && (element >= int'(vec_vstart[4:0]));
-      vec_reduce_input[8*byte_index+:8] = (element < int'(vec_vl)) ?
-                                         vec_vs2_data[8*byte_index+:8] : 8'd0;
-    end
-  end
-
   // Register vector operands before arithmetic, then register the final
   // result before the MEM write port. The preparation cycle separates
   // register-file/forwarding routes from the wide arithmetic datapath.
@@ -1092,7 +927,7 @@ module roco_cpu_ex_stage #(
       vec_active_q <= vec_active_bytes;
       vec_fill_q <= vec_fill_bytes;
       vec_reduce_q <= vec_reduce_input;
-      vec_sew_q <= vec_sew_cur;
+      vec_sew_q <= vec_vtype_sew;
     end
     exmem_vec_data <= vec_pipeline_result;
   end

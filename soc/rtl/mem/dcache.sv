@@ -250,6 +250,7 @@ module dcache #(
   // only if it belongs to that word and its line still has the right tag.
   // Use this same test for EX hits, replays, and recovery after a fill.
   logic demand, read_valid_q, read_live_q, read_matches, read_live, read_probed;
+  logic eq_cm, eq_lu, base_ready;
   logic ex_tag_match, replay_tag_match, ex_line_live, replay_line_live, demand_blocked;
   logic [24:2] target_addr, read_addr, read_addr_q;
   logic [IDX_BITS-1:0] target_idx, ex_idx;
@@ -264,7 +265,10 @@ module dcache #(
   assign ex_line_live = valid_ram[ex_idx] && ex_tag_match && !(snoop_drop && snoop_idx == ex_idx);
   assign replay_line_live = valid_ram[target_idx] && replay_tag_match &&
                             !(snoop_drop && snoop_idx == target_idx);
-  assign read_matches = read_valid_q && (demand ? read_addr_q == cm_addr : read_addr_q == lu_addr_q);
+  // Compare registered addresses in parallel before combining with late demand.
+  assign eq_cm = read_addr_q == cm_addr;
+  assign eq_lu = read_addr_q == lu_addr_q;
+  assign read_matches = read_valid_q && (demand ? eq_cm : eq_lu);
   assign read_probed = snoop_valid && read_addr_q[24:OFF_BITS+2] == snoop_addr[22:OFF_BITS];
   // Register liveness alongside the data so cm_ready does not read the
   // 256-entry valid array combinationally. A same-cycle invalidation at
@@ -277,8 +281,10 @@ module dcache #(
   assign demand_blocked = flush_busy || flush || probe_writeback_pending ||
                           (read_probed && (snoop_invalidate || cm_amo_read));
   assign recovery_ready = pending_miss && read_valid_q;
-  assign cm_ready = state == S_IDLE && !demand_blocked &&
-                    (demand || lookup_hit_q || recovery_ready) && read_live && read_matches;
+  assign base_ready = state == S_IDLE && !flush_busy && !flush && !probe_writeback_pending &&
+                      !(read_probed && snoop_invalidate) && read_live && read_valid_q;
+  assign cm_ready = base_ready && !(read_probed && cm_amo_read) &&
+                    (demand ? eq_cm : ((lookup_hit_q || recovery_ready) && eq_lu));
 
   // Do not pin the line against probes. If ownership is revoked while the
   // core holds an AMO operand, send it back to the read phase, not to a

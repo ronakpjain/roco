@@ -484,7 +484,10 @@ module dcache #(
                            ((forward_raw & ~forward_mask_q) |
                             (forward_store_data_q & forward_mask_q)) : forward_raw;
 
-  assign mem_req = (state == S_WB_REQ) || (state == S_FILL_REQ && !probe_writeback_entry) ||
+  // Gate S_FILL_REQ on the registered pending probe-writeback flag instead of
+  // combinational tag/dirty decode; probe_writeback_entry implies
+  // probe_writeback_pending, so a fill never launches over an active probe WB.
+  assign mem_req = (state == S_WB_REQ) || (state == S_FILL_REQ && !probe_writeback_pending) ||
                    (state == S_FLUSH_REQ);
   assign mem_we = (state == S_WB_REQ) || (state == S_FLUSH_REQ);
   assign mem_word_addr = (state == S_WB_REQ) ? victim_word :

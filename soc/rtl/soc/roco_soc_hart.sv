@@ -58,6 +58,7 @@ module roco_soc_hart #(
   output logic [22:0] f_ic_mem_word_addr,
   output logic [3:0] f_ic_mem_len,
   output logic f_ic_mem_rvalid,
+  output logic [31:0] f_ic_mem_rdata,
   output logic f_dmem_lu_valid,
   output logic [31:2] f_dmem_lu_addr,
   output logic f_dmem_lu_in_sdram,
@@ -661,6 +662,7 @@ module roco_soc_hart #(
   assign f_ic_mem_word_addr = ic_mem_word_addr;
   assign f_ic_mem_len = ic_mem_len;
   assign f_ic_mem_rvalid = ic_mem_rvalid;
+  assign f_ic_mem_rdata = ic_mem_rdata;
   assign f_dmem_lu_valid = dmem_lu_valid;
   assign f_dmem_lu_addr = dmem_lu_addr;
   assign f_dmem_lu_in_sdram = dmem_lu_in_sdram;

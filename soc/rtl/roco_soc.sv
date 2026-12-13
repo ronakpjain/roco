@@ -151,6 +151,7 @@ module roco_soc #(
   logic [22:0] ic0_mem_word_addr, ic1_mem_word_addr;
   logic [3:0] ic0_mem_len, ic1_mem_len;
   logic ic0_mem_rvalid, ic1_mem_rvalid;
+  logic [31:0] ic0_mem_rdata, ic1_mem_rdata;
   logic dmem0_lu_valid, dmem1_lu_valid;
   logic [31:2] dmem0_lu_addr, dmem1_lu_addr;
   logic dmem0_lu_in_sdram, dmem1_lu_in_sdram;
@@ -442,6 +443,7 @@ module roco_soc #(
       .f_ic_mem_word_addr(ic0_mem_word_addr),
       .f_ic_mem_len(ic0_mem_len),
       .f_ic_mem_rvalid(ic0_mem_rvalid),
+      .f_ic_mem_rdata(ic0_mem_rdata),
       .f_dmem_lu_valid(dmem0_lu_valid),
       .f_dmem_lu_addr(dmem0_lu_addr),
       .f_dmem_lu_in_sdram(dmem0_lu_in_sdram),
@@ -615,6 +617,7 @@ module roco_soc #(
       .f_ic_mem_word_addr(ic1_mem_word_addr),
       .f_ic_mem_len(ic1_mem_len),
       .f_ic_mem_rvalid(ic1_mem_rvalid),
+      .f_ic_mem_rdata(ic1_mem_rdata),
       .f_dmem_lu_valid(dmem1_lu_valid),
       .f_dmem_lu_addr(dmem1_lu_addr),
       .f_dmem_lu_in_sdram(dmem1_lu_in_sdram),

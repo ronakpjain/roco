@@ -457,7 +457,7 @@ module roco_cpu #(
   assign lookup_paddr = {
     lookup_translate_q ? translated_paddr_q : ex_lu_vaddr[31:12], ex_lu_vaddr[11:0]
   };
-  assign dmem_lu_valid = ex_lu_valid && ex_lu_hit;
+  assign dmem_lu_valid = ex_lu_valid && ex_lu_hit && !dmem_busy;
   assign dmem_lu_addr = lookup_paddr[31:2];
   assign dmem_lu_offset = lookup_paddr[1:0];
   assign dmem_lu_funct3 = idex_funct3;

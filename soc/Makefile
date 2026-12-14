@@ -63,7 +63,25 @@ FORMAL_SVH := $(shell find formal -name '*.svh')
 ALL_SV := $(RTL_SV) $(SIM_SV) $(FORMAL_SV)
 ALL_SVH := $(RTL_SVH) $(FORMAL_SVH)
 
-.PHONY: all format format_check syntax lint docs rtl_docs docs_check hooks clean test_core test_isa test_mm test_vm test_muldiv test_muldiv_core test_atomic test_vector test_vector_c test_irq test_sdram test_bus test_soc test_warm_boot test_isa_soc test_boot test_smp synth timing timing_eval timing_eval_test bitstream diamond-bitstream formal_check formal_list
+# Yosys reads an explicit, checked-in source list instead of find order; see
+# rtl/synth.f. Paths in the manifest are relative to this directory. One parse
+# feeds both the check below and read_verilog: drop # comments (whole-line or
+# trailing) and blank lines, nothing else.
+SYNTH_MANIFEST := rtl/synth.f
+SYNTH_SV := $(shell sed -e 's/[[:space:]]*\#.*//' -e 's/[[:space:]]*$$//' -e '/^$$/d' $(SYNTH_MANIFEST))
+
+# The manifest has to name exactly the RTL the rest of the tree compiles, once
+# each: a source missing from it would silently leave the netlist, and an entry
+# it does not have would ship RTL no testbench ever saw. $(sort) removes
+# duplicates, so the repeated words are found separately.
+SYNTH_SV_SORTED := $(sort $(SYNTH_SV))
+RTL_SV_SORTED := $(sort $(RTL_SV))
+SYNTH_SV_MISSING := $(filter-out $(RTL_SV_SORTED),$(SYNTH_SV_SORTED))
+SYNTH_SV_EXTRA := $(filter-out $(SYNTH_SV_SORTED),$(RTL_SV_SORTED))
+SYNTH_SV_DUPES := $(strip $(foreach f,$(SYNTH_SV_SORTED),$(if $(word 2,$(filter $(f),$(SYNTH_SV))),$(f))))
+RTL_SV_DUPES := $(strip $(foreach f,$(RTL_SV_SORTED),$(if $(word 2,$(filter $(f),$(RTL_SV))),$(f))))
+
+.PHONY: all format format_check syntax lint docs rtl_docs docs_check hooks clean test_core test_isa test_mm test_vm test_muldiv test_muldiv_core test_atomic test_vector test_vector_c test_irq test_sdram test_bus test_soc test_warm_boot test_isa_soc test_boot test_smp synth synth_check timing timing_eval timing_eval_test bitstream diamond-bitstream formal_check formal_list
 
 all: format_check syntax lint docs_check formal_check
 
@@ -510,10 +528,42 @@ test_isa: $(BUILD_DIR)/tb_core.vvp
 	$(PYTHON) scripts/run_isa_tests.py --riscv-prefix $(RISCV)- --suite rv32um
 	$(PYTHON) scripts/run_isa_tests.py --riscv-prefix $(RISCV)- --suite rv32ua
 
-synth: $(BUILD_DIR)/roco.json
+synth: synth_check $(BUILD_DIR)/roco.json
 
-$(BUILD_DIR)/roco.json: $(RTL_SV) | build
-	$(YOSYS) -p "read_verilog -sv -I$(RTL_DIR)/common $(RTL_SV); synth_ecp5 -top roco_top -json $@"
+# Runs on every `make synth`, even when build/roco.json is already current:
+# deleting a source removes it from $(RTL_SV) but leaves the cached netlist
+# newer than every remaining prerequisite, so a check inside the netlist
+# recipe would never fire. Missing, extra and repeated entries are hard
+# errors. The netlist target also asks for this guard as an order-only
+# prerequisite, so a rebuild never reaches Yosys before the guard passes,
+# including a direct `make build/roco.json` or a parallel make.
+synth_check:
+	@if [ -n '$(SYNTH_SV_DUPES)' ]; then \
+		echo "error: $(SYNTH_MANIFEST) lists these sources more than once: $(SYNTH_SV_DUPES)" >&2; \
+		exit 1; \
+	fi
+	@if [ -n '$(RTL_SV_DUPES)' ]; then \
+		echo "error: $(RTL_DIR) discovery returned these sources more than once: $(RTL_SV_DUPES)" >&2; \
+		exit 1; \
+	fi
+	@if [ -n '$(SYNTH_SV_MISSING)' ]; then \
+		echo "error: $(SYNTH_MANIFEST) lists sources that are not in the $(RTL_DIR) source set: $(SYNTH_SV_MISSING)" >&2; \
+		exit 1; \
+	fi
+	@if [ -n '$(SYNTH_SV_EXTRA)' ]; then \
+		echo "error: $(SYNTH_MANIFEST) is missing RTL found under $(RTL_DIR): $(SYNTH_SV_EXTRA)" >&2; \
+		exit 1; \
+	fi
+
+# Source order is part of synthesis: Yosys autoname names generated cells in
+# elaboration order, and those names feed nextpnr packing and placement, so a
+# netlist built from a different read order is a different netlist. rtl/synth.f
+# pins the order; it must list exactly the .sv files under rtl/ that everything
+# else compiles, so a stray file cannot drop out of or sneak into the bitstream.
+# Prerequisites keep a stale netlist from surviving edits to the list, this
+# Makefile or the RTL headers.
+$(BUILD_DIR)/roco.json: Makefile $(SYNTH_MANIFEST) $(RTL_SV) $(RTL_SVH) | synth_check build
+	$(YOSYS) -p "read_verilog -sv -I$(RTL_DIR)/common $(SYNTH_SV); synth_ecp5 -top roco_top -json $@"
 
 # Share routing settings between timing measurements and the shipped bitstream.
 PNR_SEED ?= 96

@@ -385,6 +385,7 @@ Simulation (2026-11, Verilator 5.054 and Icarus Verilog 13):
 | `rtl/bus/` | AXI4 crossbar, memory adapters, and APB4 bridge |
 | `rtl/periph/` | UART, SPI flash controller, and boot packet loader |
 | `rtl/common/` | Shared RV32 control encodings |
+| `rtl/synth.f` | Synthesis source list and read order for `make synth` |
 | `constraints/roco.lpf` | ECP5 pin locations and clock constraint |
 | `sim/` | Testbenches and the SDRAM behavioural model |
 | `model/` | Fast standalone C11 functional model (`roco-model`) |

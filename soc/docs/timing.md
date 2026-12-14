@@ -75,6 +75,31 @@ stalling HeAP placement. Unconstrained placement with `router2` and
 higher HeAP timing weight / criticality exponent places and routes
 cleanly without manual regions.
 
+`make synth` reads RTL sources from the checked-in `rtl/synth.f` list
+instead of `find` order. Yosys `autoname` assigns generated cell names in
+elaboration order, and those names feed nextpnr packing and placement, so
+the read order changes the mapped netlist even when the RTL is identical.
+The list keeps the order the netlist was validated with, which came from
+macOS locale collation: `rtl/bus/axi_cdc_bridge.sv` precedes the
+`rtl/bus/axi4_*.sv` files and `rtl/core/roco_cpu_wb_stage.sv` precedes
+`rtl/core/roco_cpu.sv`. A plain `LC_ALL=C sort` would invert both pairs,
+and GNU make's `sort` function would too, so do not "tidy" the list.
+
+One parse of `rtl/synth.f` feeds both the guard and `read_verilog`: whole
+line and trailing `#` comments and blank lines are dropped, and the remaining
+words keep their file order. `synth_check` compares the sorted words against
+the sorted result of the `rtl/` discovery used by lint, format and the
+simulations, and the raw word counts catch duplicates that sorting would
+hide; a missing, extra or repeated entry is an error before Yosys runs. The
+guard is a prerequisite of `make synth` itself and an order-only prerequisite
+of the netlist, so `make synth` re-checks the list even when `build/roco.json`
+is already current — deleting an RTL file removes it from discovery without
+making the cached netlist stale — and a rebuild can never start Yosys before
+the guard passes. The netlist target depends on the manifest, this Makefile
+and the RTL headers, so editing any of them cannot leave an old
+`build/roco.json` in place. New RTL has to be added to `rtl/synth.f`
+explicitly.
+
 ## Registered AXI fabric
 
 `rtl/bus/axi4_register_slice.sv` is a 2-deep skid buffer (VALID/READY

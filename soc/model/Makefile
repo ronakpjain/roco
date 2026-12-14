@@ -29,6 +29,39 @@ RISCV_OBJCOPY ?= $(shell command -v riscv64-elf-objcopy 2>/dev/null)
 
 all: $(BIN)
 
+WEB := build/web
+.PHONY: web serve
+web: $(WEB)/model.mjs $(WEB)/duet.bin $(HELLO_BIN)
+	cp web/index.html web/app.js web/style.css $(HELLO_BIN) $(WEB)/
+
+serve: web
+	python3 -m http.server 8080 --bind 127.0.0.1 --directory $(WEB)
+
+$(WEB)/model.mjs: web/bridge.c $(filter-out src/main.c,$(SRCS)) $(wildcard include/roco_model/*.h)
+	mkdir -p $(WEB)
+	emcc $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -DROCO_WEB $(filter %.c,$^) --no-entry -sMODULARIZE \
+		-sINITIAL_MEMORY=67108864 -sENVIRONMENT=web -sEXPORTED_RUNTIME_METHODS=HEAPU8 \
+		-Wl,--wrap=bus_fetch,--wrap=bus_read,--wrap=bus_write -o $@
+
+$(WEB)/duet.bin: web/duet.S
+	mkdir -p $(WEB)
+	$(RISCV_AS) -march=rv32ima -mabi=ilp32 -o build/duet.o $<
+	riscv64-elf-ld -m elf32lriscv -Ttext=0x10000000 -e 0x10000000 build/duet.o -o build/duet.elf
+	$(RISCV_OBJCOPY) -O binary build/duet.elf $@
+
+RTL_ROOT := $(shell verilator --getenv VERILATOR_ROOT 2>/dev/null)/include
+RTL_SRC := $(filter-out ../rtl/roco_top.sv,$(wildcard ../rtl/*.sv ../rtl/*/*.sv))
+web: $(WEB)/rtl.mjs
+
+$(WEB)/rtl.mjs: web/rtl.sv web/rtl.cpp ../sim/sdram_model.sv $(RTL_SRC) $(wildcard ../rtl/*/*.svh)
+	mkdir -p $(WEB)
+	verilator --cc --top-module rtl -Wno-fatal -I../rtl/common --Mdir build/rtl \
+		web/rtl.sv ../sim/sdram_model.sv $(RTL_SRC)
+	em++ -std=c++20 -O1 -Ibuild/rtl -I$(RTL_ROOT) -I$(RTL_ROOT)/vltstd \
+		build/rtl/Vrtl*.cpp web/rtl.cpp $(RTL_ROOT)/verilated.cpp $(RTL_ROOT)/verilated_threads.cpp \
+		--no-entry -sMODULARIZE -sINITIAL_MEMORY=100663296 -sENVIRONMENT=web \
+		-sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8 -o $@
+
 $(BIN): $(OBJS)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 

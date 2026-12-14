@@ -1,4 +1,5 @@
 import { renderPipeline } from './pipeline.js'
+import { setOS } from './os.js'
 import * as fabric from './soc.js'
 
 const snapshot = new Uint32Array(32)
@@ -299,7 +300,9 @@ async function reset(autoplay = false) {
   if (loading) return
   loading = true
   running = false
-  const controls = document.querySelectorAll('button,select,input')
+  const controls = document.querySelectorAll(
+    'nav button, nav select, nav input, #hardwareView h2 button',
+  )
   controls.forEach((c) => (c.disabled = true))
   $('status').textContent = 'Loading…'
   try {
@@ -421,6 +424,21 @@ $('file').onchange = async (e) => {
   custom = new Uint8Array(await f.arrayBuffer())
   $('image').options[2] = new Option(f.name, 'custom', false, true)
   reset()
+}
+let resumeHardware = false
+$('osMode').onclick = async () => {
+  const open = $('osView').hidden
+  if (open) {
+    resumeHardware = running
+    running = false
+  }
+  $('osView').hidden = !open
+  $('hardwareView').hidden = open
+  document.body.classList.toggle('osOpen', open)
+  $('osMode').setAttribute('aria-pressed', String(open))
+  $('osMode').textContent = open ? '← SoC explorer' : 'Roco OS'
+  await setOS(open)
+  if (!open && resumeHardware && !done) play()
 }
 speeds()
 reset(true)

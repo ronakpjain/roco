@@ -3,6 +3,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Roco · SoC explorer</title>
+  <link rel="stylesheet" href="xterm.css" />
   <link rel="stylesheet" href="style.css" />
   <header>
     <strong><i></i>roco</strong> <span>SoC explorer</span
@@ -10,6 +11,7 @@
   </header>
   <main>
     <nav>
+      <button id="osMode" aria-pressed="false">Roco OS</button>
       <select id="engine" aria-label="Engine">
         <option value="rtl">Verilator · RTL</option>
         <option value="model">C · Functional</option>
@@ -24,117 +26,191 @@
       <select id="speed" aria-label="Steps per second"></select>
       <button id="run">▶ Run</button>
     </nav>
-    <article id="pipeline" hidden>
-      <h2>
-        <button id="systemView">SoC fabric</button>
-        <button id="coreView">Core datapath</button>
-        <button id="detailView">Wiring</button>
-        <button id="netView">Signals</button>
-        <button id="hart">Hart 0 ⇄</button>
-        <small id="cycleLabel"></small>
-        <button id="paper" aria-label="Switch schematic colors">Dark ink</button>
-        <button id="retire">Next retirement ›</button>
-      </h2>
-      <div class="canvas night">
-        <svg
-          id="system"
-          viewBox="0 0 1280 560"
-          role="group"
-          aria-label="Dual-hart system interconnect"
-        ></svg>
-        <svg
-          id="schematic"
-          viewBox="0 0 1280 620"
-          role="group"
-          aria-label="Five-stage Roco CPU datapath"
-        ></svg>
-        <div id="lanes" hidden></div>
-      </div>
-      <div id="wiring" hidden>
-        <div class="filters">
-          <button id="backNet">← Back</button>
-          <select id="region" aria-label="Datapath region"></select>
-          <input
-            id="findNet"
-            type="search"
-            placeholder="Filter wires by name…"
-            aria-label="Filter wires"
-          />
-          <button id="pinNet">Inspect selected</button>
-        </div>
-        <div id="connections"></div>
-        <div class="pager">
-          <strong>Signal list</strong><button id="wirePrev">‹ Previous</button
-          ><span id="wireCount"></span><button id="wireNext">Next ›</button>
-        </div>
-        <div class="wireHeader">
-          <div>Signal</div>
-          <span>Instance</span><span>Bits</span>
-          <div>Value · hex</div>
-          <span>Inputs</span><span>Outputs</span>
-        </div>
-        <div id="wireList"></div>
-      </div>
-      <div id="probe" hidden>
-        <div class="filters">
-          <select id="scope" aria-label="RTL scope"></select>
-          <input
-            id="search"
-            type="search"
-            placeholder="Find a signal or instance…"
-            aria-label="Find a signal"
-          />
-          <select id="radix" aria-label="Radix">
-            <option value="16">Hex</option>
-            <option value="2">Binary</option>
-            <option value="10">Unsigned</option>
-          </select>
-          <button id="prev">‹</button><span id="page"></span><button id="next">›</button>
-          <button id="closeProbe">Close</button>
-        </div>
-        <div id="watches"></div>
-        <div id="nets"></div>
-      </div>
-      <footer>
-        <span>● Active / transfer</span><em>● Control / AXI wait</em><b>● Cache miss</b>
-        <span id="hint">Select a block or AXI port to inspect signals</span>
-        <output id="flow"></output>
-        <small id="count"></small>
-      </footer>
-    </article>
-    <section>
+    <div id="osView" hidden>
       <article>
-        <h2>Architecture <small id="legend">● Active &nbsp; ○ Idle</small></h2>
-        <div id="board">
-          <div id="cores"></div>
-          <div class="links"></div>
-          <div id="fabric"></div>
-          <div class="links"></div>
-          <div id="memory"></div>
-          <div id="devices"></div>
-          <div id="inspect"></div>
+        <h2>
+          Roco OS <small id="osState">Booting…</small> <button id="osPause">Pause</button
+          ><button id="osBoot">Reboot</button>
+          <button id="osStep">Step ›</button>
+        </h2>
+        <div class="osGrid">
+          <div class="osTerminal"><div id="tty" aria-label="Roco OS UART console"></div></div>
+          <div class="osDetail">
+            <h3>Machine <small id="osTime"></small></h3>
+            <div id="osStats"></div>
+            <h3>Try a command</h3>
+            <div id="commands">
+              <button>help</button><button>ls /</button><button>ps</button><button>df</button>
+              <button>run countdown &amp;</button><button>jobs</button>
+              <button>cat /readme.txt</button>
+            </div>
+          </div>
         </div>
-        <footer id="note"></footer>
+        <footer>
+          <button id="escape">Esc</button><button id="interrupt">Ctrl-C</button>
+          <span>Dual-hart C model · UART · RAM files last until reboot or reload.</span>
+        </footer>
       </article>
-      <aside>
+      <article>
+        <h2>
+          OS overview <small>Live guest state</small>
+          <button id="pick0" aria-pressed="true">Hart 0</button>
+          <button id="pick1" aria-pressed="false">Hart 1</button>
+        </h2>
+        <div id="osOverview">
+          <div>
+            <h3>Privilege · recent steps</h3>
+            <div id="modeHistory"></div>
+          </div>
+          <div>
+            <h3>Process slots</h3>
+            <div id="slots"></div>
+          </div>
+          <div>
+            <h3>Trap registers</h3>
+            <div id="traps"></div>
+          </div>
+        </div>
+      </article>
+      <article>
+        <h2>Sv32 page tables <small id="pageRoot"></small></h2>
+        <div class="filters">
+          <select id="rootSelect" aria-label="Address space">
+            <option value="">Follow hart</option>
+          </select>
+          <input
+            id="virtual"
+            aria-label="Virtual address in hex"
+            placeholder="Follow PC · enter hex"
+            maxlength="10"
+            spellcheck="false"
+          />
+          <button id="followPC">Follow PC</button>
+          <button id="userVA">User base</button>
+          <small id="tlb"></small>
+        </div>
+        <div id="walk"></div>
+        <div id="pageMap"></div>
+      </article>
+      <article>
+        <h2>Guest registers <button id="osHart">Hart 0 ⇄</button></h2>
+        <div id="osRegs"></div>
+      </article>
+    </div>
+    <div id="hardwareView">
+      <article id="pipeline" hidden>
+        <h2>
+          <button id="systemView">SoC fabric</button>
+          <button id="coreView">Core datapath</button>
+          <button id="detailView">Wiring</button>
+          <button id="netView">Signals</button>
+          <button id="hart">Hart 0 ⇄</button>
+          <small id="cycleLabel"></small>
+          <button id="paper" aria-label="Switch schematic colors">Dark ink</button>
+          <button id="retire">Next retirement ›</button>
+        </h2>
+        <div class="canvas night">
+          <svg
+            id="system"
+            viewBox="0 0 1280 560"
+            role="group"
+            aria-label="Dual-hart system interconnect"
+          ></svg>
+          <svg
+            id="schematic"
+            viewBox="0 0 1280 620"
+            role="group"
+            aria-label="Five-stage Roco CPU datapath"
+          ></svg>
+          <div id="lanes" hidden></div>
+        </div>
+        <div id="wiring" hidden>
+          <div class="filters">
+            <button id="backNet">← Back</button>
+            <select id="region" aria-label="Datapath region"></select>
+            <input
+              id="findNet"
+              type="search"
+              placeholder="Filter wires by name…"
+              aria-label="Filter wires"
+            />
+            <button id="pinNet">Inspect selected</button>
+          </div>
+          <div id="connections"></div>
+          <div class="pager">
+            <strong>Signal list</strong><button id="wirePrev">‹ Previous</button
+            ><span id="wireCount"></span><button id="wireNext">Next ›</button>
+          </div>
+          <div class="wireHeader">
+            <div>Signal</div>
+            <span>Instance</span><span>Bits</span>
+            <div>Value · hex</div>
+            <span>Inputs</span><span>Outputs</span>
+          </div>
+          <div id="wireList"></div>
+        </div>
+        <div id="probe" hidden>
+          <div class="filters">
+            <select id="scope" aria-label="RTL scope"></select>
+            <input
+              id="search"
+              type="search"
+              placeholder="Find a signal or instance…"
+              aria-label="Find a signal"
+            />
+            <select id="radix" aria-label="Radix">
+              <option value="16">Hex</option>
+              <option value="2">Binary</option>
+              <option value="10">Unsigned</option>
+            </select>
+            <button id="prev">‹</button><span id="page"></span><button id="next">›</button>
+            <button id="closeProbe">Close</button>
+          </div>
+          <div id="watches"></div>
+          <div id="nets"></div>
+        </div>
+        <footer>
+          <span>● Active / transfer</span><em>● Control / AXI wait</em><b>● Cache miss</b>
+          <span id="hint">Select a block or AXI port to inspect signals</span>
+          <output id="flow"></output>
+          <small id="count"></small>
+        </footer>
+      </article>
+      <section>
         <article>
-          <h2 id="status">Loading…</h2>
-          <div id="stats"></div>
+          <h2>Architecture <small id="legend">● Active &nbsp; ○ Idle</small></h2>
+          <div id="board">
+            <div id="cores"></div>
+            <div class="links"></div>
+            <div id="fabric"></div>
+            <div class="links"></div>
+            <div id="memory"></div>
+            <div id="devices"></div>
+            <div id="inspect"></div>
+          </div>
+          <footer id="note"></footer>
         </article>
-        <article>
-          <h2>Retirement trace <small>PC / INSTRUCTION</small></h2>
-          <div id="trace"></div>
-        </article>
-        <article>
-          <h2>UART TX</h2>
-          <pre id="console"></pre>
-        </article>
-      </aside>
-    </section>
-    <article>
-      <h2>Integer registers <button id="bank">Hart 0 ⇄</button></h2>
-      <div id="regs"></div>
-    </article>
+        <aside>
+          <article>
+            <h2 id="status">Loading…</h2>
+            <div id="stats"></div>
+          </article>
+          <article>
+            <h2>Retirement trace <small>PC / INSTRUCTION</small></h2>
+            <div id="trace"></div>
+          </article>
+          <article>
+            <h2>UART TX</h2>
+            <pre id="console"></pre>
+          </article>
+        </aside>
+      </section>
+      <article>
+        <h2>Integer registers <button id="bank">Hart 0 ⇄</button></h2>
+        <div id="regs"></div>
+      </article>
+    </div>
   </main>
+  <script src="xterm.js"></script>
   <script type="module" src="app.js"></script>
 </html>

@@ -1025,3 +1025,179 @@ nav {
 .bundleRows .activeLine :is(span, code) {
   color: var(--signal);
 }
+.osOpen nav > :not(#osMode) {
+  display: none;
+}
+#osMode {
+  color: var(--mint);
+}
+#osView article {
+  margin-bottom: 16px;
+}
+.osGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+}
+.osTerminal {
+  width: min(100%, 48rem);
+  background: #1e1e2e;
+  border: 2px solid #fab387;
+  border-radius: 12px;
+  overflow: hidden;
+}
+#tty {
+  padding: min(2cqh, 1rem) min(3cqw, 1rem);
+  overflow-x: auto;
+  min-width: 0;
+  background: #1e1e2e;
+}
+#tty .xterm-helper-textarea {
+  font-size: 16px;
+}
+#tty .xterm {
+  min-width: max-content;
+}
+.osDetail {
+  border-left: 1px solid var(--edge);
+  padding: 18px;
+}
+.osDetail h3 {
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+#osStats,
+#osRegs {
+  font:
+    13px/1.75 ui-monospace,
+    monospace;
+  color: var(--muted);
+}
+#osStats div,
+#osRegs div {
+  display: flex;
+  justify-content: space-between;
+}
+#osStats div:nth-child(3n + 2) {
+  margin-top: 12px;
+  color: var(--mint);
+}
+#osRegs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 8px 24px;
+  padding: 16px;
+}
+#osHart {
+  margin-left: auto;
+}
+#osView button {
+  padding: 6px 10px;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+#commands,
+#osView footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+#osStats {
+  margin-bottom: 20px;
+}
+#osView h2 {
+  flex-wrap: wrap;
+}
+@media (max-width: 1050px) {
+  .osGrid {
+    grid-template-columns: 1fr;
+  }
+  .osDetail {
+    border-left: 0;
+    border-top: 1px solid var(--edge);
+  }
+  .osTerminal {
+    width: 100%;
+  }
+}
+#osOverview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  padding: 18px;
+}
+#osOverview h3 {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--blue);
+}
+#osOverview :is(#traps, #slots) > div,
+#modeHistory > div > div {
+  display: flex;
+  justify-content: space-between;
+  font:
+    13px/1.7 ui-monospace,
+    monospace;
+  color: var(--muted);
+}
+#slots > div:nth-child(odd) {
+  color: var(--mint);
+}
+#slots > div:nth-child(even) {
+  margin-bottom: 9px;
+}
+#modeHistory meter {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin-bottom: 14px;
+  accent-color: var(--mint);
+}
+#modeHistory meter::-webkit-meter-bar {
+  background: var(--edge);
+  border: none;
+}
+#modeHistory meter::-webkit-meter-optimum-value {
+  background: var(--mint);
+}
+#osView [aria-pressed='true'] {
+  color: var(--mint);
+  border-color: currentColor;
+}
+#walk {
+  font:
+    13px/1.8 ui-monospace,
+    monospace;
+  color: var(--blue);
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+#osView #pageMap button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 2.2fr 1.5fr 1.5fr 1fr;
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--edge);
+  text-align: left;
+  background: transparent;
+  padding: 10px 16px;
+}
+#osView #pageMap button:is(:hover, .mapped) {
+  background: #a6e3a115;
+  color: var(--mint);
+}
+#osView #virtual {
+  display: block;
+}
+@media (max-width: 760px) {
+  #osOverview {
+    grid-template-columns: 1fr;
+  }
+  #osView #pageMap button {
+    grid-template-columns: 1fr 2fr;
+  }
+}

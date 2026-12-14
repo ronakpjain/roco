@@ -8,6 +8,30 @@ for (const name of ['model', 'rtl']) {
       headers: { 'Content-Type': 'application/wasm' },
     })
   const m = await create()
+  if (name === 'model') {
+    m.HEAPU8.set(readFileSync('build/web/os.bin'), m._reset_model())
+    let transcript = ''
+    const runUntil = (predicate) => {
+      for (let i = 0; i < 1000; i++) {
+        const size = m._run_console(50000)
+        const start = m._console_bytes()
+        transcript += new TextDecoder().decode(m.HEAPU8.subarray(start, start + size))
+        if (predicate()) return
+      }
+      assert.fail(transcript.slice(-200))
+    }
+    runUntil(() => transcript.endsWith('roco_os> '))
+    const sym = JSON.parse(readFileSync('build/web/os.json'))
+    assert.equal(m._reg(0, 36) << 12, sym.page_tables, 'shell Sv32 root')
+    assert(m._os_counter(0, 0) > 0 && m._os_counter(0, 1) > 0 && m._os_counter(0, 3) > 0)
+    assert(m._os_counter(0, 4) > 0, 'OS took traps')
+    for (const byte of Buffer.from('ps\rls /\rexit\r')) assert.equal(m._input_byte(byte), 1)
+    runUntil(() => m._reg(0, 38))
+    assert.match(transcript, /shell: active on hart 0/)
+    assert.match(transcript, /d bin/)
+    assert.equal(m._reg(0, 34), 1)
+    console.log('OS shell: boot, ps, ls and exit passed')
+  }
   for (const [program, expected] of [
     ['hello', 'HI\n'],
     ['duet', '123456789\n'],

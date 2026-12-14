@@ -31,7 +31,7 @@ instruction (up to 10,000 cycles per click). The stage headers show fetch
 PC, valid decode/execute/memory packets, and integer writeback. The
 drawing groups related signals: unit and wire highlights use control
 probes and instruction classes, not individual electrical transitions.
-The five scrollable banks below the drawing contain the selected hart's
+The five paged signal banks below the drawing contain the selected hart's
 signal catalog. Select a wire to trace its inputs and destinations, or
 use **Wiring** to search across both cores, memory and the SoC fabric.
 `web/topology.py` derives static dependencies from Verilator's elaborated
@@ -40,12 +40,22 @@ not runtime sensitization. Arrays and packed fields may share a parent
 dependency or have no mapped edge; the signal viewer provides indexed
 reads. The drawing shows the lowest array element by default.
 
+**Roco OS** runs the console image in the functional engine and connects
+its UART to an embedded xterm.js terminal, so the shell, editor, compiler
+and bundled programs are interactive. Its overview samples privilege modes
+per hart, process-slot states, trap CSRs and TLB occupancy, and walks Sv32
+tables for the current PC or an entered virtual address. The walker reads
+guest SDRAM directly; inspection does not fault, fill a TLB entry or update
+page-table access bits.
+
 From the repository root, run `make -C soc/model serve` and open
 http://127.0.0.1:8080. The web build needs Emscripten, Verilator 5
 (tested with 5.054), RISC-V `riscv64-elf` binutils and Python 3.
 `make -C soc/model web` writes a static site to `soc/model/build/web/`.
 `make -C soc/model check-web` uses Node to run both WASM engines on the
-hello and dual-hart images and check UART, exit codes and SDRAM errors.
+hello and dual-hart images and check UART, exit codes and SDRAM errors. It
+also boots the Roco OS console image and checks the shell, `ps`, `ls` and
+`exit` path.
 
 - **Verilator** runs `rtl/roco_soc.sv` with the behavioral SDRAM model
   configured for all 32 MiB. One step clocks the core once and memory

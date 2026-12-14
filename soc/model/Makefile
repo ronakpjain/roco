@@ -30,15 +30,21 @@ RISCV_OBJCOPY ?= $(shell command -v riscv64-elf-objcopy 2>/dev/null)
 all: $(BIN)
 
 WEB := build/web
-.PHONY: web serve check-web standalone
+.PHONY: web serve check-web standalone os-web
 standalone: web
 	python3 web/freeze.py
 
 check-web: web
 	node web/check.mjs
 
-web: $(WEB)/model.mjs $(WEB)/duet.bin $(HELLO_BIN) $(WEB)/topology.json
-	cp web/index.html web/app.js web/pipeline.js web/signals.js web/soc.js web/detail.js web/style.css $(HELLO_BIN) $(WEB)/
+os-web:
+	$(MAKE) -C ../../os build/roco_os-console.bin
+	mkdir -p $(WEB)
+	cp ../../os/build/roco_os-console.bin $(WEB)/os.bin
+	python3 web/os_symbols.py
+
+web: $(WEB)/model.mjs $(WEB)/duet.bin $(HELLO_BIN) $(WEB)/topology.json os-web
+	cp web/index.html web/*.js web/style.css web/vendor/xterm.* $(HELLO_BIN) $(WEB)/
 
 serve: web
 	python3 -m http.server 8080 --bind 127.0.0.1 --directory $(WEB)

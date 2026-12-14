@@ -13,9 +13,9 @@ def encode(data):
 
 
 assets = {name: encode((web / name).read_bytes())
-          for name in ("model.wasm", "rtl.wasm", "hello.bin", "duet.bin", "topology.json")}
+          for name in ("model.wasm", "rtl.wasm", "hello.bin", "duet.bin", "os.bin", "os.json", "topology.json")}
 imports = {}
-for name in ("pipeline.js", "signals.js", "detail.js", "soc.js", "model.mjs", "rtl.mjs"):
+for name in ("pipeline.js", "signals.js", "detail.js", "soc.js", "os.js", "model.mjs", "rtl.mjs"):
     # data: URLs have no relative base. Emscripten computes its script
     # directory even when instantiateWasm supplies all the bytes.
     source = (web / name).read_text().replace("import.meta.url", "document.baseURI")
@@ -43,6 +43,10 @@ async function engine(name) {
 window.rocoBundle = {bytes, engine}
 """
 page = (web / "index.html").read_text()
+page = page.replace('<link rel="stylesheet" href="xterm.css" />',
+                    f'<style>{(web / "xterm.css").read_text()}</style>')
+page = page.replace('<script src="xterm.js"></script>',
+                    f'<script>{(web / "xterm.js").read_text()}\n</script>')
 page = page.replace('<link rel="stylesheet" href="style.css" />',
                     f'<style>{(web / "style.css").read_text()}</style>')
 page = page.replace('<script type="module" src="app.js"></script>',

@@ -1,5 +1,39 @@
 const $ = (id) => document.getElementById(id)
 const hex = (value) => (value >>> 0).toString(16).padStart(8, '0')
+const abi = [
+  'zero',
+  'ra',
+  'sp',
+  'gp',
+  'tp',
+  't0',
+  't1',
+  't2',
+  's0',
+  's1',
+  'a0',
+  'a1',
+  'a2',
+  'a3',
+  'a4',
+  'a5',
+  'a6',
+  'a7',
+  's2',
+  's3',
+  's4',
+  's5',
+  's6',
+  's7',
+  's8',
+  's9',
+  's10',
+  's11',
+  't3',
+  't4',
+  't5',
+  't6',
+]
 let m,
   image,
   term,
@@ -187,10 +221,10 @@ function stats() {
       <div>satp <b>${hex(m._reg(i, 36))}</b></div>`,
       )
       .join('')
-  $('osRegs').innerHTML = Array.from(
-    { length: 32 },
-    (_, i) => `<div>x${i} <b>${hex(m._reg(hart, i))}</b></div>`,
-  ).join('')
+  $('osRegs').innerHTML = Array.from({ length: 32 }, (_, i) => {
+    const v = m._reg(hart, i) >>> 0
+    return `<div class="regCell${v === 0 ? ' zero' : ''}"><span class="regName">x${i}<em>${abi[i]}</em></span><b>${hex(v)}</b></div>`
+  }).join('')
   overview()
 }
 

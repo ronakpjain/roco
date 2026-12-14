@@ -63,6 +63,40 @@ const explanations = {
   d4: 'SPI controller registers',
   d5: 'Simulation exit register',
 }
+const abi = [
+  'zero',
+  'ra',
+  'sp',
+  'gp',
+  'tp',
+  't0',
+  't1',
+  't2',
+  's0',
+  's1',
+  'a0',
+  'a1',
+  'a2',
+  'a3',
+  'a4',
+  'a5',
+  'a6',
+  'a7',
+  's2',
+  's3',
+  's4',
+  's5',
+  's6',
+  's7',
+  's8',
+  's9',
+  's10',
+  's11',
+  't3',
+  't4',
+  't5',
+  't6',
+]
 function inspect() {
   const b = $(selected)
   const label = selected.replace(/^[01]/, '')
@@ -70,7 +104,8 @@ function inspect() {
   const detail = b.classList.contains('off')
     ? 'RTL only'
     : `${total.toLocaleString()} ${rtl ? 'cycles' : 'steps'} · Last: ${last.get(selected) ?? '—'}`
-  $('inspect').textContent = `${b.textContent}  /  ${explanations[label]}  ·  ${detail}`
+  $('inspect').innerHTML =
+    `<b>${b.textContent}</b><span>${explanations[label]}</span><small>${detail}</small>`
 }
 $('board').onclick = (e) => {
   if (!e.target.matches('.block')) return
@@ -127,7 +162,9 @@ function commit(h, address, w, rd, value) {
     registers[h][rd] = value
     changed.add(h * 32 + rd)
   }
-  history.push(`<div>H${h} ${hex(address)} <b>${mnemonic(w)} ${hex(w)}</b></div>`)
+  history.push(
+    `<div class="traceRow"><span class="hartTag h${h}">H${h}</span><span class="tracePc">${hex(address)}</span><b class="traceOp">${mnemonic(w)}</b><span class="traceWord">${hex(w)}</span></div>`,
+  )
   if (history.length > 9) history.shift()
 }
 
@@ -243,7 +280,9 @@ function draw() {
     b.classList.toggle('selected', b.id === selected)
   }
   for (let h = 0; h < 2; h++) $('pc' + h).textContent = h && !released ? 'PARKED' : 'PC ' + hex(pc[h])
-  $('status').textContent = done || (running ? '● Running' : 'Ⅱ Paused')
+  const st = $('status')
+  st.textContent = done || (running ? 'Running' : 'Paused')
+  st.className = done ? 'stateDone' : running ? 'stateRun' : 'statePause'
   $('run').textContent = running ? 'Ⅱ Pause' : done ? '↻ Replay' : '▶ Run'
   $('step').disabled = !!done
   $('stats').innerHTML = [
@@ -251,9 +290,10 @@ function draw() {
     ['Retired', retired.toLocaleString()],
     [rtl ? 'Last APB' : 'Data / trap', lastBus],
   ]
-    .map(([k, v]) => `<div>${k}<b>${v}</b></div>`)
+    .map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`)
     .join('')
-  $('trace').innerHTML = history.slice(rtl ? -5 : -9).join('') || 'Waiting for retirement…'
+  $('trace').innerHTML =
+    history.slice(rtl ? -5 : -9).join('') || '<div class="emptyTrace">Waiting for retirement…</div>'
   const uart = $('console')
   const tail = output.slice(-2048) || '▏'
   if (uart.textContent !== tail) {
@@ -262,10 +302,11 @@ function draw() {
     if (follow) uart.scrollTop = uart.scrollHeight
   }
   $('bank').textContent = `Hart ${bank} ⇄`
-  $('regs').innerHTML = Array.from(
-    registers[bank],
-    (v, i) => `<div>x${i}<b class="${changed.has(bank * 32 + i) ? 'changed' : ''}">${hex(v)}</b></div>`,
-  ).join('')
+  $('regs').innerHTML = Array.from(registers[bank], (v, i) => {
+    const isChanged = changed.has(bank * 32 + i)
+    const isZero = (v >>> 0) === 0
+    return `<div class="regCell${isChanged ? ' changed' : ''}${isZero ? ' zero' : ''}"><span class="regName">x${i}<em>${abi[i]}</em></span><b>${hex(v)}</b></div>`
+  }).join('')
 }
 function advance(n) {
   active.clear()

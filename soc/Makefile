@@ -318,6 +318,19 @@ $(BUILD_DIR)/tb_dcache.vvp: rtl/mem/dcache.sv sim/tb_dcache.sv | build
 test_dcache: $(BUILD_DIR)/tb_dcache.vvp
 	$(VVP) $<
 
+$(BUILD_DIR)/tb_dcache_liveness.vvp: rtl/mem/dcache.sv sim/tb_dcache_liveness.sv | build
+	$(IVERILOG) -g2012 -s tb_dcache_liveness -o $@ $^
+
+# Same checks at the unit testbench geometry (4 words per line, 256 lines).
+$(BUILD_DIR)/tb_dcache_liveness_unit.vvp: rtl/mem/dcache.sv sim/tb_dcache_liveness.sv | build
+	$(IVERILOG) -g2012 -s tb_dcache_liveness -Ptb_dcache_liveness.LINE_WORDS=4 \
+		-Ptb_dcache_liveness.NUM_LINES=256 -o $@ rtl/mem/dcache.sv sim/tb_dcache_liveness.sv
+
+.PHONY: test_dcache_liveness
+test_dcache_liveness: $(BUILD_DIR)/tb_dcache_liveness.vvp $(BUILD_DIR)/tb_dcache_liveness_unit.vvp
+	$(VVP) $(BUILD_DIR)/tb_dcache_liveness.vvp
+	$(VVP) $(BUILD_DIR)/tb_dcache_liveness_unit.vvp
+
 $(BUILD_DIR)/tb_regfile.vvp: rtl/core/roco_cpu_regfile.sv sim/tb_regfile.sv | build
 	$(IVERILOG) -g2012 -s tb_regfile -o $@ $^
 

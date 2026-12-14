@@ -6,25 +6,34 @@
   <link rel="stylesheet" href="xterm.css" />
   <link rel="stylesheet" href="style.css" />
   <header>
-    <strong><i></i>roco</strong> <span>SoC explorer</span
-    ><small>RV32IMA &nbsp; / &nbsp; DUAL HART</small>
+    <strong><i></i>roco</strong>
+    <span class="subtitle">SoC explorer</span>
+    <small class="archBadge">RV32IMA · Zicsr · Dual Hart</small>
   </header>
   <main>
     <nav>
-      <button id="osMode" aria-pressed="false">Roco OS</button>
-      <select id="engine" aria-label="Engine">
-        <option value="rtl">Verilator · RTL</option>
-        <option value="model">C · Functional</option>
-      </select>
-      <select id="image" aria-label="Program">
-        <option value="duet.bin">Dual-hart counter</option>
-        <option value="hello.bin">Hello UART</option>
-      </select>
-      <label>↑ Load .bin<input type="file" id="file" accept=".bin" /></label>
-      <div></div>
-      <button id="reset">↺ Reset</button><button id="step">Step ›</button>
-      <select id="speed" aria-label="Steps per second"></select>
-      <button id="run">▶ Run</button>
+      <div class="modeSwitch" role="tablist" aria-label="Explorer mode">
+        <button id="socMode" role="tab" aria-selected="true" aria-pressed="true">SoC explorer</button>
+        <button id="osMode" role="tab" aria-selected="false" aria-pressed="false">Roco OS</button>
+      </div>
+      <div class="navGroup hwOnly">
+        <select id="engine" aria-label="Engine">
+          <option value="rtl">Verilator · RTL</option>
+          <option value="model">C · Functional</option>
+        </select>
+        <select id="image" aria-label="Program">
+          <option value="duet.bin">Dual-hart counter</option>
+          <option value="hello.bin">Hello UART</option>
+        </select>
+        <label class="fileBtn">↑ Load .bin<input type="file" id="file" accept=".bin" /></label>
+      </div>
+      <div class="navSpacer"></div>
+      <div class="navGroup hwOnly transport">
+        <button id="reset">↺ Reset</button><button id="step">Step ›</button>
+        <select id="speed" aria-label="Steps per second"></select>
+        <button id="run">▶ Run</button>
+      </div>
+      <span class="osNavMeta">Dual-hart C model · Sv32 · 32 MiB SDRAM</span>
     </nav>
     <div id="osView" hidden>
       <article>
@@ -100,14 +109,18 @@
     <div id="hardwareView">
       <article id="pipeline" hidden>
         <h2>
-          <button id="systemView">SoC fabric</button>
-          <button id="coreView">Core datapath</button>
-          <button id="detailView">Wiring</button>
-          <button id="netView">Signals</button>
-          <button id="hart">Hart 0 ⇄</button>
-          <small id="cycleLabel"></small>
-          <button id="paper" aria-label="Switch schematic colors">Dark ink</button>
-          <button id="retire">Next retirement ›</button>
+          <div class="tabs" role="tablist" aria-label="Hardware inspector views">
+            <button id="systemView">SoC fabric</button>
+            <button id="coreView">Core datapath</button>
+            <button id="detailView">Wiring</button>
+            <button id="netView">Signals</button>
+          </div>
+          <button id="hart" class="hartToggle">Hart 0 ⇄</button>
+          <div class="toolbarRight">
+            <small id="cycleLabel"></small>
+            <button id="paper" aria-label="Switch schematic colors">Dark ink</button>
+            <button id="retire">Next retirement ›</button>
+          </div>
         </h2>
         <div class="canvas night">
           <svg

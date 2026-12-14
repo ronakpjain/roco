@@ -88,12 +88,12 @@ function filter() {
   display()
 }
 
-export function inspectScope(scope = '', query = '') {
+export function inspectScope(scope = '', query = '', scroll = true) {
   $('probe').hidden = false
   $('scope').value = scope
   $('search').value = query
   filter()
-  $('probe').scrollIntoView({ block: 'start', behavior: 'smooth' })
+  if (scroll) $('probe').scrollIntoView({ block: 'start', behavior: 'smooth' })
 }
 
 function pin(net, index, name) {

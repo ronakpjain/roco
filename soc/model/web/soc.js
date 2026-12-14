@@ -190,7 +190,7 @@ function show(name) {
   }
   for (const n of ['net', 'core', 'system', 'detail'])
     $(n + 'View').setAttribute('aria-pressed', String(view === n))
-  if (view === 'net') inspectScope()
+  if (view === 'net') inspectScope('', '', false)
   else $('probe').hidden = true
 }
 for (const n of ['system', 'core', 'net', 'detail']) $(n + 'View').onclick = () => show(n)

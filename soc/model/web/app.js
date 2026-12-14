@@ -426,8 +426,8 @@ $('file').onchange = async (e) => {
   reset()
 }
 let resumeHardware = false
-$('osMode').onclick = async () => {
-  const open = $('osView').hidden
+async function switchMode(open) {
+  if (open === !$('osView').hidden) return
   if (open) {
     resumeHardware = running
     running = false
@@ -436,10 +436,14 @@ $('osMode').onclick = async () => {
   $('hardwareView').hidden = open
   document.body.classList.toggle('osOpen', open)
   $('osMode').setAttribute('aria-pressed', String(open))
-  $('osMode').textContent = open ? '← SoC explorer' : 'Roco OS'
+  $('osMode').setAttribute('aria-selected', String(open))
+  $('socMode').setAttribute('aria-pressed', String(!open))
+  $('socMode').setAttribute('aria-selected', String(!open))
   await setOS(open)
   if (!open && resumeHardware && !done) play()
 }
+$('osMode').onclick = () => switchMode(true)
+$('socMode').onclick = () => switchMode(false)
 speeds()
 reset(true)
 requestAnimationFrame(frame)

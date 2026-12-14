@@ -1,18 +1,49 @@
 :root {
   color-scheme: dark;
-  --edge: #2a3647;
-  --muted: #99aac1;
-  --mint: #61eac0;
-  --blue: #89baff;
+  --bg: #080d16;
+  --nav-bg: rgba(8, 13, 22, 0.92);
+  --surface: #0f1724;
+  --surface-2: #152032;
+  --surface-3: #1c2a40;
+  --edge: #243247;
+  --edge-strong: #344763;
+  --ink: #eef4ff;
+  --muted: #93a6c2;
+  --dim: #5d718f;
+  --mint: #5ce8be;
+  --blue: #7cb3ff;
+  --violet: #c0a6ff;
+  --amber: #ffbe6b;
+  --red: #ff7b93;
+  --run-bg: #5ce8be;
+  --run-fg: #062520;
+  --tab-active-bg: rgba(92, 232, 190, 0.14);
+  --tab-active-fg: var(--mint);
+  --tab-active-border: rgba(92, 232, 190, 0.52);
+  --term-accent: #5ce8be;
 }
 * {
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--edge-strong);
+  border-radius: 999px;
 }
 body {
   margin: 0;
-  background: #0a101a;
-  color: #edf4ff;
-  font: 14px system-ui;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 header,
 nav,
@@ -24,23 +55,44 @@ h2,
 }
 header {
   border-bottom: 1px solid var(--edge);
-  padding: 18px 5%;
+  padding: 15px 5%;
+  color: var(--muted);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent);
+}
+header .subtitle {
+  font-size: 13px;
+  color: var(--muted);
+}
+header .archBadge {
+  font:
+    11px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
   color: var(--muted);
 }
 strong {
-  font-size: 24px;
-  color: white;
-  letter-spacing: -1px;
+  font-size: 22px;
+  color: var(--ink);
+  letter-spacing: -0.04em;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 i {
   background: var(--mint);
-  width: 21px;
-  height: 21px;
-  border-radius: 5px;
-  box-shadow: inset 0 0 0 5px #143f3c;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 4.5px #103b35,
+    0 0 12px rgba(92, 232, 190, 0.25);
   outline: 1px solid var(--mint);
 }
 small,
@@ -52,6 +104,8 @@ footer,
 pre {
   font:
     12px ui-monospace,
+    SFMono-Regular,
+    Menlo,
     monospace;
   color: var(--muted);
 }
@@ -61,57 +115,168 @@ small,
 }
 main {
   width: min(1460px, 95%);
-  margin: 25px auto;
+  margin: 18px auto 32px;
 }
 nav {
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
+  position: sticky;
+  top: 0;
+  background: var(--nav-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 6;
+  padding: 10px 0;
+  border-bottom: 1px solid transparent;
 }
-nav div {
+.navSpacer {
   flex: 1;
+  min-width: 8px;
+}
+.navGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.modeSwitch,
+.tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+.modeSwitch button,
+.tabs button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-weight: 500;
+}
+.modeSwitch button:hover,
+.tabs button:hover {
+  color: var(--ink);
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.04);
+}
+.modeSwitch button[aria-pressed='true'] {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+  border-color: var(--tab-active-border);
+  font-weight: 600;
+}
+.osNavMeta {
+  display: none;
+  margin-left: auto;
+  font:
+    11.5px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--muted);
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+.osOpen .hwOnly {
+  display: none;
+}
+.osOpen .osNavMeta {
+  display: inline-flex;
+  align-items: center;
 }
 button,
 label,
 select {
-  border-radius: 7px;
-  padding: 10px 13px;
-  border: 1px solid #35455c;
-  background: #172232;
+  border-radius: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--edge-strong);
+  background: var(--surface-2);
   font: inherit;
-  color: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--ink);
   cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease,
+    color 0.14s ease,
+    box-shadow 0.14s ease;
 }
-button:hover,
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 28px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 52%,
+    calc(100% - 9px) 52%;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+}
+button:hover:not(:disabled),
 label:hover,
-select:hover {
+select:hover:not(:disabled) {
   border-color: var(--mint);
+  background-color: var(--surface-3);
+}
+button:focus-visible,
+label:focus-within,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+button:disabled,
+select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 #run {
-  background: var(--mint);
-  color: #062722;
-  width: 106px;
+  background: var(--run-bg);
+  border-color: transparent;
+  color: var(--run-fg);
+  min-width: 102px;
   font-weight: 700;
+}
+#run:hover:not(:disabled) {
+  filter: brightness(1.08);
+  border-color: transparent;
+  background-color: var(--run-bg);
 }
 input {
   display: none;
 }
 section {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 315px;
+  grid-template-columns: minmax(0, 1fr) 325px;
   gap: 16px;
   margin-bottom: 16px;
 }
 article {
   border: 1px solid var(--edge);
-  border-radius: 13px;
-  background: #101925;
+  border-radius: 14px;
+  background: var(--surface);
   overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
 }
 h2 {
   margin: 0;
-  padding: 15px 18px;
+  padding: 13px 16px;
   border-bottom: 1px solid var(--edge);
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 600;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent);
 }
 #legend,
 pre,
@@ -283,8 +448,9 @@ pre {
     padding: 10px;
   }
   header small,
-  nav div {
-    display: none;
+  .navSpacer,
+  .osNavMeta {
+    display: none !important;
   }
   .block {
     font-size: 11px;
@@ -298,12 +464,42 @@ pre {
 }
 #pipeline h2 {
   flex-wrap: wrap;
+  gap: 8px 10px;
+}
+#pipeline .tabs button {
+  padding: 5px 11px;
+  font:
+    12px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
 }
 #pipeline button {
   font:
     12px ui-monospace,
+    SFMono-Regular,
+    Menlo,
     monospace;
   padding: 6px 10px;
+}
+#pipeline .hartToggle {
+  border-color: rgba(124, 179, 255, 0.4);
+  color: var(--blue);
+}
+#pipeline .toolbarRight {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#pipeline .toolbarRight small {
+  margin-left: 0;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  font-variant-numeric: tabular-nums;
 }
 #pipeline button:disabled {
   opacity: 0.45;
@@ -516,17 +712,11 @@ pre {
 .hardware #console {
   height: 146px;
 }
-nav {
-  position: sticky;
-  top: 0;
-  background: #0a101af5;
-  z-index: 3;
-  padding: 10px 0;
-}
-#pipeline [aria-pressed='true'] {
-  background: #133935;
-  color: var(--mint);
-  border-color: #368670;
+#pipeline .tabs [aria-pressed='true'] {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+  border-color: var(--tab-active-border);
+  font-weight: 600;
 }
 #system {
   width: 100%;
@@ -762,7 +952,7 @@ nav {
 #wiring,
 #probe,
 #connections {
-  scroll-margin-top: 80px;
+  scroll-margin-top: 96px;
 }
 .pager {
   display: flex;
@@ -1024,12 +1214,6 @@ nav {
 }
 .bundleRows .activeLine :is(span, code) {
   color: var(--signal);
-}
-.osOpen nav > :not(#osMode) {
-  display: none;
-}
-#osMode {
-  color: var(--mint);
 }
 #osView article {
   margin-bottom: 16px;

@@ -252,9 +252,14 @@ function draw() {
   ]
     .map(([k, v]) => `<div>${k}<b>${v}</b></div>`)
     .join('')
-  $('trace').innerHTML = history.join('') || 'Waiting for retirement…'
-  $('console').textContent = output.slice(-2048) || '▏'
-  $('console').scrollTop = $('console').scrollHeight
+  $('trace').innerHTML = history.slice(rtl ? -5 : -9).join('') || 'Waiting for retirement…'
+  const uart = $('console')
+  const tail = output.slice(-2048) || '▏'
+  if (uart.textContent !== tail) {
+    const follow = uart.scrollHeight - uart.scrollTop <= uart.clientHeight + 2
+    uart.textContent = tail
+    if (follow) uart.scrollTop = uart.scrollHeight
+  }
   $('bank').textContent = `Hart ${bank} ⇄`
   $('regs').innerHTML = Array.from(
     registers[bank],

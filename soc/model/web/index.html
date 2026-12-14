@@ -60,10 +60,19 @@
             placeholder="Filter wires by name…"
             aria-label="Filter wires"
           />
-          <span id="wireCount"></span>
           <button id="pinNet">Inspect selected</button>
         </div>
         <div id="connections"></div>
+        <div class="pager">
+          <strong>Signal list</strong><button id="wirePrev">‹ Previous</button
+          ><span id="wireCount"></span><button id="wireNext">Next ›</button>
+        </div>
+        <div class="wireHeader">
+          <div>Signal</div>
+          <span>Instance</span><span>Bits</span>
+          <div>Value · hex</div>
+          <span>Inputs</span><span>Outputs</span>
+        </div>
         <div id="wireList"></div>
       </div>
       <div id="probe" hidden>

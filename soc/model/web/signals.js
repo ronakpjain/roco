@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id)
-const pageSize = 16
+const pageSize = 10
 let heap,
   nets,
   matches,
@@ -93,7 +93,7 @@ export function inspectScope(scope = '', query = '') {
   $('scope').value = scope
   $('search').value = query
   filter()
-  $('probe').scrollIntoView({ block: 'nearest' })
+  $('probe').scrollIntoView({ block: 'start', behavior: 'smooth' })
 }
 
 function pin(net, index, name) {

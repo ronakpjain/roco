@@ -167,7 +167,7 @@ function select(el) {
   $('probe').hidden = true
   $('wiring').hidden = false
   openWires(bank, scope, el.dataset.query || '')
-  $('wiring').scrollIntoView({ block: 'nearest' })
+  $('wiring').scrollIntoView({ block: 'start', behavior: 'smooth' })
 }
 const canvas = svg.parentElement
 canvas.onclick = (e) => select(e.target.closest('[data-scope]'))

@@ -57,8 +57,16 @@ let bank = 0,
   watched = [],
   previous = new Map(),
   ready = false
-const height = 48
+const pageSize = 12
+let page = 0
 const lanes = $('lanes')
+const primarySignals = [
+  ['fetch_pc', 'if_valid', 'if_instr', 'if_pred_taken', 'imem_req'],
+  ['idex_valid', 'idex_pc', 'idex_instr', 'idex_rs1', 'idex_rs2'],
+  ['exmem_valid', 'exmem_pc', 'exmem_instr', 'exmem_alu', 'ex_redirect_en'],
+  ['dmem_valid', 'dmem_addr', 'dmem_we', 'dmem_wdata', 'dmem_ready'],
+  ['memwb_valid', 'wb_we', 'wb_rd', 'wb_data', 'memwb_data'],
+]
 let laneBank = -1,
   lanesDrawn = []
 function buildLanes(h) {
@@ -77,19 +85,28 @@ function buildLanes(h) {
     .map(
       (group, i) => `<div class="bundle">
     <div>${regions[i + 1]} <small>${group.length}</small></div>
-    <div class="bundleScroll"><div style="height:${group.length * 42}px"></div></div></div>`,
+    <div class="bundleRows"></div>
+    <div class="pager"><button aria-label="Previous ${regions[i + 1]} signals">‹</button>
+    <span></span><button aria-label="Next ${regions[i + 1]} signals">›</button></div></div>`,
     )
     .join('')
   lanesDrawn = groups.map((group, i) => {
-    const scroll = lanes.children[i].lastElementChild
-    const rail = scroll.firstElementChild
+    const order = primarySignals[i].map((name) => `soc.u_hart${h}.u_cpu.${name}`)
+    const rank = (n) => (order.includes(n.path) ? order.indexOf(n.path) : order.length)
+    group.sort((a, b) => rank(a) - rank(b))
+    const rail = lanes.children[i].querySelector('.bundleRows')
+    const [prev, range, next] = lanes.children[i].lastElementChild.children
     const binding = { elements: [] }
+    let start = 0
     const draw = () => {
-      const start = Math.floor(scroll.scrollTop / 42)
+      const end = Math.min(start + 5, group.length)
+      prev.disabled = start === 0
+      next.disabled = end === group.length
+      range.textContent = `${start + 1}–${end}`
       rail.innerHTML = group
-        .slice(start, start + 8)
+        .slice(start, end)
         .map(
-          (n, j) => `<button style="top:${42 * (start + j)}px"
+          (n) => `<button
         title="${esc(n.path)}" data-branch="${esc(n.path)}">
         <small>${esc(relative(n.scope))} · ${n.width}b</small>
         <span>${esc(n.name)}</span><code></code></button>`,
@@ -98,7 +115,14 @@ function buildLanes(h) {
       binding.elements = [...rail.children]
       updateBundle(binding)
     }
-    scroll.onscroll = draw
+    prev.onclick = () => {
+      start -= 5
+      draw()
+    }
+    next.onclick = () => {
+      start += 5
+      draw()
+    }
     draw()
     return binding
   })
@@ -122,7 +146,7 @@ lanes.onclick = (e) => {
   filter(false)
   focus(net.path)
   lanesDrawn.forEach(updateBundle)
-  $('connections').scrollIntoView({ block: 'nearest' })
+  $('connections').scrollIntoView({ block: 'nearest', behavior: 'smooth' })
 }
 const region = $('region'),
   search = $('findNet'),
@@ -140,8 +164,34 @@ function terminal(path, cls = '') {
   return `<button class="terminal ${cls}" data-wire="${esc(path)}" title="${esc(path)}">
     <span>${esc(relative(net.scope))}</span>
     <strong>${esc(net.name + suffix)}</strong>
-    <code data-value="${esc(path)}"></code></button>`
+    <code data-value="${esc(path)}"></code>${cls ? `<small>${ports.get(path) || 'INTERNAL'} · ${net.width} BIT${net.dims.length ? ' · ARRAY' : ''}</small>` : ''}</button>`
 }
+function connect() {
+  const graph = $('connections')
+  const center = graph.querySelector('.chosen')
+  if (!center || !graph.clientWidth) return
+  const { left, top } = graph.getBoundingClientRect()
+  const vertical = matchMedia('(max-width:760px)').matches
+  function point(el, out) {
+    const rect = el.getBoundingClientRect()
+    return vertical
+      ? [rect.left + rect.width / 2 - left, (out ? rect.bottom : rect.top) - top]
+      : [(out ? rect.right : rect.left) - left, rect.top + rect.height / 2 - top]
+  }
+  graph.querySelector('svg').innerHTML = [...graph.querySelectorAll('.branches button')]
+    .map((btn) => {
+      const from = btn.closest('.incoming') ? btn : center
+      const to = from === center ? btn : center
+      const [x, y] = point(from, true),
+        [u, v] = point(to, false)
+      const m = (x + u) / 2,
+        n = (y + v) / 2
+      const curve = vertical ? `${x} ${n} ${u} ${n}` : `${m} ${y} ${m} ${v}`
+      return `<path d="M${x} ${y} C${curve} ${u} ${v}"/><circle cx="${u}" cy="${v}" r="3"/>`
+    })
+    .join('')
+}
+new ResizeObserver(connect).observe($('connections'))
 function focus(path, remember = true) {
   if (!catalog().has(path)) return
   if (remember && selected && selected !== path) history.push(selected)
@@ -151,36 +201,69 @@ function focus(path, remember = true) {
   const before = ends(sources, path),
     after = ends(sinks, path)
   const center = terminal(path, 'chosen')
-  const wing = (items, title, side) => `<div class="wing ${side}"><div>${title} · ${items.length}</div>
-    <div class="branches">${items.map((p) => terminal(p)).join('') || '<small>No mapped edge</small>'}</div></div>`
+  const wing = (items, title, side) => `<div class="wing ${side}">
+    <div>${title} · ${items.length}</div><div class="branches"></div>
+    ${items.length > 4 ? `<div class="pager"><button aria-label="Previous ${title}">‹</button><span></span><button aria-label="Next ${title}">›</button></div>` : ''}</div>`
   $('connections').innerHTML =
+    '<svg aria-hidden="true"></svg>' +
     wing(before, 'Inputs & controls', 'incoming') +
-    `<div class="focus"><span>${esc(modules[net.scope] || net.scope)}</span>${center}
-       <small>${ports.get(path) || 'INTERNAL'} · ${net.width} BIT${net.dims.length ? ' · ARRAY' : ''}</small></div>` +
+    `<div class="focus"><span>${esc(modules[net.scope] || net.scope)}</span>${center}</div>` +
     wing(after, 'Destinations', 'outgoing')
+  for (const [i, items] of [before, after].entries()) {
+    const branch = $('connections').querySelectorAll('.branches')[i]
+    const pager = branch.nextElementSibling
+    let start = 0
+    const draw = () => {
+      branch.innerHTML =
+        items
+          .slice(start, start + 4)
+          .map((p) => terminal(p))
+          .join('') || '<small>No mapped edge</small>'
+      if (pager) {
+        const [prev, range, next] = pager.children
+        prev.disabled = start === 0
+        next.disabled = start + 4 >= items.length
+        range.textContent = `${start + 1}–${Math.min(start + 4, items.length)}`
+        prev.onclick = () => {
+          start -= 4
+          draw()
+          bindValues()
+        }
+        next.onclick = () => {
+          start += 4
+          draw()
+          bindValues()
+        }
+      }
+    }
+    draw()
+  }
   renderRows()
 }
-function endpoint(paths) {
-  if (!paths.length) return '—'
-  return esc(relative(paths[0])) + (paths.length > 1 ? ` +${paths.length - 1}` : '')
-}
 function renderRows() {
-  const start = Math.max(0, Math.floor(list.scrollTop / height) - 1)
-  const visible = rows.slice(start, start + Math.ceil(list.clientHeight / height) + 4)
-  list.innerHTML = `<div style="height:${rows.length * height}px;position:relative">
-    <div style="position:absolute;top:${start * height}px;width:100%">
-    ${visible
-      .map((n) => {
-        const src = ends(sources, n.path),
-          dst = ends(sinks, n.path)
-        return `<button class="conductor ${n.path === selected ? 'chosen' : ''}" data-wire="${esc(n.path)}" title="${esc(n.path)}">
-        <span>${endpoint(src)}</span><i></i>
-        <div><small>${esc(relative(n.scope))} · ${n.width}b</small>${esc(n.name)}${n.dims.map(([l]) => `[${l}]`).join('')}</div>
-        <code data-value="${esc(n.path)}"></code><i></i><span>${endpoint(dst)}</span></button>`
-      })
-      .join('')}</div></div>`
+  const start = page * pageSize
+  const visible = rows.slice(start, start + pageSize)
+  $('wireCount').textContent = rows.length
+    ? `${start + 1}–${start + visible.length} / ${rows.length.toLocaleString()}`
+    : 'No matches'
+  $('wirePrev').disabled = page === 0
+  $('wireNext').disabled = start + pageSize >= rows.length
+  list.innerHTML = visible
+    .map((n) => {
+      const src = ends(sources, n.path),
+        dst = ends(sinks, n.path)
+      return `<button class="conductor ${n.path === selected ? 'chosen' : ''}" data-wire="${esc(n.path)}" title="${esc(n.path)}">
+        <div>${esc(n.name)}${n.dims.map(([l]) => `[${l}]`).join('')}</div>
+        <span>${esc(relative(n.scope))}</span><span>${n.width}</span>
+        <code data-value="${esc(n.path)}"></code><span>${src.length}</span><span>${dst.length}</span></button>`
+    })
+    .join('')
+  bindValues()
+}
+function bindValues() {
   watched = Array.from($('wiring').querySelectorAll('[data-value]'))
   updateValues()
+  connect()
 }
 function updateValues() {
   for (const el of watched) {
@@ -202,8 +285,9 @@ function filter(choose = true) {
       (!id || (lane(n) === id && (id === 8 || n.scope.startsWith(`soc.u_hart${bank}`)))) &&
       n.path.toLowerCase().includes(query),
   )
-  $('wireCount').textContent = `${rows.length.toLocaleString()} wires`
-  list.scrollTop = 0
+  page = 0
+  $('connections').hidden = !rows.length
+  $('pinNet').disabled = !rows.length
   if (choose && rows.length) focus(rows[0])
   else renderRows()
 }
@@ -215,6 +299,15 @@ export function openWires(h, scope = '', query = '') {
   filter(false)
   const primary = scope ? rows.find((n) => n.scope === scope && n.name === 'result') || rows[0] : null
   focus(primary?.path || `soc.u_hart${h}.u_cpu.u_ex.u_alu.result`)
+  if (!scope) {
+    page = Math.floor(
+      Math.max(
+        0,
+        rows.findIndex((n) => n.path === selected),
+      ) / pageSize,
+    )
+    renderRows()
+  }
 }
 export function updateWires(h) {
   if ($('wiring').hidden) return
@@ -225,7 +318,14 @@ export function updateWires(h) {
     else lanesDrawn.forEach(updateBundle)
   }
 }
-list.onscroll = renderRows
+$('wirePrev').onclick = () => {
+  page--
+  renderRows()
+}
+$('wireNext').onclick = () => {
+  page++
+  renderRows()
+}
 search.oninput = region.onchange = () => filter()
 $('backNet').onclick = () => focus(history.pop(), false)
 $('pinNet').onclick = () => {

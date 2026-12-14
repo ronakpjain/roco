@@ -61,11 +61,11 @@ web: $(WEB)/rtl.mjs
 
 $(WEB)/rtl.mjs: web/rtl.sv web/rtl.cpp ../sim/sdram_model.sv $(RTL_SRC) $(wildcard ../rtl/*/*.svh)
 	mkdir -p $(WEB)
-	verilator --cc --top-module rtl -Wno-fatal -I../rtl/common --Mdir build/rtl \
+	verilator --cc --public-flat-rw --top-module rtl -Wno-fatal -I../rtl/common --Mdir build/rtl \
 		web/rtl.sv ../sim/sdram_model.sv $(RTL_SRC)
-	em++ -std=c++20 -O1 -Ibuild/rtl -I$(RTL_ROOT) -I$(RTL_ROOT)/vltstd \
+	em++ -std=c++20 -O1 -include cstdint -Ibuild/rtl -I$(RTL_ROOT) -I$(RTL_ROOT)/vltstd \
 		build/rtl/Vrtl*.cpp web/rtl.cpp $(RTL_ROOT)/verilated.cpp $(RTL_ROOT)/verilated_threads.cpp \
-		--no-entry -sMODULARIZE -sINITIAL_MEMORY=100663296 -sENVIRONMENT=web \
+		--no-entry -sMODULARIZE -sINITIAL_MEMORY=134217728 -sENVIRONMENT=web \
 		-sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8 -o $@
 
 $(BIN): $(OBJS)

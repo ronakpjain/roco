@@ -293,3 +293,122 @@ pre {
     padding: 8px;
   }
 }
+#pipeline {
+  margin-bottom: 16px;
+}
+#pipeline h2 {
+  flex-wrap: wrap;
+}
+#pipeline button {
+  font:
+    12px ui-monospace,
+    monospace;
+  padding: 6px 10px;
+}
+#pipeline button:disabled {
+  opacity: 0.45;
+}
+#pipeline footer {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#pipeline footer span {
+  color: var(--mint);
+}
+#pipeline em {
+  font-style: normal;
+  color: #baa2ff;
+}
+#pipeline b {
+  color: #ffc77b;
+}
+#flow {
+  margin-left: auto;
+  color: #dce8ff;
+}
+.canvas {
+  overflow: auto;
+  padding: 10px;
+  background: radial-gradient(#1c2b3c 1px, transparent 1px) 0 0/16px 16px;
+}
+#schematic {
+  display: block;
+  width: 100%;
+  min-width: 990px;
+}
+#schematic text {
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #cddaea;
+  font: 600 14px system-ui;
+}
+#schematic .packet,
+#schematic .sub,
+#schematic .wbValue {
+  font:
+    13px ui-monospace,
+    monospace;
+  fill: #91a9c4;
+}
+#schematic .route {
+  font:
+    11px ui-monospace,
+    monospace;
+  letter-spacing: 1.5px;
+  fill: #7e95b2;
+}
+#schematic .latch text,
+#schematic .mux text {
+  font:
+    12px ui-monospace,
+    monospace;
+  letter-spacing: 2px;
+}
+.stage rect {
+  fill: #162334;
+  stroke: #29394c;
+}
+.unit rect,
+.unit path {
+  fill: #192b40;
+  stroke: #47607c;
+  stroke-width: 1.4;
+}
+.latch rect {
+  fill: #243147;
+}
+.wire {
+  fill: none;
+  stroke: #51677e;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  marker-end: url(#idle);
+}
+.control {
+  stroke-dasharray: 5 4;
+}
+.wire.lit {
+  stroke: var(--mint);
+  stroke-width: 2.5;
+  marker-end: url(#on);
+}
+.control.lit {
+  stroke: #baa2ff;
+  marker-end: url(#ctrl);
+}
+#schematic .lit :is(rect, path) {
+  fill: #103d39;
+  stroke: var(--mint);
+}
+#schematic .lit text {
+  fill: #91ffde;
+}
+#schematic .fault rect {
+  fill: #412f1d;
+  stroke: #ffa848;
+}
+#schematic .fault text {
+  fill: #ffc77b;
+}

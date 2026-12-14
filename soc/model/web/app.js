@@ -1,3 +1,6 @@
+import { renderPipeline } from './pipeline.js'
+
+const snapshot = new Uint32Array(32)
 const $ = (id) => document.getElementById(id)
 const hex = (n) => (n >>> 0).toString(16).padStart(8, '0')
 const engines = {}
@@ -160,7 +163,8 @@ const bits = [
   'WB',
 ]
 function cycle() {
-  const s = new Uint32Array(m.HEAPU8.buffer, m._cycle(), 16)
+  const s = new Uint32Array(m.HEAPU8.buffer, m._cycle(), 32)
+  snapshot.set(s)
   for (let h = 0; h < 2; h++) {
     const i = h * 6,
       flags = s[i]
@@ -218,6 +222,12 @@ function instruction() {
 }
 
 function draw() {
+  $('pipeline').hidden = !rtl
+  if (rtl) {
+    renderPipeline(snapshot, bank, steps, hex, mnemonic)
+    $('hart').textContent = `Hart ${bank} ⇄`
+    $('retire').disabled = !!done || !!(bank && !released)
+  }
   inspect()
   for (const b of document.querySelectorAll('.block')) {
     b.classList.toggle('active', active.has(b.id))
@@ -283,10 +293,17 @@ async function reset(autoplay = false) {
   try {
     const name = $('engine').value
     rtl = name === 'rtl'
-    engines[name] ??= await (await import(`./${name}.mjs`)).default()
+    engines[name] ??= await (window.rocoBundle
+      ? window.rocoBundle.engine(name)
+      : (await import(`./${name}.mjs`)).default())
     m = engines[name]
     const file = $('image').value
-    const data = file === 'custom' ? custom : new Uint8Array(await (await fetch(file)).arrayBuffer())
+    const data =
+      file === 'custom'
+        ? custom
+        : window.rocoBundle
+          ? window.rocoBundle.bytes(file)
+          : new Uint8Array(await (await fetch(file)).arrayBuffer())
     if (rtl) {
       const words = Math.ceil(data.length / 4)
       const p = m._malloc(words * 4)
@@ -297,6 +314,7 @@ async function reset(autoplay = false) {
       m._free(p)
     } else m.HEAPU8.set(data, m._reset_model())
     steps = retired = 0
+    snapshot.fill(0)
     done = output = ''
     lastBus = '—'
     released = false
@@ -324,7 +342,8 @@ async function reset(autoplay = false) {
     if (rtl) {
       while (steps < 20000) {
         steps++
-        const s = new Uint32Array(m.HEAPU8.buffer, m._cycle(), 16)
+        const s = new Uint32Array(m.HEAPU8.buffer, m._cycle(), 32)
+        snapshot.set(s)
         if (s[15]) throw Error('SDRAM reset error')
         if (s[12] & 16) break
       }
@@ -363,7 +382,19 @@ $('engine').onchange = () => {
   speeds()
   reset()
 }
-$('bank').onclick = () => {
+$('retire').onclick = () => {
+  running = false
+  active.clear()
+  changed.clear()
+  misses.clear()
+  const limit = steps + 10000
+  do {
+    steps++
+    cycle()
+  } while (!done && !(snapshot[bank * 6] & 16) && steps < limit)
+  draw()
+}
+$('hart').onclick = $('bank').onclick = () => {
   bank = 1 - bank
   draw()
 }

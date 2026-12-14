@@ -60,7 +60,7 @@ small,
   margin-left: auto;
 }
 main {
-  width: min(1240px, 94%);
+  width: min(1460px, 95%);
   margin: 25px auto;
 }
 nav {
@@ -330,18 +330,39 @@ pre {
 }
 .canvas {
   overflow: auto;
-  padding: 10px;
-  background: radial-gradient(#1c2b3c 1px, transparent 1px) 0 0/16px 16px;
+  --line: #8494a8;
+  --ink: #203248;
+  --secondary: #50647d;
+  --paper: #f8fafc;
+  --surface: white;
+  --strip: #e7edf4;
+  --signal: #007868;
+  --control: #7441c8;
+  --tint: #d1f5ea;
+  --violet: #ede3ff;
+  background: var(--paper);
+}
+.canvas.night {
+  --paper: #0d1623;
+  --surface: #18283a;
+  --strip: #203248;
+  --ink: #e2edff;
+  --secondary: #adc2dd;
+  --line: #607792;
+  --signal: #61eac0;
+  --control: #c5a8ff;
+  --tint: #103d39;
+  --violet: #362653;
 }
 #schematic {
   display: block;
   width: 100%;
-  min-width: 990px;
+  min-width: 1050px;
 }
 #schematic text {
   text-anchor: middle;
   dominant-baseline: central;
-  fill: #cddaea;
+  fill: var(--ink);
   font: 600 14px system-ui;
 }
 #schematic .packet,
@@ -350,14 +371,32 @@ pre {
   font:
     13px ui-monospace,
     monospace;
-  fill: #91a9c4;
+  fill: var(--secondary);
+}
+#schematic .heading {
+  font: 700 13px system-ui;
+  letter-spacing: 1.6px;
+}
+#schematic .packet {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: pre;
+}
+#schematic .pin {
+  font:
+    12px ui-monospace,
+    monospace;
+  fill: var(--secondary);
+}
+#schematic .alu text {
+  font-size: 19px;
 }
 #schematic .route {
   font:
     11px ui-monospace,
     monospace;
   letter-spacing: 1.5px;
-  fill: #7e95b2;
+  fill: var(--secondary);
 }
 #schematic .latch text,
 #schematic .mux text {
@@ -367,22 +406,31 @@ pre {
   letter-spacing: 2px;
 }
 .stage rect {
-  fill: #162334;
-  stroke: #29394c;
+  fill: var(--strip);
+  stroke: var(--paper);
+}
+.stage .rule {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.stage.lit .rule {
+  stroke: var(--signal);
+  stroke-width: 4;
 }
 .unit rect,
 .unit path {
-  fill: #192b40;
-  stroke: #47607c;
+  fill: var(--surface);
+  stroke: var(--line);
   stroke-width: 1.4;
 }
-.latch rect {
-  fill: #243147;
+.latch rect,
+.mux path {
+  fill: var(--strip);
 }
 .wire {
   fill: none;
-  stroke: #51677e;
-  stroke-width: 1.6;
+  stroke: var(--line);
+  stroke-width: 1.45;
   stroke-linejoin: round;
   marker-end: url(#idle);
 }
@@ -390,25 +438,65 @@ pre {
   stroke-dasharray: 5 4;
 }
 .wire.lit {
-  stroke: var(--mint);
-  stroke-width: 2.5;
+  stroke: var(--signal);
+  stroke-width: 3;
   marker-end: url(#on);
 }
 .control.lit {
-  stroke: #baa2ff;
+  stroke: var(--control);
   marker-end: url(#ctrl);
 }
-#schematic .lit :is(rect, path) {
-  fill: #103d39;
-  stroke: var(--mint);
+#schematic .lit rect,
+#schematic .unit.lit path {
+  fill: var(--tint);
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+#schematic .stage.lit rect {
+  stroke: var(--paper);
 }
 #schematic .lit text {
-  fill: #91ffde;
+  fill: var(--signal);
 }
-#schematic .fault rect {
-  fill: #412f1d;
-  stroke: #ffa848;
+#schematic
+  .unit.lit:is(
+    [data-net='hold'],
+    [data-net='decode'],
+    [data-net='branch'],
+    [data-net='predict'],
+    [data-net='csr']
+  ) {
+  --signal: var(--control);
+  --tint: var(--violet);
 }
-#schematic .fault text {
-  fill: #ffc77b;
+#schematic .unit.fault {
+  --signal: #a05200;
+  --tint: #ffe8bd;
+}
+#schematic .unit.fault rect {
+  fill: var(--tint);
+  stroke: var(--signal);
+}
+#schematic .unit.fault text {
+  fill: var(--signal);
+}
+#schematic .latch .clock {
+  stroke: var(--secondary);
+  fill: none;
+}
+#schematic .latch.lit rect {
+  fill: var(--signal);
+}
+#schematic .latch.lit text {
+  fill: var(--paper);
+}
+#schematic .latch.lit .clock {
+  stroke: var(--paper);
+  fill: none;
+}
+#schematic .unit.lit:not(.latch) {
+  filter: drop-shadow(0px 2px 3px #138f7926);
+}
+#pipeline footer {
+  font-size: 13px;
 }

@@ -1,7 +1,14 @@
 // The two probe banks are packed by HART and PIPE in rtl.sv. Each drawing
 // uses a single pre-edge sample so a held packet stays in its real stage.
 const svg = document.querySelector('#schematic')
-const stages = ['IF   Fetch', 'ID   Decode', 'EX   Execute', 'MEM   Memory', 'WB   Writeback']
+const paper = document.querySelector('#paper')
+paper.textContent = 'Dark diagram'
+paper.onclick = () => {
+  const night = svg.parentElement.classList.toggle('night')
+  paper.textContent = night ? 'Light diagram' : 'Dark diagram'
+}
+const stages = ['Fetch', 'Decode', 'Execute', 'Memory', 'Writeback']
+const codes = ['IF', 'ID', 'EX', 'MEM', 'WB']
 const cuts = [0, 248, 490, 842, 1082, 1280]
 const latches = ['IF / ID', 'ID / EX', 'EX / MEM', 'MEM / WB']
 const text = (x, y, label, cls = '') => `<text x="${x}" y="${y}" class="${cls}">${label}</text>`
@@ -19,108 +26,119 @@ const unit = (key, x, y, w, h, name, sub = '', shape = '') => {
       ? `<text transform="translate(${w / 2} ${h / 2}) rotate(-90)">MUX</text>`
       : text(w / 2, h / 2 - (sub ? 10 : 0), name) + (sub ? text(w / 2, h / 2 + 11, sub, 'sub') : '')
   return `<g transform="translate(${x} ${y})" data-net="${key}" class="unit ${shape}">
-    ${body ? `<path d="${body}"/>` : `<rect width="${w}" height="${h}" rx="7"/>`}${label}</g>`
+    ${body ? `<path d="${body}"/>` : `<rect width="${w}" height="${h}" rx="4"/>`}${label}</g>`
 }
 const marker = (name, color) => `<marker id="${name}" viewBox="0 0 8 8" refX="8" refY="4"
-  markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="${color}"/></marker>`
+  markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="${color}"/></marker>`
 
 svg.innerHTML =
-  `<defs>${marker('idle', '#51677e')}${marker('on', '#61eac0')}${marker('ctrl', '#baa2ff')}</defs>` +
+  `<defs>${marker('idle', 'var(--line)')}${marker('on', 'var(--signal)')}${marker('ctrl', 'var(--control)')}</defs>` +
   stages
     .map((name, i) => {
       const mid = (cuts[i] + cuts[i + 1]) / 2
       return `<g data-net="stage${i}" class="stage">
-      <rect x="${cuts[i] + 5}" y="6" width="${cuts[i + 1] - cuts[i] - 10}" height="68" rx="7"/>
-      ${text(mid, 26, name)}${text(mid, 52, '', 'packet')}</g>`
+      <rect x="${cuts[i]}" width="${cuts[i + 1] - cuts[i]}" height="74"/>
+      <path class="rule" d="M${cuts[i]} 74 H${cuts[i + 1]}"/>
+      ${text(mid, 24, codes[i] + '  ·  ' + name.toUpperCase(), 'heading')}${text(mid, 51, '', 'packet')}</g>`
     })
     .join('') +
   // Feedback routes sit outside the forward data lanes.
-  wire('redirect', 'M708 126 V93 H34 V208', true) +
-  wire('predict', 'M105 157 H46 V208', true) +
-  wire('next', 'M94 216 V194 H158 V208') +
-  wire('next', 'M197 230 H228 V109 H22 V208') +
-  wire('fetch', 'M50 245 H72') +
-  wire('fetch', 'M104 273 V315') +
-  wire('fetch', 'M104 364 V391') +
-  wire('response', 'M186 420 H236') +
-  wire('decode', 'M260 420 H281 V157 H311', true) +
-  wire('decode', 'M260 420 H320') +
-  wire('read', 'M281 276 H315') +
-  wire('read2', 'M281 317 H315') +
-  wire('consume', 'M438 157 H478', true) +
-  wire('hold', 'M378 186 V199 M318 215 H260', true) +
-  wire('read', 'M438 276 H478') +
-  wire('read2', 'M438 317 H478') +
-  wire('imm', 'M437 420 H478') +
-  wire('branch', 'M502 157 H635', true) +
-  wire('exec', 'M502 276 H552') +
-  wire('operand', 'M502 317 H532 V353 H552') +
-  wire('immediate', 'M502 420 H520 V380 H552') +
-  wire('alu', 'M584 257 H641') +
-  wire('alu', 'M584 358 H641') +
-  wire('alu', 'M750 305 H830') +
-  wire('md', 'M502 210 H643') +
-  wire('md', 'M751 210 H808 V285 H830') +
-  wire('csr', 'M502 184 H518 V140 H536', true) +
-  wire('csr', 'M616 140 H625 V184 H819 V252 H830', true) +
-  wire('vector', 'M502 440 H548 V422 H596') +
-  wire('vector', 'M689 422 H830') +
-  wire('address', 'M787 305 V395') +
-  wire('lookup', 'M826 422 H830 M854 422 H879 V317 H907') +
-  wire('store', 'M502 317 H540 V461 H811 V382 H830') +
-  wire('store', 'M854 382 H894 V348 H907') +
-  wire('bypass', 'M854 252 H884 V159 H1070') +
-  wire('load', 'M854 305 H907') +
-  wire('memory', 'M971 275 V233') +
-  wire('load', 'M1036 205 H1052 V273 H1070') +
-  wire('mmio', 'M854 382 H894 V422 H907') +
-  wire('mmio', 'M1036 422 H1053 V332 H1070') +
-  wire('forward', 'M1045 273 V483 H518 V239 H552') +
-  wire('wb', 'M1094 159 H1120 V235 H1150') +
-  wire('wb', 'M1094 273 H1150') +
-  wire('wb', 'M1094 332 H1150') +
-  wire('write', 'M1184 283 H1245 V513 H378 V362') +
-  text(371, 100, 'REDIRECT', 'route') +
-  text(962, 144, 'RESULT', 'route') +
-  text(691, 476, 'MEM → EX   FORWARD', 'route') +
-  text(920, 527, 'REGISTER WRITEBACK', 'route') +
+  wire('redirect', 'M680 133 V108 H16 V271 H52', true) +
+  wire('predict', 'M82 156 H40 V222 H52', true) +
+  wire('next', 'M154 216 V201 H28 V246 H52') +
+  wire('fetch', 'M84 246 H111') +
+  wire('fetch', 'M154 276 V324') +
+  wire('fetch', 'M154 388 V440') +
+  wire('response', 'M210 470 H236') +
+  wire('decode', 'M260 470 H285 V156 H316', true) +
+  wire('imm', 'M260 470 H316') +
+  wire('read', 'M285 292 H316') +
+  wire('read2', 'M285 372 H316') +
+  wire('consume', 'M438 156 H478', true) +
+  wire('hold', 'M377 182 V205', true) +
+  wire('hold', 'M316 225 H260', true) +
+  wire('read', 'M438 292 H478') +
+  wire('read2', 'M438 372 H478') +
+  wire('imm', 'M438 470 H478') +
+  wire('branch', 'M502 156 H611', true) +
+  wire('md', 'M502 225 H611') +
+  wire('md', 'M755 225 H830') +
+  wire('exec', 'M502 292 H561') +
+  wire('operand', 'M502 372 H561') +
+  wire('immediate', 'M502 470 H536 V404 H561') +
+  wire('alu', 'M593 292 H644') +
+  wire('alu', 'M593 384 H644') +
+  wire('alu', 'M750 338 H830') +
+  wire('address', 'M788 338 V438 H757') +
+  wire('lookup', 'M757 471 H830') +
+  wire('csr', 'M502 440 H544 V464 H552', true) +
+  wire('csr', 'M626 464 H640 V510 H830', true) +
+  wire('vector', 'M502 497 H552') +
+  wire('vector', 'M626 497 H634 V523 H830') +
+  wire('store', 'M854 388 H906') +
+  wire('cacheAccess', 'M854 470 H868 V358 H906') +
+  wire('bypass', 'M854 156 H1070') +
+  wire('load', 'M854 327 H906') +
+  wire('memory', 'M967 304 V263') +
+  wire('load', 'M1028 233 H1070') +
+  wire('mmio', 'M854 470 H906') +
+  wire('mmio', 'M1028 470 H1070') +
+  wire('forward', 'M1048 233 V553 H520 V264 H561') +
+  wire('wbResult', 'M1094 156 H1130 V260 H1166') +
+  wire('wbLoad', 'M1094 233 H1114 V313 H1166') +
+  wire('wbDevice', 'M1094 470 H1130 V370 H1166') +
+  wire('write', 'M1202 313 H1248 V594 H459 V397 H438') +
+  text(374, 96, 'PC REDIRECT', 'route') +
+  text(967, 142, 'ALU RESULT', 'route') +
+  text(104, 190, 'PC + 4', 'route') +
+  text(457, 279, 'rs1', 'pin') +
+  text(457, 359, 'rs2', 'pin') +
+  text(618, 278, 'A', 'pin') +
+  text(618, 370, 'B', 'pin') +
+  text(884, 313, 'RD', 'pin') +
+  text(884, 376, 'WR', 'pin') +
+  text(686, 542, 'MEM → EX    FORWARD', 'route') +
+  text(919, 581, 'REGISTER WRITEBACK', 'route') +
   latches
     .map(
-      (label, i) => `<g class="unit latch" data-net="stage${i + 1}" transform="translate(${cuts[i]} 0)">
-    <rect x="-12" y="124" width="24" height="332" rx="5"/>
-    <text transform="translate(0 290) rotate(-90)">${label}</text></g>`,
+      (
+        label,
+        i,
+      ) => `<g class="unit latch" data-net="stage${i + 1}" transform="translate(${cuts[i + 1]} 0)">
+    <rect x="-12" y="130" width="24" height="400" rx="3"/>
+    <text transform="translate(0 330) rotate(-90)">${label}</text>
+    <path class="clock" d="M-7 530 L0 521 L7 530"/></g>`,
     )
     .join('') +
-  unit('fetch', 14, 208, 36, 74, '', '', 'mux') +
-  unit('fetch', 72, 216, 64, 57, 'PC') +
-  unit('next', 148, 208, 49, 44, '+4') +
-  unit('predict', 105, 132, 110, 50, 'Predictor', 'BTB') +
-  unit('fetch', 43, 315, 122, 49, 'I-MMU', 'Sv32 / TLB') +
-  unit('ic', 22, 391, 164, 58, 'I-cache', 'Fetch queue ×4') +
-  unit('decode', 311, 128, 127, 58, 'Decoder', 'Control') +
-  unit('hold', 318, 199, 116, 33, 'Interlock') +
-  unit('reg', 315, 247, 123, 115, 'Registers', '32 × 32') +
-  unit('imm', 320, 396, 117, 48, 'Immediate') +
-  unit('csr', 536, 118, 80, 44, 'CSR') +
-  unit('branch', 635, 126, 146, 48, 'Branch / jump') +
-  unit('md', 643, 190, 108, 40, 'Mul / Div') +
-  unit('exec', 552, 222, 32, 71, '', '', 'mux') +
-  unit('operand immediate', 552, 328, 32, 70, '', '', 'mux') +
-  unit('alu', 641, 239, 109, 132, 'ALU', '', 'alu') +
-  unit('vector', 596, 398, 93, 48, 'Vector') +
-  unit('address', 714, 395, 112, 54, 'D-MMU', 'Sv32 / TLB') +
-  unit('memory', 907, 177, 129, 56, 'Load align', 'Byte lanes') +
-  unit('dc', 907, 275, 129, 92, 'D-cache', 'LR/SC · AMO') +
-  unit('mmio', 907, 396, 129, 52, 'MMIO', 'Uncached') +
-  unit('wb', 1150, 201, 34, 164, '', '', 'mux') +
-  text(1170, 395, '', 'wbLabel') +
-  text(1170, 420, '', 'wbValue')
+  unit('fetch', 52, 208, 32, 76, '', '', 'mux') +
+  unit('fetch', 111, 216, 86, 60, 'PC', 'Address') +
+  unit('predict', 82, 125, 128, 50, 'Predictor', 'BTB') +
+  unit('fetch', 98, 324, 112, 64, 'I-MMU', 'Sv32 / TLB') +
+  unit('ic', 52, 440, 158, 60, 'I-cache', 'Fetch queue ×4') +
+  unit('decode', 316, 130, 122, 52, 'Decoder', 'Control') +
+  unit('hold', 316, 205, 122, 40, 'Interlock') +
+  unit('reg', 316, 270, 122, 146, 'Register file', '32 × 32') +
+  unit('imm', 316, 440, 122, 60, 'Immediate') +
+  unit('branch', 611, 133, 144, 46, 'Branch / jump') +
+  unit('md', 611, 205, 144, 40, 'Mul / Div') +
+  unit('exec forward', 561, 252, 32, 72, '', '', 'mux') +
+  unit('operand immediate', 561, 348, 32, 72, '', '', 'mux') +
+  unit('alu', 644, 264, 106, 148, 'ALU', '', 'alu') +
+  unit('csr', 552, 449, 74, 30, 'CSR') +
+  unit('vector', 552, 482, 74, 30, 'Vector') +
+  unit('address', 654, 429, 103, 64, 'D-MMU', 'Sv32 / TLB') +
+  unit('memory', 906, 203, 122, 60, 'Load align', 'Byte lanes') +
+  unit('dc', 906, 304, 122, 112, 'D-cache', 'LR/SC · AMO') +
+  unit('mmio', 906, 440, 122, 60, 'MMIO', 'Uncached') +
+  unit('wb', 1166, 217, 36, 192, '', '', 'mux') +
+  text(1184, 454, '', 'wbLabel') +
+  text(1184, 479, '', 'wbValue')
 
 const nets = [...svg.querySelectorAll('[data-net]')].map((el) => [el, el.dataset.net.split(' ')])
 const packets = svg.querySelectorAll('.packet')
 const label = svg.querySelector('.wbLabel'),
   value = svg.querySelector('.wbValue')
-export function renderPipeline(s, h, steps, hex, mnemonic) {
+export function renderPipeline(s, h, steps, hex, mnemonic, priorMemory) {
   const base = 16 + 8 * h,
     parked = h && !(s[12] & 64)
   const flags = parked ? 0 : s[6 * h],
@@ -156,15 +174,19 @@ export function renderPipeline(s, h, steps, hex, mnemonic) {
     forward: p & 64,
     address: p & 128,
     lookup: p & 8,
-    store: p & 512,
-    load: p & 256,
+    store: !(p & 1024) && p & 512,
+    load: !(p & 1024) && p & 256,
     mmio: p & 1024,
-    dc: flags & 512,
-    memory: p & 256,
+    dc: flags & 512 || (!(p & 1024) && p & 768),
+    memory: !(p & 1024) && p & 256,
     bypass: valid[3] && !(p & 1792) && s[6 * h + 4] !== 0,
-    wb: valid[4],
+    wb: p & 16,
     write: p & 16,
   }
+  live.cacheAccess = live.load || live.store
+  live.wbDevice = live.write && priorMemory & 1024
+  live.wbLoad = live.write && !live.wbDevice && priorMemory & 256
+  live.wbResult = live.write && !live.wbLoad && !live.wbDevice
   live.reg = live.read || live.read2 || live.write
   valid.forEach((v, i) => {
     live['stage' + i] = v

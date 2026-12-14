@@ -1,6 +1,7 @@
 import { renderPipeline } from './pipeline.js'
 
 const snapshot = new Uint32Array(32)
+const priorMemory = [0, 0]
 const $ = (id) => document.getElementById(id)
 const hex = (n) => (n >>> 0).toString(16).padStart(8, '0')
 const engines = {}
@@ -164,6 +165,9 @@ const bits = [
 ]
 function cycle() {
   const s = new Uint32Array(m.HEAPU8.buffer, m._cycle(), 32)
+  // The current WB packet came from the previous cycle's MEM stage.
+  priorMemory[0] = snapshot[16]
+  priorMemory[1] = snapshot[24]
   snapshot.set(s)
   for (let h = 0; h < 2; h++) {
     const i = h * 6,
@@ -224,7 +228,7 @@ function instruction() {
 function draw() {
   $('pipeline').hidden = !rtl
   if (rtl) {
-    renderPipeline(snapshot, bank, steps, hex, mnemonic)
+    renderPipeline(snapshot, bank, steps, hex, mnemonic, priorMemory[bank])
     $('hart').textContent = `Hart ${bank} ⇄`
     $('retire').disabled = !!done || !!(bank && !released)
   }
@@ -315,6 +319,7 @@ async function reset(autoplay = false) {
     } else m.HEAPU8.set(data, m._reset_model())
     steps = retired = 0
     snapshot.fill(0)
+    priorMemory.fill(0)
     done = output = ''
     lastBus = '—'
     released = false

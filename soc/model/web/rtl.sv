@@ -78,8 +78,11 @@ module rtl (
   always @(posedge mem_clk) if (load) ram.preload(index, word);
 
   `define HART(N, H) \
-  assign signals[N] = {17'b0, soc.dc``H``_miss, soc.ic``H``_miss, \
-    soc.u_hart``H.u_cpu.pred_taken, soc.u_hart``H.u_cpu.vec_element_commit, \
+  assign signals[N] = {14'b0, soc.u_hart``H.u_cpu.memwb_valid, \
+    soc.u_hart``H.u_cpu.idex_valid && soc.u_hart``H.u_cpu.idex_is_csr, \
+    soc.u_hart``H.u_cpu.satp[31], soc.dc``H``_miss, soc.ic``H``_miss, \
+    soc.u_hart``H.u_cpu.pred_taken, \
+    soc.u_hart``H.u_cpu.idex_valid && soc.u_hart``H.u_cpu.idex_is_vec, \
     soc.ptw``H``_ar.valid, soc.dc``H``_hit || soc.dc``H``_miss, \
     soc.ic``H``_hit || soc.ic``H``_miss, \
     soc.u_hart``H.u_cpu.idex_valid && soc.u_hart``H.u_cpu.idex_is_amo, \

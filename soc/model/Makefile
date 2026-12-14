@@ -30,7 +30,10 @@ RISCV_OBJCOPY ?= $(shell command -v riscv64-elf-objcopy 2>/dev/null)
 all: $(BIN)
 
 WEB := build/web
-.PHONY: web serve
+.PHONY: web serve check-web
+check-web: web
+	node web/check.mjs
+
 web: $(WEB)/model.mjs $(WEB)/duet.bin $(HELLO_BIN)
 	cp web/index.html web/app.js web/style.css $(HELLO_BIN) $(WEB)/
 

@@ -14,14 +14,23 @@ Run `make -C soc/model standalone` to freeze the current build into
 or copy it to another machine. The engines, programs, styles and diagram
 are embedded. Rebuild after changing the RTL or web sources.
 
-In Verilator mode the upper drawing shows a single cycle of the selected
-hart. Switch harts with the button beside **Core datapath**, or use **Next
+In Verilator mode **SoC fabric** shows both harts and all nine crossbar
+masters and two targets. Each AXI channel lights on valid: green for a
+transfer, purple for backpressure. Click a port or block to browse its
+instance. **Signals** searches the whole elaborated hierarchy, including
+packed bus fields and indexed memories. Select **+ Pin** to record up to
+64 core samples from that point. Hover the waveform to read the values.
+The probe reads Verilator storage immediately before the core rising
+edge; it does not capture subcycle transitions or both memory clock edges.
+The catalog excludes parameters, pointers and optimized-away nets.
+
+**Core datapath** shows a single cycle of the selected
+hart. Switch harts with the hart button, or use **Next
 retirement** to advance both cores until the selected hart retires an
 instruction (up to 10,000 cycles per click). The stage headers show fetch
 PC, valid decode/execute/memory packets, and integer writeback. The
 drawing groups related signals: unit and wire highlights use control
 probes and instruction classes, not individual electrical transitions.
-The lower SoC overview accumulates activity between displayed samples.
 
 From the repository root, run `make -C soc/model serve` and open
 http://127.0.0.1:8080. The web build needs Emscripten, Verilator 5
@@ -39,13 +48,14 @@ hello and dual-hart images and check UART, exit codes and SDRAM errors.
 - **Functional** runs the same C sources as the native model with bus,
   trap and translation probes. One step attempts one instruction. Dashed
   blocks are RTL only. The data panel shows the last bus access in a step.
-- Click a block to see its activity count and last active step since
-  initialization. Run combines activity across each display frame; pause
+- In functional mode click a block to see its activity count and last
+  active step. This view combines activity across each display frame; pause
   and step for a single sample. Speed sets a target, not simulated MHz.
 - Load a flat image linked at `0x10000000` (up to 32 MiB). Both engines
-  preload RAM. RTL uses `BOOT_OVERRIDE`, idle UART RX, inactive buttons
-  and high SPI MISO; it does not simulate the board PLL or external flash
-  chip. UART displays bytes accepted for transmission, not serial line
+  preload RAM. RTL uses `BOOT_OVERRIDE`, idle UART RX, inactive buttons,
+  the board cache geometry, and `sim/spi_nor_model.sv` with a volatile
+  1 MiB flash slot. It bypasses cold boot and the board PLL.
+  UART displays bytes accepted for transmission, not serial line
   timing. The page runs locally and does not upload binaries.
 
 ## What it runs

@@ -500,3 +500,251 @@ pre {
 #pipeline footer {
   font-size: 13px;
 }
+.hardware section {
+  display: block;
+}
+.hardware section > article {
+  display: none;
+}
+.hardware aside {
+  grid-template-columns: 1fr 1.35fr 1fr;
+  grid-template-rows: auto;
+}
+.hardware #trace {
+  max-height: 150px;
+  overflow: auto;
+}
+.hardware #console {
+  height: 146px;
+}
+nav {
+  position: sticky;
+  top: 0;
+  background: #0a101af5;
+  z-index: 3;
+  padding: 10px 0;
+}
+#pipeline [aria-pressed='true'] {
+  background: #133935;
+  color: var(--mint);
+  border-color: #368670;
+}
+#system {
+  width: 100%;
+  min-width: 960px;
+  display: block;
+}
+#system text {
+  font: 600 15px system-ui;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  white-space: pre;
+}
+#system .detail,
+#system .port,
+#system .caption {
+  font:
+    13px ui-monospace,
+    monospace;
+  fill: var(--secondary);
+}
+#system .caption {
+  letter-spacing: 1px;
+}
+#system .port {
+  font-size: 11px;
+}
+#system .domain {
+  fill: var(--strip);
+  stroke: var(--line);
+  stroke-width: 0.6;
+}
+#system .module rect {
+  stroke: var(--line);
+  fill: var(--surface);
+  stroke-width: 1.2;
+}
+#system .module circle {
+  fill: var(--line);
+}
+#system .link {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+#system .lit rect {
+  stroke: var(--signal);
+  fill: var(--tint);
+  stroke-width: 2;
+}
+#system .lit circle,
+#system .lit text {
+  fill: var(--signal);
+}
+#system .link.lit {
+  stroke: var(--signal);
+  stroke-width: 3;
+}
+#system .fault {
+  --signal: #b96200;
+  --tint: #ffedcc;
+}
+#system .busTitle {
+  pointer-events: none;
+}
+#system .portCell {
+  cursor: pointer;
+}
+#system .portCell rect {
+  fill: var(--paper);
+}
+#system .portCell:is(:hover, :focus-visible, .picked) rect {
+  stroke: #659ff5;
+  stroke-width: 2;
+}
+#system .portCell text {
+  font:
+    11px ui-monospace,
+    monospace;
+  fill: var(--secondary);
+}
+#system .portCell .port {
+  font-weight: bold;
+  fill: var(--ink);
+}
+#system .portCell .transfer {
+  fill: var(--signal);
+  font-weight: bold;
+  text-decoration: underline;
+}
+#system .portCell .pending {
+  fill: var(--control);
+  font-weight: bold;
+  text-decoration: underline;
+}
+#schematic text[class^='probe'] {
+  font:
+    12px ui-monospace,
+    monospace;
+  fill: var(--signal);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3;
+}
+#schematic .probeA,
+#schematic .probeB {
+  font-size: 10px;
+  stroke: none;
+}
+#pipeline #hint {
+  color: var(--muted);
+}
+#trace {
+  overflow-anchor: none;
+}
+#system .module,
+.unit {
+  cursor: pointer;
+  outline: none;
+}
+.canvas :is(.unit, .module):is(:hover, :focus-visible, .picked) {
+  filter: drop-shadow(0 0 4px #70afffaf) !important;
+}
+.canvas :is(.unit, .module):is(:hover, :focus-visible, .picked) :is(rect, path) {
+  stroke: #659ff5 !important;
+  stroke-width: 2.5 !important;
+}
+.filters,
+.watch,
+.signal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--edge);
+}
+.filters {
+  background: #172435;
+  flex-wrap: wrap;
+}
+.filters select,
+.filters input,
+.signal input {
+  display: block;
+  min-width: 0;
+  font:
+    13px ui-monospace,
+    monospace;
+  padding: 7px;
+  border: 1px solid #43526b;
+  background: #0c1726;
+  color: white;
+  border-radius: 5px;
+}
+#scope {
+  width: min(360px, 100%);
+}
+#search {
+  flex: 1;
+  min-width: 160px;
+}
+#page,
+.watch,
+.signal {
+  font:
+    13px ui-monospace,
+    monospace;
+}
+.watch span,
+.signal span {
+  overflow-wrap: anywhere;
+  flex: 1;
+  color: #c1d3ed;
+}
+.signal code,
+.watch code {
+  max-width: 34%;
+  overflow-wrap: anywhere;
+  color: var(--blue);
+}
+.signal code.asserted {
+  color: var(--mint);
+}
+.signal input {
+  display: inline;
+  width: 106px;
+  margin-left: 8px;
+}
+.watch canvas {
+  width: 37%;
+  height: 30px;
+  background: repeating-linear-gradient(to right, #0b131f 0 12.25%, #223044 12.25% 12.5%);
+}
+.watch {
+  background: #122534;
+}
+#nets {
+  max-height: 425px;
+  overflow: auto;
+}
+.signal:hover {
+  background: #17243a;
+}
+@media (max-width: 900px) {
+  nav {
+    position: static;
+  }
+  .hardware aside {
+    grid-template-columns: 1fr;
+  }
+  .signal,
+  .watch {
+    font-size: 11px;
+    gap: 6px;
+    padding: 8px;
+  }
+  .signal small {
+    display: none;
+  }
+}

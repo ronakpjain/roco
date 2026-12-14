@@ -1,8 +1,9 @@
+import { high, word } from './signals.js'
 // The two probe banks are packed by HART and PIPE in rtl.sv. Each drawing
 // uses a single pre-edge sample so a held packet stays in its real stage.
 const svg = document.querySelector('#schematic')
 const paper = document.querySelector('#paper')
-paper.textContent = 'Dark diagram'
+paper.textContent = 'Light diagram'
 paper.onclick = () => {
   const night = svg.parentElement.classList.toggle('night')
   paper.textContent = night ? 'Light diagram' : 'Dark diagram'
@@ -132,13 +133,21 @@ svg.innerHTML =
   unit('mmio', 906, 440, 122, 60, 'MMIO', 'Uncached') +
   unit('wb', 1166, 217, 36, 192, '', '', 'mux') +
   text(1184, 454, '', 'wbLabel') +
-  text(1184, 479, '', 'wbValue')
+  text(1184, 479, '', 'wbValue') +
+  text(108, 303, '', 'probePC') +
+  text(683, 186, '', 'probeTarget') +
+  text(698, 323, '', 'probeA') +
+  text(698, 355, '', 'probeB') +
+  text(964, 185, '', 'probeResult') +
+  text(967, 428, '', 'probeAddr')
 
 const nets = [...svg.querySelectorAll('[data-net]')].map((el) => [el, el.dataset.net.split(' ')])
 const packets = svg.querySelectorAll('.packet')
 const label = svg.querySelector('.wbLabel'),
   value = svg.querySelector('.wbValue')
 export function renderPipeline(s, h, steps, hex, mnemonic, priorMemory) {
+  const cpu = `soc.u_hart${h}.u_cpu.`
+  const bit = (name) => high(cpu + name)
   const base = 16 + 8 * h,
     parked = h && !(s[12] & 64)
   const flags = parked ? 0 : s[6 * h],
@@ -159,8 +168,8 @@ export function renderPipeline(s, h, steps, hex, mnemonic, priorMemory) {
     decode: valid[1],
     consume: p & 4,
     hold: p & 6144,
-    read: valid[1] && reg1(id),
-    read2: valid[1] && reg2(id),
+    read: valid[1] && bit('u_id.dec_use_rs1'),
+    read2: valid[1] && bit('u_id.dec_use_rs2'),
     imm: valid[1] && imm(id),
     exec: valid[2] && reg1(ex),
     operand: valid[2] && reg2(ex),
@@ -174,8 +183,8 @@ export function renderPipeline(s, h, steps, hex, mnemonic, priorMemory) {
     forward: p & 64,
     address: p & 128,
     lookup: p & 8,
-    store: !(p & 1024) && p & 512,
-    load: !(p & 1024) && p & 256,
+    store: !(p & 1024) && bit('dmem_valid') && bit('dmem_we'),
+    load: !(p & 1024) && bit('dmem_valid') && (!bit('dmem_we') || bit('dmem_amo_read')),
     mmio: p & 1024,
     dc: flags & 512 || (!(p & 1024) && p & 768),
     memory: !(p & 1024) && p & 256,
@@ -184,6 +193,17 @@ export function renderPipeline(s, h, steps, hex, mnemonic, priorMemory) {
     write: p & 16,
   }
   live.cacheAccess = live.load || live.store
+  live.memory = live.load
+  live.dc = live.dc || live.cacheAccess
+  for (const [id, enabled, name] of [
+    ['PC', live.fetch, 'fetch_pc'],
+    ['Target', live.redirect, 'ex_redirect_pc'],
+    ['A', live.alu, 'u_ex.ex_alu_a'],
+    ['B', live.alu, 'u_ex.ex_alu_b'],
+    ['Result', live.bypass, 'exmem_wbval'],
+    ['Addr', live.cacheAccess || live.mmio, 'dmem_addr'],
+  ])
+    svg.querySelector('.probe' + id).textContent = enabled ? word(cpu + name) : ''
   live.wbDevice = live.write && priorMemory & 1024
   live.wbLoad = live.write && !live.wbDevice && priorMemory & 256
   live.wbResult = live.write && !live.wbLoad && !live.wbDevice

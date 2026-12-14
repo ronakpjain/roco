@@ -38,7 +38,7 @@ check-web: web
 	node web/check.mjs
 
 web: $(WEB)/model.mjs $(WEB)/duet.bin $(HELLO_BIN)
-	cp web/index.html web/app.js web/pipeline.js web/style.css $(HELLO_BIN) $(WEB)/
+	cp web/index.html web/app.js web/pipeline.js web/signals.js web/soc.js web/style.css $(HELLO_BIN) $(WEB)/
 
 serve: web
 	python3 -m http.server 8080 --bind 127.0.0.1 --directory $(WEB)

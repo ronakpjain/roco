@@ -1,4 +1,5 @@
 import { renderPipeline } from './pipeline.js'
+import * as fabric from './soc.js'
 
 const snapshot = new Uint32Array(32)
 const priorMemory = [0, 0]
@@ -169,6 +170,7 @@ function cycle() {
   priorMemory[0] = snapshot[16]
   priorMemory[1] = snapshot[24]
   snapshot.set(s)
+  fabric.record(steps)
   for (let h = 0; h < 2; h++) {
     const i = h * 6,
       flags = s[i]
@@ -229,6 +231,7 @@ function draw() {
   $('pipeline').hidden = !rtl
   if (rtl) {
     renderPipeline(snapshot, bank, steps, hex, mnemonic, priorMemory[bank])
+    fabric.update(snapshot, bank, hex)
     $('hart').textContent = `Hart ${bank} ⇄`
     $('retire').disabled = !!done || !!(bank && !released)
   }
@@ -316,6 +319,7 @@ async function reset(autoplay = false) {
       m.HEAPU8.set(data, p)
       m._boot(p, words)
       m._free(p)
+      fabric.attach(m)
     } else m.HEAPU8.set(data, m._reset_model())
     steps = retired = 0
     snapshot.fill(0)
@@ -343,6 +347,7 @@ async function reset(autoplay = false) {
       ? '48 MHz core / 96 MHz memory · Activity since last frame. Step isolates one core cycle. Predict = taken, Sv32 = enabled. UART shows FIFO writes.'
       : 'One instruction attempt per step. Stage highlights show instruction functions, not pipeline timing. SDRAM loads at 0x10000000.'
     controls.forEach((c) => (c.disabled = false))
+    document.body.classList.toggle('hardware', rtl)
     // Fast-forward only idle SDRAM initialization, preserving cycle counts.
     if (rtl) {
       while (steps < 20000) {

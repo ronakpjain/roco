@@ -27,7 +27,7 @@ for (const name of ['model', 'rtl']) {
     let fetchPC
     if (rtl) {
       const p = m._catalog()
-      const catalog = new TextDecoder().decode(m.HEAPU8.subarray(p, m.HEAPU8.indexOf(0,p)))
+      const catalog = new TextDecoder().decode(m.HEAPU8.subarray(p, m.HEAPU8.indexOf(0, p)))
       fetchPC = Number(catalog.match(/rtl\.soc\.u_hart0\.u_cpu\tfetch_pc\t(\d+)/)[1])
       assert.match(catalog, /rtl\.soc\tram_ar\.valid\t/)
       assert.match(catalog, /rtl\.ram\tmem\t.*\t0:16777216/)
@@ -36,7 +36,11 @@ for (const name of ['model', 'rtl']) {
       const ptr = rtl ? m._cycle() : m._advance()
       const s = new Uint32Array(m.HEAPU8.buffer, ptr, rtl ? 32 : 13)
       if (rtl) {
-        assert.equal(new DataView(m.HEAPU8.buffer).getUint32(fetchPC,true), s[1], 'same-edge catalog PC')
+        assert.equal(
+          new DataView(m.HEAPU8.buffer).getUint32(fetchPC, true),
+          s[1],
+          'same-edge catalog PC',
+        )
         for (let h = 0; h < 2; h++) {
           const base = 16 + h * 8
           if (s[base] & 16) writes[h].add(`${s[base] >>> 16}:${s[base + 7]}`)

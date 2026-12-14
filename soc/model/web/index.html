@@ -26,23 +26,53 @@
     </nav>
     <article id="pipeline" hidden>
       <h2>
-        Core datapath
+        <button id="systemView">SoC fabric</button>
+        <button id="coreView">Core datapath</button>
+        <button id="netView">Signals</button>
         <button id="hart">Hart 0 ⇄</button>
         <small id="cycleLabel"></small>
         <button id="paper" aria-label="Switch schematic colors">Dark ink</button>
         <button id="retire">Next retirement ›</button>
       </h2>
-      <div class="canvas">
+      <div class="canvas night">
+        <svg
+          id="system"
+          viewBox="0 0 1280 560"
+          role="group"
+          aria-label="Dual-hart system interconnect"
+        ></svg>
         <svg
           id="schematic"
           viewBox="0 0 1280 620"
-          role="img"
+          role="group"
           aria-label="Five-stage Roco CPU datapath"
         ></svg>
       </div>
+      <div id="probe" hidden>
+        <div class="filters">
+          <select id="scope" aria-label="RTL scope"></select>
+          <input
+            id="search"
+            type="search"
+            placeholder="Find a signal or instance…"
+            aria-label="Find a signal"
+          />
+          <select id="radix" aria-label="Radix">
+            <option value="16">Hex</option>
+            <option value="2">Binary</option>
+            <option value="10">Unsigned</option>
+          </select>
+          <button id="prev">‹</button><span id="page"></span><button id="next">›</button>
+          <button id="closeProbe">Close</button>
+        </div>
+        <div id="watches"></div>
+        <div id="nets"></div>
+      </div>
       <footer>
-        <span>● Data</span><em>● Control / redirect</em><b>● Cache miss</b>
+        <span>● Active / transfer</span><em>● Control / AXI wait</em><b>● Cache miss</b>
+        <span id="hint">Select a block or AXI port to inspect signals</span>
         <output id="flow"></output>
+        <small id="count"></small>
       </footer>
     </article>
     <section>

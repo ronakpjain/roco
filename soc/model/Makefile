@@ -59,10 +59,10 @@ RTL_ROOT := $(shell verilator --getenv VERILATOR_ROOT 2>/dev/null)/include
 RTL_SRC := $(filter-out ../rtl/roco_top.sv,$(wildcard ../rtl/*.sv ../rtl/*/*.sv))
 web: $(WEB)/rtl.mjs
 
-$(WEB)/rtl.mjs: web/rtl.sv web/rtl.cpp ../sim/sdram_model.sv $(RTL_SRC) $(wildcard ../rtl/*/*.svh)
+$(WEB)/rtl.mjs: web/rtl.sv web/rtl.cpp ../sim/sdram_model.sv ../sim/spi_nor_model.sv $(RTL_SRC) $(wildcard ../rtl/*/*.svh)
 	mkdir -p $(WEB)
 	verilator --cc --public-flat-rw --top-module rtl -Wno-fatal -I../rtl/common --Mdir build/rtl \
-		web/rtl.sv ../sim/sdram_model.sv $(RTL_SRC)
+		web/rtl.sv ../sim/sdram_model.sv ../sim/spi_nor_model.sv $(RTL_SRC)
 	em++ -std=c++20 -O1 -include cstdint -Ibuild/rtl -I$(RTL_ROOT) -I$(RTL_ROOT)/vltstd \
 		build/rtl/Vrtl*.cpp web/rtl.cpp $(RTL_ROOT)/verilated.cpp $(RTL_ROOT)/verilated_threads.cpp \
 		--no-entry -sMODULARIZE -sINITIAL_MEMORY=134217728 -sENVIRONMENT=web \

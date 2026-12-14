@@ -14,10 +14,23 @@ module rtl (
   logic [15:0] dq, dout, din;
   logic [31:0] code, errors;
   assign dq = oe ? dout : drive ? din : 16'b0;
+  logic sck, flash_cs_n, mosi, miso;
+  spi_nor_model #(
+      .MEM_BYTES(1048576)
+  ) flash (
+      .cs_n(flash_cs_n),
+      .sck,
+      .mosi,
+      .miso
+  );
 
   roco_soc #(
       .CLK_HZ(48000000),
       .MEM_CLK_HZ(96000000),
+      .BAUD(115200),
+      .FLASH_ENABLE(1),
+      .ICACHE_LINES(128),
+      .DCACHE_LINES(128),
       .BOOT_OVERRIDE(1)
   ) soc (
       .clk(clk),
@@ -28,10 +41,10 @@ module rtl (
       .leds(),
       .uart_rx(1),
       .uart_tx(),
-      .flash_sck(),
-      .flash_cs_n(),
-      .flash_mosi(),
-      .flash_miso(1),
+      .flash_sck(sck),
+      .flash_cs_n(flash_cs_n),
+      .flash_mosi(mosi),
+      .flash_miso(miso),
       .sdram_a(a),
       .sdram_ba(ba),
       .sdram_dqm(dqm),

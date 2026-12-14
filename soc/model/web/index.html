@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Roco · SoC explorer</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <strong><i></i>roco</strong> <span>SoC explorer</span
+    ><small>RV32IMA &nbsp; / &nbsp; DUAL HART</small>
+  </header>
+  <main>
+    <nav>
+      <select id="engine" aria-label="Engine">
+        <option value="rtl">Verilator · RTL</option>
+        <option value="model">C · Functional</option>
+      </select>
+      <select id="image" aria-label="Program">
+        <option value="duet.bin">Dual-hart counter</option>
+        <option value="hello.bin">Hello UART</option>
+      </select>
+      <label>↑ Load .bin<input type="file" id="file" accept=".bin" /></label>
+      <div></div>
+      <button id="reset">↺ Reset</button><button id="step">Step ›</button>
+      <select id="speed" aria-label="Steps per second"></select>
+      <button id="run">▶ Run</button>
+    </nav>
+    <section>
+      <article>
+        <h2>Architecture <small id="legend">● Active &nbsp; ○ Idle</small></h2>
+        <div id="board">
+          <div id="cores"></div>
+          <div class="links"></div>
+          <div id="fabric"></div>
+          <div class="links"></div>
+          <div id="memory"></div>
+          <div id="devices"></div>
+          <div id="inspect"></div>
+        </div>
+        <footer id="note"></footer>
+      </article>
+      <aside>
+        <article>
+          <h2 id="status">Loading…</h2>
+          <div id="stats"></div>
+        </article>
+        <article>
+          <h2>Retirement trace <small>PC / INSTRUCTION</small></h2>
+          <div id="trace"></div>
+        </article>
+        <article>
+          <h2>UART TX</h2>
+          <pre id="console"></pre>
+        </article>
+      </aside>
+    </section>
+    <article>
+      <h2>Integer registers <button id="bank">Hart 0 ⇄</button></h2>
+      <div id="regs"></div>
+    </article>
+  </main>
+  <script type="module" src="app.js"></script>
+</html>

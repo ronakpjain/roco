@@ -7,6 +7,33 @@ It boots bare-metal programs and Roco OS from flat SDRAM images or from a
 validated ROCO packet in an optional SPI NOR slot image, and runs until the
 image writes `tohost`.
 
+## Browser explorer
+
+From the repository root, run `make -C soc/model serve` and open
+http://127.0.0.1:8080. The web build needs Emscripten, Verilator 5
+(tested with 5.054), RISC-V `riscv64-elf` binutils and Python 3.
+`make -C soc/model web` writes a static site to `soc/model/build/web/`.
+`make -C soc/model check-web` uses Node to run both WASM engines on the
+hello and dual-hart images and check UART, exit codes and SDRAM errors.
+
+- **Verilator** runs `rtl/roco_soc.sv` with the behavioral SDRAM model
+  configured for all 32 MiB. One step clocks the core once and memory
+  twice (48/96 MHz ratio). Reset skips the initial SDRAM wait; the cycle
+  counter includes it. The stage tiles show fetch request, decode valid,
+  ID/EX valid, EX/MEM valid and MEM/WB valid. A stalled stage can stay
+  lit. Register values follow the retirement trace.
+- **Functional** runs the same C sources as the native model with bus,
+  trap and translation probes. One step attempts one instruction. Dashed
+  blocks are RTL only. The data panel shows the last bus access in a step.
+- Click a block to see its activity count and last active step since
+  initialization. Run combines activity across each display frame; pause
+  and step for a single sample. Speed sets a target, not simulated MHz.
+- Load a flat image linked at `0x10000000` (up to 32 MiB). Both engines
+  preload RAM. RTL uses `BOOT_OVERRIDE`, idle UART RX, inactive buttons
+  and high SPI MISO; it does not simulate the board PLL or external flash
+  chip. UART displays bytes accepted for transmission, not serial line
+  timing. The page runs locally and does not upload binaries.
+
 ## What it runs
 
 - One or two RV32 harts with integer registers, `pc`, and a halted flag.

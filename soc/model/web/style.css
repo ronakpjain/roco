@@ -84,7 +84,7 @@ strong {
   align-items: center;
   gap: 10px;
 }
-i {
+header i {
   background: var(--mint);
   width: 20px;
   height: 20px;
@@ -1273,15 +1273,15 @@ pre {
 #connections .terminal:hover {
   border-color: var(--w-accent);
 }
-.terminal span,
-.terminal strong {
+#connections .terminal span,
+#connections .terminal strong {
   overflow-wrap: anywhere;
 }
-.terminal span {
+#connections .terminal span {
   font-size: 11px;
   color: var(--muted);
 }
-.terminal strong {
+#connections .terminal strong {
   color: var(--ink);
   font:
     600 13px ui-monospace,
@@ -1290,7 +1290,7 @@ pre {
     monospace;
   letter-spacing: 0;
 }
-.terminal code {
+#connections .terminal code {
   grid-column: 2;
   grid-row: 1/3;
 }
@@ -1571,6 +1571,7 @@ pre {
   overflow-x: auto;
   min-width: 0;
   background: #1e1e2e;
+  -webkit-font-smoothing: auto;
 }
 #tty .xterm-helper-textarea {
   font-size: 16px;

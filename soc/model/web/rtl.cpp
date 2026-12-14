@@ -13,7 +13,7 @@ extern "C" int pthread_setaffinity_np(pthread_t, size_t, const cpu_set_t *) {
 extern "C" int sched_getcpu() { return 0; }
 
 static Vrtl *top;
-static uint32_t sample[16];
+static uint32_t sample[32];
 
 static void memory_edge() {
   top->mem_clk = 1;
@@ -25,7 +25,7 @@ static void memory_edge() {
 
 extern "C" EMSCRIPTEN_KEEPALIVE uint32_t *cycle() {
   // Sample core handshakes before the rising edge and both memory beats.
-  for (int i = 0; i < 16; ++i) sample[i] = top->signals[i];
+  for (int i = 0; i < 32; ++i) sample[i] = top->signals[i];
   top->clk = 1;
   top->eval();
   memory_edge();

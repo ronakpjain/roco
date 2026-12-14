@@ -23,10 +23,19 @@ for (const name of ['model', 'rtl']) {
     let output = '',
       exit = 0,
       steps = 0
+    const writes = [new Set(), new Set()]
     for (; steps < 100000; steps++) {
       const ptr = rtl ? m._cycle() : m._advance()
-      const s = new Uint32Array(m.HEAPU8.buffer, ptr, rtl ? 16 : 13)
+      const s = new Uint32Array(m.HEAPU8.buffer, ptr, rtl ? 32 : 13)
       if (rtl) {
+        for (let h = 0; h < 2; h++) {
+          const base = 16 + h * 8
+          if (s[base] & 16) writes[h].add(`${s[base] >>> 16}:${s[base + 7]}`)
+          if (s[6 * h] & 16) {
+            assert.equal(s[base + 3], s[6 * h + 3], 'retiring MEM instruction')
+            assert.equal(s[base + 6], s[6 * h + 2], 'retiring MEM address')
+          }
+        }
         assert.equal(s[15], 0, 'SDRAM protocol errors')
         if (s[12] & 128) output += String.fromCharCode(s[12] >> 8)
         if (s[12] & 32) {
@@ -44,5 +53,9 @@ for (const name of ['model', 'rtl']) {
     console.log(name, program, steps, exit, JSON.stringify(output))
     assert.equal(exit, 1)
     assert.equal(output, expected)
+    if (rtl && program === 'duet') {
+      assert(writes[0].has('10:9'), 'consumer received 9 in a0')
+      assert(writes[1].has('12:64'), 'producer squared 8 in a2')
+    }
   }
 }

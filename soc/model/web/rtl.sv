@@ -6,7 +6,7 @@ module rtl (
   load,
   input logic [22:0] index,
   input logic [31:0] word,
-  output logic [31:0] signals[0:15]
+  output logic [31:0] signals[0:31]
 );
   logic [12:0] a;
   logic [1:0] ba, dqm;
@@ -115,4 +115,24 @@ module rtl (
   assign signals[13] = soc.paddr;
   assign signals[14] = code;
   assign signals[15] = errors;
+
+  // Datapath probes, sampled before the same edge as the retirement trace.
+  `define PIPE(N, C, H) \
+  assign signals[N] = {11'b0, C.wb_rd, \
+    C.idex_valid && (C.idex_is_jal || C.idex_is_jalr), \
+    C.ex_trap_taken, C.mem_redirect, C.bubble, C.stall, \
+    H.dmem_valid && !H.dmem_in_sdram, C.exmem_valid && C.exmem_is_store, \
+    C.exmem_valid && C.exmem_is_load, C.ex_lu_valid, \
+    C.idex_valid && (C.idex_rs1_from_mem || C.idex_rs2_from_mem), \
+    C.ex_redirect_en, C.wb_we && C.wb_rd != 0, \
+    C.dmem_lu_valid, C.if_consume, C.if_imem_rsp_valid, C.if_imem_req}; \
+  assign signals[N+1] = C.if_instr; \
+  assign signals[N+2] = C.idex_instr; \
+  assign signals[N+3] = C.exmem_instr; \
+  assign signals[N+4] = C.if_pc; \
+  assign signals[N+5] = C.idex_pc; \
+  assign signals[N+6] = C.exmem_pc; \
+  assign signals[N+7] = C.wb_data;
+  `PIPE(16, soc.u_hart0.u_cpu, soc.u_hart0)
+  `PIPE(24, soc.u_hart1.u_cpu, soc.u_hart1)
 endmodule

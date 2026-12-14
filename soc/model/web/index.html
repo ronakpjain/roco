@@ -28,6 +28,7 @@
       <h2>
         <button id="systemView">SoC fabric</button>
         <button id="coreView">Core datapath</button>
+        <button id="detailView">Wiring</button>
         <button id="netView">Signals</button>
         <button id="hart">Hart 0 ⇄</button>
         <small id="cycleLabel"></small>
@@ -47,6 +48,23 @@
           role="group"
           aria-label="Five-stage Roco CPU datapath"
         ></svg>
+        <div id="lanes" hidden></div>
+      </div>
+      <div id="wiring" hidden>
+        <div class="filters">
+          <button id="backNet">← Back</button>
+          <select id="region" aria-label="Datapath region"></select>
+          <input
+            id="findNet"
+            type="search"
+            placeholder="Filter wires by name…"
+            aria-label="Filter wires"
+          />
+          <span id="wireCount"></span>
+          <button id="pinNet">Inspect selected</button>
+        </div>
+        <div id="connections"></div>
+        <div id="wireList"></div>
       </div>
       <div id="probe" hidden>
         <div class="filters">

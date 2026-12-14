@@ -37,8 +37,8 @@ standalone: web
 check-web: web
 	node web/check.mjs
 
-web: $(WEB)/model.mjs $(WEB)/duet.bin $(HELLO_BIN)
-	cp web/index.html web/app.js web/pipeline.js web/signals.js web/soc.js web/style.css $(HELLO_BIN) $(WEB)/
+web: $(WEB)/model.mjs $(WEB)/duet.bin $(HELLO_BIN) $(WEB)/topology.json
+	cp web/index.html web/app.js web/pipeline.js web/signals.js web/soc.js web/detail.js web/style.css $(HELLO_BIN) $(WEB)/
 
 serve: web
 	python3 -m http.server 8080 --bind 127.0.0.1 --directory $(WEB)
@@ -58,6 +58,12 @@ $(WEB)/duet.bin: web/duet.S
 RTL_ROOT := $(shell verilator --getenv VERILATOR_ROOT 2>/dev/null)/include
 RTL_SRC := $(filter-out ../rtl/roco_top.sv,$(wildcard ../rtl/*.sv ../rtl/*/*.sv))
 web: $(WEB)/rtl.mjs
+
+$(WEB)/topology.json: web/topology.py web/rtl.sv ../sim/sdram_model.sv ../sim/spi_nor_model.sv $(RTL_SRC) $(wildcard ../rtl/*/*.svh)
+	mkdir -p $(WEB)
+	verilator --json-only --top-module rtl -Wno-fatal -I../rtl/common --Mdir build/tree \
+		web/rtl.sv ../sim/sdram_model.sv ../sim/spi_nor_model.sv $(RTL_SRC)
+	python3 web/topology.py
 
 $(WEB)/rtl.mjs: web/rtl.sv web/rtl.cpp ../sim/sdram_model.sv ../sim/spi_nor_model.sv $(RTL_SRC) $(wildcard ../rtl/*/*.svh)
 	mkdir -p $(WEB)

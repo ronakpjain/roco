@@ -25,6 +25,9 @@ export function high(path) {
   const net = nets.get(path)
   return net && read(net) !== 0n
 }
+export function catalog() {
+  return nets
+}
 export function word(path) {
   const net = nets.get(path)
   return net

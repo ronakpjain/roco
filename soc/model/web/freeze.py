@@ -13,15 +13,16 @@ def encode(data):
 
 
 assets = {name: encode((web / name).read_bytes())
-          for name in ("model.wasm", "rtl.wasm", "hello.bin", "duet.bin")}
+          for name in ("model.wasm", "rtl.wasm", "hello.bin", "duet.bin", "topology.json")}
 imports = {}
-for name in ("pipeline.js", "signals.js", "soc.js", "model.mjs", "rtl.mjs"):
+for name in ("pipeline.js", "signals.js", "detail.js", "soc.js", "model.mjs", "rtl.mjs"):
     # data: URLs have no relative base. Emscripten computes its script
     # directory even when instantiateWasm supplies all the bytes.
     source = (web / name).read_text().replace("import.meta.url", "document.baseURI")
     # Nested imports inside a data: module cannot resolve relative URLs.
-    source = source.replace("'./signals.js'", "'roco-signals'").replace('"./signals.js"', '"roco-signals"')
-    imports["roco-signals" if name == "signals.js" else "./" + name] = (
+    for dep in ("signals.js", "detail.js"):
+        source = source.replace(f"'./{dep}'", f"'roco-{dep}'")
+    imports["roco-" + name if name in ("signals.js", "detail.js") else "./" + name] = (
         "data:text/javascript;base64," + encode(source.encode()))
 
 loader = """
@@ -46,8 +47,8 @@ page = page.replace('<link rel="stylesheet" href="style.css" />',
                     f'<style>{(web / "style.css").read_text()}</style>')
 page = page.replace('<script type="module" src="app.js"></script>',
                     '<script type="importmap">' + json.dumps({"imports": imports}) +
-                    '</script><script type="module">\nconst assets = ' +
-                    json.dumps(assets) + '\n' + loader +
+                    '</script><script>\nconst assets = ' +
+                    json.dumps(assets) + '\n' + loader + '</script><script type="module">\n' +
                     (web / "app.js").read_text() + '\n</script>')
 if 'src="app.js"' in page or 'href="style.css"' in page or 'window.rocoBundle =' not in page:
     raise RuntimeError("Web entry point changed; check inline asset paths")

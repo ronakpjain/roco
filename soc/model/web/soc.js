@@ -1,4 +1,5 @@
 import { attach, high, inspectScope, refresh, record } from './signals.js'
+import { openWires, updateWires } from './detail.js'
 export { attach, record }
 
 const $ = (id) => document.getElementById(id)
@@ -163,7 +164,10 @@ function select(el) {
       : root + '.u_cpu.' + suffix
   document.querySelectorAll('.picked').forEach((g) => g.classList.remove('picked'))
   el.classList.add('picked')
-  inspectScope(scope, el.dataset.query || '')
+  $('probe').hidden = true
+  $('wiring').hidden = false
+  openWires(bank, scope, el.dataset.query || '')
+  $('wiring').scrollIntoView({ block: 'nearest' })
 }
 const canvas = svg.parentElement
 canvas.onclick = (e) => select(e.target.closest('[data-scope]'))
@@ -177,13 +181,19 @@ function show(name) {
   view = name
   svg.style.display = view === 'system' ? 'block' : 'none'
   $('schematic').style.display = view === 'core' ? 'block' : 'none'
-  canvas.hidden = view === 'net'
-  for (const n of ['net', 'core', 'system'])
+  $('lanes').hidden = view !== 'core'
+  canvas.hidden = view === 'net' || view === 'detail'
+  $('wiring').hidden = !(view === 'detail' || view === 'core')
+  if (!$('wiring').hidden) {
+    openWires(bank)
+    updateWires(bank)
+  }
+  for (const n of ['net', 'core', 'system', 'detail'])
     $(n + 'View').setAttribute('aria-pressed', String(view === n))
   if (view === 'net') inspectScope()
   else $('probe').hidden = true
 }
-for (const n of ['system', 'core', 'net']) $(n + 'View').onclick = () => show(n)
+for (const n of ['system', 'core', 'net', 'detail']) $(n + 'View').onclick = () => show(n)
 $('closeProbe').onclick = () => show(view === 'net' ? 'system' : view)
 show(view)
 const elements = [...svg.querySelectorAll('[data-key]')]
@@ -191,6 +201,7 @@ const cells = [...svg.querySelectorAll('[data-channel]')]
 const busy = (prefix) => channels.some((c) => high(`soc.${prefix}_${c}.valid`))
 export function update(s, h, hex) {
   bank = h
+  updateWires(h)
   refresh()
   if (view !== 'system') return
   const f = s[12]

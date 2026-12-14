@@ -31,6 +31,14 @@ instruction (up to 10,000 cycles per click). The stage headers show fetch
 PC, valid decode/execute/memory packets, and integer writeback. The
 drawing groups related signals: unit and wire highlights use control
 probes and instruction classes, not individual electrical transitions.
+The five scrollable banks below the drawing contain the selected hart's
+signal catalog. Select a wire to trace its inputs and destinations, or
+use **Wiring** to search across both cores, memory and the SoC fabric.
+`web/topology.py` derives static dependencies from Verilator's elaborated
+JSON tree. It follows port bindings, assignments and conditional guards,
+not runtime sensitization. Arrays and packed fields may share a parent
+dependency or have no mapped edge; the signal viewer provides indexed
+reads. The drawing shows the lowest array element by default.
 
 From the repository root, run `make -C soc/model serve` and open
 http://127.0.0.1:8080. The web build needs Emscripten, Verilator 5

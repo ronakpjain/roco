@@ -1083,7 +1083,7 @@ pre {
     monospace;
   padding: 7px 10px;
   border: 1px solid var(--edge-strong);
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--ink);
   border-radius: 7px;
 }
@@ -1373,9 +1373,12 @@ pre {
   background: color-mix(in srgb, var(--surface-2) 60%, var(--surface));
 }
 .wireHeader > :nth-child(3),
+.conductor > :nth-child(3) {
+  text-align: right;
+  padding-right: 14px;
+}
 .wireHeader > :nth-child(5),
 .wireHeader > :nth-child(6),
-.conductor > :nth-child(3),
 .conductor > :nth-child(5),
 .conductor > :nth-child(6) {
   text-align: right;

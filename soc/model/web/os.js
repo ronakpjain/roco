@@ -66,38 +66,41 @@ function pageTables() {
   const entry = $('virtual').value.trim()
   const va = entry ? (/^(0x)?[\da-f]{1,8}$/i.test(entry) ? parseInt(entry, 16) : NaN) : reg(32)
   $('pageRoot').textContent = `H${hart} · satp ${hex(satp)} · ${root ? 'root ' + hex(root) : 'Bare'}`
-  $('tlb').textContent = `ITLB ${reg(46)}/16 · DTLB ${reg(47)}/16`
-  const path = []
-  if (!root) path.push('Paging off')
-  else if (!Number.isFinite(va)) path.push('Enter a 32-bit hexadecimal address')
+  $('tlb').innerHTML =
+    `<span class="tlbPill">ITLB <b>${reg(46)}/16</b></span><span class="tlbPill">DTLB <b>${reg(47)}/16</b></span>`
+  const stepsHtml = []
+  const chip = (label, cls = '') => `<span class="walkChip ${cls}">${label}</span>`
+  if (!root) stepsHtml.push(chip('Paging off', 'warn'))
+  else if (!Number.isFinite(va)) stepsHtml.push(chip('Enter a 32-bit hex address', 'warn'))
   else {
-    path.push('VA ' + hex(va))
+    stepsHtml.push(chip('VA <b>' + hex(va) + '</b>', 'va'))
     let base = root
     for (const level of [1, 0]) {
       const index = (va >>> (level ? 22 : 12)) & 1023
       const pte = read(base + index * 4)
-      path.push(`L${level}[${index}] ${hex(pte)}`)
+      stepsHtml.push(chip(`L${level}[${index}] <b>${hex(pte)}</b>`))
       if (!valid(pte)) {
-        path.push('Unmapped')
+        stepsHtml.push(chip('Unmapped', 'err'))
         break
       }
       if (pte & 10) {
         if (level && pte & 0xffc00) {
-          path.push('Misaligned superpage')
+          stepsHtml.push(chip('Misaligned superpage', 'err'))
           break
         }
-        path.push('PA ' + hex(ppn(pte) + (va & (level ? 0x3fffff : 0xfff))), flags(pte))
+        stepsHtml.push(chip('PA <b>' + hex(ppn(pte) + (va & (level ? 0x3fffff : 0xfff))) + '</b>', 'pa'))
+        stepsHtml.push(chip(flags(pte), 'perm'))
         break
       }
       if (!level || pte & 0xd0) {
-        path.push('Invalid entry')
+        stepsHtml.push(chip('Invalid entry', 'err'))
         break
       }
       base = ppn(pte)
     }
   }
-  if (reg(35) === 3 && root) path.push('M-mode bypass')
-  $('walk').textContent = path.join('  →  ')
+  if (reg(35) === 3 && root) stepsHtml.push(chip('M-mode bypass', 'warn'))
+  $('walk').innerHTML = stepsHtml.join('<span class="walkArrow" aria-hidden="true">→</span>')
   const ranges = []
   function collect(base, start, level) {
     const size = level ? 4194304 : 4096
@@ -126,18 +129,18 @@ function pageTables() {
   if (root) collect(root, 0, 1)
   const html = ranges
     .map((r) => {
-      const kind =
+      const [kind, kindCls] =
         r.perm & 16
-          ? 'User'
+          ? ['User', 'kindUser']
           : r.va === symbols.FS_RAM_BASE
-            ? 'RAM FS'
+            ? ['RAM FS', 'kindFs']
             : r.va === 0x80000000
-              ? 'MMIO'
-              : 'Kernel'
+              ? ['MMIO', 'kindMmio']
+              : ['Kernel', 'kindKern']
       return `<button data-va="${hex(r.va)}">
-      <span>${kind}</span><span>${hex(r.va)} – ${hex(r.end - 1)}</span>
+      <span><em class="kindTag ${kindCls}">${kind}</em></span><span>${hex(r.va)} – ${hex(r.end - 1)}</span>
       <span>→ ${hex(r.pa)}</span><span>${(r.end - r.va) / r.size} × ${r.size === 4096 ? '4 KiB' : '4 MiB'}</span>
-      <span>${flags(r.perm)}</span></button>`
+      <span class="permText">${flags(r.perm)}</span></button>`
     })
     .join('')
   const table = $('pageMap')
@@ -149,7 +152,11 @@ function pageTables() {
 }
 
 function overview() {
-  const modes = ['User', 'Supervisor', 'Machine']
+  const modes = [
+    ['User', 'modeUser'],
+    ['Supervisor', 'modeSuper'],
+    ['Machine', 'modeMach'],
+  ]
   const codes = [0, 1, 3]
   for (let h = 0; h < 2; h++) {
     const totals = codes.map((i) => m._os_counter(h, i))
@@ -160,33 +167,40 @@ function overview() {
     $('pick' + h).setAttribute('aria-pressed', String(hart === h))
   }
   $('modeHistory').innerHTML = modes
-    .map(
-      (name, i) => `<div>${pair(name, modeMix[hart][i].toFixed(1) + '%')}
-    <meter min="0" max="100" value="${modeMix[hart][i]}"></meter></div>`,
-    )
+    .map(([name, cls], i) => {
+      const pct = modeMix[hart][i]
+      return `<div class="modeRow ${cls}"><div class="modeLabel"><span>${name}</span><b>${pct.toFixed(1)}%</b></div>
+        <div class="modeTrack"><div class="modeFill" style="width:${pct.toFixed(1)}%"></div></div></div>`
+    })
     .join('')
   const reg = (i) => m._reg(hart, i) >>> 0
   $('traps').innerHTML =
-    pair('Taken', count(m._os_counter(hart, 4))) +
+    `<div class="trapRow trapTotal"><span>Taken</span><b>${count(m._os_counter(hart, 4))}</b></div>` +
     ['mstatus', 'mepc', 'mcause', 'mtval', 'sepc', 'scause', 'stval']
-      .map((name, i) => pair(name, hex(reg(i + 39))))
+      .map((name, i) => {
+        const v = reg(i + 39)
+        return `<div class="trapRow${v === 0 ? ' zero' : ''}"><span>${name}</span><b>${hex(v)}</b></div>`
+      })
       .join('')
   $('slots').innerHTML = Array.from({ length: symbols.MAX_PROCS }, (_, s) => {
     const state = read(symbols.job_state + s * 4)
-    const status = !s
+    const [status, cls] = !s
       ? finished
-        ? 'Exited'
+        ? ['Exited', 'exit']
         : m._reg(0, 36)
-          ? 'Shell · H0'
-          : 'Booting'
+          ? ['Shell · H0', 'shell']
+          : ['Booting', 'active']
       : state >= symbols.JOB_FAULT
-        ? 'Fault ' + (state & 255)
+        ? ['Fault ' + (state & 255), 'fault']
         : state >= symbols.JOB_DONE
-          ? 'Exit ' + (state & 255)
+          ? ['Exit ' + (state & 255), 'exit']
           : state >= symbols.JOB_ACTIVE
-            ? 'Active · H' + (state - symbols.JOB_ACTIVE)
-            : 'Idle'
-    return pair('PID ' + (s + 1), status) + pair('brk', hex(read(symbols.proc_brk + s * 4)))
+            ? ['Active · H' + (state - symbols.JOB_ACTIVE), 'active']
+            : ['Idle', 'idle']
+    return `<div class="slotCard">
+      <div class="slotTop"><b>PID ${s + 1}</b><span class="slotBadge ${cls}">${status}</span></div>
+      <div class="slotBrk"><span>brk</span><code>${hex(read(symbols.proc_brk + s * 4))}</code></div>
+    </div>`
   }).join('')
   pageTables()
 }
@@ -202,25 +216,35 @@ function send(text) {
 
 function stats() {
   const mode = ['U', 'S', '–', 'M']
-  $('osState').textContent = finished
+  const modeCls = ['u', 's', 'x', 'm']
+  const st = $('osState')
+  st.textContent = finished
     ? `Halted · exit ${m._reg(0, 34) >>> 0}`
     : paused
       ? 'Paused'
       : 'Running'
+  st.className = 'osState ' + (finished ? 'stateDone' : paused ? 'statePause' : 'stateRun')
   $('osPause').textContent = paused ? 'Resume' : 'Pause'
   $('osPause').disabled = finished
   $('osStep').disabled = finished
-  $('osStats').innerHTML =
-    `<div>mtime <b>${m._ticks().toLocaleString()}</b></div>` +
-    [0, 1]
-      .map(
-        (
-          i,
-        ) => `<div>Hart ${i} · ${m._reg(i, 33) ? 'halted' : mode[m._reg(i, 35)]} <b>PC ${hex(m._reg(i, 32))}</b></div>
-      <div>Retired <b>${count(m._os_counter(i, 5))}</b></div>
-      <div>satp <b>${hex(m._reg(i, 36))}</b></div>`,
-      )
-      .join('')
+  $('osTime').textContent = `mtime ${m._ticks().toLocaleString()}`
+  $('osStats').innerHTML = [0, 1]
+    .map((i) => {
+      const halted = !!m._reg(i, 33)
+      const priv = m._reg(i, 35)
+      const badge = halted ? 'HALT' : mode[priv]
+      const cls = halted ? 'halt' : modeCls[priv]
+      return `<div class="hartCard">
+        <div class="hartHead">
+          <span class="hartTag h${i}">Hart ${i}</span>
+          <span class="privBadge ${cls}">${badge}</span>
+          <b class="hartPc">PC ${hex(m._reg(i, 32))}</b>
+        </div>
+        <div class="hartMeta"><span>Retired</span><b>${count(m._os_counter(i, 5))}</b></div>
+        <div class="hartMeta"><span>satp</span><b>${hex(m._reg(i, 36))}</b></div>
+      </div>`
+    })
+    .join('')
   $('osRegs').innerHTML = Array.from({ length: 32 }, (_, i) => {
     const v = m._reg(hart, i) >>> 0
     return `<div class="regCell${v === 0 ? ' zero' : ''}"><span class="regName">x${i}<em>${abi[i]}</em></span><b>${hex(v)}</b></div>`
@@ -339,6 +363,25 @@ async function initialize() {
   $('escape').onclick = () => {
     send('\x1b')
     term.focus()
+  }
+  const touchKeys = {
+    escape: '\x1b',
+    tab: '\t',
+    colon: ':',
+    left: '\x1b[D',
+    right: '\x1b[C',
+    up: '\x1b[A',
+    down: '\x1b[B',
+  }
+  const keyRow = document.querySelector('.osTouchKeys')
+  if (keyRow) {
+    keyRow.addEventListener('pointerdown', (e) => e.preventDefault())
+    keyRow.addEventListener('click', (e) => {
+      const seq = touchKeys[e.target.dataset.key]
+      if (!seq) return
+      send(seq)
+      term.focus()
+    })
   }
   $('osBoot').onclick = boot
   $('osPause').onclick = () => {

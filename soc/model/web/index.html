@@ -36,14 +36,33 @@
       <span class="osNavMeta">Dual-hart C model · Sv32 · 32 MiB SDRAM</span>
     </nav>
     <div id="osView" hidden>
-      <article>
+      <article class="osMainCard">
         <h2>
-          Roco OS <small id="osState">Booting…</small> <button id="osPause">Pause</button
-          ><button id="osBoot">Reboot</button>
-          <button id="osStep">Step ›</button>
+          Roco OS
+          <small id="osState" class="osState">Booting…</small>
+          <div class="osControls">
+            <button id="osPause">Pause</button>
+            <button id="osBoot">Reboot</button>
+            <button id="osStep">Step ›</button>
+          </div>
         </h2>
         <div class="osGrid">
-          <div class="osTerminal"><div id="tty" aria-label="Roco OS UART console"></div></div>
+          <div class="osStage">
+            <div class="osTerminalShell">
+              <div class="osTerminal">
+                <div id="tty" aria-label="Roco OS UART console"></div>
+              </div>
+              <div class="osTouchKeys" role="group" aria-label="Terminal keys">
+                <button data-key="escape">Esc</button>
+                <button data-key="tab">Tab</button>
+                <button data-key="colon">:</button>
+                <button data-key="left" aria-label="Left">←</button>
+                <button data-key="up" aria-label="Up">↑</button>
+                <button data-key="down" aria-label="Down">↓</button>
+                <button data-key="right" aria-label="Right">→</button>
+              </div>
+            </div>
+          </div>
           <div class="osDetail">
             <h3>Machine <small id="osTime"></small></h3>
             <div id="osStats"></div>
@@ -63,19 +82,21 @@
       <article>
         <h2>
           OS overview <small>Live guest state</small>
-          <button id="pick0" aria-pressed="true">Hart 0</button>
-          <button id="pick1" aria-pressed="false">Hart 1</button>
+          <div class="tabs">
+            <button id="pick0" aria-pressed="true">Hart 0</button>
+            <button id="pick1" aria-pressed="false">Hart 1</button>
+          </div>
         </h2>
         <div id="osOverview">
-          <div>
+          <div class="overviewCol">
             <h3>Privilege · recent steps</h3>
             <div id="modeHistory"></div>
           </div>
-          <div>
+          <div class="overviewCol">
             <h3>Process slots</h3>
             <div id="slots"></div>
           </div>
-          <div>
+          <div class="overviewCol">
             <h3>Trap registers</h3>
             <div id="traps"></div>
           </div>
@@ -83,7 +104,7 @@
       </article>
       <article>
         <h2>Sv32 page tables <small id="pageRoot"></small></h2>
-        <div class="filters">
+        <div class="filters osFilters">
           <select id="rootSelect" aria-label="Address space">
             <option value="">Follow hart</option>
           </select>
@@ -96,13 +117,20 @@
           />
           <button id="followPC">Follow PC</button>
           <button id="userVA">User base</button>
-          <small id="tlb"></small>
+          <div id="tlb" class="tlbBadges"></div>
         </div>
         <div id="walk"></div>
+        <div class="pageHeader">
+          <span>Region</span>
+          <span>Virtual range</span>
+          <span>Physical</span>
+          <span>Pages</span>
+          <span>Flags</span>
+        </div>
         <div id="pageMap"></div>
       </article>
       <article>
-        <h2>Guest registers <button id="osHart">Hart 0 ⇄</button></h2>
+        <h2>Guest registers <button id="osHart" class="hartToggle">Hart 0 ⇄</button></h2>
         <div id="osRegs"></div>
       </article>
     </div>

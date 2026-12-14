@@ -547,6 +547,10 @@ static void set_privilege(hart_t *h, uint32_t priv) {
 /* Deliver a synchronous exception or interrupt. */
 void hart_take_trap(machine_t *m, hart_t *h, uint32_t cause, uint32_t tval,
                     uint32_t epc) {
+#ifdef ROCO_WEB
+  extern void web_trap(uint32_t);
+  web_trap(cause);
+#endif
   (void)m;
 
   const int is_interrupt = (cause & ROCO_CAUSE_IRQ_BIT) != 0u;

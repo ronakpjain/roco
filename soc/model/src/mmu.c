@@ -320,6 +320,10 @@ uint32_t roco_mmu_translate(machine_t *m, hart_t *h, uint32_t vaddr,
     return 0u;
   }
 
+#ifdef ROCO_WEB
+  extern void web_translation(void);
+  web_translation();
+#endif
   const int sum = (h->mmu.mstatus & ROCO_MSTATUS_SUM) != 0u;
   const int mxr = (h->mmu.mstatus & ROCO_MSTATUS_MXR) != 0u;
   const uint32_t vpn = vaddr >> 12;

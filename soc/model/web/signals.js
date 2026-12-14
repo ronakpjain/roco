@@ -182,7 +182,8 @@ export function refresh() {
     ctx.canvas.title = `Cycles ${tick - history.length + 1}–${tick}: ${history.map((v) => format(net, v)).join(' ')}`
     ctx.clearRect(0, 0, 640, 30)
     ctx.lineWidth = 2
-    ctx.strokeStyle = '#61eac0'
+    ctx.strokeStyle =
+      getComputedStyle(document.documentElement).getPropertyValue('--mint').trim() || '#61eac0'
     ctx.beginPath()
     history.forEach((v, i) => {
       const x = (64 - history.length + i) * 10

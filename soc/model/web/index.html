@@ -183,7 +183,11 @@
           <div id="nets"></div>
         </div>
         <footer>
-          <span>● Active / transfer</span><em>● Control / AXI wait</em><b>● Cache miss</b>
+          <div class="legendGroup">
+            <span class="chip chipMint"><i></i>Active / transfer</span>
+            <em class="chip chipCtrl"><i></i>Control / AXI wait</em>
+            <b class="chip chipMiss"><i></i>Cache miss</b>
+          </div>
           <span id="hint">Select a block or AXI port to inspect signals</span>
           <output id="flow"></output>
           <small id="count"></small>

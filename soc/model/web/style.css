@@ -506,49 +506,96 @@ pre {
 }
 #pipeline footer {
   display: flex;
-  gap: 12px;
+  gap: 10px 14px;
   flex-wrap: wrap;
   align-items: center;
+  font-size: 12px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.14));
 }
-#pipeline footer span {
+.legendGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#pipeline .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-style: normal;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--surface-2);
+}
+#pipeline .chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: none;
+  outline: none;
+}
+#pipeline .chipMint {
   color: var(--mint);
 }
-#pipeline em {
-  font-style: normal;
-  color: #baa2ff;
+#pipeline .chipMint i {
+  background: var(--mint);
 }
-#pipeline b {
-  color: #ffc77b;
+#pipeline .chipCtrl {
+  color: var(--violet);
+}
+#pipeline .chipCtrl i {
+  background: var(--violet);
+}
+#pipeline .chipMiss {
+  color: var(--amber);
+}
+#pipeline .chipMiss i {
+  background: var(--amber);
 }
 #flow {
   margin-left: auto;
-  color: #dce8ff;
+  color: var(--ink);
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  font-weight: 600;
+}
+#count {
+  margin-left: 0;
+  color: var(--muted);
 }
 .canvas {
   overflow: auto;
   --line: #8494a8;
-  --ink: #203248;
-  --secondary: #50647d;
-  --paper: #f8fafc;
-  --surface: white;
+  --ink: #1b2c42;
+  --secondary: #4e637d;
+  --paper: #f7f9fc;
+  --grid-dot: rgba(32, 50, 72, 0.09);
+  --surface: #ffffff;
   --strip: #e7edf4;
   --signal: #007868;
   --control: #7441c8;
   --tint: #d1f5ea;
   --violet: #ede3ff;
-  background: var(--paper);
+  background:
+    radial-gradient(circle, var(--grid-dot) 1px, transparent 1px) 0 0 / 18px 18px,
+    var(--paper);
 }
 .canvas.night {
-  --paper: #0d1623;
-  --surface: #18283a;
-  --strip: #203248;
-  --ink: #e2edff;
-  --secondary: #adc2dd;
-  --line: #607792;
-  --signal: #61eac0;
+  --paper: #0b121e;
+  --grid-dot: rgba(148, 178, 218, 0.1);
+  --surface: #152234;
+  --strip: #1c2c42;
+  --ink: #e8f0ff;
+  --secondary: #a2b8d6;
+  --line: #546c8a;
+  --signal: #5ce8be;
   --control: #c5a8ff;
-  --tint: #103d39;
-  --violet: #362653;
+  --tint: #0f3632;
+  --violet: #31234c;
 }
 #schematic {
   display: block;
@@ -691,10 +738,7 @@ pre {
   fill: none;
 }
 #schematic .unit.lit:not(.latch) {
-  filter: drop-shadow(0px 2px 3px #138f7926);
-}
-#pipeline footer {
-  font-size: 13px;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--signal) 28%, transparent));
 }
 .hardware section {
   display: block;
@@ -745,14 +789,18 @@ pre {
   font-size: 11px;
 }
 #system .domain {
-  fill: var(--strip);
+  fill: color-mix(in srgb, var(--strip) 72%, var(--paper));
   stroke: var(--line);
-  stroke-width: 0.6;
+  stroke-width: 0.9;
+  stroke-opacity: 0.75;
 }
 #system .module rect {
   stroke: var(--line);
   fill: var(--surface);
-  stroke-width: 1.2;
+  stroke-width: 1.25;
+  transition:
+    fill 0.12s ease,
+    stroke 0.12s ease;
 }
 #system .module circle {
   fill: var(--line);
@@ -760,12 +808,14 @@ pre {
 #system .link {
   fill: none;
   stroke: var(--line);
-  stroke-width: 2;
+  stroke-width: 1.85;
+  stroke-opacity: 0.85;
 }
 #system .lit rect {
   stroke: var(--signal);
   fill: var(--tint);
   stroke-width: 2;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--signal) 25%, transparent));
 }
 #system .lit circle,
 #system .lit text {
@@ -773,11 +823,12 @@ pre {
 }
 #system .link.lit {
   stroke: var(--signal);
-  stroke-width: 3;
+  stroke-width: 2.8;
+  stroke-opacity: 1;
 }
 #system .fault {
-  --signal: #b96200;
-  --tint: #ffedcc;
+  --signal: #e89b3c;
+  --tint: #3f2b16;
 }
 #system .busTitle {
   pointer-events: none;
@@ -786,31 +837,34 @@ pre {
   cursor: pointer;
 }
 #system .portCell rect {
-  fill: var(--paper);
+  fill: color-mix(in srgb, var(--paper) 82%, var(--surface));
+  stroke: color-mix(in srgb, var(--line) 65%, transparent);
+  stroke-width: 1;
 }
 #system .portCell:is(:hover, :focus-visible, .picked) rect {
-  stroke: #659ff5;
+  stroke: var(--blue);
   stroke-width: 2;
 }
 #system .portCell text {
   font:
-    11px ui-monospace,
+    10.5px ui-monospace,
+    SFMono-Regular,
+    Menlo,
     monospace;
   fill: var(--secondary);
 }
 #system .portCell .port {
-  font-weight: bold;
+  font-weight: 700;
+  font-size: 11px;
   fill: var(--ink);
 }
 #system .portCell .transfer {
   fill: var(--signal);
-  font-weight: bold;
-  text-decoration: underline;
+  font-weight: 700;
 }
 #system .portCell .pending {
   fill: var(--control);
-  font-weight: bold;
-  text-decoration: underline;
+  font-weight: 700;
 }
 #schematic text[class^='probe'] {
   font:
@@ -854,7 +908,7 @@ pre {
   border-bottom: 1px solid var(--edge);
 }
 .filters {
-  background: #172435;
+  background: var(--surface-2);
   flex-wrap: wrap;
 }
 .filters select,
@@ -863,13 +917,21 @@ pre {
   display: block;
   min-width: 0;
   font:
-    13px ui-monospace,
+    12.5px ui-monospace,
+    SFMono-Regular,
+    Menlo,
     monospace;
-  padding: 7px;
-  border: 1px solid #43526b;
-  background: #0c1726;
-  color: white;
-  border-radius: 5px;
+  padding: 7px 10px;
+  border: 1px solid var(--edge-strong);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 7px;
+}
+.filters select {
+  padding-right: 28px;
+}
+.filters input::placeholder {
+  color: var(--dim);
 }
 #scope {
   width: min(360px, 100%);
@@ -882,42 +944,62 @@ pre {
 .watch,
 .signal {
   font:
-    13px ui-monospace,
+    12.5px ui-monospace,
+    SFMono-Regular,
+    Menlo,
     monospace;
+  font-variant-numeric: tabular-nums;
 }
 .watch span,
 .signal span {
   overflow-wrap: anywhere;
   flex: 1;
-  color: #c1d3ed;
+  color: var(--ink);
+}
+.signal small {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--surface-2);
+  font-size: 11px;
+  color: var(--muted);
 }
 .signal code,
 .watch code {
   max-width: 34%;
   overflow-wrap: anywhere;
   color: var(--blue);
+  font-weight: 500;
 }
 .signal code.asserted {
   color: var(--mint);
+  font-weight: 700;
 }
 .signal input {
   display: inline;
-  width: 106px;
+  width: 92px;
   margin-left: 8px;
+  padding: 3px 7px;
 }
 .watch canvas {
-  width: 37%;
-  height: 30px;
-  background: repeating-linear-gradient(to right, #0b131f 0 12.25%, #223044 12.25% 12.5%);
+  width: 38%;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--edge);
+  background: repeating-linear-gradient(
+    to right,
+    var(--bg) 0 12.25%,
+    rgba(255, 255, 255, 0.06) 12.25% 12.5%
+  );
 }
 .watch {
-  background: #122534;
+  background: color-mix(in srgb, var(--mint) 6%, var(--surface));
 }
 #nets {
   border-top: 1px solid var(--edge);
 }
 .signal:hover {
-  background: #17243a;
+  background: var(--surface-2);
 }
 @media (max-width: 900px) {
   nav {
@@ -937,14 +1019,17 @@ pre {
   }
 }
 #wiring {
-  --surface: #182638;
-  --panel: #101827;
-  --accent: var(--mint);
-  --wire: #748eb5;
+  --w-surface: var(--surface-2);
+  --w-panel: var(--bg);
+  --w-accent: var(--mint);
+  --w-wire: var(--edge-strong);
   border-top: 1px solid var(--edge);
   font:
     12px ui-monospace,
+    SFMono-Regular,
+    Menlo,
     monospace;
+  font-variant-numeric: tabular-nums;
 }
 #findNet {
   flex: 1;
@@ -958,7 +1043,7 @@ pre {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   font-size: 12px;
   color: var(--muted);
   padding: 7px 0;
@@ -971,12 +1056,14 @@ pre {
 }
 #wiring > .pager {
   border-block: 1px solid var(--edge);
-  padding: 12px 20px;
-  background: var(--surface);
+  padding: 10px 18px;
+  background: var(--w-surface);
 }
 .pager strong {
-  font-size: 13px;
-  letter-spacing: 0;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
   margin-right: auto;
 }
 #connections[hidden] {
@@ -986,13 +1073,13 @@ pre {
   display: grid;
   grid-template-columns: 30% 28% 30%;
   align-items: center;
-  padding: 20px 3%;
+  padding: 22px 3%;
   position: relative;
   background:
-    radial-gradient(circle, #98a5ce18 1px, transparent 1px) 0 0/18px 18px,
-    var(--panel);
+    radial-gradient(circle, rgba(148, 178, 218, 0.1) 1px, transparent 1px) 0 0 / 18px 18px,
+    var(--w-panel);
   justify-content: space-between;
-  min-height: 305px;
+  min-height: 295px;
 }
 #connections svg {
   position: absolute;
@@ -1004,11 +1091,11 @@ pre {
 }
 #connections svg path {
   fill: none;
-  stroke: var(--wire);
-  stroke-width: 1.5;
+  stroke: var(--w-wire);
+  stroke-width: 1.6;
 }
 #connections svg circle {
-  fill: var(--accent);
+  fill: var(--w-accent);
 }
 #connections > div {
   min-width: 0;
@@ -1018,15 +1105,16 @@ pre {
   display: block;
   text-align: center;
   color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 1px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   overflow-wrap: anywhere;
 }
 .branches {
   display: grid;
-  gap: 9px;
+  gap: 8px;
   padding: 3px 0;
 }
 #connections .terminal {
@@ -1035,11 +1123,16 @@ pre {
   width: 100%;
   position: relative;
   text-align: left;
-  gap: 4px;
+  gap: 3px 10px;
   align-items: center;
-  background: var(--surface);
+  background: var(--w-surface);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
   padding: 9px 12px;
-  min-height: 54px;
+  min-height: 52px;
+}
+#connections .terminal:hover {
+  border-color: var(--w-accent);
 }
 .terminal span,
 .terminal strong {
@@ -1050,9 +1143,11 @@ pre {
   color: var(--muted);
 }
 .terminal strong {
-  color: inherit;
+  color: var(--ink);
   font:
     600 13px ui-monospace,
+    SFMono-Regular,
+    Menlo,
     monospace;
   letter-spacing: 0;
 }
@@ -1068,24 +1163,30 @@ pre {
 #connections .terminal.chosen {
   display: flex;
   flex-direction: column;
-  background: color-mix(in srgb, var(--accent) 7%, var(--panel));
-  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--w-accent) 9%, var(--surface));
+  border: 1px solid var(--w-accent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--w-accent) 14%, transparent);
   text-align: center;
-  padding: 22px 10px;
-  gap: 9px;
+  padding: 20px 12px;
+  gap: 8px;
 }
 .chosen strong {
   font-size: 15px;
   display: block;
 }
 #connections .chosen code {
-  font-size: 21px;
-  color: var(--accent);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--w-accent);
   max-width: 100%;
 }
 #connections .chosen small {
-  font-size: 10px;
+  font-size: 10.5px;
   margin: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--w-surface);
+  border: 1px solid var(--edge);
 }
 #pipeline .conductor,
 .wireHeader {
@@ -1096,24 +1197,35 @@ pre {
   border-bottom: 1px solid var(--edge);
   background: transparent;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 6% 20% 8% 8%;
-  padding: 0 20px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 64px 20% 72px 72px;
+  padding: 0 18px;
   align-items: center;
   text-align: left;
-  gap: 9px;
+  gap: 10px;
 }
 .wireHeader {
-  font-size: 11px;
+  height: 34px;
+  font-size: 10.5px;
+  font-weight: 600;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.08em;
+  background: color-mix(in srgb, var(--surface-2) 60%, var(--surface));
+}
+.wireHeader > :nth-child(3),
+.wireHeader > :nth-child(5),
+.wireHeader > :nth-child(6),
+.conductor > :nth-child(3),
+.conductor > :nth-child(5),
+.conductor > :nth-child(6) {
+  text-align: right;
 }
 #pipeline .conductor.chosen {
-  box-shadow: inset 3px 0 var(--accent);
-  color: var(--accent);
+  box-shadow: inset 3px 0 var(--w-accent);
+  color: var(--w-accent);
 }
 #pipeline .conductor:is(.chosen, :hover) {
-  background: #20304a;
+  background: var(--surface-2);
 }
 .conductor span,
 .conductor div,
@@ -1161,21 +1273,38 @@ pre {
   grid-template-columns: 248fr 242fr 352fr 240fr 198fr;
   min-width: 1050px;
   color: var(--ink);
+  border-top: 1px solid var(--edge);
   font:
     12px ui-monospace,
+    SFMono-Regular,
+    Menlo,
     monospace;
+  font-variant-numeric: tabular-nums;
 }
 .bundle {
   min-width: 0;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+}
+.bundle:last-child {
+  border-right: 0;
 }
 .bundle > div:first-child {
   display: flex;
-  padding: 9px 12px;
+  align-items: center;
+  padding: 8px 11px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   background: var(--strip);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 35%, transparent);
 }
 .bundle small {
   color: var(--secondary);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 65%, transparent);
+  font-size: 10.5px;
 }
 .bundleRows {
   min-height: 210px;
@@ -1184,13 +1313,13 @@ pre {
   display: grid;
   width: 100%;
   height: 42px;
-  padding: 4px 8px;
+  padding: 4px 10px;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 2px 6px;
   color: var(--ink);
   background: var(--paper);
   border: 0;
-  border-bottom: 1px solid var(--strip);
+  border-bottom: 1px solid color-mix(in srgb, var(--strip) 85%, transparent);
   border-radius: 0;
   text-align: left;
 }
@@ -1202,6 +1331,7 @@ pre {
 }
 .bundleRows small {
   font-size: 10px;
+  color: var(--secondary);
   grid-column: 1/-1;
 }
 .bundleRows code {
@@ -1214,6 +1344,7 @@ pre {
 }
 .bundleRows .activeLine :is(span, code) {
   color: var(--signal);
+  font-weight: 600;
 }
 #osView article {
   margin-bottom: 16px;

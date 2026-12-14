@@ -9,6 +9,20 @@ image writes `tohost`.
 
 ## Browser explorer
 
+Run `make -C soc/model standalone` to freeze the current build into
+`soc/model/roco.html`. Double-click that one file in a modern browser,
+or copy it to another machine. The engines, programs, styles and diagram
+are embedded. Rebuild after changing the RTL or web sources.
+
+In Verilator mode the upper drawing shows a single cycle of the selected
+hart. Switch harts with the button beside **Core datapath**, or use **Next
+retirement** to advance both cores until the selected hart retires an
+instruction (up to 10,000 cycles per click). The stage headers show fetch
+PC, valid decode/execute/memory packets, and integer writeback. The
+drawing groups related signals: unit and wire highlights use control
+probes and instruction classes, not individual electrical transitions.
+The lower SoC overview accumulates activity between displayed samples.
+
 From the repository root, run `make -C soc/model serve` and open
 http://127.0.0.1:8080. The web build needs Emscripten, Verilator 5
 (tested with 5.054), RISC-V `riscv64-elf` binutils and Python 3.

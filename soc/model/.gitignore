@@ -1,4 +1,5 @@
 build/
 roco-model
 hello.bin
+roco.html
 *.bin

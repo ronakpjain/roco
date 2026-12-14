@@ -57,7 +57,6 @@ header {
   border-bottom: 1px solid var(--edge);
   padding: 15px 5%;
   color: var(--muted);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent);
 }
 header .subtitle {
   font-size: 13px;
@@ -213,15 +212,9 @@ select {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 28px;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
-    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position:
-    calc(100% - 14px) 52%,
-    calc(100% - 9px) 52%;
-  background-size:
-    5px 5px,
-    5px 5px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2393a6c2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 10px center;
+  background-size: 10px 6px;
   background-repeat: no-repeat;
 }
 button:hover:not(:disabled),
@@ -276,7 +269,6 @@ h2 {
   border-bottom: 1px solid var(--edge);
   font-size: 14px;
   font-weight: 600;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent);
 }
 #legend,
 pre,
@@ -304,9 +296,7 @@ pre,
   color: var(--blue);
 }
 #board {
-  background:
-    radial-gradient(rgba(148, 178, 218, 0.12) 1px, transparent 1px) 0 0 / 16px 16px,
-    var(--bg);
+  background: var(--bg);
   padding: 20px;
 }
 #cores,
@@ -670,7 +660,6 @@ pre {
   flex-wrap: wrap;
   align-items: center;
   font-size: 12px;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.14));
 }
 .legendGroup {
   display: inline-flex;
@@ -733,20 +722,16 @@ pre {
   --ink: #1b2c42;
   --secondary: #4e637d;
   --paper: #f7f9fc;
-  --grid-dot: rgba(32, 50, 72, 0.09);
   --surface: #ffffff;
   --strip: #e7edf4;
   --signal: #007868;
   --control: #7441c8;
   --tint: #d1f5ea;
   --violet: #ede3ff;
-  background:
-    radial-gradient(circle, var(--grid-dot) 1px, transparent 1px) 0 0 / 18px 18px,
-    var(--paper);
+  background: var(--paper);
 }
 .canvas.night {
   --paper: #0b121e;
-  --grid-dot: rgba(148, 178, 218, 0.1);
   --surface: #152234;
   --strip: #1c2c42;
   --ink: #e8f0ff;
@@ -1146,11 +1131,7 @@ pre {
   height: 32px;
   border-radius: 6px;
   border: 1px solid var(--edge);
-  background: repeating-linear-gradient(
-    to right,
-    var(--bg) 0 12.25%,
-    rgba(255, 255, 255, 0.06) 12.25% 12.5%
-  );
+  background: var(--bg);
 }
 .watch {
   background: color-mix(in srgb, var(--mint) 6%, var(--surface));
@@ -1235,9 +1216,7 @@ pre {
   align-items: center;
   padding: 22px 3%;
   position: relative;
-  background:
-    radial-gradient(circle, rgba(148, 178, 218, 0.1) 1px, transparent 1px) 0 0 / 18px 18px,
-    var(--w-panel);
+  background: var(--w-panel);
   justify-content: space-between;
   min-height: 295px;
 }

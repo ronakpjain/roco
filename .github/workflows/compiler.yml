@@ -1,0 +1,260 @@
+name: Shared compiler build
+
+on:
+  workflow_call:
+    outputs:
+      toolchain:
+        description: Whether compiler/toolchain tests are in scope
+        value: ${{ jobs.build.outputs.toolchain }}
+      os:
+        description: Whether the OS build is in scope
+        value: ${{ jobs.build.outputs.os }}
+      explorer:
+        description: Whether the standalone explorer is in scope
+        value: ${{ jobs.build.outputs.explorer }}
+      regression:
+        description: Whether simulation regression is in scope
+        value: ${{ jobs.build.outputs.regression }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build fresh compiler and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: "4"
+    outputs:
+      toolchain: ${{ steps.scope.outputs.toolchain }}
+      os: ${{ steps.scope.outputs.os }}
+      explorer: ${{ steps.scope.outputs.explorer }}
+      regression: ${{ steps.scope.outputs.regression }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            cc
+            soc
+          filter: blob:none
+
+      - name: Detect changed components
+        id: scope
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          changed="$RUNNER_TEMP/changed-files.txt"
+          : > "$changed"
+          all=true
+          if [ "$EVENT_NAME" != "workflow_dispatch" ]; then
+            base="$BEFORE_SHA"
+            if [ "$EVENT_NAME" = "pull_request" ]; then
+              base="$PR_BASE_SHA"
+            fi
+            if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ] && \
+              (git cat-file -e "$base^{commit}" 2>/dev/null || \
+               git fetch --no-tags --depth=1 --filter=blob:none origin "$base" >/dev/null 2>&1) && \
+              git diff --name-only "$base" HEAD > "$changed"; then
+              all=false
+            else
+              echo "::warning::Could not diff ${base:-missing} with HEAD; running all compiler consumers"
+            fi
+          fi
+          if [ "$all" = true ]; then
+            cat >> "$GITHUB_OUTPUT" <<'EOF'
+          toolchain=true
+          os=true
+          explorer=true
+          regression=true
+          needed=true
+          EOF
+            exit 0
+          fi
+          python3 - "$EVENT_NAME" "$REF_NAME" "$changed" >> "$GITHUB_OUTPUT" <<'PY'
+          import re
+          import sys
+
+          event, ref_name, changed_file = sys.argv[1:4]
+          changed = [
+              line.strip()
+              for line in open(changed_file, encoding="utf-8")
+              if line.strip()
+          ]
+
+          TOOLCHAIN_PATHS = [
+              "cc/**",
+              "soc/Makefile",
+              "soc/rtl/**",
+              "soc/sim/tb_core.sv",
+              "soc/sim/cpi_monitor.sv",
+              ".github/workflows/toolchain.yml",
+              ".github/workflows/compiler.yml",
+              ".github/workflows/ci.yml",
+          ]
+          OS_PATHS = [
+              "cc/**",
+              "!cc/tests/**",
+              "!cc/docs/**",
+              "os/**",
+              "soc/model/**",
+              "!soc/model/web/**",
+              "!**/*.md",
+              "soc/scripts/boot.py",
+              ".github/workflows/os.yml",
+              ".github/workflows/compiler.yml",
+              ".github/workflows/ci.yml",
+          ]
+          EXPLORER_PATHS = [
+              "cc/**",
+              "!cc/tests/**",
+              "!cc/docs/**",
+              "os/**",
+              "soc/model/**",
+              "!**/*.md",
+              "soc/rtl/**",
+              "soc/sim/sdram_model.sv",
+              "soc/sim/spi_nor_model.sv",
+              ".github/workflows/explorer.yml",
+              ".github/workflows/compiler.yml",
+              ".github/workflows/ci.yml",
+          ]
+          REGRESSION_PATHS = [
+              "soc/formal/**",
+              "soc/rtl/**",
+              "soc/sim/**",
+              "soc/sw/**",
+              "soc/Makefile",
+              "soc/scripts/boot.py",
+              "cc/CMakeLists.txt",
+              "cc/src/**",
+              "cc/include/**",
+              "cc/targets/**",
+              ".github/workflows/formal.yml",
+              ".github/workflows/regression.yml",
+              ".github/workflows/compiler.yml",
+              ".github/workflows/ci.yml",
+          ]
+
+
+          def glob_regex(pattern):
+              out = []
+              i = 0
+              while i < len(pattern):
+                  ch = pattern[i]
+                  if ch == "*":
+                      if i + 1 < len(pattern) and pattern[i + 1] == "*":
+                          if i + 2 < len(pattern) and pattern[i + 2] == "/":
+                              out.append("(?:.*/)?")
+                              i += 3
+                              continue
+                          out.append(".*")
+                          i += 2
+                          continue
+                      out.append("[^/]*")
+                  elif ch == "?":
+                      out.append("[^/]")
+                  else:
+                      out.append(re.escape(ch))
+                  i += 1
+              return re.compile("".join(out) + r"\Z")
+
+
+          def matches(pattern, path):
+              return glob_regex(pattern).fullmatch(path) is not None
+
+
+          def selected(patterns, files):
+              for path in files:
+                  include = False
+                  for pattern in patterns:
+                      if pattern.startswith("!"):
+                          if matches(pattern[1:], path):
+                              include = False
+                      elif matches(pattern, path):
+                          include = True
+                  if include:
+                      return True
+              return False
+
+
+          toolchain = selected(TOOLCHAIN_PATHS, changed)
+          os_build = selected(OS_PATHS, changed)
+          explorer = selected(EXPLORER_PATHS, changed)
+          if event == "push" and ref_name != "master":
+              explorer = False
+          regression = selected(REGRESSION_PATHS, changed)
+          needed = toolchain or os_build or explorer or regression
+          print(f"toolchain={str(toolchain).lower()}")
+          print(f"os={str(os_build).lower()}")
+          print(f"explorer={str(explorer).lower()}")
+          print(f"regression={str(regression).lower()}")
+          print(f"needed={str(needed).lower()}")
+          PY
+
+      - name: Install build dependencies
+        if: steps.scope.outputs.needed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ libgtest-dev iverilog
+
+      - name: Remove previous build outputs
+        if: steps.scope.outputs.needed == 'true'
+        run: |
+          set -euo pipefail
+          rm -rf cc/build soc/build
+          test ! -e cc/build
+
+      - name: Build the core testbench for CPU integration tests
+        if: steps.scope.outputs.needed == 'true'
+        run: |
+          set -euo pipefail
+          make -C soc build/tb_core.vvp
+          test -s soc/build/tb_core.vvp
+
+      - name: Build the C toolchain and its tests from source
+        if: steps.scope.outputs.needed == 'true'
+        run: |
+          set -euo pipefail
+          cmake -S cc -B cc/build -G Ninja \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DROCO_BUILD_DOCS=OFF
+          cmake --build cc/build --parallel 4
+          test -x cc/build/roco_cc
+          test -x cc/build/roco_as
+          test -x cc/build/roco_ld
+          test -x cc/build/roco_tests
+
+      - name: Package the fresh compiler build
+        if: steps.scope.outputs.needed == 'true'
+        run: |
+          set -euo pipefail
+          cd cc/build
+          sha256sum roco_cc roco_as roco_ld roco_tests > tools.sha256
+          cd "$GITHUB_WORKSPACE"
+          tar -czf "$RUNNER_TEMP/roco-cc-build.tar.gz" \
+            cc/build soc/build/tb_core.vvp
+          (
+            cd "$RUNNER_TEMP"
+            sha256sum roco-cc-build.tar.gz > roco-cc-build.tar.gz.sha256
+          )
+          ls -lh "$RUNNER_TEMP/roco-cc-build.tar.gz"
+
+      - name: Upload fresh compiler artifact
+        if: steps.scope.outputs.needed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: roco-compiler
+          path: |
+            ${{ runner.temp }}/roco-cc-build.tar.gz
+            ${{ runner.temp }}/roco-cc-build.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 1

@@ -1,80 +1,71 @@
 name: C toolchain
 
 on:
-  push:
-    branches: [main, "ci/**"]
-    paths:
-      - "cc/**"
-      - "soc/Makefile"
-      - "soc/rtl/**"
-      - "soc/sim/tb_core.sv"
-      - "soc/sim/cpi_monitor.sv"
-      - ".github/workflows/toolchain.yml"
-  pull_request:
-    paths:
-      - "cc/**"
-      - "soc/Makefile"
-      - "soc/rtl/**"
-      - "soc/sim/tb_core.sv"
-      - "soc/sim/cpi_monitor.sv"
-      - ".github/workflows/toolchain.yml"
+  workflow_call:
+    inputs:
+      compiler_ready:
+        description: Use the compiler artifact already built in this workflow run
+        required: false
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: c-toolchain-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
+  compiler:
+    name: Build shared compiler (manual dispatch)
+    if: ${{ inputs.compiler_ready != true }}
+    uses: ./.github/workflows/compiler.yml
+
   toolchain:
-    name: Build and test the C toolchain
+    name: Test the C toolchain with the fresh build
+    needs: [compiler]
+    if: ${{ !cancelled() && (inputs.compiler_ready == true || needs.compiler.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      CMAKE_BUILD_PARALLEL_LEVEL: "4"
       CTEST_PARALLEL_LEVEL: "4"
-      CCACHE_COMPILERCHECK: content
-      CCACHE_MAXSIZE: 200M
-      CCACHE_NOHASHDIR: "1"
     steps:
       - name: Check out source
         uses: actions/checkout@v5
         with:
           persist-credentials: false
+          sparse-checkout: |
+            cc
+          filter: blob:none
 
-      - name: Install build and simulation dependencies
+      - name: Install test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build g++ libgtest-dev iverilog ccache
+          sudo apt-get install -y --no-install-recommends cmake iverilog
 
-      - name: Restore compiler cache
-        uses: actions/cache@v6
+      - name: Download fresh compiler artifact
+        uses: actions/download-artifact@v8
         with:
-          path: ~/.cache/ccache
-          key: ${{ runner.os }}-ccache-tests-${{ hashFiles('cc/src/**', 'cc/include/**', 'cc/CMakeLists.txt', 'cc/targets/**', 'cc/tests/**') }}
-          restore-keys: |
-            ${{ runner.os }}-ccache-tests-
-            ${{ runner.os }}-ccache-v1-
+          name: roco-compiler
+          path: ${{ runner.temp }}/roco-compiler
 
-      - name: Build the core testbench for CPU integration tests
+      - name: Verify and restore the fresh compiler build
         run: |
           set -euo pipefail
-          make -C soc build/tb_core.vvp
+          artifact="$RUNNER_TEMP/roco-compiler"
+          (
+            cd "$artifact"
+            sha256sum --check --strict roco-cc-build.tar.gz.sha256
+          )
+          tar -xzf "$artifact/roco-cc-build.tar.gz" -C "$GITHUB_WORKSPACE"
+          (
+            cd cc/build
+            sha256sum --check --strict tools.sha256
+          )
+          chmod +x cc/build/roco_cc cc/build/roco_as cc/build/roco_ld cc/build/roco_tests
+          test -x cc/build/roco_cc
+          test -x cc/build/roco_as
+          test -x cc/build/roco_ld
+          test -x cc/build/roco_tests
           test -s soc/build/tb_core.vvp
-
-      - name: Configure and build the toolchain from source
-        run: |
-          set -euo pipefail
-          rm -rf cc/build
-          cmake -S cc -B cc/build -G Ninja \
-            -DCMAKE_CXX_COMPILER=g++ \
-            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-            -DROCO_BUILD_DOCS=OFF
-          cmake --build cc/build
-          ccache --show-stats
 
       - name: Confirm CPU integration tests are registered
         shell: bash

@@ -1,72 +1,76 @@
 name: OS build and boot
 
 on:
-  push:
-    branches: [main, "ci/**"]
-    paths:
-      - "cc/**"
-      - "!cc/tests/**"
-      - "!cc/docs/**"
-      - "os/**"
-      - "soc/model/**"
-      - "!soc/model/web/**"
-      - "!**/*.md"
-      - "soc/scripts/boot.py"
-      - ".github/workflows/os.yml"
-  pull_request:
-    paths:
-      - "cc/**"
-      - "!cc/tests/**"
-      - "!cc/docs/**"
-      - "os/**"
-      - "soc/model/**"
-      - "!soc/model/web/**"
-      - "!**/*.md"
-      - "soc/scripts/boot.py"
-      - ".github/workflows/os.yml"
+  workflow_call:
+    inputs:
+      compiler_ready:
+        description: Use the compiler artifact already built in this workflow run
+        required: false
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: os-build-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
+  compiler:
+    name: Build shared compiler (manual dispatch)
+    if: ${{ inputs.compiler_ready != true }}
+    uses: ./.github/workflows/compiler.yml
+
   image:
     name: Compile and boot the OS with a fresh toolchain
+    needs: [compiler]
+    if: ${{ !cancelled() && (inputs.compiler_ready == true || needs.compiler.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      CMAKE_BUILD_PARALLEL_LEVEL: "4"
-      CCACHE_COMPILERCHECK: content
-      CCACHE_MAXSIZE: 200M
-      CCACHE_NOHASHDIR: "1"
     steps:
       - name: Check out source
         uses: actions/checkout@v5
         with:
           persist-credentials: false
+          sparse-checkout: |
+            cc
+            os
+            soc
+          filter: blob:none
 
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build g++ libgtest-dev ccache
+          sudo apt-get install -y --no-install-recommends g++
 
-      - name: Restore compiler cache
-        uses: actions/cache@v6
+      - name: Download fresh compiler artifact
+        uses: actions/download-artifact@v8
         with:
-          path: ~/.cache/ccache
-          key: ${{ runner.os }}-ccache-v1-${{ hashFiles('cc/src/**', 'cc/include/**', 'cc/CMakeLists.txt', 'cc/targets/**') }}
-          restore-keys: |
-            ${{ runner.os }}-ccache-v1-
+          name: roco-compiler
+          path: ${{ runner.temp }}/roco-compiler
 
-      - name: Allocate a fresh toolchain build directory
+      - name: Verify fresh compiler artifact
         run: |
-          build_dir=$(mktemp -d "$RUNNER_TEMP/roco-cc.XXXXXXXX")
-          echo "CC_BUILD_DIR=$build_dir" >> "$GITHUB_ENV"
+          set -euo pipefail
+          artifact="$RUNNER_TEMP/roco-compiler"
+          test ! -e cc/build
+          test ! -e os/build
+          test ! -e soc/model/roco-model
+          (
+            cd "$artifact"
+            sha256sum --check --strict roco-cc-build.tar.gz.sha256
+          )
+          rm -rf "$RUNNER_TEMP/roco-cc"
+          mkdir -p "$RUNNER_TEMP/roco-cc"
+          tar -xzf "$artifact/roco-cc-build.tar.gz" -C "$RUNNER_TEMP/roco-cc"
+          toolchain="$RUNNER_TEMP/roco-cc/cc/build"
+          (
+            cd "$toolchain"
+            sha256sum --check --strict tools.sha256
+          )
+          chmod +x "$toolchain/roco_cc" "$toolchain/roco_as" "$toolchain/roco_ld"
+          test -x "$toolchain/roco_cc"
+          test -x "$toolchain/roco_as"
+          test -x "$toolchain/roco_ld"
+          echo "CC_BUILD_DIR=$toolchain" >> "$GITHUB_ENV"
 
       - name: Remove previous build outputs
         run: |
@@ -78,25 +82,13 @@ jobs:
           test ! -e os/build
           test ! -e soc/model/roco-model
 
-      - name: Build the C toolchain from source
-        run: |
-          set -euo pipefail
-          cmake -S cc -B "$CC_BUILD_DIR" -G Ninja \
-            -DCMAKE_CXX_COMPILER=g++ \
-            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-            -DROCO_BUILD_DOCS=OFF
-          cmake --build "$CC_BUILD_DIR" \
-            --target roco_cc roco_as roco_ld
-          ccache --show-stats
-          test -x "$CC_BUILD_DIR/roco_cc"
-          test -x "$CC_BUILD_DIR/roco_as"
-          test -x "$CC_BUILD_DIR/roco_ld"
-
       - name: Compile the OS with the fresh toolchain
         run: |
           set -euo pipefail
           test ! -e cc/build
           test -x "$CC_BUILD_DIR/roco_cc"
+          test -x "$CC_BUILD_DIR/roco_as"
+          test -x "$CC_BUILD_DIR/roco_ld"
           make -C os all \
             roco_cc="$CC_BUILD_DIR/roco_cc" \
             roco_as="$CC_BUILD_DIR/roco_as" \
@@ -148,7 +140,7 @@ jobs:
       - name: Write tested OS image checksums
         if: >-
           success() && (github.event_name == 'workflow_dispatch' ||
-          (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+          (github.event_name == 'push' && github.ref == 'refs/heads/master'))
         run: |
           set -euo pipefail
           (
@@ -160,7 +152,7 @@ jobs:
       - name: Upload tested OS image artifact
         if: >-
           success() && (github.event_name == 'workflow_dispatch' ||
-          (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+          (github.event_name == 'push' && github.ref == 'refs/heads/master'))
         uses: actions/upload-artifact@v7
         with:
           name: roco-os-${{ github.run_id }}

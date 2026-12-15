@@ -1,0 +1,101 @@
+name: Simulation regression
+
+on:
+  workflow_call:
+    inputs:
+      compiler_ready:
+        description: Use the compiler artifact already built in this workflow run
+        required: false
+        type: boolean
+        default: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compiler:
+    name: Build shared compiler (manual dispatch)
+    if: ${{ inputs.compiler_ready != true }}
+    uses: ./.github/workflows/compiler.yml
+
+  regress:
+    name: Regression
+    needs: [compiler]
+    if: ${{ !cancelled() && (inputs.compiler_ready == true || needs.compiler.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            soc
+          filter: blob:none
+
+      - name: Install simulation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends verilator iverilog
+
+      - name: Download fresh compiler artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: roco-compiler
+          path: ${{ runner.temp }}/roco-compiler
+
+      - name: Verify fresh compiler artifact
+        run: |
+          set -euo pipefail
+          artifact="$RUNNER_TEMP/roco-compiler"
+          test ! -e cc/build
+          (
+            cd "$artifact"
+            sha256sum --check --strict roco-cc-build.tar.gz.sha256
+          )
+          rm -rf "$RUNNER_TEMP/roco-cc"
+          mkdir -p "$RUNNER_TEMP/roco-cc"
+          tar -xzf "$artifact/roco-cc-build.tar.gz" -C "$RUNNER_TEMP/roco-cc"
+          toolchain="$RUNNER_TEMP/roco-cc/cc/build"
+          (
+            cd "$toolchain"
+            sha256sum --check --strict tools.sha256
+          )
+          chmod +x "$toolchain/roco_cc" "$toolchain/roco_as" "$toolchain/roco_ld"
+          test -x "$toolchain/roco_cc"
+          test -x "$toolchain/roco_as"
+          test -x "$toolchain/roco_ld"
+          echo "ROCO_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
+
+      # test_boot includes cold boot, parser restart and two-image reload.
+      # test_soc includes the cached/uncached fetch boundary regression.
+      # Targets share the checkout and soc/build outputs, and each keeps its
+      # own named log; later targets still run if an earlier one fails.
+      - name: Run simulation regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          for target in test_core test_soc test_boot test_dcache test_atomic_mmio; do
+            echo "::group::$target"
+            if ! make -C soc "$target" \
+              ROCO_CC="$ROCO_TOOLCHAIN/roco_cc" \
+              ROCO_AS="$ROCO_TOOLCHAIN/roco_as" \
+              ROCO_LD="$ROCO_TOOLCHAIN/roco_ld" \
+              2>&1 | tee "$RUNNER_TEMP/regression-$target.log"; then
+              echo "::error::$target failed"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$status"
+
+      - name: Upload regression logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regression-logs
+          path: ${{ runner.temp }}/regression-*.log
+          if-no-files-found: ignore
+          retention-days: 14

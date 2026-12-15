@@ -1,47 +1,32 @@
 name: Standalone explorer
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "cc/**"
-      - "!cc/tests/**"
-      - "!cc/docs/**"
-      - "os/**"
-      - "soc/model/**"
-      - "!**/*.md"
-      - "soc/rtl/**"
-      - "soc/sim/sdram_model.sv"
-      - "soc/sim/spi_nor_model.sv"
-      - ".github/workflows/explorer.yml"
-  pull_request:
-    paths:
-      - "cc/**"
-      - "!cc/tests/**"
-      - "!cc/docs/**"
-      - "os/**"
-      - "soc/model/**"
-      - "!**/*.md"
-      - "soc/rtl/**"
-      - "soc/sim/sdram_model.sv"
-      - "soc/sim/spi_nor_model.sv"
-      - ".github/workflows/explorer.yml"
+  workflow_call:
+    inputs:
+      compiler_ready:
+        description: Use the compiler artifact already built in this workflow run
+        required: false
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: explorer-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   EMSCRIPTEN_VERSION: "7.0.5"
   VERILATOR_VERSION: "5.054"
 
 jobs:
+  compiler:
+    name: Build shared compiler (manual dispatch)
+    if: ${{ inputs.compiler_ready != true }}
+    uses: ./.github/workflows/compiler.yml
+
   build:
     name: Build and validate explorer
+    needs: [compiler]
+    if: ${{ !cancelled() && (inputs.compiler_ready == true || needs.compiler.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -49,14 +34,17 @@ jobs:
         uses: actions/checkout@v5
         with:
           persist-credentials: false
+          sparse-checkout: |
+            os
+            soc
+          filter: blob:none
 
       - name: Install build dependencies
         run: |
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            binutils-riscv64-linux-gnu cmake g++ libgtest-dev ninja-build \
-            ccache perl unzip xz-utils
+            binutils-riscv64-linux-gnu perl unzip xz-utils
           for name in as ld objcopy objdump; do
             tool="/usr/bin/riscv64-linux-gnu-$name"
             test -x "$tool"
@@ -102,34 +90,43 @@ jobs:
           "$emsdk_dir/emsdk" install "$EMSCRIPTEN_VERSION"
           "$emsdk_dir/emsdk" activate "$EMSCRIPTEN_VERSION"
 
-      - name: Reuse compiler objects from the OS build
-        uses: actions/cache/restore@v6
+      - name: Download fresh compiler artifact
+        uses: actions/download-artifact@v8
         with:
-          path: ~/.cache/ccache
-          key: ${{ runner.os }}-ccache-v1-${{ hashFiles('cc/src/**', 'cc/include/**', 'cc/CMakeLists.txt', 'cc/targets/**') }}
-          restore-keys: |
-            ${{ runner.os }}-ccache-v1-
-            ${{ runner.os }}-ccache-tests-
+          name: roco-compiler
+          path: ${{ runner.temp }}/roco-compiler
 
-      - name: Build Roco C toolchain
-        env:
-          CCACHE_COMPILERCHECK: content
-          CCACHE_NOHASHDIR: "1"
+      - name: Verify fresh compiler artifact
         run: |
           set -euo pipefail
-          cmake -S cc -B cc/build -G Ninja \
-            -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DROCO_BUILD_DOCS=OFF
-          cmake --build cc/build --parallel "$(nproc)" \
-            --target roco_cc roco_as roco_ld
-          test -x cc/build/roco_cc
-          test -x cc/build/roco_as
-          test -x cc/build/roco_ld
+          artifact="$RUNNER_TEMP/roco-compiler"
+          test ! -e cc/build
+          (
+            cd "$artifact"
+            sha256sum --check --strict roco-cc-build.tar.gz.sha256
+          )
+          rm -rf "$RUNNER_TEMP/roco-cc"
+          mkdir -p "$RUNNER_TEMP/roco-cc"
+          tar -xzf "$artifact/roco-cc-build.tar.gz" -C "$RUNNER_TEMP/roco-cc"
+          toolchain="$RUNNER_TEMP/roco-cc/cc/build"
+          (
+            cd "$toolchain"
+            sha256sum --check --strict tools.sha256
+          )
+          chmod +x "$toolchain/roco_cc" "$toolchain/roco_as" "$toolchain/roco_ld"
+          test -x "$toolchain/roco_cc"
+          test -x "$toolchain/roco_as"
+          test -x "$toolchain/roco_ld"
+          echo "ROCO_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
 
       - name: Build standalone explorer
         run: |
           set -eo pipefail
           source "$HOME/.cache/emsdk/emsdk_env.sh"
-          make -C soc/model standalone check-web
+          make -C soc/model standalone check-web \
+            roco_cc="$ROCO_TOOLCHAIN/roco_cc" \
+            roco_as="$ROCO_TOOLCHAIN/roco_as" \
+            roco_ld="$ROCO_TOOLCHAIN/roco_ld"
           test -s soc/model/roco.html
 
       - name: Validate roco.html
@@ -156,7 +153,7 @@ jobs:
     name: Publish explorer prerelease
     needs: build
     if: >-
-      success() && github.ref == 'refs/heads/main' &&
+      success() && github.ref == 'refs/heads/master' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 10

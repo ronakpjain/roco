@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [master, "ci/**"]
+    paths:
+      - "cc/**"
+      - "os/**"
+      - "!os/*.md"
+      - "!os/**/*.md"
+      - "soc/model/**"
+      - "!soc/model/*.md"
+      - "!soc/model/**/*.md"
+      - "soc/rtl/**"
+      - "soc/sim/**"
+      - "soc/sw/**"
+      - "soc/formal/**"
+      - "soc/Makefile"
+      - "soc/scripts/boot.py"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/compiler.yml"
+      - ".github/workflows/os.yml"
+      - ".github/workflows/toolchain.yml"
+      - ".github/workflows/explorer.yml"
+      - ".github/workflows/regression.yml"
+      - ".github/workflows/formal.yml"
+  pull_request:
+    paths:
+      - "cc/**"
+      - "os/**"
+      - "!os/*.md"
+      - "!os/**/*.md"
+      - "soc/model/**"
+      - "!soc/model/*.md"
+      - "!soc/model/**/*.md"
+      - "soc/rtl/**"
+      - "soc/sim/**"
+      - "soc/sw/**"
+      - "soc/formal/**"
+      - "soc/Makefile"
+      - "soc/scripts/boot.py"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/compiler.yml"
+      - ".github/workflows/os.yml"
+      - ".github/workflows/toolchain.yml"
+      - ".github/workflows/explorer.yml"
+      - ".github/workflows/regression.yml"
+      - ".github/workflows/formal.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roco-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  compiler:
+    uses: ./.github/workflows/compiler.yml
+
+  toolchain:
+    needs: compiler
+    if: ${{ needs.compiler.outputs.toolchain == 'true' }}
+    uses: ./.github/workflows/toolchain.yml
+    with:
+      compiler_ready: true
+
+  os:
+    needs: compiler
+    if: ${{ needs.compiler.outputs.os == 'true' }}
+    uses: ./.github/workflows/os.yml
+    with:
+      compiler_ready: true
+
+  explorer:
+    needs: compiler
+    if: ${{ needs.compiler.outputs.explorer == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/explorer.yml
+    with:
+      compiler_ready: true
+
+  regression:
+    needs: compiler
+    if: ${{ needs.compiler.outputs.regression == 'true' }}
+    uses: ./.github/workflows/regression.yml
+    with:
+      compiler_ready: true

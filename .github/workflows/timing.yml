@@ -4,11 +4,17 @@ on:
   push:
     branches: [main]
     paths:
-      - "soc/**"
+      - "soc/rtl/**"
+      - "soc/constraints/roco.lpf"
+      - "soc/Makefile"
+      - "soc/scripts/timing_summary.py"
       - ".github/workflows/timing.yml"
   pull_request:
     paths:
-      - "soc/**"
+      - "soc/rtl/**"
+      - "soc/constraints/roco.lpf"
+      - "soc/Makefile"
+      - "soc/scripts/timing_summary.py"
       - ".github/workflows/timing.yml"
   workflow_dispatch:
     inputs:

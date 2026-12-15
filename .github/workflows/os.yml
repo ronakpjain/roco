@@ -30,8 +30,6 @@ jobs:
     name: Compile and boot the OS with a fresh toolchain
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      CC_BUILD_DIR: ${{ runner.temp }}/roco-cc-build
     steps:
       - name: Check out source
         uses: actions/checkout@v5
@@ -44,10 +42,15 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             cmake ninja-build g++ libgtest-dev
 
+      - name: Allocate a fresh toolchain build directory
+        run: |
+          build_dir=$(mktemp -d "$RUNNER_TEMP/roco-cc.XXXXXXXX")
+          echo "CC_BUILD_DIR=$build_dir" >> "$GITHUB_ENV"
+
       - name: Remove previous build outputs
         run: |
           set -euo pipefail
-          rm -rf "$CC_BUILD_DIR" cc/build
+          rm -rf cc/build
           make -C os clean
           make -C soc/model clean
           test ! -e cc/build

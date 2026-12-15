@@ -40,6 +40,9 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v5
+        with:
+          sparse-checkout: soc
+          persist-credentials: false
 
       - name: Install OSS CAD Suite
         uses: YosysHQ/setup-oss-cad-suite@v4
@@ -53,12 +56,34 @@ jobs:
           nextpnr-ecp5 --version
           ecppack --version
 
+      # The RTL tree ID covers filenames, headers and the ordered synth.f.
+      # The LPF and routing seed affect nextpnr, not the Yosys netlist.
+      - name: Identify synthesis inputs
+        id: synth
+        run: echo "rtl=$(git rev-parse HEAD:soc/rtl)" >> "$GITHUB_OUTPUT"
+
+      - name: Reuse matching Yosys netlist
+        id: netlist
+        uses: actions/cache@v6
+        with:
+          path: soc/build/roco.json
+          key: netlist-${{ runner.arch }}-${{ env.OSS_CAD_SUITE_VERSION }}-${{ steps.synth.outputs.rtl }}-${{ hashFiles('soc/Makefile') }}
+
       - name: Synthesize and route
         env:
           SEED: ${{ inputs.seed }}
         run: |
           set -euo pipefail
+          # Git checkout gives sources newer timestamps than a restored file.
+          # Keep Make's manifest checks and run placement/routing every time.
+          if [[ "${{ steps.netlist.outputs.cache-hit }}" == true ]]; then
+            test -s soc/build/roco.json
+            touch soc/build/roco.json
+          else
+            rm -f soc/build/roco.json
+          fi
           if [[ -n "${SEED:-}" ]]; then
+            [[ "$SEED" =~ ^[0-9]+$ ]] || { echo "Expected a numeric seed" >&2; exit 1; }
             make -C soc timing TIMING_SEED="$SEED"
           else
             make -C soc timing
@@ -92,5 +117,6 @@ jobs:
         with:
           name: fpga-build-${{ github.run_id }}
           path: ${{ runner.temp }}/fpga-build.tar.gz
+          compression-level: 0
           if-no-files-found: warn
           retention-days: 30

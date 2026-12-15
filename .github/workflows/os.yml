@@ -30,6 +30,11 @@ jobs:
     name: Compile and boot the OS with a fresh toolchain
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: "4"
+      CCACHE_COMPILERCHECK: content
+      CCACHE_MAXSIZE: 200M
+      CCACHE_NOHASHDIR: "1"
     steps:
       - name: Check out source
         uses: actions/checkout@v5
@@ -40,7 +45,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build g++ libgtest-dev
+            cmake ninja-build g++ libgtest-dev ccache
+
+      - name: Restore compiler cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ccache
+          key: ${{ runner.os }}-ccache-v1-${{ hashFiles('cc/src/**', 'cc/include/**', 'cc/CMakeLists.txt', 'cc/targets/**') }}
+          restore-keys: |
+            ${{ runner.os }}-ccache-v1-
 
       - name: Allocate a fresh toolchain build directory
         run: |
@@ -62,9 +75,11 @@ jobs:
           set -euo pipefail
           cmake -S cc -B "$CC_BUILD_DIR" -G Ninja \
             -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DROCO_BUILD_DOCS=OFF
           cmake --build "$CC_BUILD_DIR" \
-            --target roco_cc roco_as roco_ld --parallel 2
+            --target roco_cc roco_as roco_ld
+          ccache --show-stats
           test -x "$CC_BUILD_DIR/roco_cc"
           test -x "$CC_BUILD_DIR/roco_as"
           test -x "$CC_BUILD_DIR/roco_ld"

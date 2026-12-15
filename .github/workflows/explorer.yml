@@ -152,8 +152,10 @@ jobs:
   publish:
     name: Publish explorer prerelease
     needs: build
+    # A called workflow can contain a skipped helper job; success() at job
+    # level counts that as unsuccessful. The needs edge already gates on build.
     if: >-
-      success() && github.ref == 'refs/heads/master' &&
+      github.ref == 'refs/heads/master' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 10

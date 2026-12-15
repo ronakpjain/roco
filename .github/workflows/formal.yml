@@ -44,11 +44,40 @@ jobs:
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      formal: ${{ steps.scope.outputs.formal }}
     steps:
       - name: Check out source
         uses: actions/checkout@v5
         with:
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Check whether RTL formal jobs apply
+        id: scope
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          formal=true
+          if [ "$EVENT_NAME" != "workflow_dispatch" ]; then
+            base="$BEFORE_SHA"
+            if [ "$EVENT_NAME" = "pull_request" ]; then
+              base="$BASE_SHA"
+            fi
+            if [ -n "$base" ] &&
+              [ "$base" != "0000000000000000000000000000000000000000" ] &&
+              git cat-file -e "$base^{commit}" 2>/dev/null; then
+              if changed=$(git diff --name-only "$base" HEAD); then
+                if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -qv '^cc/'; then
+                  formal=false
+                fi
+              fi
+            fi
+          fi
+          echo "formal=$formal" >> "$GITHUB_OUTPUT"
 
       - name: Build the matrix from the job manifest
         id: matrix
@@ -59,45 +88,10 @@ jobs:
             echo 'FORMAL_MATRIX'
           } >> "$GITHUB_OUTPUT"
 
-  tools:
-    name: Build fresh roco tools
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-
-      - name: Install toolchain build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends cmake ninja-build libgtest-dev
-
-      - name: Build roco_as, roco_ld and roco_cc
-        run: |
-          set -euo pipefail
-          rm -rf cc/build
-          cmake -S cc -B cc/build -G Ninja -DROCO_BUILD_DOCS=OFF
-          cmake --build cc/build --target roco_as roco_ld roco_cc --parallel 2
-          test -x cc/build/roco_as
-          test -x cc/build/roco_ld
-          test -x cc/build/roco_cc
-
-      - name: Upload fresh roco tools
-        uses: actions/upload-artifact@v7
-        with:
-          name: roco-tools-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            cc/build/roco_as
-            cc/build/roco_ld
-            cc/build/roco_cc
-          if-no-files-found: error
-          retention-days: 1
-
   verify:
     name: ${{ matrix.job }} (${{ matrix.mode }})
     needs: plan
+    if: needs.plan.outputs.formal == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -156,82 +150,69 @@ jobs:
           retention-days: 14
 
   regress:
-    name: Regression (${{ matrix.target }})
-    needs: tools
+    name: Regression
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        # test_boot includes cold boot, parser restart and two-image reload.
-        # test_soc includes the cached/uncached fetch boundary regression.
-        # Each target installs only the simulation tools it reaches and
-        # verifies the subset of fresh roco tools its Makefile prerequisites
-        # use: test_dcache is an iverilog unit bench, test_atomic_mmio uses
-        # only Verilator, and only test_boot compiles C with roco_cc.
-        include:
-          - target: test_core
-            packages: verilator iverilog
-            tools: roco_as roco_ld
-          - target: test_soc
-            packages: verilator iverilog
-            tools: roco_as roco_ld
-          - target: test_boot
-            packages: verilator iverilog
-            tools: roco_as roco_ld roco_cc
-          - target: test_dcache
-            packages: iverilog
-            tools: ""
-          - target: test_atomic_mmio
-            packages: verilator
-            tools: roco_as roco_ld
     steps:
       - name: Check out source
         uses: actions/checkout@v5
         with:
           persist-credentials: false
 
-      - name: Download fresh roco tools
-        if: matrix.tools != ''
-        uses: actions/download-artifact@v7
-        with:
-          name: roco-tools-${{ github.run_id }}-${{ github.run_attempt }}
-          path: cc/build
-
-      - name: Verify roco tools
-        if: matrix.tools != ''
-        env:
-          TOOLS: ${{ matrix.tools }}
+      - name: Install simulation and compiler dependencies
         run: |
-          set -euo pipefail
-          read -r -a tools <<< "$TOOLS"
-          for tool in "${tools[@]}"; do
-            chmod +x "cc/build/$tool"
-            test -x "cc/build/$tool"
-          done
-
-      - name: Install simulation dependencies
-        env:
-          PACKAGES: ${{ matrix.packages }}
-        run: |
-          set -euo pipefail
-          read -r -a packages <<< "$PACKAGES"
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends "${packages[@]}"
+          sudo apt-get install -y --no-install-recommends verilator iverilog cmake ninja-build libgtest-dev
 
-      - name: Run ${{ matrix.target }}
+      - name: Build the roco toolchain
+        run: |
+          cmake -S cc -B cc/build -G Ninja -DROCO_BUILD_DOCS=OFF
+          cmake --build cc/build --target roco_as roco_ld roco_cc --parallel 4
+
+      # test_boot includes cold boot, parser restart and two-image reload.
+      # test_soc includes the cached/uncached fetch boundary regression.
+      # Targets share the checkout and soc/build outputs, and each keeps its
+      # own named log; later targets still run if an earlier one fails.
+      - name: Run test_core
+        if: ${{ !cancelled() }}
         shell: bash
-        env:
-          TARGET: ${{ matrix.target }}
         run: |
           set -euo pipefail
-          make -C soc "$TARGET" 2>&1 | tee "$RUNNER_TEMP/regression.log"
+          make -C soc test_core 2>&1 | tee "$RUNNER_TEMP/regression-test_core.log"
 
-      - name: Upload regression log
+      - name: Run test_soc
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C soc test_soc 2>&1 | tee "$RUNNER_TEMP/regression-test_soc.log"
+
+      - name: Run test_boot
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C soc test_boot 2>&1 | tee "$RUNNER_TEMP/regression-test_boot.log"
+
+      - name: Run test_dcache
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C soc test_dcache 2>&1 | tee "$RUNNER_TEMP/regression-test_dcache.log"
+
+      - name: Run test_atomic_mmio
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C soc test_atomic_mmio 2>&1 | tee "$RUNNER_TEMP/regression-test_atomic_mmio.log"
+
+      - name: Upload regression logs
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: regression-${{ matrix.target }}
-          path: ${{ runner.temp }}/regression.log
+          name: regression-logs
+          path: ${{ runner.temp }}/regression-*.log
           if-no-files-found: ignore
           retention-days: 14

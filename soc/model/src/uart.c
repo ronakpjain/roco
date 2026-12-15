@@ -16,6 +16,11 @@
 /// @see machine.h
 /// @see arch.h
 
+/* poll(), read(), and STDIN_FILENO are POSIX, not strict ISO C11. */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <errno.h>
 #include <poll.h>
 #include <stdio.h>

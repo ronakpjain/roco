@@ -28,6 +28,11 @@
 /// @see arch.h
 /// @see ../../rtl/periph/roco_spi_flash.sv
 
+/* fileno(), fsync(), and getpid() are POSIX, not strict ISO C11. */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>

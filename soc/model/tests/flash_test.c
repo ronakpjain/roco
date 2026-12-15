@@ -11,6 +11,11 @@
 /// @see machine.h
 /// @see flash.c
 
+/* getpid(), unlink(), and stat() are POSIX, not strict ISO C11. */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -5,15 +5,23 @@ on:
     branches: [main, "ci/**"]
     paths:
       - "cc/**"
+      - "!cc/tests/**"
+      - "!cc/docs/**"
       - "os/**"
       - "soc/model/**"
+      - "!soc/model/web/**"
+      - "!**/*.md"
       - "soc/scripts/boot.py"
       - ".github/workflows/os.yml"
   pull_request:
     paths:
       - "cc/**"
+      - "!cc/tests/**"
+      - "!cc/docs/**"
       - "os/**"
       - "soc/model/**"
+      - "!soc/model/web/**"
+      - "!**/*.md"
       - "soc/scripts/boot.py"
       - ".github/workflows/os.yml"
   workflow_dispatch:

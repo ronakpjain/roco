@@ -5,8 +5,11 @@ on:
     branches: [main]
     paths:
       - "cc/**"
+      - "!cc/tests/**"
+      - "!cc/docs/**"
       - "os/**"
       - "soc/model/**"
+      - "!**/*.md"
       - "soc/rtl/**"
       - "soc/sim/sdram_model.sv"
       - "soc/sim/spi_nor_model.sv"
@@ -14,8 +17,11 @@ on:
   pull_request:
     paths:
       - "cc/**"
+      - "!cc/tests/**"
+      - "!cc/docs/**"
       - "os/**"
       - "soc/model/**"
+      - "!**/*.md"
       - "soc/rtl/**"
       - "soc/sim/sdram_model.sv"
       - "soc/sim/spi_nor_model.sv"

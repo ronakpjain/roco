@@ -1,0 +1,76 @@
+name: C toolchain
+
+on:
+  push:
+    branches: [main, "ci/**"]
+    paths:
+      - "cc/**"
+      - "soc/Makefile"
+      - "soc/rtl/**"
+      - "soc/sim/tb_core.sv"
+      - "soc/sim/cpi_monitor.sv"
+      - ".github/workflows/toolchain.yml"
+  pull_request:
+    paths:
+      - "cc/**"
+      - "soc/Makefile"
+      - "soc/rtl/**"
+      - "soc/sim/tb_core.sv"
+      - "soc/sim/cpi_monitor.sv"
+      - ".github/workflows/toolchain.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c-toolchain-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  toolchain:
+    name: Build and test the C toolchain
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install build and simulation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ libgtest-dev iverilog
+
+      - name: Build the core testbench for CPU integration tests
+        run: |
+          set -euo pipefail
+          make -C soc build/tb_core.vvp
+          test -s soc/build/tb_core.vvp
+
+      - name: Configure and build the toolchain from source
+        run: |
+          set -euo pipefail
+          rm -rf cc/build
+          cmake -S cc -B cc/build -G Ninja \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DROCO_BUILD_DOCS=OFF
+          cmake --build cc/build --parallel 2
+
+      - name: Confirm CPU integration tests are registered
+        shell: bash
+        run: |
+          set -euo pipefail
+          ctest --test-dir cc/build -N -L cpu | tee "$RUNNER_TEMP/cpu-tests.txt"
+          tests=$(grep -cE 'Test +#[0-9]+:' "$RUNNER_TEMP/cpu-tests.txt")
+          if [ "$tests" -ne 3 ]; then
+            echo "expected 3 registered CPU smoke tests, found $tests" >&2
+            exit 1
+          fi
+
+      - name: Run toolchain unit and CPU smoke tests
+        run: |
+          set -euo pipefail
+          ctest --test-dir cc/build --output-on-failure

@@ -75,7 +75,7 @@ jobs:
                 git fetch --no-tags --depth=1 --filter=blob:none origin "$base" >/dev/null 2>&1 || true
               fi
               if git cat-file -e "$base^{commit}" 2>/dev/null; then
-                if git diff --quiet "$base" HEAD -- . ':(exclude)cc/**'; then
+                if test -n "$(git diff --no-renames --name-only "$base" HEAD -- . ':(exclude)cc/**')"; then
                   formal=false
                 fi
               fi
@@ -88,12 +88,12 @@ jobs:
         run: |
           {
             echo 'matrix<<FORMAL_MATRIX'
-            python3 soc/formal/run.py --ci-matrix
+            python3 soc/formal/run.py --ci-batches
             echo 'FORMAL_MATRIX'
           } >> "$GITHUB_OUTPUT"
 
   verify:
-    name: ${{ matrix.job }} (${{ matrix.mode }})
+    name: formal (${{ matrix.batch }})
     needs: plan
     if: needs.plan.outputs.formal == 'true'
     runs-on: ubuntu-latest
@@ -101,8 +101,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Generated from CI_CASES in soc/formal/jobs.py.  Jobs omitted there
-        # remain runnable locally through soc/formal/run.sh.
+        # Batched from CI_CASES in soc/formal/jobs.py. Jobs omitted there remain
+        # runnable locally through soc/formal/run.sh.
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       OSS_CAD_SUITE_VERSION: "2026-11-16"
@@ -131,27 +131,25 @@ jobs:
           version: ${{ env.OSS_CAD_SUITE_VERSION }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run ${{ matrix.mode }}
+      - name: Run ${{ matrix.batch }}
         shell: bash
         working-directory: soc
         env:
-          JOB: ${{ matrix.job }}
-          MODE: ${{ matrix.mode }}
-          DEPTH: ${{ matrix.depth }}
-          SOLVER: ${{ matrix.solver }}
+          BATCH: ${{ matrix.batch }}
         run: |
+          set -euo pipefail
           yosys -V
           sby --version
           bitwuzla --version
-          bash formal/run.sh "$JOB" "$MODE" 2>&1 | tee "$RUNNER_TEMP/formal.log"
+          python3 formal/run.py --ci-batch "$BATCH" 2>&1 | tee "$RUNNER_TEMP/formal-$BATCH.log"
 
-      - name: Upload solver log and counterexamples
+      - name: Upload solver logs and counterexamples
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: formal-${{ matrix.job }}-${{ matrix.mode }}
+          name: formal-${{ matrix.batch }}
           path: |
-            ${{ runner.temp }}/formal.log
+            ${{ runner.temp }}/formal-${{ matrix.batch }}.log
             soc/build/formal/**/*.vcd
           if-no-files-found: ignore
           retention-days: 14

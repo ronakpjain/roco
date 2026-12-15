@@ -12,29 +12,13 @@ import argparse
 import concurrent.futures
 import json
 import sys
-from collections import Counter
-from dataclasses import dataclass, replace
+from collections import Counter, defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 import jobs
 import runner
 from runner import FormalError, MODES, RunEnv, resolve
-
-# Structural thresholds for CI batch planning.  They describe manifest shape,
-# not a table of per-job timings: whole-core/RVFI harnesses and deep covers
-# run alone, as do broadly-defined or deep memory-mapped RVFI proofs.
-_SOLO_COVER_SOURCES = 20
-_SOLO_COVER_DEPTH = 60
-_SOLO_PROOF_DEFINES = 11
-_SOLO_PROOF_DEPTH = 7
-_RVFI_BOUNDED_CHUNK = 2
-
-
-@dataclass(frozen=True)
-class _CiBatch:
-    name: str
-    cases: tuple[tuple[str, runner.CiCase], ...]
-    riscv_formal: bool
 
 
 def _job_names() -> list[str]:
@@ -88,130 +72,42 @@ def _ci_matrix() -> None:
     print(json.dumps(matrix, indent=2, sort_keys=False))
 
 
-def _cover_depth(job: runner.Job) -> int:
-    if job.cover is not None and job.cover.depth is not None:
-        return job.cover.depth
-    return job.depth
-
-
-def _prove_depth(job: runner.Job) -> int:
-    if job.prove is not None and job.prove.depth is not None:
-        return job.prove.depth
-    return job.proof_depth
-
-
-def _prove_lowering(job: runner.Job) -> str:
-    if job.prove is not None and job.prove.lowering is not None:
-        return job.prove.lowering
-    return job.lowering
-
-
-def _is_solo_cover(job: runner.Job, case: runner.CiCase) -> bool:
-    return case.mode == runner.MODE_COVER and (
-        len(job.sources) >= _SOLO_COVER_SOURCES
-        or _cover_depth(job) >= _SOLO_COVER_DEPTH
-    )
-
-
-def _is_solo_proof(job: runner.Job, case: runner.CiCase) -> bool:
-    if case.mode != runner.MODE_PROVE or job.riscv_formal is None:
-        return False
-    return len(job.defines) >= _SOLO_PROOF_DEFINES or (
-        _prove_depth(job) == _SOLO_PROOF_DEPTH
-        and _prove_lowering(job).startswith("memory_map")
-    )
-
-
-def _case_kind(job: runner.Job) -> str:
-    if job.riscv_formal is not None:
-        return "rvfi"
-    if len(job.sources) >= _SOLO_COVER_SOURCES:
-        return "fixed-core"
-    return "component"
-
-
-def _mode_kind(mode: str) -> str:
-    if mode == runner.MODE_PROVE:
-        return "prove"
-    if mode == runner.MODE_COVER:
-        return "cover"
-    return "bounded"
-
-
-def _ci_batches() -> list[_CiBatch]:
-    solo_covers: list[tuple[str, runner.Job, runner.CiCase]] = []
-    solo_proofs: list[tuple[str, runner.Job, runner.CiCase]] = []
-    groups: dict[tuple[str, str], list[tuple[str, runner.Job, runner.CiCase]]] = {}
+def _ci_batches() -> dict[str, list[tuple[str, runner.CiCase]]]:
+    """Schedule long witnesses first; share tool setup for shorter cases."""
+    batches = defaultdict(list)
+    core = []
+    components = defaultdict(list)
     for name, job in sorted(jobs.JOBS.items()):
         for case in job.ci:
-            item = (name, job, case)
-            if _is_solo_cover(job, case):
-                solo_covers.append(item)
-            elif _is_solo_proof(job, case):
-                solo_proofs.append(item)
+            # Core and memory covers can each take several minutes. Most
+            # component checks finish faster than the CAD suite installation.
+            is_core = name == "core" or name.startswith("core-")
+            if case.mode == runner.MODE_COVER and (
+                is_core or name in {"dcache-memory", "sdram-memory", "sdram-pins"}
+            ):
+                batches[f"{name}-cover"].append((name, case))
+            elif is_core:
+                core.append((name, case))
             else:
-                groups.setdefault((_case_kind(job), _mode_kind(case.mode)), []).append(
-                    item
-                )
+                components[f"component-{case.mode}"].append((name, case))
 
-    # Heavy cases first so a limited runner pool starts them immediately.
-    solo_covers.sort(
-        key=lambda item: (-len(item[1].sources), -_cover_depth(item[1]), item[0])
-    )
-    solo_proofs.sort(
-        key=lambda item: (-len(item[1].defines), -_prove_depth(item[1]), item[0])
-    )
-
-    batches: list[_CiBatch] = []
-
-    def add(
-        name: str, items: list[tuple[str, runner.Job, runner.CiCase]]
-    ) -> None:
-        batches.append(
-            _CiBatch(
-                name=name,
-                cases=tuple((job_name, case) for job_name, _, case in items),
-                riscv_formal=any(job.riscv_formal is not None for _, job, _ in items),
-            )
-        )
-
-    for name, job, case in solo_covers + solo_proofs:
-        add(f"{name}-{case.mode}", [(name, job, case)])
-
-    order = (
-        ("rvfi", "bounded"),
-        ("rvfi", "prove"),
-        ("fixed-core", "bounded"),
-        ("component", "prove"),
-        ("component", "cover"),
-    )
-    keys = list(order) + sorted(key for key in groups if key not in order)
-    for key in keys:
-        items = groups.get(key)
-        if not items:
-            continue
-        kind, mode_kind = key
-        chunks = [items]
-        if kind == "rvfi" and mode_kind == "bounded":
-            chunks = [
-                items[index : index + _RVFI_BOUNDED_CHUNK]
-                for index in range(0, len(items), _RVFI_BOUNDED_CHUNK)
-            ]
-        base = f"{kind}-{mode_kind}"
-        for index, chunk in enumerate(chunks, 1):
-            name = base if len(chunks) == 1 else f"{base}-{index}"
-            add(name, chunk)
-
-    names = [batch.name for batch in batches]
-    if len(names) != len(set(names)):
-        raise FormalError("duplicate CI batch names")
-    return batches
+    # Pair opposite ends of the list to separate related expensive proofs.
+    for index in range((len(core) + 1) // 2):
+        group = batches[f"core-pair-{index + 1}"]
+        group.append(core[index])
+        if index < len(core) - 1 - index:
+            group.append(core[-1 - index])
+    batches.update(components)
+    return dict(batches)
 
 
 def _ci_batches_json() -> None:
     payload = [
-        {"batch": batch.name, "riscv-formal": batch.riscv_formal}
-        for batch in _ci_batches()
+        {
+            "batch": name,
+            "riscv-formal": any(jobs.JOBS[job].riscv_formal is not None for job, _ in cases),
+        }
+        for name, cases in _ci_batches().items()
     ]
     print(json.dumps(payload, separators=(",", ":")))
 
@@ -260,26 +156,10 @@ def _check_manifest() -> int:
         if relative not in referenced:
             errors.append(f"unreferenced harness: {relative}")
 
-    try:
-        batches = _ci_batches()
-    except FormalError as exc:
-        errors.append(str(exc))
-    else:
-        expected = Counter(
-            (name, case)
-            for name, job in sorted(jobs.JOBS.items())
-            for case in job.ci
-        )
-        actual = Counter(
-            item for batch in batches for item in batch.cases
-        )
-        if actual != expected:
-            errors.append("CI batches do not cover every CI case exactly once")
-        if len(batches) != len({batch.name for batch in batches}):
-            errors.append("duplicate CI batch name")
-        for batch in batches:
-            if not batch.cases:
-                errors.append(f"{batch.name}: empty CI batch")
+    expected = Counter((name, case) for name, job in jobs.JOBS.items() for case in job.ci)
+    actual = Counter(item for batch in _ci_batches().values() for item in batch)
+    if actual != expected:
+        errors.append("CI batches do not cover every CI case exactly once")
 
     if errors:
         for error in errors:
@@ -489,22 +369,16 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 2
         env = RunEnv.from_environ()
-        try:
-            batches = _ci_batches()
-        except FormalError as exc:
-            print(f"error: {exc}", file=sys.stderr)
-            return 2
-        batch = next((item for item in batches if item.name == args.ci_batch), None)
-        if batch is None:
-            available = ", ".join(item.name for item in batches)
+        batches = _ci_batches()
+        if args.ci_batch not in batches:
+            available = ", ".join(batches)
             print(
                 f"error: unknown CI batch '{args.ci_batch}'; "
                 f"choose from: {available}",
                 file=sys.stderr,
             )
             return 2
-        cases = list(batch.cases)
-        return _run_cases(cases, env, None, args.parallel, args.dry_run)
+        return _run_cases(batches[args.ci_batch], env, None, args.parallel, args.dry_run)
     if not args.job:
         parser.print_help()
         return 2

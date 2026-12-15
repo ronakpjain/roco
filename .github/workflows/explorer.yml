@@ -157,6 +157,8 @@ jobs:
   publish:
     name: Publish explorer prerelease
     needs: build
+    # A skipped helper ancestor otherwise propagates skip to dependent jobs.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

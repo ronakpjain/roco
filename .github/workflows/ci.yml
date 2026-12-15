@@ -81,6 +81,7 @@ jobs:
     uses: ./.github/workflows/explorer.yml
     with:
       compiler_ready: true
+      publish: ${{ github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
 
   regression:
     needs: compiler

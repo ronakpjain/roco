@@ -8,7 +8,17 @@ on:
         required: false
         type: boolean
         default: false
+      publish:
+        description: Publish the explorer prerelease from the caller's trunk push
+        required: false
+        type: boolean
+        default: false
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the explorer prerelease (master only)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -152,11 +162,9 @@ jobs:
   publish:
     name: Publish explorer prerelease
     needs: build
-    # A called workflow can contain a skipped helper job; success() at job
-    # level counts that as unsuccessful. The needs edge already gates on build.
-    if: >-
-      github.ref == 'refs/heads/master' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    # Called workflows see workflow_call at job-level if; the caller passes
+    # publication intent and the step rechecks the trunk ref.
+    if: inputs.publish == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -175,6 +183,7 @@ jobs:
           (cd dist && sha256sum --check --strict roco.html.sha256)
 
       - name: Publish immutable per-commit explorer release
+        if: github.ref == 'refs/heads/master'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

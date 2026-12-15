@@ -110,6 +110,10 @@ make -C soc test_flash    # SPI flash cold boot and UART recovery
   Sv32 user/supervisor isolation, shell transcripts, compiler self-hosting
   (`cc1 == cc2`), in-guest kernel relinking, and persistent SPI flash cold boot
   (`make -C os test-kernel-flash-rtl`).
+- **CI:** `.github/workflows/toolchain.yml` builds `cc/` from source and runs
+  its unit and CPU smoke tests; `.github/workflows/os.yml` rebuilds `cc/` from
+  source, compiles and validates the OS images with those fresh tools, and
+  runs the model checks and `make -C os test-model` boot/workbench suite.
 - **Hardware:** `soc/constraints/roco.lpf` targets the `LFE5U-85F-6BG381C`;
   routed timing is tracked in [FPGA timing notes](soc/docs/timing.md) and
   `.github/workflows/timing.yml`. The Rev B PCB has not been fabricated or

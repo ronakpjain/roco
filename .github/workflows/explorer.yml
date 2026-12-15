@@ -8,17 +8,7 @@ on:
         required: false
         type: boolean
         default: false
-      publish:
-        description: Publish the explorer prerelease from the caller's trunk push
-        required: false
-        type: boolean
-        default: false
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish the explorer prerelease (master only)
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -162,9 +152,6 @@ jobs:
   publish:
     name: Publish explorer prerelease
     needs: build
-    # Called workflows see workflow_call at job-level if; the caller passes
-    # publication intent and the step rechecks the trunk ref.
-    if: inputs.publish == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -183,7 +170,11 @@ jobs:
           (cd dist && sha256sum --check --strict roco.html.sha256)
 
       - name: Publish immutable per-commit explorer release
-        if: github.ref == 'refs/heads/master'
+        # Called workflows can see workflow_call in job-level conditions; step
+        # conditions keep the caller's event and ref.
+        if: >-
+          github.ref == 'refs/heads/master' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

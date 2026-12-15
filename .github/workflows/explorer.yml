@@ -10,8 +10,9 @@ on:
         default: false
   workflow_dispatch:
 
+# The called workflow must be allowed to grant write to the publish job.
 permissions:
-  contents: read
+  contents: write
 
 env:
   EMSCRIPTEN_VERSION: "7.0.5"
@@ -21,12 +22,16 @@ jobs:
   compiler:
     name: Build shared compiler (manual dispatch)
     if: ${{ inputs.compiler_ready != true }}
+    permissions:
+      contents: read
     uses: ./.github/workflows/compiler.yml
 
   build:
     name: Build and validate explorer
     needs: [compiler]
     if: ${{ !cancelled() && (inputs.compiler_ready == true || needs.compiler.result == 'success') }}
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

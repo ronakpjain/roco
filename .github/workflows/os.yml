@@ -1,0 +1,120 @@
+name: OS build and boot
+
+on:
+  push:
+    branches: [main, "ci/**"]
+    paths:
+      - "cc/**"
+      - "os/**"
+      - "soc/model/**"
+      - "soc/scripts/boot.py"
+      - ".github/workflows/os.yml"
+  pull_request:
+    paths:
+      - "cc/**"
+      - "os/**"
+      - "soc/model/**"
+      - "soc/scripts/boot.py"
+      - ".github/workflows/os.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: os-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    name: Compile and boot the OS with a fresh toolchain
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CC_BUILD_DIR: ${{ runner.temp }}/roco-cc-build
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ libgtest-dev
+
+      - name: Remove previous build outputs
+        run: |
+          set -euo pipefail
+          rm -rf "$CC_BUILD_DIR" cc/build
+          make -C os clean
+          make -C soc/model clean
+          test ! -e cc/build
+          test ! -e os/build
+          test ! -e soc/model/roco-model
+
+      - name: Build the C toolchain from source
+        run: |
+          set -euo pipefail
+          cmake -S cc -B "$CC_BUILD_DIR" -G Ninja \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DROCO_BUILD_DOCS=OFF
+          cmake --build "$CC_BUILD_DIR" \
+            --target roco_cc roco_as roco_ld --parallel 2
+          test -x "$CC_BUILD_DIR/roco_cc"
+          test -x "$CC_BUILD_DIR/roco_as"
+          test -x "$CC_BUILD_DIR/roco_ld"
+
+      - name: Compile the OS with the fresh toolchain
+        run: |
+          set -euo pipefail
+          test ! -e cc/build
+          test -x "$CC_BUILD_DIR/roco_cc"
+          make -C os all \
+            roco_cc="$CC_BUILD_DIR/roco_cc" \
+            roco_as="$CC_BUILD_DIR/roco_as" \
+            roco_ld="$CC_BUILD_DIR/roco_ld"
+
+      - name: Verify the generated OS image and boot packet
+        run: |
+          set -euo pipefail
+          test -s os/build/roco_os.elf
+          test -s os/build/roco_os.bin
+          test -s os/build/roco_os.packet.hex
+          python3 - <<'PY'
+          import hashlib
+          import pathlib
+          import struct
+          import zlib
+
+          bin_path = pathlib.Path("os/build/roco_os.bin")
+          hex_path = pathlib.Path("os/build/roco_os.packet.hex")
+          payload = bin_path.read_bytes()
+          packet = bytes(int(line, 16) for line in hex_path.read_text().splitlines())
+          assert packet[:4] == b"ROCO", "bad boot packet magic"
+          base, length, crc = struct.unpack("<III", packet[4:16])
+          assert base == 0x10000000, f"unexpected boot base 0x{base:08x}"
+          assert length == len(payload), "packet length does not match roco_os.bin"
+          assert len(packet) == 16 + length, "packet has trailing or missing bytes"
+          assert crc == zlib.crc32(payload) & 0xFFFFFFFF, "packet CRC mismatch"
+          assert packet[16:] == payload, "packet payload differs from roco_os.bin"
+          digest = hashlib.sha256(payload).hexdigest()
+          print(f"OS image: {len(payload)} bytes sha256:{digest}")
+          print(f"Boot packet: {len(packet)} bytes base:0x{base:08x} crc:0x{crc:08x}")
+          PY
+
+      - name: Build and check the functional SoC model
+        run: |
+          set -euo pipefail
+          test ! -e soc/model/roco-model
+          make -C soc/model check
+          test -x soc/model/roco-model
+
+      - name: Run the OS smoke, boot, and workbench checks
+        run: |
+          set -euo pipefail
+          make -C os test-model \
+            roco_cc="$CC_BUILD_DIR/roco_cc" \
+            roco_as="$CC_BUILD_DIR/roco_as" \
+            roco_ld="$CC_BUILD_DIR/roco_ld"

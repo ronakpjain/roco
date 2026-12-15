@@ -32,6 +32,12 @@ jobs:
     name: Build and test the C toolchain
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: "4"
+      CTEST_PARALLEL_LEVEL: "4"
+      CCACHE_COMPILERCHECK: content
+      CCACHE_MAXSIZE: 200M
+      CCACHE_NOHASHDIR: "1"
     steps:
       - name: Check out source
         uses: actions/checkout@v5
@@ -42,7 +48,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build g++ libgtest-dev iverilog
+            cmake ninja-build g++ libgtest-dev iverilog ccache
+
+      - name: Restore compiler cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ccache
+          key: ${{ runner.os }}-ccache-v1-${{ hashFiles('cc/src/**', 'cc/include/**', 'cc/CMakeLists.txt', 'cc/targets/**') }}
+          restore-keys: |
+            ${{ runner.os }}-ccache-v1-
 
       - name: Build the core testbench for CPU integration tests
         run: |
@@ -56,8 +70,10 @@ jobs:
           rm -rf cc/build
           cmake -S cc -B cc/build -G Ninja \
             -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DROCO_BUILD_DOCS=OFF
-          cmake --build cc/build --parallel 2
+          cmake --build cc/build
+          ccache --show-stats
 
       - name: Confirm CPU integration tests are registered
         shell: bash

@@ -54,8 +54,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/ccache
-          key: ${{ runner.os }}-ccache-v1-${{ hashFiles('cc/src/**', 'cc/include/**', 'cc/CMakeLists.txt', 'cc/targets/**') }}
+          key: ${{ runner.os }}-ccache-tests-${{ hashFiles('cc/src/**', 'cc/include/**', 'cc/CMakeLists.txt', 'cc/targets/**', 'cc/tests/**') }}
           restore-keys: |
+            ${{ runner.os }}-ccache-tests-
             ${{ runner.os }}-ccache-v1-
 
       - name: Build the core testbench for CPU integration tests

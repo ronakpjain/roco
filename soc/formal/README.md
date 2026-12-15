@@ -52,7 +52,9 @@ checker's helpers, include it by its path under `checks/`.
    job. Add a cover witness next to the assertion it motivates.
 
 `python3 formal/run.py --list` prints every job, its top and its CI modes.
-`python3 formal/run.py --ci-matrix` is the GitHub Actions matrix.
+`python3 formal/run.py --ci-matrix` lists the individual gated cases.
+`python3 formal/run.py --ci-batches` lists the GitHub Actions batches.
+Use `python3 formal/run.py --ci-batch NAME` to replay one of them.
 
 ## Common commands
 

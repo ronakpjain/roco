@@ -116,7 +116,7 @@ make -C soc test_flash    # SPI flash cold boot and UART recovery
   runs the model checks and `make -C os test-model` boot/workbench suite;
   `.github/workflows/explorer.yml` builds, checks, and freezes
   `soc/model/roco.html` with Emscripten 7.0.5 and prebuilt Verilator 5.054,
-  then publishes it on main as the immutable prerelease tag
+  then publishes it on master as the immutable prerelease tag
   `explorer-<full-sha>`.
 - **Hardware:** `soc/constraints/roco.lpf` targets the `LFE5U-85F-6BG381C`;
   routed timing is tracked in [FPGA timing notes](soc/docs/timing.md) and

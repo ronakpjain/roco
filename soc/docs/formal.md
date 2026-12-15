@@ -27,7 +27,7 @@ sources, preprocessor defines, parameters, bounds and CI coverage.
 `formal/runner.py` turns a job into an `sby` configuration or a direct
 Yosys/SMTBMC invocation. `formal/run.py` is the CLI and `formal/run.sh` is a
 compatibility wrapper. Use `python3 formal/run.py --list` to inspect jobs,
-`--check` to validate the manifest, `--ci-matrix` for the workflow gate,
+`--check` to validate the manifest, `--ci-matrix` for the individual cases,
 `--ci --parallel 4` to replay exactly the gated jobs, `--local --parallel 4`
 for the documented local-only set, and `--all --parallel 4` to sweep every
 job. A job can set its own `proof_timeout`; `PROOF_TIMEOUT` still overrides it
@@ -43,17 +43,19 @@ checker names, include paths and CI entries from drifting apart.
 
 ### Continuous integration
 
-The [SoC formal verification workflow](https://github.com/ronakpjain/roco/blob/main/.github/workflows/formal.yml)
-checks SoC changes on pull requests and pushes to `main` and `ci/**`. Each
-matrix job is labeled `prove` (unbounded safety), `bmc` or `bmc-fast`
+The [SoC formal verification workflow](https://github.com/ronakpjain/roco/blob/master/.github/workflows/formal.yml)
+checks SoC changes on pull requests and pushes to `master` and `ci/**`. Each
+case uses `prove` (unbounded safety), `bmc` or `bmc-fast`
 (bounded, with an explicit depth), or `cover` (reachability of the states its
 assertions need). CI pins OSS CAD Suite and the upstream ISA model revision,
 and uploads solver logs and any counterexample VCDs.
 
 The automatic gate is the `CI_CASES` table in `soc/formal/jobs.py`. A planning
-job runs `python3 soc/formal/run.py --ci-matrix` and feeds that JSON to the
-verification matrix, so adding or moving a gated job is a one-file change. The
-gate runs component proofs, bounded core checks, and selected covers.
+job runs `python3 soc/formal/run.py --ci-batches` and feeds that JSON to the
+verification matrix. Short cases share a runner and tool installation; the
+longest checks run independently. To replay a batch from `soc/`, use
+`python3 formal/run.py --ci-batch NAME`. The gate runs component proofs,
+bounded core checks, and selected covers.
 Whole-SoC `soc-*` formal jobs are local-only while their harnesses are updated
 for SMP and the SDRAM clock crossing. `xbar prove` and `bridge-invariant prove`
 close locally but are not gated. `core-gpr` and `core-gpr-storage` are gated
@@ -64,14 +66,15 @@ replacements for unbounded proofs. Recent MMIO work did remove the owner-aware
 crossbar state; that relation is currently unverified. Use the commands below
 to reproduce the gated set.
 
-The workflow also runs a simulation matrix for `test_core`, `test_soc`,
-`test_boot`, `test_dcache` and `test_atomic_mmio`, building the sibling `cc`
-toolchain from source. `test_boot` includes parser restart and two-image
+The simulation regressions share a single build directory for `test_core`,
+`test_soc`, `test_boot`, `test_dcache` and `test_atomic_mmio`, using the
+toolchain built from the same commit. `test_boot` includes parser restart and two-image
 cache-coherence reload. `test_soc` includes the cached/uncached
 instruction-fetch boundary regression. `test_atomic_mmio` checks that an
 uncached atomic returns the peripheral's old value and writes exactly once.
 Program failures, timeouts and SDRAM model errors fail the test process and
-the CI job. Changes to either `soc/` or `cc/` trigger this workflow.
+the CI job. Compiler-only changes need the simulation regressions, not the
+RTL proofs.
 
 ### Local-only status
 

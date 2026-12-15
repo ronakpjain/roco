@@ -50,15 +50,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             binutils-riscv64-linux-gnu cmake g++ libgtest-dev ninja-build \
-            perl unzip xz-utils
-          for tool in /usr/bin/riscv64-linux-gnu-*; do
-            name=${tool##*/riscv64-linux-gnu-}
+            ccache perl unzip xz-utils
+          for name in as ld objcopy objdump; do
+            tool="/usr/bin/riscv64-linux-gnu-$name"
+            test -x "$tool"
             sudo ln -sf "$tool" "/usr/local/bin/riscv64-elf-$name"
           done
-          riscv64-elf-objdump --version | head -n 1
-          riscv64-elf-as --version | head -n 1
-          riscv64-elf-ld --version | head -n 1
-          riscv64-elf-objcopy --version | head -n 1
 
       - name: Install prebuilt Verilator 5.054
         id: verilator
@@ -73,8 +70,8 @@ jobs:
       - name: Verify Verilator 5.054
         run: |
           set -euo pipefail
-          echo "$HOME/micromamba/envs/verilator/bin" >> "$GITHUB_PATH"
-          export PATH="$HOME/micromamba/envs/verilator/bin:$PATH"
+          echo "${{ steps.verilator.outputs.environment-path }}/bin" >> "$GITHUB_PATH"
+          export PATH="${{ steps.verilator.outputs.environment-path }}/bin:$PATH"
           version=$(verilator --version | awk '{print $2}')
           echo "verilator $version"
           test "$version" = "$VERILATOR_VERSION"
@@ -98,14 +95,24 @@ jobs:
           fi
           "$emsdk_dir/emsdk" install "$EMSCRIPTEN_VERSION"
           "$emsdk_dir/emsdk" activate "$EMSCRIPTEN_VERSION"
-          source "$emsdk_dir/emsdk_env.sh" >/dev/null 2>&1
-          emcc --version | head -n 1
+
+      - name: Reuse compiler objects from the OS build
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/ccache
+          key: ${{ runner.os }}-ccache-v1-${{ hashFiles('cc/src/**', 'cc/include/**', 'cc/CMakeLists.txt', 'cc/targets/**') }}
+          restore-keys: |
+            ${{ runner.os }}-ccache-v1-
+            ${{ runner.os }}-ccache-tests-
 
       - name: Build Roco C toolchain
+        env:
+          CCACHE_COMPILERCHECK: content
+          CCACHE_NOHASHDIR: "1"
         run: |
           set -euo pipefail
           cmake -S cc -B cc/build -G Ninja \
-            -DCMAKE_CXX_COMPILER=g++ -DROCO_BUILD_DOCS=OFF
+            -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DROCO_BUILD_DOCS=OFF
           cmake --build cc/build --parallel "$(nproc)" \
             --target roco_cc roco_as roco_ld
           test -x cc/build/roco_cc
@@ -114,22 +121,15 @@ jobs:
 
       - name: Build standalone explorer
         run: |
-          set -euo pipefail
-          source "$HOME/.cache/emsdk/emsdk_env.sh" >/dev/null 2>&1
-          export PATH="$HOME/micromamba/envs/verilator/bin:$PATH"
-          verilator --version
-          emcc --version | head -n 1
-          riscv64-elf-objdump --version | head -n 1
-          make -C soc/model standalone
+          set -eo pipefail
+          source "$HOME/.cache/emsdk/emsdk_env.sh"
+          make -C soc/model standalone check-web
           test -s soc/model/roco.html
 
       - name: Validate roco.html
         run: |
           set -euo pipefail
-          source "$HOME/.cache/emsdk/emsdk_env.sh" >/dev/null 2>&1
-          export PATH="$HOME/micromamba/envs/verilator/bin:$PATH"
           python3 soc/model/web/validate.py soc/model/roco.html
-          make -C soc/model check-web
 
       - name: Record explorer checksum
         run: |
@@ -203,5 +203,5 @@ jobs:
             --latest=false
 
           gh release view "$tag" \
-            --json tagName,isPrerelease,isLatest,assets \
-            --jq '{tag: .tagName, prerelease: .isPrerelease, latest: .isLatest, assets: [.assets[].name]}'
+            --json tagName,isPrerelease,assets \
+            --jq '{tag: .tagName, prerelease: .isPrerelease, assets: [.assets[].name]}'

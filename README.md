@@ -113,7 +113,11 @@ make -C soc test_flash    # SPI flash cold boot and UART recovery
 - **CI:** `.github/workflows/toolchain.yml` builds `cc/` from source and runs
   its unit and CPU smoke tests; `.github/workflows/os.yml` rebuilds `cc/` from
   source, compiles and validates the OS images with those fresh tools, and
-  runs the model checks and `make -C os test-model` boot/workbench suite.
+  runs the model checks and `make -C os test-model` boot/workbench suite;
+  `.github/workflows/explorer.yml` builds, checks, and freezes
+  `soc/model/roco.html` with Emscripten 7.0.5 and prebuilt Verilator 5.054,
+  then publishes it on main as the immutable prerelease tag
+  `explorer-<full-sha>`.
 - **Hardware:** `soc/constraints/roco.lpf` targets the `LFE5U-85F-6BG381C`;
   routed timing is tracked in [FPGA timing notes](soc/docs/timing.md) and
   `.github/workflows/timing.yml`. The Rev B PCB has not been fabricated or

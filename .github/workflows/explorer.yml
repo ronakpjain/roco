@@ -1,0 +1,207 @@
+name: Standalone explorer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cc/**"
+      - "os/**"
+      - "soc/model/**"
+      - "soc/rtl/**"
+      - "soc/sim/sdram_model.sv"
+      - "soc/sim/spi_nor_model.sv"
+      - ".github/workflows/explorer.yml"
+  pull_request:
+    paths:
+      - "cc/**"
+      - "os/**"
+      - "soc/model/**"
+      - "soc/rtl/**"
+      - "soc/sim/sdram_model.sv"
+      - "soc/sim/spi_nor_model.sv"
+      - ".github/workflows/explorer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: explorer-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  EMSCRIPTEN_VERSION: "7.0.5"
+  VERILATOR_VERSION: "5.054"
+
+jobs:
+  build:
+    name: Build and validate explorer
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            binutils-riscv64-linux-gnu cmake g++ libgtest-dev ninja-build \
+            perl unzip xz-utils
+          for tool in /usr/bin/riscv64-linux-gnu-*; do
+            name=${tool##*/riscv64-linux-gnu-}
+            sudo ln -sf "$tool" "/usr/local/bin/riscv64-elf-$name"
+          done
+          riscv64-elf-objdump --version | head -n 1
+          riscv64-elf-as --version | head -n 1
+          riscv64-elf-ld --version | head -n 1
+          riscv64-elf-objcopy --version | head -n 1
+
+      - name: Install prebuilt Verilator 5.054
+        id: verilator
+        uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-name: verilator
+          create-args: verilator=${{ env.VERILATOR_VERSION }}
+          cache-environment: true
+          cache-environment-key: verilator-${{ env.VERILATOR_VERSION }}-${{ runner.os }}-${{ runner.arch }}
+          post-cleanup: none
+
+      - name: Verify Verilator 5.054
+        run: |
+          set -euo pipefail
+          echo "$HOME/micromamba/envs/verilator/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/micromamba/envs/verilator/bin:$PATH"
+          version=$(verilator --version | awk '{print $2}')
+          echo "verilator $version"
+          test "$version" = "$VERILATOR_VERSION"
+          root=$(verilator --getenv VERILATOR_ROOT)
+          echo "VERILATOR_ROOT=$root"
+          test -f "$root/include/verilated.cpp"
+
+      - name: Cache Emscripten SDK
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/emsdk
+          key: emsdk-${{ env.EMSCRIPTEN_VERSION }}-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Install Emscripten
+        run: |
+          set -euo pipefail
+          emsdk_dir="$HOME/.cache/emsdk"
+          if [ ! -x "$emsdk_dir/emsdk" ]; then
+            git clone --depth 1 --branch "$EMSCRIPTEN_VERSION" \
+              https://github.com/emscripten-core/emsdk.git "$emsdk_dir"
+          fi
+          "$emsdk_dir/emsdk" install "$EMSCRIPTEN_VERSION"
+          "$emsdk_dir/emsdk" activate "$EMSCRIPTEN_VERSION"
+          source "$emsdk_dir/emsdk_env.sh" >/dev/null 2>&1
+          emcc --version | head -n 1
+
+      - name: Build Roco C toolchain
+        run: |
+          set -euo pipefail
+          cmake -S cc -B cc/build -G Ninja \
+            -DCMAKE_CXX_COMPILER=g++ -DROCO_BUILD_DOCS=OFF
+          cmake --build cc/build --parallel "$(nproc)" \
+            --target roco_cc roco_as roco_ld
+          test -x cc/build/roco_cc
+          test -x cc/build/roco_as
+          test -x cc/build/roco_ld
+
+      - name: Build standalone explorer
+        run: |
+          set -euo pipefail
+          source "$HOME/.cache/emsdk/emsdk_env.sh" >/dev/null 2>&1
+          export PATH="$HOME/micromamba/envs/verilator/bin:$PATH"
+          verilator --version
+          emcc --version | head -n 1
+          riscv64-elf-objdump --version | head -n 1
+          make -C soc/model standalone
+          test -s soc/model/roco.html
+
+      - name: Validate roco.html
+        run: |
+          set -euo pipefail
+          source "$HOME/.cache/emsdk/emsdk_env.sh" >/dev/null 2>&1
+          export PATH="$HOME/micromamba/envs/verilator/bin:$PATH"
+          python3 soc/model/web/validate.py soc/model/roco.html
+          make -C soc/model check-web
+
+      - name: Record explorer checksum
+        run: |
+          set -euo pipefail
+          (cd soc/model && sha256sum roco.html | tee roco.html.sha256)
+
+      - name: Upload explorer artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: roco-explorer
+          path: |
+            soc/model/roco.html
+            soc/model/roco.html.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish explorer prerelease
+    needs: build
+    if: >-
+      success() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download explorer artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: roco-explorer
+          path: dist
+
+      - name: Verify downloaded explorer
+        run: |
+          set -euo pipefail
+          test -s dist/roco.html
+          (cd dist && sha256sum --check --strict roco.html.sha256)
+
+      - name: Publish immutable per-commit explorer release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="explorer-${GITHUB_SHA}"
+          asset=dist/roco.html
+          digest=$(sha256sum "$asset" | awk '{print $1}')
+          echo "Publishing $tag from $GITHUB_SHA ($digest)"
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; verifying it is unchanged"
+            tmp=$(mktemp -d)
+            gh release download "$tag" --pattern roco.html --dir "$tmp"
+            existing=$(sha256sum "$tmp/roco.html" | awk '{print $1}')
+            test "$existing" = "$digest"
+            echo "Release $tag already contains identical roco.html"
+            exit 0
+          fi
+
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "Tag $tag exists without a matching release; refusing to modify it" >&2
+            exit 1
+          fi
+
+          gh release create "$tag" "$asset" \
+            --target "$GITHUB_SHA" \
+            --title "Roco explorer ${GITHUB_SHA::12}" \
+            --notes "Standalone Roco SoC explorer built from ${GITHUB_SHA}." \
+            --prerelease \
+            --latest=false
+
+          gh release view "$tag" \
+            --json tagName,isPrerelease,isLatest,assets \
+            --jq '{tag: .tagName, prerelease: .isPrerelease, latest: .isLatest, assets: [.assets[].name]}'

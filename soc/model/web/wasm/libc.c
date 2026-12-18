@@ -331,6 +331,13 @@ char *strchr(const char *s, int c) {
   }
 }
 
+char *strdup(const char *s) {
+  const size_t n = strlen(s) + 1u;
+  char *copy = (char *)malloc(n);
+  if (copy != NULL) memcpy(copy, s, n);
+  return copy;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Host-only stdio / POSIX stubs (unused in browser execution)                */
 /* -------------------------------------------------------------------------- */

@@ -1,40 +1,62 @@
-#include <emscripten.h>
 #include "Vrtl.h"
 #include "verilated_syms.h"
-#include <sstream>
 
-// Emscripten declares Linux affinity APIs but has no host CPU topology.
-extern "C" int pthread_getaffinity_np(pthread_t, size_t, cpu_set_t *set) {
-  CPU_ZERO(set);
-  CPU_SET(0, set);
-  return 0;
-}
-extern "C" int pthread_setaffinity_np(pthread_t, size_t, const cpu_set_t *) {
-  return ENOTSUP;
-}
-extern "C" int sched_getcpu() { return 0; }
+#define WASM_EXPORT(name) __attribute__((export_name(name)))
 
 static Vrtl *top;
 static uint32_t sample[32];
 static bool pending;
 
+static void append_u64(std::string &out, uint64_t v) {
+  char buf[24];
+  size_t n = 0;
+  do {
+    buf[n++] = static_cast<char>('0' + (v % 10));
+    v /= 10;
+  } while (v);
+  while (n) out.push_back(buf[--n]);
+}
+
+static void append_i64(std::string &out, int64_t v) {
+  if (v < 0) {
+    out.push_back('-');
+    append_u64(out, static_cast<uint64_t>(-(v + 1)) + 1ULL);
+  } else {
+    append_u64(out, static_cast<uint64_t>(v));
+  }
+}
+
 // Export descriptors once per boot. Read the selected nets in place instead
 // of serializing the whole hierarchy (including SDRAM) every cycle.
-extern "C" EMSCRIPTEN_KEEPALIVE const char *catalog() {
+extern "C" WASM_EXPORT("catalog") const char *catalog() {
   static std::string names;
-  std::ostringstream out;
-  for (const auto &[name, scope] : *Verilated::scopeNameMap()) {
-    if (!scope->varsp()) continue;
-    for (const auto &[key, v] : *scope->varsp()) {
+  names.clear();
+  for (const VerilatedScope *scope : *Verilated::scopeList()) {
+    const auto *vars = scope->varsp();
+    if (!vars) continue;
+    const char *sname = scope->name();
+    for (const VerilatedVar &v : *vars) {
       if (!v.datap() || !v.entSize() || v.isParam() || v.vltype() == VLVT_PTR) continue;
-      out << name << '\t' << key << '\t' << reinterpret_cast<uintptr_t>(v.datap())
-          << '\t' << v.entBits() << '\t' << v.entSize() << '\t' << v.bitOffset();
-      for (int d = 1; d <= v.udims(); ++d)
-        out << '\t' << v.low(d) << ':' << v.elements(d);
-      out << '\n';
+      names += sname;
+      names += '\t';
+      names += v.name();
+      names += '\t';
+      append_u64(names, reinterpret_cast<uintptr_t>(v.datap()));
+      names += '\t';
+      append_u64(names, v.entBits());
+      names += '\t';
+      append_u64(names, v.entSize());
+      names += '\t';
+      append_u64(names, v.bitOffset());
+      for (int d = 1; d <= v.udims(); ++d) {
+        names += '\t';
+        append_i64(names, v.low(d));
+        names += ':';
+        append_i64(names, v.elements(d));
+      }
+      names += '\n';
     }
   }
-  names = out.str();
   return names.c_str();
 }
 
@@ -55,7 +77,7 @@ static void clock_pair() {
   memory_edge();
 }
 
-extern "C" EMSCRIPTEN_KEEPALIVE uint32_t *cycle() {
+extern "C" WASM_EXPORT("cycle") uint32_t *cycle() {
   // Leave the model at the sampled edge for read-only signal inspection.
   sample[12] = 0;
   if (pending) clock_pair();
@@ -66,7 +88,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE uint32_t *cycle() {
   return sample;
 }
 
-extern "C" EMSCRIPTEN_KEEPALIVE void boot(const uint32_t *data, int words) {
+extern "C" WASM_EXPORT("boot") void boot(const uint32_t *data, int words) {
   delete top;
   Verilated::threadContextp()->threads(1);
   top = new Vrtl;

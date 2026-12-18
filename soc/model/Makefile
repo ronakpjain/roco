@@ -55,6 +55,12 @@ WASM_CC ?= $(shell \
 			command -v "$$c"; break; \
 		fi; \
 	done)
+WASM_CXX ?= $(shell \
+	for c in clang++ /opt/homebrew/opt/llvm/bin/clang++ /usr/local/opt/llvm/bin/clang++; do \
+		if command -v "$$c" >/dev/null 2>&1 && "$$c" --target=wasm32 -x c++ -c -o /dev/null - </dev/null 2>/dev/null; then \
+			command -v "$$c"; break; \
+		fi; \
+	done)
 WASM_LD ?= $(shell \
 	for l in wasm-ld /opt/homebrew/opt/lld/bin/wasm-ld /opt/homebrew/opt/lld@*/bin/wasm-ld /usr/local/opt/lld/bin/wasm-ld; do \
 		if [ -x "$$l" ] || command -v "$$l" >/dev/null 2>&1; then \
@@ -89,7 +95,6 @@ $(WEB)/duet.bin: web/duet.S
 	riscv64-elf-ld -m elf32lriscv -Ttext=0x10000000 -e 0x10000000 build/duet.o -o build/duet.elf
 	$(RISCV_OBJCOPY) -O binary build/duet.elf $@
 
-RTL_ROOT := $(shell verilator --getenv VERILATOR_ROOT 2>/dev/null)/include
 RTL_SRC := $(filter-out ../rtl/roco_top.sv,$(wildcard ../rtl/*.sv ../rtl/*/*.sv))
 web: $(WEB)/rtl.mjs
 
@@ -99,14 +104,32 @@ $(WEB)/topology.json: web/topology.py web/rtl.sv ../sim/sdram_model.sv ../sim/sp
 		web/rtl.sv ../sim/sdram_model.sv ../sim/spi_nor_model.sv $(RTL_SRC)
 	python3 web/topology.py
 
-$(WEB)/rtl.mjs: web/rtl.sv web/rtl.cpp ../sim/sdram_model.sv ../sim/spi_nor_model.sv $(RTL_SRC) $(wildcard ../rtl/*/*.svh)
-	mkdir -p $(WEB)
+WASM_RTL_CXXFLAGS := --target=wasm32 -std=c++20 -O1 -fno-exceptions -fno-rtti -fno-threadsafe-statics \
+	$(WASM_FEATURES) -Iweb/wasm/verilated $(WASM_SYSROOT_INC) -Ibuild/rtl
+
+$(WEB)/rtl.wasm: web/rtl.sv web/rtl.cpp web/wasm/libc.c $(wildcard web/wasm/verilated/*) $(wildcard web/wasm/include/*.h) ../sim/sdram_model.sv ../sim/spi_nor_model.sv $(RTL_SRC) $(wildcard ../rtl/*/*.svh)
+	@mkdir -p $(WEB) $(BUILD_DIR)/wasm-rtl
 	verilator --cc --public-flat-rw --top-module rtl -Wno-fatal -I../rtl/common --Mdir build/rtl \
 		web/rtl.sv ../sim/sdram_model.sv ../sim/spi_nor_model.sv $(RTL_SRC)
-	em++ -std=c++20 -O1 -include cstdint -Ibuild/rtl -I$(RTL_ROOT) -I$(RTL_ROOT)/vltstd \
-		build/rtl/Vrtl*.cpp web/rtl.cpp $(RTL_ROOT)/verilated.cpp $(RTL_ROOT)/verilated_threads.cpp \
-		--no-entry -sMODULARIZE -sINITIAL_MEMORY=134217728 -sENVIRONMENT=web \
-		-sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8 -o $@
+	$(WASM_CC) --target=wasm32 $(WASM_FEATURES) $(WASM_SYSROOT_INC) -std=c11 -O2 -c \
+		-o $(BUILD_DIR)/wasm-rtl/libc.o web/wasm/libc.c
+	$(WASM_CXX) $(WASM_RTL_CXXFLAGS) -c -o $(BUILD_DIR)/wasm-rtl/verilated_runtime.o \
+		web/wasm/verilated/verilated_runtime.cpp
+	$(WASM_CXX) $(WASM_RTL_CXXFLAGS) -c -o $(BUILD_DIR)/wasm-rtl/rtl.o web/rtl.cpp
+	@objs="$(BUILD_DIR)/wasm-rtl/libc.o $(BUILD_DIR)/wasm-rtl/verilated_runtime.o $(BUILD_DIR)/wasm-rtl/rtl.o"; \
+	for src in build/rtl/Vrtl*.cpp; do \
+		obj="$(BUILD_DIR)/wasm-rtl/$$(basename "$$src" .cpp).o"; \
+		$(WASM_CXX) $(WASM_RTL_CXXFLAGS) -c -o "$$obj" "$$src" || exit 1; \
+		objs="$$objs $$obj"; \
+	done; \
+	$(WASM_LD) --no-entry --export-memory --initial-memory=134217728 --max-memory=536870912 \
+		--gc-sections --strip-debug \
+		--export=malloc --export=free --export-if-defined=__wasm_call_ctors \
+		-o $@ $$objs
+
+$(WEB)/rtl.mjs: web/rtl.mjs $(WEB)/rtl.wasm
+	@mkdir -p $(WEB)
+	cp web/rtl.mjs $@
 
 $(BIN): $(OBJS)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)

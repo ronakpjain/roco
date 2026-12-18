@@ -1,10 +1,5 @@
 async function loadInstance(url, options = {}) {
   const imports = {}
-  if (typeof options.instantiateWasm === 'function') {
-    return new Promise((resolve) => {
-      options.instantiateWasm(imports, (instance) => resolve(instance))
-    })
-  }
   const source = options.wasm ?? new URL(url, import.meta.url)
   if (source instanceof WebAssembly.Module) {
     return WebAssembly.instantiate(source, imports)

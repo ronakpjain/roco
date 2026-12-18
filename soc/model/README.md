@@ -49,8 +49,9 @@ guest SDRAM directly; inspection does not fault, fill a TLB entry or update
 page-table access bits.
 
 From the repository root, run `make -C soc/model serve` and open
-http://127.0.0.1:8080. The web build needs Emscripten, Verilator 5
-(tested with 5.054), RISC-V `riscv64-elf` binutils and Python 3.
+http://127.0.0.1:8080. The web build needs Clang with the `wasm32` target,
+`wasm-ld` (LLD), Verilator 5 (tested with 5.054), RISC-V `riscv64-elf` binutils
+and Python 3.
 `make -C soc/model web` writes a static site to `soc/model/build/web/`.
 `make -C soc/model check-web` uses Node to run both WASM engines on the
 hello and dual-hart images and check UART, exit codes and SDRAM errors. It

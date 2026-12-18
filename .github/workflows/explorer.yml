@@ -15,7 +15,6 @@ permissions:
   contents: write
 
 env:
-  EMSCRIPTEN_VERSION: "7.0.5"
   VERILATOR_VERSION: "5.054"
 
 jobs:
@@ -49,7 +48,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            binutils-riscv64-linux-gnu perl unzip xz-utils
+            binutils-riscv64-linux-gnu clang lld perl unzip xz-utils
           for name in as ld objcopy objdump; do
             tool="/usr/bin/riscv64-linux-gnu-$name"
             test -x "$tool"
@@ -77,23 +76,6 @@ jobs:
           root=$(verilator --getenv VERILATOR_ROOT)
           echo "VERILATOR_ROOT=$root"
           test -f "$root/include/verilated.cpp"
-
-      - name: Cache Emscripten SDK
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/emsdk
-          key: emsdk-${{ env.EMSCRIPTEN_VERSION }}-${{ runner.os }}-${{ runner.arch }}
-
-      - name: Install Emscripten
-        run: |
-          set -euo pipefail
-          emsdk_dir="$HOME/.cache/emsdk"
-          if [ ! -x "$emsdk_dir/emsdk" ]; then
-            git clone --depth 1 --branch "$EMSCRIPTEN_VERSION" \
-              https://github.com/emscripten-core/emsdk.git "$emsdk_dir"
-          fi
-          "$emsdk_dir/emsdk" install "$EMSCRIPTEN_VERSION"
-          "$emsdk_dir/emsdk" activate "$EMSCRIPTEN_VERSION"
 
       - name: Download fresh compiler artifact
         uses: actions/download-artifact@v8
@@ -126,8 +108,7 @@ jobs:
 
       - name: Build standalone explorer
         run: |
-          set -eo pipefail
-          source "$HOME/.cache/emsdk/emsdk_env.sh"
+          set -euo pipefail
           make -C soc/model standalone check-web \
             roco_cc="$ROCO_TOOLCHAIN/roco_cc" \
             roco_as="$ROCO_TOOLCHAIN/roco_as" \

@@ -16,9 +16,7 @@ assets = {name: encode((web / name).read_bytes())
           for name in ("model.wasm", "rtl.wasm", "hello.bin", "duet.bin", "os.bin", "os.json", "topology.json")}
 imports = {}
 for name in ("pipeline.js", "signals.js", "detail.js", "soc.js", "os.js", "model.mjs", "rtl.mjs"):
-    # data: URLs have no relative base. Emscripten computes its script
-    # directory even when instantiateWasm supplies all the bytes.
-    source = (web / name).read_text().replace("import.meta.url", "document.baseURI")
+    source = (web / name).read_text()
     # Nested imports inside a data: module cannot resolve relative URLs.
     for dep in ("signals.js", "detail.js"):
         source = source.replace(f"'./{dep}'", f"'roco-{dep}'")
@@ -31,14 +29,7 @@ function bytes(name) {
 }
 async function engine(name) {
   const {default: create} = await import(`./${name}.mjs`)
-  const compiled = await WebAssembly.compile(bytes(name + '.wasm'))
-  return create({
-    instantiateWasm(imports, ready) {
-      const instance = new WebAssembly.Instance(compiled, imports)
-      ready(instance, compiled)
-      return instance.exports
-    }
-  })
+  return create({wasm: bytes(name + '.wasm')})
 }
 window.rocoBundle = {bytes, engine}
 """

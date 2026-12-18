@@ -115,7 +115,7 @@ make -C soc test_flash    # SPI flash cold boot and UART recovery
   source, compiles and validates the OS images with those fresh tools, and
   runs the model checks and `make -C os test-model` boot/workbench suite;
   `.github/workflows/explorer.yml` builds, checks, and freezes
-  `soc/model/roco.html` with Emscripten 7.0.5 and prebuilt Verilator 5.054,
+  `soc/model/roco.html` with Clang/`wasm-ld` and prebuilt Verilator 5.054,
   then publishes it on master as the immutable prerelease tag
   `explorer-<full-sha>`.
 - **Hardware:** `soc/constraints/roco.lpf` targets the `LFE5U-85F-6BG381C`;

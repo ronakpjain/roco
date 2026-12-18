@@ -49,11 +49,39 @@ web: $(WEB)/model.mjs $(WEB)/duet.bin $(HELLO_BIN) $(WEB)/topology.json os-web
 serve: web
 	python3 -m http.server 8080 --bind 127.0.0.1 --directory $(WEB)
 
-$(WEB)/model.mjs: web/bridge.c $(filter-out src/main.c,$(SRCS)) $(wildcard include/roco_model/*.h)
-	mkdir -p $(WEB)
-	emcc $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -DROCO_WEB $(filter %.c,$^) --no-entry -sMODULARIZE \
-		-sINITIAL_MEMORY=67108864 -sENVIRONMENT=web -sEXPORTED_RUNTIME_METHODS=HEAPU8 \
-		-Wl,--wrap=bus_fetch,--wrap=bus_read,--wrap=bus_write -o $@
+WASM_CC ?= $(shell \
+	for c in clang /opt/homebrew/opt/llvm/bin/clang /usr/local/opt/llvm/bin/clang; do \
+		if command -v "$$c" >/dev/null 2>&1 && "$$c" --target=wasm32 -x c -c -o /dev/null - </dev/null 2>/dev/null; then \
+			command -v "$$c"; break; \
+		fi; \
+	done)
+WASM_LD ?= $(shell \
+	for l in wasm-ld /opt/homebrew/opt/lld/bin/wasm-ld /opt/homebrew/opt/lld@*/bin/wasm-ld /usr/local/opt/lld/bin/wasm-ld; do \
+		if [ -x "$$l" ] || command -v "$$l" >/dev/null 2>&1; then \
+			command -v "$$l" 2>/dev/null || echo "$$l"; break; \
+		fi; \
+	done)
+WASM_FEATURES := -mbulk-memory -msimd128 -matomics -mnontrapping-fptoint -msign-ext -mmutable-globals
+WASM_SYSROOT_INC := -isystem web/wasm/include
+WASM_MODEL_DIR := $(BUILD_DIR)/wasm-model
+WASM_MODEL_SRCS := web/bridge.c web/wasm/libc.c $(filter-out src/main.c,$(SRCS))
+WASM_MODEL_OBJS := $(patsubst %.c,$(WASM_MODEL_DIR)/%.o,$(WASM_MODEL_SRCS))
+
+$(WASM_MODEL_DIR)/%.o: %.c $(wildcard include/roco_model/*.h) $(wildcard web/wasm/include/*.h)
+	@mkdir -p $(@D)
+	$(WASM_CC) --target=wasm32 $(WASM_FEATURES) $(WASM_SYSROOT_INC) $(CPPFLAGS) $(CFLAGS) \
+		-D_POSIX_C_SOURCE=200809L -DROCO_WEB -c -o $@ $<
+
+$(WEB)/model.wasm: $(WASM_MODEL_OBJS)
+	@mkdir -p $(WEB)
+	$(WASM_LD) --no-entry --export-memory --initial-memory=67108864 --max-memory=268435456 \
+		--gc-sections --strip-debug \
+		--wrap=bus_fetch --wrap=bus_read --wrap=bus_write \
+		-o $@ $(WASM_MODEL_OBJS)
+
+$(WEB)/model.mjs: web/model.mjs $(WEB)/model.wasm
+	@mkdir -p $(WEB)
+	cp web/model.mjs $@
 
 $(WEB)/duet.bin: web/duet.S
 	mkdir -p $(WEB)

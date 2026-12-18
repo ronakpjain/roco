@@ -1,6 +1,7 @@
-#include <emscripten.h>
 #include <string.h>
 #include "roco_model/machine.h"
+
+#define WASM_EXPORT(name) __attribute__((export_name(name)))
 
 static machine_t soc;
 static uint8_t console_output[4096];
@@ -49,7 +50,7 @@ static void transmit(void *ctx, uint8_t byte) {
   if (console_count < sizeof console_output) console_output[console_count++] = byte;
 }
 
-EMSCRIPTEN_KEEPALIVE uint8_t *reset_model(void) {
+WASM_EXPORT("reset_model") uint8_t *reset_model(void) {
   console_count = 0;
   memset(mode_steps, 0, sizeof mode_steps);
   memset(traps, 0, sizeof traps);
@@ -63,7 +64,7 @@ EMSCRIPTEN_KEEPALIVE uint8_t *reset_model(void) {
 
 // The OS console has its own module instance. Stop each batch before the
 // transmit buffer can overflow and let the browser drain it between calls.
-EMSCRIPTEN_KEEPALIVE unsigned run_console(unsigned budget) {
+WASM_EXPORT("run_console") unsigned run_console(unsigned budget) {
   console_count = 0;
   while (budget-- && console_count < sizeof console_output) {
     const int id = soc.current;
@@ -75,29 +76,29 @@ EMSCRIPTEN_KEEPALIVE unsigned run_console(unsigned budget) {
   return console_count;
 }
 
-EMSCRIPTEN_KEEPALIVE uint8_t *console_bytes(void) { return console_output; }
+WASM_EXPORT("console_bytes") uint8_t *console_bytes(void) { return console_output; }
 
-EMSCRIPTEN_KEEPALIVE int input_byte(uint8_t byte) {
+WASM_EXPORT("input_byte") int input_byte(uint8_t byte) {
   if (soc.uart.count >= ROCO_UART_FIFO_SIZE) return 0;
   uart_rx_feed(&soc, byte);
   return 1;
 }
 
-EMSCRIPTEN_KEEPALIVE double ticks(void) { return (double)soc.mtime; }
-EMSCRIPTEN_KEEPALIVE double os_counter(int id, int index) {
+WASM_EXPORT("ticks") double ticks(void) { return (double)soc.mtime; }
+WASM_EXPORT("os_counter") double os_counter(int id, int index) {
   const hart_t *h = &soc.harts[id];
   if (index == 4) return (double)traps[id];
   if (index == 5) return (double)h->minstret;
   return (double)mode_steps[id][index];
 }
 
-EMSCRIPTEN_KEEPALIVE void *advance(void) {
+WASM_EXPORT("advance") void *advance(void) {
   event = (struct step_event){.hart = soc.current, .pc = soc.harts[soc.current].pc};
   machine_step(&soc);
   return &event;
 }
 
-EMSCRIPTEN_KEEPALIVE uint32_t reg(int id, int index) {
+WASM_EXPORT("reg") uint32_t reg(int id, int index) {
   hart_t *h = &soc.harts[id];
   if (index == 32) return h->pc;
   if (index == 33) return h->halted;

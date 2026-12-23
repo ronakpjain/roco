@@ -5488,7 +5488,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at -22.86 -5.08 0)
 				(length 3.81)
 				(name "EECLK"
@@ -5506,7 +5506,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at -22.86 -2.54 0)
 				(length 3.81)
 				(name "EECS"

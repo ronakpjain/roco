@@ -129,6 +129,12 @@ def stock(source, name):
     if name == "TPS3808G01DBVR":
         block = block.replace("(at 0 8.89 0)", "(at 2.54 8.89 0)", 1)
         block = block.replace("(at 0 6.35 0)", "(at 2.54 6.35 0)", 1)
+    if name == "FT232HL":
+        # FT_000288, table 3.3: both pins drive the external Microwire
+        # EEPROM after reset. KiCad's stock symbol marks them as inputs.
+        block = re.sub(r'\(pin input line(?=[^(]*\(at [^)]*\)\s*'
+                       r'\(length [^)]*\)\s*\(name "(?:EECLK|EECS)")',
+                       "(pin output line", block)
     # A stock filter can exclude a local equivalent; the exact footprint is preassigned.
     return re.sub(r'\n\t\t\(property "(Footprint|Datasheet|ki_fp_filters|Description)" .*?\n\t\t\)',
                   "", block, flags=re.S)

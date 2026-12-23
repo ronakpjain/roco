@@ -3,911 +3,7398 @@
 	(generator "eeschema")
 	(generator_version "10.0")
 	(uuid "8d5029e6-3166-407c-b361-69ce69664d23")
-	(paper "A4")
+	(paper "A3")
 	(title_block
 		(title "Debug / Controls")
 	)
 	(lib_symbols
-(symbol "roco_parts:B3U-1000P"
-		(pin_numbers
-			(hide yes)
+		(symbol "roco_parts:APT1608SGC"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "APT1608SGC"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "APT1608SGC (Device:LED)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "APT1608SGC"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "LED diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "APT1608SGC_0_1"
+				(polyline
+					(pts
+						(xy -3.048 -0.762) (xy -4.572 -2.286) (xy -3.81 -2.286) (xy -4.572 -2.286) (xy -4.572 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 -0.762) (xy -3.302 -2.286) (xy -2.54 -2.286) (xy -3.302 -2.286) (xy -3.302 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 0) (xy 1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -1.27) (xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "APT1608SGC_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
 		)
-		(pin_names
-			(offset 1.016)
-			(hide yes)
+		(symbol "roco_parts:ASV-24.000MHZ-LJ-T"
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Y"
+				(at -5.08 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "24MHz"
+				(at 1.27 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/ASV.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "ASV-24.000MHZ-LJ-T (Oscillator:ASV-xxxMHz)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "ASV-24.000MHZ-LJ-T"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "3.3V HCMOS SMD Crystal Clock Oscillator"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "ASV-24.000MHZ-LJ-T_0_1"
+				(rectangle
+					(start -5.08 5.08)
+					(end 5.08 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -0.762) (xy -1.016 -0.762) (xy -1.016 0.762) (xy -0.508 0.762) (xy -0.508 -0.762) (xy 0 -0.762)
+						(xy 0 0.762) (xy 0.508 0.762) (xy 0.508 -0.762) (xy 0.762 -0.762)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "ASV-24.000MHZ-LJ-T_1_1"
+				(pin input line
+					(at -7.62 0 0)
+					(length 2.54)
+					(name "EN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 7.62 0 180)
+					(length 2.54)
+					(name "OUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 7.62 270)
+					(length 2.54)
+					(name "Vdd"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
 		)
+		(symbol "roco_parts:B3U-1000P"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "SW"
+				(at 1.27 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "B3U-1000P"
+				(at 0 -1.524 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "B3U-1000P (Switch:SW_Push)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "B3U-1000P"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "switch normally-open pushbutton push-button"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "B3U-1000P_0_1"
+				(circle
+					(center -2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 1.27) (xy 0 3.048)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 1.27) (xy -2.54 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "roco_parts:CRCW0603"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "CRCW0603 (Device:R)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "CRCW0603_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "CRCW0603_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "roco_parts:C_0603"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "C_0603 (Device:C)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_0603_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762) (xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762) (xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_0603_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "roco_parts:SN74LVC125APWR"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 0 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SN74LVC125APWR"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC125A.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "SN74LVC125APWR (74xx:74LVC125)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "SN74LVC125APWR"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "TTL buffer 3State"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SN74LVC125APWR_1_0"
+				(polyline
+					(pts
+						(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin input inverted
+					(at 0 -6.35 90)
+					(length 4.445)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 0 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "SN74LVC125APWR_2_0"
+				(polyline
+					(pts
+						(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin input inverted
+					(at 0 -6.35 90)
+					(length 4.445)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 0 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "SN74LVC125APWR_3_0"
+				(polyline
+					(pts
+						(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin tri_state line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 0 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -6.35 90)
+					(length 4.445)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "SN74LVC125APWR_4_0"
+				(polyline
+					(pts
+						(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin tri_state line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 0 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -6.35 90)
+					(length 4.445)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "SN74LVC125APWR_5_0"
+				(pin power_in line
+					(at 0 -12.7 90)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 12.7 270)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "SN74LVC125APWR_5_1"
+				(rectangle
+					(start -5.08 7.62)
+					(end 5.08 -7.62)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "roco_parts:TSW-104-07-G-S"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TSW-104-07-G-S"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Samtec-TSW.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "TSW-104-07-G-S (Connector_Generic:Conn_01x04)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "TSW-104-07-G-S"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TSW-104-07-G-S_1_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "roco_parts:TSW-106-07-G-D"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 1.27 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TSW-106-07-G-D"
+				(at 1.27 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Samtec-TSW.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "TSW-106-07-G-D (Connector_Generic:Conn_02x06_Odd_Even)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "TSW-106-07-G-D"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TSW-106-07-G-D_1_1"
+				(rectangle
+					(start -1.27 6.35)
+					(end 3.81 -8.89)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -7.493)
+					(end 0 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 5.207)
+					(end 2.54 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 2.667)
+					(end 2.54 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 0.127)
+					(end 2.54 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -2.413)
+					(end 2.54 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -4.953)
+					(end 2.54 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -7.493)
+					(end 2.54 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 5.08 180)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 2.54 180)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -2.54 180)
+					(length 3.81)
+					(name "Pin_8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -5.08 180)
+					(length 3.81)
+					(name "Pin_10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -7.62 180)
+					(length 3.81)
+					(name "Pin_12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(text "JTAG: short J40 pins 11-12 before driving TCK/TDI/TMS from an external probe."
 		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "SW"
-			(at 1.27 2.54 0)
+		(at 20.32 198.12 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7d856798-fa63-4109-a1df-0e4c6ff2fc9c")
+	)
+	(text "UART: shunt J41 pins 3-4 for onboard FTDI."
+		(exclude_from_sim no)
+		(at 156.21 253 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7f57d287-cd89-45d7-80e1-5b1886665df3")
+	)
+	(wire
+		(pts
+			(xy 55.88 276.86) (xy 50.8 276.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "097b896b-4a4d-403e-aea4-85742f4e7028")
+	)
+	(wire
+		(pts
+			(xy 171.45 82.55) (xy 171.45 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0e1422c6-2518-45d8-b26a-b89c58a3d397")
+	)
+	(wire
+		(pts
+			(xy 260.35 275.59) (xy 260.35 280.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "13a0b884-de52-47e8-acc4-0b629475ef27")
+	)
+	(wire
+		(pts
+			(xy 121.92 238.76) (xy 121.92 243.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "144b4f24-2eab-4367-8ef8-280cca2c1662")
+	)
+	(wire
+		(pts
+			(xy 388.62 236.22) (xy 388.62 241.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "15d4001c-ff6f-4738-b21a-ca4adef5a193")
+	)
+	(wire
+		(pts
+			(xy 105.41 114.3) (xy 105.41 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "28e3de17-f7a3-4760-8270-2a59f4600006")
+	)
+	(wire
+		(pts
+			(xy 68.58 279.4) (xy 73.66 279.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "28fc1bc7-7a00-480a-82c8-7a06e825418b")
+	)
+	(wire
+		(pts
+			(xy 260.35 267.97) (xy 260.35 262.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2cd97e1f-10db-48d1-a0e0-c852f2175c01")
+	)
+	(wire
+		(pts
+			(xy 55.88 269.24) (xy 50.8 269.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "39d83925-6a26-4a0b-bcbc-42588ec6dcee")
+	)
+	(wire
+		(pts
+			(xy 50.8 166.37) (xy 50.8 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3c0a030d-580a-4658-8997-d25d9f37211c")
+	)
+	(wire
+		(pts
+			(xy 270.51 238.76) (xy 270.51 243.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3c184ab9-ed65-4104-9567-4512d55f41ea")
+	)
+	(wire
+		(pts
+			(xy 198.12 232.41) (xy 203.2 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3d3a5c56-796c-4eaf-a016-d312d5a971b1")
+	)
+	(wire
+		(pts
+			(xy 68.58 271.78) (xy 73.66 271.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3dde788e-3274-49f6-a83f-4dc28bc17c42")
+	)
+	(wire
+		(pts
+			(xy 237.49 138.43) (xy 237.49 143.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "40f3140f-1c50-49a1-bc84-a0c21547c3fb")
+	)
+	(wire
+		(pts
+			(xy 58.42 173.99) (xy 63.5 173.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "427d9196-e18c-47ea-a4af-054bb2f45a84")
+	)
+	(wire
+		(pts
+			(xy 176.53 274.32) (xy 171.45 274.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4550dd19-c74e-4cfd-ae3f-99acfe8f6344")
+	)
+	(wire
+		(pts
+			(xy 176.53 269.24) (xy 171.45 269.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "45769da1-8951-4b22-90ca-1d8c7dbe5bc9")
+	)
+	(wire
+		(pts
+			(xy 237.49 55.88) (xy 237.49 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4ff25ba7-3430-4473-a434-7ccfd0e97aaf")
+	)
+	(wire
+		(pts
+			(xy 237.49 130.81) (xy 237.49 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "56404966-5c5c-4933-a504-5d26f7722ec2")
+	)
+	(wire
+		(pts
+			(xy 110.49 29.21) (xy 115.57 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "61f1e8fd-e74d-47cd-88ea-ca259457e782")
+	)
+	(wire
+		(pts
+			(xy 43.18 173.99) (xy 38.1 173.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6b543935-b3d9-45a0-9623-340ae9803af4")
+	)
+	(wire
+		(pts
+			(xy 171.45 48.26) (xy 171.45 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6c3a603e-cf62-47f4-a7ee-248895a77b66")
+	)
+	(wire
+		(pts
+			(xy 242.57 29.21) (xy 247.65 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "76ec0956-a091-4f5f-99ca-eeed19d03236")
+	)
+	(wire
+		(pts
+			(xy 39.37 114.3) (xy 39.37 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "774250ac-5db4-4d86-98f4-ef57cf638c25")
+	)
+	(wire
+		(pts
+			(xy 237.49 114.3) (xy 237.49 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "78fe6485-1e9a-48a7-ba94-8693e1fb4eb3")
+	)
+	(wire
+		(pts
+			(xy 105.41 82.55) (xy 105.41 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7a0ae212-0d85-4f08-9fe6-eb0af3a7cce3")
+	)
+	(wire
+		(pts
+			(xy 176.53 29.21) (xy 181.61 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7cd45dbe-cdf2-49eb-9343-83f2a830b937")
+	)
+	(wire
+		(pts
+			(xy 347.98 245.11) (xy 347.98 250.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7fe8adca-0ff6-4255-98bb-e73d27940116")
+	)
+	(wire
+		(pts
+			(xy 171.45 55.88) (xy 171.45 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "827f7249-11cd-4ed5-8df5-c452c4d135eb")
+	)
+	(wire
+		(pts
+			(xy 237.49 48.26) (xy 237.49 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "83189dac-ccf7-4616-bfcc-6c52c71c0beb")
+	)
+	(wire
+		(pts
+			(xy 105.41 130.81) (xy 105.41 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "84ead9e7-c26e-4457-8693-b49dcea0bf05")
+	)
+	(wire
+		(pts
+			(xy 388.62 228.6) (xy 388.62 223.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "875db16d-fe16-4707-afeb-c35b38a7c679")
+	)
+	(wire
+		(pts
+			(xy 68.58 269.24) (xy 73.66 269.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "89d823e7-1551-4c43-ba02-15a8c3c57326")
+	)
+	(wire
+		(pts
+			(xy 45.72 232.41) (xy 40.64 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b70c797-13d2-447b-b3a9-53380cdf8f2a")
+	)
+	(wire
+		(pts
+			(xy 101.6 177.8) (xy 101.6 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8ca6a196-6e14-4c63-bc59-4a80e902e2a6")
+	)
+	(wire
+		(pts
+			(xy 171.45 130.81) (xy 171.45 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8fa62bac-9951-4941-9c5f-0e623f279675")
+	)
+	(wire
+		(pts
+			(xy 129.54 232.41) (xy 134.62 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "909fc9ae-66d6-430c-9a07-7faf8c281e8c")
+	)
+	(wire
+		(pts
+			(xy 68.58 276.86) (xy 73.66 276.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "91e43a4d-94b3-446c-a512-9c8d6dc95739")
+	)
+	(wire
+		(pts
+			(xy 44.45 29.21) (xy 49.53 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "983d8efd-2064-426a-b18f-2ee440366534")
+	)
+	(wire
+		(pts
+			(xy 278.13 232.41) (xy 283.21 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "99d8f4fb-beee-46a3-91e9-042365ff55dc")
+	)
+	(wire
+		(pts
+			(xy 100.33 29.21) (xy 95.25 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9d868771-ffbf-4678-b580-c80649f5d38f")
+	)
+	(wire
+		(pts
+			(xy 105.41 48.26) (xy 105.41 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a2c31c55-8011-4c2d-bc1c-9c2a1cb2ac70")
+	)
+	(wire
+		(pts
+			(xy 166.37 29.21) (xy 161.29 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a76d7d23-d57d-4d3e-a4c0-81a0915cd4ae")
+	)
+	(wire
+		(pts
+			(xy 347.98 219.71) (xy 347.98 214.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a7a9b0bd-a979-4f13-8dd8-16ceb007d7d2")
+	)
+	(wire
+		(pts
+			(xy 39.37 55.88) (xy 39.37 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a9d4a1dc-92d9-428c-8ab5-8476c6d784e4")
+	)
+	(wire
+		(pts
+			(xy 68.58 266.7) (xy 73.66 266.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aaec85eb-660e-4952-ba0e-dcf9e85333b1")
+	)
+	(wire
+		(pts
+			(xy 115.57 275.59) (xy 115.57 280.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ab603656-f7fb-4bc3-9312-48437f0cc024")
+	)
+	(wire
+		(pts
+			(xy 232.41 29.21) (xy 227.33 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ae603dc4-e299-46ee-8655-413266819d55")
+	)
+	(wire
+		(pts
+			(xy 171.45 106.68) (xy 171.45 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ae8e326b-b5c9-4dcb-a2e5-22b54311410d")
+	)
+	(wire
+		(pts
+			(xy 171.45 114.3) (xy 171.45 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "af1a6a5a-71c0-4af1-9e07-97a729d384db")
+	)
+	(wire
+		(pts
+			(xy 55.88 279.4) (xy 50.8 279.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b0043043-c49f-45d9-96d6-384f7436c9c1")
+	)
+	(wire
+		(pts
+			(xy 262.89 232.41) (xy 257.81 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b1e98210-9b86-4363-9831-f7ef711e4851")
+	)
+	(wire
+		(pts
+			(xy 105.41 55.88) (xy 105.41 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b33b5aa1-d7bd-4402-9f7a-1b14ec515126")
+	)
+	(wire
+		(pts
+			(xy 39.37 106.68) (xy 39.37 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b54178f7-104a-4f0e-9b45-f2331d0e61fb")
+	)
+	(wire
+		(pts
+			(xy 171.45 74.93) (xy 171.45 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b7e67b82-f0cb-4e94-99cc-8ce6f700e905")
+	)
+	(wire
+		(pts
+			(xy 39.37 138.43) (xy 39.37 143.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b8f54810-9b37-42e4-89c7-52ef7b53be67")
+	)
+	(wire
+		(pts
+			(xy 237.49 106.68) (xy 237.49 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bdf4d221-6a46-43a1-954c-b25430838679")
+	)
+	(wire
+		(pts
+			(xy 182.88 232.41) (xy 177.8 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c15f729a-f141-450f-8cb1-f0e8a3f070a0")
+	)
+	(wire
+		(pts
+			(xy 115.57 267.97) (xy 115.57 262.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c943145f-6ac4-45fc-b758-6846ab06e801")
+	)
+	(wire
+		(pts
+			(xy 237.49 82.55) (xy 237.49 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ca190e03-4189-42b2-a6b9-73dc1211b215")
+	)
+	(wire
+		(pts
+			(xy 101.6 170.18) (xy 101.6 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d09a68b8-7153-4f25-95cc-ba656bfa85d9")
+	)
+	(wire
+		(pts
+			(xy 55.88 274.32) (xy 50.8 274.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d13238b0-c2c9-4ac8-9151-83d130fe29e2")
+	)
+	(wire
+		(pts
+			(xy 114.3 232.41) (xy 109.22 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d366d06c-25fa-4d6f-bb59-9094056393e2")
+	)
+	(wire
+		(pts
+			(xy 53.34 238.76) (xy 53.34 243.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d3ae7ef6-1739-4d02-b70e-be3f39c47cf6")
+	)
+	(wire
+		(pts
+			(xy 171.45 138.43) (xy 171.45 143.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d4218e82-27d0-4f44-9917-f5fd3973c46b")
+	)
+	(wire
+		(pts
+			(xy 55.88 271.78) (xy 50.8 271.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d5c42377-9d5d-4589-9661-63bf6d4c20be")
+	)
+	(wire
+		(pts
+			(xy 50.8 181.61) (xy 50.8 186.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "def6457b-e474-445b-84db-a2d305e0bec2")
+	)
+	(wire
+		(pts
+			(xy 105.41 74.93) (xy 105.41 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e1643f1a-6181-4da0-92f9-51666aa43579")
+	)
+	(wire
+		(pts
+			(xy 39.37 48.26) (xy 39.37 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e36b9402-f444-4e3a-900a-be864b07271a")
+	)
+	(wire
+		(pts
+			(xy 68.58 274.32) (xy 73.66 274.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e4b2a97f-3086-44a5-a36b-9932a6a41951")
+	)
+	(wire
+		(pts
+			(xy 55.88 266.7) (xy 50.8 266.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e704ea3c-460b-4bae-b0b6-bdfbe47b9c37")
+	)
+	(wire
+		(pts
+			(xy 190.5 238.76) (xy 190.5 243.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e92da790-3b55-4b3e-ba2c-7e2347926b58")
+	)
+	(wire
+		(pts
+			(xy 105.41 138.43) (xy 105.41 143.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ebe1a7d5-2ff6-4a7c-b3eb-99ba4f3053b4")
+	)
+	(wire
+		(pts
+			(xy 34.29 29.21) (xy 29.21 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ef27bd0a-71f9-443d-972b-08cbc57c533c")
+	)
+	(wire
+		(pts
+			(xy 237.49 74.93) (xy 237.49 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f0513e21-16db-4ca2-b1f1-083156ed298c")
+	)
+	(wire
+		(pts
+			(xy 176.53 266.7) (xy 171.45 266.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f66be0de-6ed6-41bb-80df-5bc3038b10de")
+	)
+	(wire
+		(pts
+			(xy 60.96 232.41) (xy 66.04 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fab66cd9-1f11-460f-ac8e-dc08a31578a5")
+	)
+	(wire
+		(pts
+			(xy 105.41 106.68) (xy 105.41 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fe7291e9-1da5-4dd1-a932-92cb6bea7b99")
+	)
+	(wire
+		(pts
+			(xy 176.53 271.78) (xy 171.45 271.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fe7fe3d2-86fd-4b4e-9945-011e467df6c9")
+	)
+	(wire
+		(pts
+			(xy 39.37 130.81) (xy 39.37 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ff22abed-00cb-4143-bb43-eb7789a2e9ac")
+	)
+	(global_label "PROGRAMN"
+		(shape passive)
+		(at 39.37 60.96 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "02e45713-7bf7-4984-8fe3-b61597df9087")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 39.37 60.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+			)
+		)
+	)
+	(global_label "user_button_n[1]"
+		(shape passive)
+		(at 227.33 29.21 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "07d5764b-f971-4e1f-895d-f30bec2a546f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 227.33 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "PROGRAMN"
+		(shape passive)
+		(at 29.21 29.21 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "0932ee8a-73e4-41f1-a0d8-93894520b7f6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 29.21 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "JTAG_BRIDGE_OE_N"
+		(shape passive)
+		(at 50.8 279.4 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "0b8a3e02-7a57-4387-98dc-992b93b960be")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 50.8 279.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "full_power_valid"
+		(shape passive)
+		(at 283.21 232.41 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "0f0784ad-99d3-4c80-a9a8-25dd6d80213a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 283.21 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 237.49 87.63 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "0f1e544a-6b9a-49eb-b6d1-7ca812d78f23")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 237.49 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 105.41 143.51 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "104849fa-a103-478b-ba59-5f2ee0b46d98")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 105.41 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape passive)
+		(at 171.45 43.18 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "159c1b64-26df-41d7-81f9-870313a5bde2")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 115.57 280.67 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "1815ad05-5bf7-40df-9b04-87501e020c45")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 115.57 280.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 347.98 250.19 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "1933be61-4edb-4efc-a87f-0e1490349e89")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 347.98 250.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "LED_A3"
+		(shape passive)
+		(at 237.49 125.73 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "197d2e28-b3e1-40d0-b864-8b1d8f7aa373")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 237.49 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "LED_A2"
+		(shape passive)
+		(at 171.45 125.73 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "1bbd078a-3f88-4158-9073-c879e2859512")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 105.41 87.63 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "1cd78c5a-8f1d-46f7-a31d-45f2f4785835")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 105.41 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "LED_A1"
+		(shape passive)
+		(at 105.41 119.38 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "1d417988-81db-45e4-8cf5-7481e14e3520")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 105.41 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape passive)
+		(at 260.35 262.89 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "230d30d8-a51e-4079-8a7d-dd1cfb1529cc")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 260.35 262.89 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "uart_tx"
+		(shape passive)
+		(at 171.45 269.24 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "2bfc05af-a5b3-4a2c-86b2-b47cbf60fb48")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 269.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape passive)
+		(at 39.37 43.18 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "2e2e1f01-e6ac-4f19-9926-3f8176468870")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 39.37 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "app_reset_n"
+		(shape passive)
+		(at 95.25 29.21 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "2eb9bfbc-6b3f-45c7-aec6-76735400596f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 95.25 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 101.6 182.88 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "32761034-b199-4f38-8f80-7af65b4c5516")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 101.6 182.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "FT_TMS"
+		(shape passive)
+		(at 177.8 232.41 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "3af8a415-95ab-486b-9b50-ac31c2a3b012")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 177.8 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "TDO"
+		(shape passive)
+		(at 50.8 274.32 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "3d54dd04-134d-4ed4-b1b9-4349e90b9de6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 50.8 274.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 73.66 274.32 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "40ca309e-2c94-4b28-bc18-5065dca748ce")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.66 274.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 73.66 271.78 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "445a1d1e-4012-4041-9d56-6cc8f524ea7c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.66 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape passive)
+		(at 101.6 165.1 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "49062cee-7f03-4046-bcf6-2195c03906b5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 101.6 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "TDI"
+		(shape passive)
+		(at 134.62 232.41 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "4d282de1-d524-4966-bf6f-e1a943fc201c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 134.62 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "user_button_n[0]"
+		(shape passive)
+		(at 171.45 69.85 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "57696f65-7652-4d9a-ab6a-bf9a828e6c6e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 181.61 29.21 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "57986191-4d8b-4ba1-8707-f3eadd259223")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 181.61 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "FT_TCK"
+		(shape passive)
+		(at 40.64 232.41 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "5a05c9a2-5c25-4051-8791-ebc2ae29bf98")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 40.64 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 115.57 29.21 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "5c225dba-5eb6-42a4-8ff8-1eb87231a276")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 115.57 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 171.45 87.63 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "5dd9940d-2db0-4560-9b51-813c7ea48655")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape passive)
+		(at 73.66 279.4 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "61cf3cef-0ec7-41fa-a8a5-ea286f7070e2")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.66 279.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "TCK"
+		(shape passive)
+		(at 50.8 266.7 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "61f16ed5-7deb-466e-9576-a3756716ba84")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 50.8 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape passive)
+		(at 347.98 214.63 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "63b74d60-b9f4-4e79-a94a-731f516b2a50")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 347.98 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "JTAG_BRIDGE_OE_N"
+		(shape passive)
+		(at 190.5 243.84 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "6588a22a-630e-4f26-946e-7b95209769eb")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 190.5 243.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 270.51 243.84 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "66b611fc-8abc-444f-ab4a-2a30c0fa6e5d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 270.51 243.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "INITN"
+		(shape passive)
+		(at 73.66 276.86 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "67d1344d-3f6f-41e6-9784-e04dc431c5be")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.66 276.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 247.65 29.21 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "6871a58b-1299-4005-850e-0b60dda4b81f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 247.65 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "user_led[0]"
+		(shape passive)
+		(at 39.37 101.6 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "6b1e881d-96e1-4ccc-ada6-4233b2f765d0")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 39.37 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "user_button_n[1]"
+		(shape passive)
+		(at 237.49 60.96 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "722d5c0f-36cb-4d0e-a15c-b1fd21181593")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 237.49 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "clk_24"
+		(shape passive)
+		(at 63.5 173.99 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "72fbfa6c-ac57-471d-8c9d-aa3f2918e6e1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 173.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "user_button_n[0]"
+		(shape passive)
+		(at 161.29 29.21 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "759ce8b3-3f7e-410d-bb90-89af3fe5e343")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 161.29 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "TCK"
+		(shape passive)
+		(at 66.04 232.41 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "7ff5585c-c2f8-481f-96c9-469efebb009b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 66.04 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 39.37 143.51 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "80c6b313-9cac-4688-8591-5b885c3f1131")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 39.37 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "user_button_n[0]"
+		(shape passive)
+		(at 171.45 60.96 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "8f0cd637-626f-478d-895d-68ae29b3dca1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 73.66 269.24 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "91e801a4-bdc7-419c-8f40-dfbea34f1e17")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.66 269.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "JTAG_BRIDGE_OE_N"
+		(shape passive)
+		(at 115.57 262.89 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "9260795e-5995-420d-800e-fbabfad81642")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 115.57 262.89 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 237.49 143.51 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "9f5b7747-e0d0-4090-8d71-d4f64481dd98")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 237.49 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "LED_A3"
+		(shape passive)
+		(at 237.49 119.38 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "a2fe2e9d-3df7-411a-beb8-4b73e4d19765")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 237.49 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "uart_rx"
+		(shape passive)
+		(at 260.35 280.67 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "a73fe922-4a99-4329-9dbd-d3801372e80c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 260.35 280.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape passive)
+		(at 50.8 161.29 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "aa1cf84c-db20-438e-b1f5-13e4c3f66a4c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 50.8 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape passive)
+		(at 38.1 173.99 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "ab7e8cc7-1363-4be6-b29c-65f18595ca71")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 38.1 173.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "EXT_PERIPH_OK"
+		(shape passive)
+		(at 257.81 232.41 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "ae7a7c85-ff9c-465d-9764-db53ca3eb89f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 257.81 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 49.53 29.21 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "b0272432-2f94-4dcc-9a4b-4b61dd0c1e84")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 49.53 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 388.62 241.3 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "b19d6e82-e230-4f7a-864f-a75e7c0283ab")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 388.62 241.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "user_button_n[1]"
+		(shape passive)
+		(at 237.49 69.85 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "b544e89a-7ff1-4553-a1ba-86689634a0b7")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 237.49 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 171.45 266.7 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "b646d732-8391-411d-9c48-8dfd3f5a0213")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 171.45 143.51 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "b6b9e98b-563f-4627-b4e8-696e5e8c30c8")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "JTAG_BRIDGE_OE_N"
+		(shape passive)
+		(at 53.34 243.84 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "ba99670d-444e-4af8-94fd-afdc83f61588")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 53.34 243.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "user_led[1]"
+		(shape passive)
+		(at 105.41 101.6 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "c3759fdf-74e0-43b5-9167-dddef1a5e8a8")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 105.41 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 50.8 186.69 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "c57820a1-dd21-4969-84f0-4d3f2af79b40")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 50.8 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "app_reset_n"
+		(shape passive)
+		(at 105.41 60.96 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "c657b17c-d18e-4342-9890-06e01388195c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 105.41 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "TMS"
+		(shape passive)
+		(at 203.2 232.41 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "d01ae3ef-452b-4010-a07f-0832f5e97d2a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 203.2 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "FT_UART_TX"
+		(shape passive)
+		(at 171.45 274.32 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "d0a1d4a6-1898-4e1f-8d9f-d0b667401d06")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 274.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "TMS"
+		(shape passive)
+		(at 50.8 269.24 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "d0c5779a-bdd2-4f0a-a2cc-0fca54c9e285")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 50.8 269.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "TDI"
+		(shape passive)
+		(at 50.8 271.78 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "d1f6537d-7309-4ad0-a499-2107bfc34ba9")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 50.8 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape passive)
+		(at 388.62 223.52 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "d7773ecd-a609-4ea3-bcdc-853af354fbbe")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 388.62 223.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "uart_rx"
+		(shape passive)
+		(at 171.45 271.78 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "decfd82a-2fc4-484d-b805-c1de6147a3ea")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "user_led[3]"
+		(shape passive)
+		(at 237.49 101.6 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "e6387c70-0918-466a-94f0-1607daed40a5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 237.49 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "LED_A2"
+		(shape passive)
+		(at 171.45 119.38 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "e649a652-4c0a-4b8d-9a03-5ce0e5b28daa")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "app_reset_n"
+		(shape passive)
+		(at 105.41 69.85 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "e64c64cd-5504-473a-8867-e04b270b0dae")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 105.41 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape passive)
+		(at 237.49 43.18 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "e6d73f06-a563-4612-86ca-e84485170b82")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 237.49 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 73.66 266.7 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "ec5615bc-b0fe-425d-b97d-9cd040e453ee")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.66 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "JTAG_BRIDGE_OE_N"
+		(shape passive)
+		(at 121.92 243.84 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "ec6e4249-b57e-4853-9aed-161f080b5174")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 121.92 243.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "LED_A0"
+		(shape passive)
+		(at 39.37 125.73 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "eec721f4-5dfd-4f64-b94c-32cb61a54caf")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 39.37 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "user_led[2]"
+		(shape passive)
+		(at 171.45 101.6 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "f56a3188-58a8-4b38-bcf8-7227aa9e154b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "LED_A1"
+		(shape passive)
+		(at 105.41 125.73 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "f6801a8e-d42c-4c54-bdeb-a89bf9a2c7d5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 105.41 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "FT_TDI"
+		(shape passive)
+		(at 109.22 232.41 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "f82d391d-4480-4cba-a55b-047f50e787e3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 109.22 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "PROGRAMN"
+		(shape passive)
+		(at 50.8 276.86 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "f9597079-1584-485c-b991-dc70a3f5bc0c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 50.8 276.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape passive)
+		(at 105.41 43.18 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "fec7e388-7401-4bd0-88ab-0bf679e72e4a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 105.41 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "LED_A0"
+		(shape passive)
+		(at 39.37 119.38 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "fff656f0-1033-4ade-b54c-d5699109ccd4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 39.37 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:C_0603")
+		(at 171.45 78.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "039b1ad3-3f24-4e8b-a82e-027e691107f2")
+		(property "Reference" "C122"
+			(at 172.085 76.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "100n"
+			(at 172.085 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 171.45 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 171.45 78.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "C_0603 (Device:C)"
+			(at 171.45 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "37a18d6f-f73b-4e1d-85d9-8044c0f60e94")
+		)
+		(pin "2"
+			(uuid "7145ee19-65b2-43fb-a359-f8238b32f3fb")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "C122")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 39.37 52.07 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0745f805-c002-4eca-967d-f1cdb54b22c3")
+		(property "Reference" "R120"
+			(at 45.72 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "4.7k"
+			(at 45.72 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 39.37 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 39.37 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 39.37 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "297aec36-5a7c-4f58-a4a3-4d6f77383e81")
+		)
+		(pin "1"
+			(uuid "b8af9203-2682-41cd-81de-0d1b320357c8")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "R120")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 105.41 52.07 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "09a49ab5-bc78-41e3-99d3-947fea03698d")
+		(property "Reference" "R121"
+			(at 111.76 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 111.76 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 105.41 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 105.41 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 105.41 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "bbe14e53-72aa-46d8-b8cd-3d4165a6a829")
+		)
+		(pin "1"
+			(uuid "85df92a3-bb9d-4cd5-ae8e-0c984c082036")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "R121")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:ASV-24.000MHZ-LJ-T")
+		(at 50.8 173.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0b5e76f6-66c7-4c7f-b56c-afba05c1f0a3")
+		(property "Reference" "Y1"
+			(at 45.72 167.64 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "24MHz"
+			(at 52.07 180.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm"
+			(at 50.8 173.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/ASV.pdf"
+			(at 50.8 173.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "ASV-24.000MHZ-LJ-T (Oscillator:ASV-xxxMHz)"
+			(at 50.8 173.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "ASV-24.000MHZ-LJ-T"
+			(at 50.8 173.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "dadcaf01-eb39-4f8c-80ee-5f41e843f688")
+		)
+		(pin "2"
+			(uuid "f40c2b6e-266f-42d6-9ca2-7bc3f6bdf0d8")
+		)
+		(pin "3"
+			(uuid "af0afb31-7f1c-48af-9f9e-ad1eead2fb07")
+		)
+		(pin "4"
+			(uuid "a31a5c89-6a60-4748-80e1-6dd347b3ff96")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "Y1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:SN74LVC125APWR")
+		(at 190.5 232.41 0)
+		(unit 3)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1634735a-e9aa-4c6a-b4e9-8e93cfd3f654")
+		(property "Reference" "U40"
+			(at 190.5 210.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "SN74LVC125APWR"
+			(at 190.5 213.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
+			(at 190.5 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC125A.pdf"
+			(at 190.5 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "SN74LVC125APWR (74xx:74LVC125)"
+			(at 190.5 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "SN74LVC125APWR"
+			(at 190.5 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2613ae6c-ddcb-4ed2-8cb7-7109792c5ffc")
+		)
+		(pin "2"
+			(uuid "fa32a9c6-07ca-4ecf-bb6f-c33c95eab52d")
+		)
+		(pin "3"
+			(uuid "590cabb0-dc64-405d-b62f-d0855d700d3c")
+		)
+		(pin "4"
+			(uuid "0e3f9438-810c-4883-8f84-3f217a43e597")
+		)
+		(pin "5"
+			(uuid "0f01c539-03ae-44a1-8157-3f0e16f84aba")
+		)
+		(pin "6"
+			(uuid "6b4502c0-168a-4fec-9f06-4e8320e02934")
+		)
+		(pin "8"
+			(uuid "76228760-013d-4c80-94bf-4869b8dd953d")
+		)
+		(pin "9"
+			(uuid "65a756e5-e364-4bf9-b329-73c210cbd2a0")
+		)
+		(pin "10"
+			(uuid "f6bdd5a0-f433-4942-bd8d-142a114f181c")
+		)
+		(pin "11"
+			(uuid "c312ff0c-255a-4295-9acd-abeffbbcab20")
+		)
+		(pin "12"
+			(uuid "948ed4f2-b538-436c-9e04-492c833b21e3")
+		)
+		(pin "13"
+			(uuid "3c64e562-ebac-4a3e-92d3-697e99a3d34b")
+		)
+		(pin "7"
+			(uuid "9fec47e8-7968-4c1d-b08e-64a9cc1d4574")
+		)
+		(pin "14"
+			(uuid "6714f363-88bd-4f05-8af6-b1600f859308")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "U40")
+					(unit 3)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:B3U-1000P")
+		(at 105.41 29.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "164845be-df46-4b63-be04-ee4f9fec85c5")
+		(property "Reference" "SW2"
+			(at 105.41 22.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
 			)
 		)
 		(property "Value" "B3U-1000P"
-			(at 0 -1.524 0)
+			(at 105.41 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
 				)
 			)
 		)
-		(property "ki_keywords" "switch normally-open pushbutton push-button"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P"
+			(at 105.41 29.21 0)
 			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
 				)
 			)
 		)
-(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "B3U-1000P" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "B3U-1000P (Switch:SW_Push)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "B3U-1000P_0_1"
-			(circle
-				(center -2.032 0)
-				(radius 0.508)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 1.27) (xy 0 3.048)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.032 0)
-				(radius 0.508)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 1.27) (xy -2.54 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 2.54)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 5.08 0 180)
-				(length 2.54)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf"
+			(at 105.41 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
 				)
 			)
 		)
-		(embedded_fonts no)
+		(property "Description" "B3U-1000P (Switch:SW_Push)"
+			(at 105.41 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "B3U-1000P"
+			(at 105.41 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "980ac501-0d0a-4310-b8bd-77f92870f281")
+		)
+		(pin "1"
+			(uuid "37c2d00d-eac5-4f5f-baea-febd887ad5cd")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "SW2")
+					(unit 1)
+				)
+			)
+		)
 	)
-(symbol "roco_parts:CRCW0603"
-		(pin_numbers
-			(hide yes)
-		)
-		(pin_names
-			(offset 0)
-		)
+	(symbol
+		(lib_id "roco_parts:SN74LVC125APWR")
+		(at 270.51 232.41 0)
+		(unit 4)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "R"
-			(at 2.032 0 90)
+		(dnp no)
+		(uuid "2646c4a8-aa67-4490-9a22-e0975522c8dd")
+		(property "Reference" "U40"
+			(at 270.51 210.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
 				)
 			)
 		)
-		(property "Value" "R"
-			(at 0 0 90)
+		(property "Value" "SN74LVC125APWR"
+			(at 270.51 213.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
 				)
 			)
 		)
-		(property "ki_keywords" "R res resistor"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
+		(property "Footprint" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
+			(at 270.51 232.41 0)
 			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
 				)
 			)
 		)
-(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "CRCW0603_0_1"
-			(rectangle
-				(start -1.016 -2.54)
-				(end 1.016 2.54)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC125A.pdf"
+			(at 270.51 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
 				)
 			)
 		)
-		(symbol "CRCW0603_1_1"
-			(pin passive line
-				(at 0 3.81 270)
-				(length 1.27)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 0 -3.81 90)
-				(length 1.27)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		(property "Description" "SN74LVC125APWR (74xx:74LVC125)"
+			(at 270.51 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
 				)
 			)
 		)
-		(embedded_fonts no)
+		(property "MPN" "SN74LVC125APWR"
+			(at 270.51 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "df203b08-b98e-4007-8ea0-bbf765d24af3")
+		)
+		(pin "2"
+			(uuid "d101b450-6a1b-49d0-addd-b0ae824fc8be")
+		)
+		(pin "3"
+			(uuid "087f8929-d177-46a9-b4fb-1ef3f3679d08")
+		)
+		(pin "4"
+			(uuid "4842c4a1-45a2-4431-b0c9-2987120f6414")
+		)
+		(pin "5"
+			(uuid "65fa891a-7fa4-415c-942c-f874e1812087")
+		)
+		(pin "6"
+			(uuid "1f9ef3f4-3bdb-4865-b2d2-5b522b370fcd")
+		)
+		(pin "8"
+			(uuid "a05f5ed9-7bb5-417a-a594-fbf328ca8af3")
+		)
+		(pin "9"
+			(uuid "edc80410-663d-48ab-8cfb-ee41e15f3333")
+		)
+		(pin "10"
+			(uuid "f7535cbc-9093-4602-a317-4b751c38fde5")
+		)
+		(pin "11"
+			(uuid "edd0851e-b16c-4a03-8a2e-d7c85f87dcb0")
+		)
+		(pin "12"
+			(uuid "3c0cadae-ffc3-4098-8f14-59d4ba1067e7")
+		)
+		(pin "13"
+			(uuid "218bbaa5-ce6d-4f23-8f55-be3cf39d6061")
+		)
+		(pin "7"
+			(uuid "e3e8df2a-bd73-4317-883e-01b89d34bac7")
+		)
+		(pin "14"
+			(uuid "08d27e2b-077a-4e84-ae6c-29638f8b6e18")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "U40")
+					(unit 4)
+				)
+			)
+		)
 	)
-(symbol "roco_parts:C_0603"
-		(pin_numbers
-			(hide yes)
-		)
-		(pin_names
-			(offset 0.254)
-		)
+	(symbol
+		(lib_id "roco_parts:TSW-106-07-G-D")
+		(at 60.96 271.78 0)
+		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "C"
-			(at 0.635 2.54 0)
+		(dnp no)
+		(uuid "39aa2314-3641-45a7-8b72-a98b6373cdee")
+		(property "Reference" "J40"
+			(at 60.96 257.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "C"
-			(at 0.635 -2.54 0)
+		(property "Value" "TSW-106-07-G-D"
+			(at 60.96 260.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
 				)
-				(justify left)
 			)
 		)
-		(property "ki_keywords" "cap capacitor"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical"
+			(at 60.96 271.78 0)
 			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
 				)
 			)
 		)
-(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "C_0603 (Device:C)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "C_0603_0_1"
-			(polyline
-				(pts
-					(xy -2.032 0.762) (xy 2.032 0.762)
-				)
-				(stroke
-					(width 0.508)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.032 -0.762) (xy 2.032 -0.762)
-				)
-				(stroke
-					(width 0.508)
-					(type default)
-				)
-				(fill
-					(type none)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Samtec-TSW.pdf"
+			(at 60.96 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
 				)
 			)
 		)
-		(symbol "C_0603_1_1"
-			(pin passive line
-				(at 0 3.81 270)
-				(length 2.794)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 0 -3.81 90)
-				(length 2.794)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		(property "Description" "TSW-106-07-G-D (Connector_Generic:Conn_02x06_Odd_Even)"
+			(at 60.96 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
 				)
 			)
 		)
-		(embedded_fonts no)
+		(property "MPN" "TSW-106-07-G-D"
+			(at 60.96 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "eb892f27-b4b8-45a4-8d15-17a4c4b297fb")
+		)
+		(pin "2"
+			(uuid "1aa0cbbb-dc7e-4ff8-b1bd-d964632c136f")
+		)
+		(pin "3"
+			(uuid "ae8e152a-775d-4753-a285-eadec4f55c51")
+		)
+		(pin "4"
+			(uuid "d56085f9-904a-4e96-b4dd-89164ffe2fb0")
+		)
+		(pin "5"
+			(uuid "31a21ab9-560f-46d7-b424-40ab2adab5b9")
+		)
+		(pin "6"
+			(uuid "07c377b9-922e-4e0b-a7cb-f6f9498edd24")
+		)
+		(pin "7"
+			(uuid "f40a4659-475e-46c8-a886-8a84a7f2c674")
+		)
+		(pin "8"
+			(uuid "6ea9daf5-3b21-4f51-939a-8ffc0346b9b1")
+		)
+		(pin "9"
+			(uuid "91a6b03c-ece2-442f-995f-45740af86b1e")
+		)
+		(pin "10"
+			(uuid "1fffaf5b-f177-4410-b1df-c9b5c05d116c")
+		)
+		(pin "11"
+			(uuid "291c0269-efdb-403b-a3ff-bc17f43db0e3")
+		)
+		(pin "12"
+			(uuid "e62e5932-a7ec-47d7-b237-dccc5f42374f")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "J40")
+					(unit 1)
+				)
+			)
+		)
 	)
-(symbol "roco_parts:APT1608SGC"
-		(pin_numbers
-			(hide yes)
-		)
-		(pin_names
-			(offset 1.016)
-			(hide yes)
-		)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 237.49 110.49 0)
+		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "D"
-			(at 0 2.54 0)
+		(dnp no)
+		(uuid "3b60cb77-5cd9-4838-b967-cc0045c9f0aa")
+		(property "Reference" "R127"
+			(at 243.84 109.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "680R"
+			(at 243.84 111.76 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 237.49 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 237.49 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 237.49 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0c8e6e55-b6d4-4762-93b5-5321cfd3250c")
+		)
+		(pin "2"
+			(uuid "7cc0e7ec-4339-436a-8d89-f1835810003c")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "R127")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:C_0603")
+		(at 237.49 78.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "44fd4614-d9fa-4fd5-a2e1-2c999c03e63c")
+		(property "Reference" "C123"
+			(at 238.125 76.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "100n"
+			(at 238.125 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 237.49 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 237.49 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "C_0603 (Device:C)"
+			(at 237.49 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "69fe1815-cae4-4509-9d08-d7112ed093ca")
+		)
+		(pin "2"
+			(uuid "f0bf8c97-ad70-4970-aa1b-f24f73153cb0")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "C123")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:APT1608SGC")
+		(at 39.37 134.62 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "498f0a74-a34b-4c3a-8880-ff16b87cbfb4")
+		(property "Reference" "D20"
+			(at 48.26 132.08 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
 				)
 			)
 		)
 		(property "Value" "APT1608SGC"
-			(at 0 -2.54 0)
+			(at 48.26 134.62 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 39.37 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf"
+			(at 39.37 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "APT1608SGC (Device:LED)"
+			(at 39.37 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
 				)
 			)
 		)
 		(property "Sim.Pins" "1=K 2=A"
-			(at 0 0 0)
+			(at 39.37 134.62 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
 				)
 			)
 		)
-		(property "ki_keywords" "LED diode"
-			(at 0 0 0)
+		(property "MPN" "APT1608SGC"
+			(at 39.37 134.62 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
 				)
 			)
 		)
-(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "APT1608SGC" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "APT1608SGC (Device:LED)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "APT1608SGC_0_1"
-			(polyline
-				(pts
-					(xy -3.048 -0.762) (xy -4.572 -2.286) (xy -3.81 -2.286) (xy -4.572 -2.286) (xy -4.572 -1.524)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.778 -0.762) (xy -3.302 -2.286) (xy -2.54 -2.286) (xy -3.302 -2.286) (xy -3.302 -1.524)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.27 0) (xy 1.27 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.27 -1.27) (xy -1.27 1.27)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+		(pin "1"
+			(uuid "ea95c8f0-94fd-46df-810b-9004de8cc068")
+		)
+		(pin "2"
+			(uuid "2c87c5ae-e8fc-4f84-a7c6-15b3a9ac2510")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "D20")
+					(unit 1)
 				)
 			)
 		)
-		(symbol "APT1608SGC_1_1"
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "K"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(embedded_fonts no)
 	)
-(symbol "roco_parts:ASV-24.000MHZ-LJ-T"
-		(pin_names
-			(offset 0.254)
-		)
+	(symbol
+		(lib_id "roco_parts:B3U-1000P")
+		(at 39.37 29.21 0)
+		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "Y"
-			(at -5.08 6.35 0)
+		(dnp no)
+		(uuid "4e0370a2-abb8-4540-a536-2d721f93749d")
+		(property "Reference" "SW1"
+			(at 39.37 22.86 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "24MHz"
-			(at 1.27 -6.35 0)
+		(property "Value" "B3U-1000P"
+			(at 39.37 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.016 1.016)
 				)
-				(justify left)
 			)
 		)
-		(property "ki_keywords" "3.3V HCMOS SMD Crystal Clock Oscillator"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P"
+			(at 39.37 29.21 0)
 			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf"
+			(at 39.37 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "B3U-1000P (Switch:SW_Push)"
+			(at 39.37 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "B3U-1000P"
+			(at 39.37 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "9fd88ed8-9948-4c49-9c19-9edf9fda0187")
+		)
+		(pin "1"
+			(uuid "e926f24f-b5ca-44eb-a5b2-4e86e3cd4338")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "SW1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:TSW-104-07-G-S")
+		(at 181.61 269.24 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "54361717-e982-469f-b22b-8d30dc36aed9")
+		(property "Reference" "J41"
+			(at 181.61 257.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "TSW-104-07-G-S"
+			(at 181.61 260.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+			(at 181.61 269.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Samtec-TSW.pdf"
+			(at 181.61 269.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "TSW-104-07-G-S (Connector_Generic:Conn_01x04)"
+			(at 181.61 269.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "TSW-104-07-G-S"
+			(at 181.61 269.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "01f30e4c-9e54-4eaa-9170-fb99e166f86b")
+		)
+		(pin "2"
+			(uuid "0018043c-b587-488d-92a5-60d82c2a74e3")
+		)
+		(pin "3"
+			(uuid "41759654-9125-4aec-8ca8-bb2f1f6be919")
+		)
+		(pin "4"
+			(uuid "23184d8c-f988-4315-b2cc-b8791f2d3a66")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "J41")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 260.35 271.78 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6affe31b-b226-46bb-9247-7f4155609ced")
+		(property "Reference" "R147"
+			(at 266.7 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 266.7 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 260.35 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 260.35 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 260.35 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4c597d54-82df-49fd-b554-ceba3c502482")
+		)
+		(pin "2"
+			(uuid "c0a1b862-a780-4842-a9ff-53c9c12d9d4a")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "R147")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 237.49 52.07 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6d139116-04ce-4dd4-9fd8-d5b84538c72e")
+		(property "Reference" "R123"
+			(at 243.84 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 243.84 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 237.49 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 237.49 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 237.49 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f7bce75e-c265-4a22-ba27-50f821ebd997")
+		)
+		(pin "2"
+			(uuid "e560330a-d183-4a4d-984e-5a2c88a24848")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "R123")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 171.45 52.07 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6f44ca7f-caa3-474e-b6e3-29b865711880")
+		(property "Reference" "R122"
+			(at 177.8 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 177.8 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 171.45 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 171.45 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 171.45 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "aec036ad-27fc-434d-8893-4d3288fd3df9")
+		)
+		(pin "1"
+			(uuid "acdccf07-5354-4743-b316-487b2605bb39")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "R122")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 105.41 110.49 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "80d45d6b-300a-4e12-9110-81782fceb295")
+		(property "Reference" "R125"
+			(at 111.76 109.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "680R"
+			(at 111.76 111.76 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 105.41 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 105.41 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 105.41 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d853c698-6cec-4e29-8663-5744cc881a13")
+		)
+		(pin "2"
+			(uuid "0f17e78c-26c2-45cc-a1a1-7d1bfb69defd")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "R125")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:C_0603")
+		(at 101.6 173.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "835af970-e884-42c1-a364-f9814b2a80fb")
+		(property "Reference" "C124"
+			(at 102.235 171.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "100n"
+			(at 102.235 176.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 101.6 173.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 101.6 173.99 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-(property "Footprint" "Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "ASV-24.000MHZ-LJ-T" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/ASV.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "ASV-24.000MHZ-LJ-T (Oscillator:ASV-xxxMHz)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "ASV-24.000MHZ-LJ-T_0_1"
-			(rectangle
-				(start -5.08 5.08)
-				(end 5.08 -5.08)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.27 -0.762) (xy -1.016 -0.762) (xy -1.016 0.762) (xy -0.508 0.762) (xy -0.508 -0.762) (xy 0 -0.762)
-					(xy 0 0.762) (xy 0.508 0.762) (xy 0.508 -0.762) (xy 0.762 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+		(property "Description" "C_0603 (Device:C)"
+			(at 101.6 173.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
 				)
 			)
 		)
-		(symbol "ASV-24.000MHZ-LJ-T_1_1"
-			(pin input line
-				(at -7.62 0 0)
-				(length 2.54)
-				(name "EN"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 -7.62 90)
-				(length 2.54)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 7.62 0 180)
-				(length 2.54)
-				(name "OUT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 7.62 270)
-				(length 2.54)
-				(name "Vdd"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		(pin "1"
+			(uuid "50185c73-d5fb-417c-9f3f-3980f1b6bdd9")
+		)
+		(pin "2"
+			(uuid "e62b95e7-6f51-460a-9e1c-55e5d653cfc3")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "C124")
+					(unit 1)
 				)
 			)
 		)
-		(embedded_fonts no)
 	)
-)
-(wire (pts (xy 34.2900 29.2100) (xy 29.2100 29.2100)) (stroke (width 0) (type default)) (uuid "ef27bd0a-71f9-443d-972b-08cbc57c533c"))
-(global_label "PROGRAMN" (shape passive) (at 29.2100 29.2100 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "0932ee8a-73e4-41f1-a0d8-93894520b7f6"))
-(wire (pts (xy 44.4500 29.2100) (xy 49.5300 29.2100)) (stroke (width 0) (type default)) (uuid "983d8efd-2064-426a-b18f-2ee440366534"))
-(global_label "GND" (shape passive) (at 49.5300 29.2100 0) (effects (font (size 0.9 0.9)) (justify left)) (uuid "b0272432-2f94-4dcc-9a4b-4b61dd0c1e84"))
-(symbol (lib_id "roco_parts:B3U-1000P") (at 39.3700 29.2100 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "4e0370a2-abb8-4540-a536-2d721f93749d")
-(property "Reference" "SW1" (at 39.3700 22.8600 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "B3U-1000P" (at 39.3700 25.4000 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P" (at 39.3700 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "MPN" "B3U-1000P" (at 39.3700 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 39.3700 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "B3U-1000P (Switch:SW_Push)" (at 39.3700 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "SW1") (unit 1)))))
-(wire (pts (xy 39.3700 48.2600) (xy 39.3700 43.1800)) (stroke (width 0) (type default)) (uuid "e36b9402-f444-4e3a-900a-be864b07271a"))
-(global_label "+3V3" (shape passive) (at 39.3700 43.1800 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "2e2e1f01-e6ac-4f19-9926-3f8176468870"))
-(wire (pts (xy 39.3700 55.8800) (xy 39.3700 60.9600)) (stroke (width 0) (type default)) (uuid "a9d4a1dc-92d9-428c-8ab5-8476c6d784e4"))
-(global_label "PROGRAMN" (shape passive) (at 39.3700 60.9600 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "02e45713-7bf7-4984-8fe3-b61597df9087"))
-(symbol (lib_id "roco_parts:CRCW0603") (at 39.3700 52.0700 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "0745f805-c002-4eca-967d-f1cdb54b22c3")
-(property "Reference" "R120" (at 45.7200 50.8000 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "4.7k" (at 45.7200 53.3400 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 39.3700 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 39.3700 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "CRCW0603 (Device:R)" (at 39.3700 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R120") (unit 1)))))
-(wire (pts (xy 100.3300 29.2100) (xy 95.2500 29.2100)) (stroke (width 0) (type default)) (uuid "9d868771-ffbf-4678-b580-c80649f5d38f"))
-(global_label "app_reset_n" (shape passive) (at 95.2500 29.2100 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "2eb9bfbc-6b3f-45c7-aec6-76735400596f"))
-(wire (pts (xy 110.4900 29.2100) (xy 115.5700 29.2100)) (stroke (width 0) (type default)) (uuid "61f1e8fd-e74d-47cd-88ea-ca259457e782"))
-(global_label "GND" (shape passive) (at 115.5700 29.2100 0) (effects (font (size 0.9 0.9)) (justify left)) (uuid "5c225dba-5eb6-42a4-8ff8-1eb87231a276"))
-(symbol (lib_id "roco_parts:B3U-1000P") (at 105.4100 29.2100 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "164845be-df46-4b63-be04-ee4f9fec85c5")
-(property "Reference" "SW2" (at 105.4100 22.8600 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "B3U-1000P" (at 105.4100 25.4000 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P" (at 105.4100 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "MPN" "B3U-1000P" (at 105.4100 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 105.4100 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "B3U-1000P (Switch:SW_Push)" (at 105.4100 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "SW2") (unit 1)))))
-(wire (pts (xy 105.4100 48.2600) (xy 105.4100 43.1800)) (stroke (width 0) (type default)) (uuid "a2c31c55-8011-4c2d-bc1c-9c2a1cb2ac70"))
-(global_label "+3V3" (shape passive) (at 105.4100 43.1800 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "fec7e388-7401-4bd0-88ab-0bf679e72e4a"))
-(wire (pts (xy 105.4100 55.8800) (xy 105.4100 60.9600)) (stroke (width 0) (type default)) (uuid "b33b5aa1-d7bd-4402-9f7a-1b14ec515126"))
-(global_label "app_reset_n" (shape passive) (at 105.4100 60.9600 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "c657b17c-d18e-4342-9890-06e01388195c"))
-(symbol (lib_id "roco_parts:CRCW0603") (at 105.4100 52.0700 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "09a49ab5-bc78-41e3-99d3-947fea03698d")
-(property "Reference" "R121" (at 111.7600 50.8000 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "10k" (at 111.7600 53.3400 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 105.4100 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 105.4100 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "CRCW0603 (Device:R)" (at 105.4100 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R121") (unit 1)))))
-(wire (pts (xy 105.4100 74.9300) (xy 105.4100 69.8500)) (stroke (width 0) (type default)) (uuid "e1643f1a-6181-4da0-92f9-51666aa43579"))
-(global_label "app_reset_n" (shape passive) (at 105.4100 69.8500 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "e64c64cd-5504-473a-8867-e04b270b0dae"))
-(wire (pts (xy 105.4100 82.5500) (xy 105.4100 87.6300)) (stroke (width 0) (type default)) (uuid "7a0ae212-0d85-4f08-9fe6-eb0af3a7cce3"))
-(global_label "GND" (shape passive) (at 105.4100 87.6300 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "1cd78c5a-8f1d-46f7-a31d-45f2f4785835"))
-(symbol (lib_id "roco_parts:C_0603") (at 105.4100 78.7400 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "8f77e7fd-7f11-4dec-8913-84bd197b1ce0")
-(property "Reference" "C121" (at 106.0450 76.2000 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "100n" (at 106.0450 81.2800 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 105.4100 78.7400 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "C_0603 (Device:C)" (at 105.4100 78.7400 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "C121") (unit 1)))))
-(wire (pts (xy 166.3700 29.2100) (xy 161.2900 29.2100)) (stroke (width 0) (type default)) (uuid "a76d7d23-d57d-4d3e-a4c0-81a0915cd4ae"))
-(global_label "user_button_n[0]" (shape passive) (at 161.2900 29.2100 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "759ce8b3-3f7e-410d-bb90-89af3fe5e343"))
-(wire (pts (xy 176.5300 29.2100) (xy 181.6100 29.2100)) (stroke (width 0) (type default)) (uuid "7cd45dbe-cdf2-49eb-9343-83f2a830b937"))
-(global_label "GND" (shape passive) (at 181.6100 29.2100 0) (effects (font (size 0.9 0.9)) (justify left)) (uuid "57986191-4d8b-4ba1-8707-f3eadd259223"))
-(symbol (lib_id "roco_parts:B3U-1000P") (at 171.4500 29.2100 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "9abbfc69-e573-40ee-bf9c-a3c3388bc992")
-(property "Reference" "SW3" (at 171.4500 22.8600 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "B3U-1000P" (at 171.4500 25.4000 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P" (at 171.4500 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "MPN" "B3U-1000P" (at 171.4500 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 171.4500 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "B3U-1000P (Switch:SW_Push)" (at 171.4500 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "SW3") (unit 1)))))
-(wire (pts (xy 171.4500 48.2600) (xy 171.4500 43.1800)) (stroke (width 0) (type default)) (uuid "6c3a603e-cf62-47f4-a7ee-248895a77b66"))
-(global_label "+3V3" (shape passive) (at 171.4500 43.1800 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "159c1b64-26df-41d7-81f9-870313a5bde2"))
-(wire (pts (xy 171.4500 55.8800) (xy 171.4500 60.9600)) (stroke (width 0) (type default)) (uuid "827f7249-11cd-4ed5-8df5-c452c4d135eb"))
-(global_label "user_button_n[0]" (shape passive) (at 171.4500 60.9600 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "8f0cd637-626f-478d-895d-68ae29b3dca1"))
-(symbol (lib_id "roco_parts:CRCW0603") (at 171.4500 52.0700 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "6f44ca7f-caa3-474e-b6e3-29b865711880")
-(property "Reference" "R122" (at 177.8000 50.8000 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "10k" (at 177.8000 53.3400 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 171.4500 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 171.4500 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "CRCW0603 (Device:R)" (at 171.4500 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R122") (unit 1)))))
-(wire (pts (xy 171.4500 74.9300) (xy 171.4500 69.8500)) (stroke (width 0) (type default)) (uuid "b7e67b82-f0cb-4e94-99cc-8ce6f700e905"))
-(global_label "user_button_n[0]" (shape passive) (at 171.4500 69.8500 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "57696f65-7652-4d9a-ab6a-bf9a828e6c6e"))
-(wire (pts (xy 171.4500 82.5500) (xy 171.4500 87.6300)) (stroke (width 0) (type default)) (uuid "0e1422c6-2518-45d8-b26a-b89c58a3d397"))
-(global_label "GND" (shape passive) (at 171.4500 87.6300 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "5dd9940d-2db0-4560-9b51-813c7ea48655"))
-(symbol (lib_id "roco_parts:C_0603") (at 171.4500 78.7400 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "039b1ad3-3f24-4e8b-a82e-027e691107f2")
-(property "Reference" "C122" (at 172.0850 76.2000 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "100n" (at 172.0850 81.2800 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 171.4500 78.7400 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "C_0603 (Device:C)" (at 171.4500 78.7400 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "C122") (unit 1)))))
-(wire (pts (xy 232.4100 29.2100) (xy 227.3300 29.2100)) (stroke (width 0) (type default)) (uuid "ae603dc4-e299-46ee-8655-413266819d55"))
-(global_label "user_button_n[1]" (shape passive) (at 227.3300 29.2100 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "07d5764b-f971-4e1f-895d-f30bec2a546f"))
-(wire (pts (xy 242.5700 29.2100) (xy 247.6500 29.2100)) (stroke (width 0) (type default)) (uuid "76ec0956-a091-4f5f-99ca-eeed19d03236"))
-(global_label "GND" (shape passive) (at 247.6500 29.2100 0) (effects (font (size 0.9 0.9)) (justify left)) (uuid "6871a58b-1299-4005-850e-0b60dda4b81f"))
-(symbol (lib_id "roco_parts:B3U-1000P") (at 237.4900 29.2100 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "86f069c9-a425-48df-9448-0e871c90514e")
-(property "Reference" "SW4" (at 237.4900 22.8600 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "B3U-1000P" (at 237.4900 25.4000 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P" (at 237.4900 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "MPN" "B3U-1000P" (at 237.4900 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 237.4900 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "B3U-1000P (Switch:SW_Push)" (at 237.4900 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "SW4") (unit 1)))))
-(wire (pts (xy 237.4900 48.2600) (xy 237.4900 43.1800)) (stroke (width 0) (type default)) (uuid "83189dac-ccf7-4616-bfcc-6c52c71c0beb"))
-(global_label "+3V3" (shape passive) (at 237.4900 43.1800 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "e6d73f06-a563-4612-86ca-e84485170b82"))
-(wire (pts (xy 237.4900 55.8800) (xy 237.4900 60.9600)) (stroke (width 0) (type default)) (uuid "4ff25ba7-3430-4473-a434-7ccfd0e97aaf"))
-(global_label "user_button_n[1]" (shape passive) (at 237.4900 60.9600 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "722d5c0f-36cb-4d0e-a15c-b1fd21181593"))
-(symbol (lib_id "roco_parts:CRCW0603") (at 237.4900 52.0700 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "6d139116-04ce-4dd4-9fd8-d5b84538c72e")
-(property "Reference" "R123" (at 243.8400 50.8000 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "10k" (at 243.8400 53.3400 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 237.4900 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 237.4900 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "CRCW0603 (Device:R)" (at 237.4900 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R123") (unit 1)))))
-(wire (pts (xy 237.4900 74.9300) (xy 237.4900 69.8500)) (stroke (width 0) (type default)) (uuid "f0513e21-16db-4ca2-b1f1-083156ed298c"))
-(global_label "user_button_n[1]" (shape passive) (at 237.4900 69.8500 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "b544e89a-7ff1-4553-a1ba-86689634a0b7"))
-(wire (pts (xy 237.4900 82.5500) (xy 237.4900 87.6300)) (stroke (width 0) (type default)) (uuid "ca190e03-4189-42b2-a6b9-73dc1211b215"))
-(global_label "GND" (shape passive) (at 237.4900 87.6300 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "0f1e544a-6b9a-49eb-b6d1-7ca812d78f23"))
-(symbol (lib_id "roco_parts:C_0603") (at 237.4900 78.7400 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "44fd4614-d9fa-4fd5-a2e1-2c999c03e63c")
-(property "Reference" "C123" (at 238.1250 76.2000 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "100n" (at 238.1250 81.2800 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 237.4900 78.7400 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "C_0603 (Device:C)" (at 237.4900 78.7400 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "C123") (unit 1)))))
-(wire (pts (xy 39.3700 106.6800) (xy 39.3700 101.6000)) (stroke (width 0) (type default)) (uuid "b54178f7-104a-4f0e-9b45-f2331d0e61fb"))
-(global_label "user_led[0]" (shape passive) (at 39.3700 101.6000 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "6b1e881d-96e1-4ccc-ada6-4233b2f765d0"))
-(wire (pts (xy 39.3700 114.3000) (xy 39.3700 119.3800)) (stroke (width 0) (type default)) (uuid "774250ac-5db4-4d86-98f4-ef57cf638c25"))
-(global_label "LED_A0" (shape passive) (at 39.3700 119.3800 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "fff656f0-1033-4ade-b54c-d5699109ccd4"))
-(symbol (lib_id "roco_parts:CRCW0603") (at 39.3700 110.4900 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "8b574cc2-cec4-43fa-b51c-b3a0362a5d2a")
-(property "Reference" "R124" (at 45.7200 109.2200 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "680R" (at 45.7200 111.7600 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 39.3700 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 39.3700 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "CRCW0603 (Device:R)" (at 39.3700 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R124") (unit 1)))))
-(wire (pts (xy 39.3700 138.4300) (xy 39.3700 143.5100)) (stroke (width 0) (type default)) (uuid "b8f54810-9b37-42e4-89c7-52ef7b53be67"))
-(global_label "GND" (shape passive) (at 39.3700 143.5100 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "80c6b313-9cac-4688-8591-5b885c3f1131"))
-(wire (pts (xy 39.3700 130.8100) (xy 39.3700 125.7300)) (stroke (width 0) (type default)) (uuid "ff22abed-00cb-4143-bb43-eb7789a2e9ac"))
-(global_label "LED_A0" (shape passive) (at 39.3700 125.7300 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "eec721f4-5dfd-4f64-b94c-32cb61a54caf"))
-(symbol (lib_id "roco_parts:APT1608SGC") (at 39.3700 134.6200 90) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "498f0a74-a34b-4c3a-8880-ff16b87cbfb4")
-(property "Reference" "D20" (at 48.2600 132.0800 90) (effects (font (size 1.016 1.016)) ))
-(property "Value" "APT1608SGC" (at 48.2600 134.6200 90) (effects (font (size 1.016 1.016)) ))
-(property "Sim.Pins" "1=K 2=A" (at 39.3700 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 39.3700 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "MPN" "APT1608SGC" (at 39.3700 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 39.3700 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "APT1608SGC (Device:LED)" (at 39.3700 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "D20") (unit 1)))))
-(wire (pts (xy 105.4100 106.6800) (xy 105.4100 101.6000)) (stroke (width 0) (type default)) (uuid "fe7291e9-1da5-4dd1-a932-92cb6bea7b99"))
-(global_label "user_led[1]" (shape passive) (at 105.4100 101.6000 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "c3759fdf-74e0-43b5-9167-dddef1a5e8a8"))
-(wire (pts (xy 105.4100 114.3000) (xy 105.4100 119.3800)) (stroke (width 0) (type default)) (uuid "28e3de17-f7a3-4760-8270-2a59f4600006"))
-(global_label "LED_A1" (shape passive) (at 105.4100 119.3800 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "1d417988-81db-45e4-8cf5-7481e14e3520"))
-(symbol (lib_id "roco_parts:CRCW0603") (at 105.4100 110.4900 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "80d45d6b-300a-4e12-9110-81782fceb295")
-(property "Reference" "R125" (at 111.7600 109.2200 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "680R" (at 111.7600 111.7600 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 105.4100 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 105.4100 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "CRCW0603 (Device:R)" (at 105.4100 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R125") (unit 1)))))
-(wire (pts (xy 105.4100 138.4300) (xy 105.4100 143.5100)) (stroke (width 0) (type default)) (uuid "ebe1a7d5-2ff6-4a7c-b3eb-99ba4f3053b4"))
-(global_label "GND" (shape passive) (at 105.4100 143.5100 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "104849fa-a103-478b-ba59-5f2ee0b46d98"))
-(wire (pts (xy 105.4100 130.8100) (xy 105.4100 125.7300)) (stroke (width 0) (type default)) (uuid "84ead9e7-c26e-4457-8693-b49dcea0bf05"))
-(global_label "LED_A1" (shape passive) (at 105.4100 125.7300 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "f6801a8e-d42c-4c54-bdeb-a89bf9a2c7d5"))
-(symbol (lib_id "roco_parts:APT1608SGC") (at 105.4100 134.6200 90) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "f6628974-e1e7-457c-8d26-ac9dcbaba192")
-(property "Reference" "D21" (at 114.3000 132.0800 90) (effects (font (size 1.016 1.016)) ))
-(property "Value" "APT1608SGC" (at 114.3000 134.6200 90) (effects (font (size 1.016 1.016)) ))
-(property "Sim.Pins" "1=K 2=A" (at 105.4100 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 105.4100 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "MPN" "APT1608SGC" (at 105.4100 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 105.4100 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "APT1608SGC (Device:LED)" (at 105.4100 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "D21") (unit 1)))))
-(wire (pts (xy 171.4500 106.6800) (xy 171.4500 101.6000)) (stroke (width 0) (type default)) (uuid "ae8e326b-b5c9-4dcb-a2e5-22b54311410d"))
-(global_label "user_led[2]" (shape passive) (at 171.4500 101.6000 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "f56a3188-58a8-4b38-bcf8-7227aa9e154b"))
-(wire (pts (xy 171.4500 114.3000) (xy 171.4500 119.3800)) (stroke (width 0) (type default)) (uuid "af1a6a5a-71c0-4af1-9e07-97a729d384db"))
-(global_label "LED_A2" (shape passive) (at 171.4500 119.3800 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "e649a652-4c0a-4b8d-9a03-5ce0e5b28daa"))
-(symbol (lib_id "roco_parts:CRCW0603") (at 171.4500 110.4900 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "958889e2-3dc4-4d31-b70d-7e83ea9306ba")
-(property "Reference" "R126" (at 177.8000 109.2200 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "680R" (at 177.8000 111.7600 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 171.4500 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 171.4500 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "CRCW0603 (Device:R)" (at 171.4500 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R126") (unit 1)))))
-(wire (pts (xy 171.4500 138.4300) (xy 171.4500 143.5100)) (stroke (width 0) (type default)) (uuid "d4218e82-27d0-4f44-9917-f5fd3973c46b"))
-(global_label "GND" (shape passive) (at 171.4500 143.5100 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "b6b9e98b-563f-4627-b4e8-696e5e8c30c8"))
-(wire (pts (xy 171.4500 130.8100) (xy 171.4500 125.7300)) (stroke (width 0) (type default)) (uuid "8fa62bac-9951-4941-9c5f-0e623f279675"))
-(global_label "LED_A2" (shape passive) (at 171.4500 125.7300 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "1bbd078a-3f88-4158-9073-c879e2859512"))
-(symbol (lib_id "roco_parts:APT1608SGC") (at 171.4500 134.6200 90) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "b42c9270-d9a6-4236-b6fb-d2b181bf64da")
-(property "Reference" "D22" (at 180.3400 132.0800 90) (effects (font (size 1.016 1.016)) ))
-(property "Value" "APT1608SGC" (at 180.3400 134.6200 90) (effects (font (size 1.016 1.016)) ))
-(property "Sim.Pins" "1=K 2=A" (at 171.4500 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 171.4500 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "MPN" "APT1608SGC" (at 171.4500 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 171.4500 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "APT1608SGC (Device:LED)" (at 171.4500 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "D22") (unit 1)))))
-(wire (pts (xy 237.4900 106.6800) (xy 237.4900 101.6000)) (stroke (width 0) (type default)) (uuid "bdf4d221-6a46-43a1-954c-b25430838679"))
-(global_label "user_led[3]" (shape passive) (at 237.4900 101.6000 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "e6387c70-0918-466a-94f0-1607daed40a5"))
-(wire (pts (xy 237.4900 114.3000) (xy 237.4900 119.3800)) (stroke (width 0) (type default)) (uuid "78fe6485-1e9a-48a7-ba94-8693e1fb4eb3"))
-(global_label "LED_A3" (shape passive) (at 237.4900 119.3800 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "a2fe2e9d-3df7-411a-beb8-4b73e4d19765"))
-(symbol (lib_id "roco_parts:CRCW0603") (at 237.4900 110.4900 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "3b60cb77-5cd9-4838-b967-cc0045c9f0aa")
-(property "Reference" "R127" (at 243.8400 109.2200 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "680R" (at 243.8400 111.7600 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 237.4900 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 237.4900 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "CRCW0603 (Device:R)" (at 237.4900 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R127") (unit 1)))))
-(wire (pts (xy 237.4900 138.4300) (xy 237.4900 143.5100)) (stroke (width 0) (type default)) (uuid "40f3140f-1c50-49a1-bc84-a0c21547c3fb"))
-(global_label "GND" (shape passive) (at 237.4900 143.5100 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "9f5b7747-e0d0-4090-8d71-d4f64481dd98"))
-(wire (pts (xy 237.4900 130.8100) (xy 237.4900 125.7300)) (stroke (width 0) (type default)) (uuid "56404966-5c5c-4933-a504-5d26f7722ec2"))
-(global_label "LED_A3" (shape passive) (at 237.4900 125.7300 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "197d2e28-b3e1-40d0-b864-8b1d8f7aa373"))
-(symbol (lib_id "roco_parts:APT1608SGC") (at 237.4900 134.6200 90) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "db72de7f-d648-433d-8e39-8cddb5239056")
-(property "Reference" "D23" (at 246.3800 132.0800 90) (effects (font (size 1.016 1.016)) ))
-(property "Value" "APT1608SGC" (at 246.3800 134.6200 90) (effects (font (size 1.016 1.016)) ))
-(property "Sim.Pins" "1=K 2=A" (at 237.4900 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 237.4900 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "MPN" "APT1608SGC" (at 237.4900 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 237.4900 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "APT1608SGC (Device:LED)" (at 237.4900 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "D23") (unit 1)))))
-(wire (pts (xy 43.1800 173.9900) (xy 38.1000 173.9900)) (stroke (width 0) (type default)) (uuid "6b543935-b3d9-45a0-9623-340ae9803af4"))
-(global_label "+3V3" (shape passive) (at 38.1000 173.9900 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "ab7e8cc7-1363-4be6-b29c-65f18595ca71"))
-(wire (pts (xy 50.8000 181.6100) (xy 50.8000 186.6900)) (stroke (width 0) (type default)) (uuid "def6457b-e474-445b-84db-a2d305e0bec2"))
-(global_label "GND" (shape passive) (at 50.8000 186.6900 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "c57820a1-dd21-4969-84f0-4d3f2af79b40"))
-(wire (pts (xy 58.4200 173.9900) (xy 63.5000 173.9900)) (stroke (width 0) (type default)) (uuid "427d9196-e18c-47ea-a4af-054bb2f45a84"))
-(global_label "clk_24" (shape passive) (at 63.5000 173.9900 0) (effects (font (size 0.9 0.9)) (justify left)) (uuid "72fbfa6c-ac57-471d-8c9d-aa3f2918e6e1"))
-(wire (pts (xy 50.8000 166.3700) (xy 50.8000 161.2900)) (stroke (width 0) (type default)) (uuid "3c0a030d-580a-4658-8997-d25d9f37211c"))
-(global_label "+3V3" (shape passive) (at 50.8000 161.2900 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "aa1cf84c-db20-438e-b1f5-13e4c3f66a4c"))
-(symbol (lib_id "roco_parts:ASV-24.000MHZ-LJ-T") (at 50.8000 173.9900 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "0b5e76f6-66c7-4c7f-b56c-afba05c1f0a3")
-(property "Reference" "Y1" (at 45.7200 167.6400 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "24MHz" (at 52.0700 180.3400 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm" (at 50.8000 173.9900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "MPN" "ASV-24.000MHZ-LJ-T" (at 50.8000 173.9900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/ASV.pdf" (at 50.8000 173.9900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "ASV-24.000MHZ-LJ-T (Oscillator:ASV-xxxMHz)" (at 50.8000 173.9900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "Y1") (unit 1)))))
-(wire (pts (xy 101.6000 170.1800) (xy 101.6000 165.1000)) (stroke (width 0) (type default)) (uuid "d09a68b8-7153-4f25-95cc-ba656bfa85d9"))
-(global_label "+3V3" (shape passive) (at 101.6000 165.1000 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "49062cee-7f03-4046-bcf6-2195c03906b5"))
-(wire (pts (xy 101.6000 177.8000) (xy 101.6000 182.8800)) (stroke (width 0) (type default)) (uuid "8ca6a196-6e14-4c63-bc59-4a80e902e2a6"))
-(global_label "GND" (shape passive) (at 101.6000 182.8800 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "32761034-b199-4f38-8f80-7af65b4c5516"))
-(symbol (lib_id "roco_parts:C_0603") (at 101.6000 173.9900 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "835af970-e884-42c1-a364-f9814b2a80fb")
-(property "Reference" "C124" (at 102.2350 171.4500 0) (effects (font (size 1.016 1.016)) ))
-(property "Value" "100n" (at 102.2350 176.5300 0) (effects (font (size 1.016 1.016)) ))
-(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 101.6000 173.9900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(property "Description" "C_0603 (Device:C)" (at 101.6000 173.9900 0) (effects (font (size 1.016 1.016)) (hide yes)))
-(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "C124") (unit 1)))))
-
+	(symbol
+		(lib_id "roco_parts:SN74LVC125APWR")
+		(at 53.34 232.41 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "84e53e02-e399-49b1-ba8f-a77d9ef5c258")
+		(property "Reference" "U40"
+			(at 53.34 210.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "SN74LVC125APWR"
+			(at 53.34 213.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
+			(at 53.34 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC125A.pdf"
+			(at 53.34 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "SN74LVC125APWR (74xx:74LVC125)"
+			(at 53.34 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "SN74LVC125APWR"
+			(at 53.34 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "38ff1ffb-5aac-43c4-a09c-ce808f17a0b7")
+		)
+		(pin "2"
+			(uuid "27f3aeff-5c53-4bd5-989a-59b262ae6900")
+		)
+		(pin "3"
+			(uuid "5647940d-5015-48d3-bf0b-c8a55ac4a1bc")
+		)
+		(pin "4"
+			(uuid "8395c928-22ee-4b51-881b-7369466e6f51")
+		)
+		(pin "5"
+			(uuid "5b933853-2109-4a5e-91dd-5f9df0f78899")
+		)
+		(pin "6"
+			(uuid "7cd701c7-8a98-4e25-94c1-50bdd0fbea94")
+		)
+		(pin "8"
+			(uuid "6da0393a-37ee-484b-b237-58a26d2cb9d7")
+		)
+		(pin "9"
+			(uuid "7bc066a1-8086-485c-b980-ab2c5aa534bc")
+		)
+		(pin "10"
+			(uuid "5fa04a16-f799-4a36-b7e6-09c98d155259")
+		)
+		(pin "11"
+			(uuid "419a8e89-f56a-40d5-9e03-a7ec120c2574")
+		)
+		(pin "12"
+			(uuid "fbc98967-fc7c-4cd8-b21a-cdd3cc01ab0e")
+		)
+		(pin "13"
+			(uuid "7104d1ff-66fa-4dd1-9ebe-68a497be8f1f")
+		)
+		(pin "7"
+			(uuid "e76b3de4-fdfd-4e4c-9f32-e48613357897")
+		)
+		(pin "14"
+			(uuid "9c963a34-8c6c-4e43-9197-3fecf983987a")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "U40")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:B3U-1000P")
+		(at 237.49 29.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "86f069c9-a425-48df-9448-0e871c90514e")
+		(property "Reference" "SW4"
+			(at 237.49 22.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "B3U-1000P"
+			(at 237.49 25.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P"
+			(at 237.49 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf"
+			(at 237.49 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "B3U-1000P (Switch:SW_Push)"
+			(at 237.49 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "B3U-1000P"
+			(at 237.49 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c977ed38-6b99-4b76-9885-e2f086f36cce")
+		)
+		(pin "2"
+			(uuid "12462be9-b8be-4c77-9dbd-923b039385b0")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "SW4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 39.37 110.49 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8b574cc2-cec4-43fa-b51c-b3a0362a5d2a")
+		(property "Reference" "R124"
+			(at 45.72 109.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "680R"
+			(at 45.72 111.76 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 39.37 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 39.37 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 39.37 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8b2e916c-6980-4d65-b3e7-c1daeb5a43ba")
+		)
+		(pin "2"
+			(uuid "5ad97069-392e-4c38-a8ec-88184f254969")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "R124")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:C_0603")
+		(at 105.41 78.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8f77e7fd-7f11-4dec-8913-84bd197b1ce0")
+		(property "Reference" "C121"
+			(at 106.045 76.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "100n"
+			(at 106.045 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 105.41 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 105.41 78.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "C_0603 (Device:C)"
+			(at 105.41 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "36c74e75-1039-4a35-8a86-03d5a90b9ea3")
+		)
+		(pin "1"
+			(uuid "f14a002c-e969-4deb-86cc-985b92af88d6")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "C121")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 171.45 110.49 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "958889e2-3dc4-4d31-b70d-7e83ea9306ba")
+		(property "Reference" "R126"
+			(at 177.8 109.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "680R"
+			(at 177.8 111.76 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 171.45 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 171.45 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 171.45 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "529a5336-72de-42ad-92c9-2ff1893fcb51")
+		)
+		(pin "2"
+			(uuid "946407a6-ea25-4100-b9fe-8172295701dc")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "R126")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:B3U-1000P")
+		(at 171.45 29.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9abbfc69-e573-40ee-bf9c-a3c3388bc992")
+		(property "Reference" "SW3"
+			(at 171.45 22.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "B3U-1000P"
+			(at 171.45 25.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P"
+			(at 171.45 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf"
+			(at 171.45 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "B3U-1000P (Switch:SW_Push)"
+			(at 171.45 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "B3U-1000P"
+			(at 171.45 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "a3aac74b-507d-4376-af7e-517fec556578")
+		)
+		(pin "1"
+			(uuid "662e6fb4-862a-45a6-b17a-a69fc87b2de6")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "SW3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:C_0603")
+		(at 388.62 232.41 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a8d46af0-2ec0-42f6-a0bf-d298bf80c634")
+		(property "Reference" "C141"
+			(at 389.255 229.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "100n"
+			(at 389.255 234.95 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 388.62 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 388.62 232.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "C_0603 (Device:C)"
+			(at 388.62 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "322aceb4-068e-4d91-8b2e-cdaeb863573a")
+		)
+		(pin "2"
+			(uuid "df761b24-d432-4425-96e2-93bb69191ac7")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "C141")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:SN74LVC125APWR")
+		(at 121.92 232.41 0)
+		(unit 2)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b2beabb6-e4aa-4ad5-aafb-e79b9ec9a5ce")
+		(property "Reference" "U40"
+			(at 121.92 210.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "SN74LVC125APWR"
+			(at 121.92 213.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
+			(at 121.92 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC125A.pdf"
+			(at 121.92 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "SN74LVC125APWR (74xx:74LVC125)"
+			(at 121.92 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "SN74LVC125APWR"
+			(at 121.92 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6c61b8b6-10d8-409c-9c4f-a8c6d3211a5e")
+		)
+		(pin "2"
+			(uuid "81300780-6894-413f-85fc-08d8c8247f92")
+		)
+		(pin "3"
+			(uuid "cc95b813-15a0-4f04-a078-e16372fe3e99")
+		)
+		(pin "4"
+			(uuid "d6b0a324-8952-469c-a5e5-7ffed856b2d0")
+		)
+		(pin "5"
+			(uuid "37040664-12e1-441a-801c-884598e45ae1")
+		)
+		(pin "6"
+			(uuid "5dd5b996-638f-4b9b-bfa0-31e54538e326")
+		)
+		(pin "8"
+			(uuid "a4066c5e-2222-471b-b6d5-a762e45d0447")
+		)
+		(pin "9"
+			(uuid "89a32ffc-a4c0-41d5-bb73-7c420b04671b")
+		)
+		(pin "10"
+			(uuid "17de2c2d-79df-4e70-835d-540efae5f2ad")
+		)
+		(pin "11"
+			(uuid "65273a1c-4d73-4e4a-b81d-2292b9c0db32")
+		)
+		(pin "12"
+			(uuid "aa7a6d8e-ff12-4833-a4d2-addf46224683")
+		)
+		(pin "13"
+			(uuid "6c0cfe09-5b57-43e6-990f-68e95e03a05e")
+		)
+		(pin "7"
+			(uuid "f2a3be45-2dce-4eb6-8028-bdbc71667c14")
+		)
+		(pin "14"
+			(uuid "8eab56d3-44c4-4a69-b24a-77be9f1b07c9")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "U40")
+					(unit 2)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:APT1608SGC")
+		(at 171.45 134.62 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b42c9270-d9a6-4236-b6fb-d2b181bf64da")
+		(property "Reference" "D22"
+			(at 180.34 132.08 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "APT1608SGC"
+			(at 180.34 134.62 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 171.45 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf"
+			(at 171.45 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "APT1608SGC (Device:LED)"
+			(at 171.45 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 171.45 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "APT1608SGC"
+			(at 171.45 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "32630c43-7406-4896-b2ca-2a04fd098f26")
+		)
+		(pin "2"
+			(uuid "38528c45-ca66-4844-8552-8f69b209ef07")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "D22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:SN74LVC125APWR")
+		(at 347.98 232.41 0)
+		(unit 5)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bd5204ac-4be0-4296-ab4d-8c7ee09d9703")
+		(property "Reference" "U40"
+			(at 361.95 229.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "SN74LVC125APWR"
+			(at 361.95 232.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
+			(at 347.98 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC125A.pdf"
+			(at 347.98 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "SN74LVC125APWR (74xx:74LVC125)"
+			(at 347.98 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "SN74LVC125APWR"
+			(at 347.98 232.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bec92447-2299-43ea-80df-9b5ca3530df0")
+		)
+		(pin "2"
+			(uuid "d0df5a8f-2927-459e-9103-e67ef4d25b43")
+		)
+		(pin "3"
+			(uuid "8ce62dc6-718d-4d7d-9980-cc304e091de5")
+		)
+		(pin "4"
+			(uuid "14992ff3-3b96-4160-8e6f-2860d136d90d")
+		)
+		(pin "5"
+			(uuid "f48c3d12-297b-47bb-8102-6d6a2fbe4453")
+		)
+		(pin "6"
+			(uuid "2767585d-d846-45fb-98c1-5877e9af57b9")
+		)
+		(pin "8"
+			(uuid "dabf49f2-8b0a-4528-84ac-ac87d89fde64")
+		)
+		(pin "9"
+			(uuid "dfbe071b-261d-4de5-81df-d598d83118f7")
+		)
+		(pin "10"
+			(uuid "dfc784df-cc6d-4338-9ed8-813fcc755681")
+		)
+		(pin "11"
+			(uuid "29aa5f8d-c910-41f5-8f91-76416278f7a6")
+		)
+		(pin "12"
+			(uuid "c7b6463f-52e6-4cae-b077-75a3a37c50de")
+		)
+		(pin "13"
+			(uuid "47eb8ced-719c-4119-aaf6-f8036e735502")
+		)
+		(pin "7"
+			(uuid "ca333d7a-d707-4f7e-83c0-d67c3a25d0e6")
+		)
+		(pin "14"
+			(uuid "b3dc3616-56e5-412a-8d48-8ceab4988672")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "U40")
+					(unit 5)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 115.57 271.78 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d5892207-3ed3-4942-b8ba-7f8df4c0fed6")
+		(property "Reference" "R146"
+			(at 121.92 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 121.92 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 115.57 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 115.57 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 115.57 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9407c1a1-ec28-44bb-be2b-b0a2856b231a")
+		)
+		(pin "2"
+			(uuid "dc39f6ac-8880-4838-998d-7fe68be8007b")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "R146")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:APT1608SGC")
+		(at 237.49 134.62 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "db72de7f-d648-433d-8e39-8cddb5239056")
+		(property "Reference" "D23"
+			(at 246.38 132.08 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "APT1608SGC"
+			(at 246.38 134.62 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 237.49 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf"
+			(at 237.49 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "APT1608SGC (Device:LED)"
+			(at 237.49 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 237.49 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "APT1608SGC"
+			(at 237.49 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "686d6b12-e42d-4cfb-b6f2-298a4e5bc259")
+		)
+		(pin "2"
+			(uuid "73771549-cadc-4917-ae81-80d1df6ac029")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "D23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:APT1608SGC")
+		(at 105.41 134.62 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f6628974-e1e7-457c-8d26-ac9dcbaba192")
+		(property "Reference" "D21"
+			(at 114.3 132.08 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "APT1608SGC"
+			(at 114.3 134.62 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 105.41 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf"
+			(at 105.41 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "APT1608SGC (Device:LED)"
+			(at 105.41 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 105.41 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "APT1608SGC"
+			(at 105.41 134.62 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0d5f35ad-79c7-4818-82f5-129d03ac79f4")
+		)
+		(pin "2"
+			(uuid "3a191bba-4a54-49a4-ac3f-f71ce429ad9b")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "D21")
+					(unit 1)
+				)
+			)
+		)
+	)
 )

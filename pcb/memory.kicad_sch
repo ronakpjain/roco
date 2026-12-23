@@ -775,6 +775,24 @@
 						(type background)
 					)
 				)
+				(text "Data"
+					(at 0 12.7 0)
+					(effects
+						(font
+							(size 1.016 1.016)
+							(bold yes)
+						)
+					)
+				)
+				(text "Control"
+					(at 0 -12.7 0)
+					(effects
+						(font
+							(size 1.016 1.016)
+							(bold yes)
+						)
+					)
+				)
 				(pin power_in line
 					(at -15.24 -22.86 0)
 					(length 2.54)

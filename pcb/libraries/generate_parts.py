@@ -210,7 +210,21 @@ def generate():
         for name, symbol, footprint, pdf in list(csv.reader(source))[1:]:
             if symbol.startswith("roco"):
                 continue
-            block = custom(name) if symbol == "custom" else stock(symbol, name)
+            if symbol == "custom":
+                block = custom(name)
+                if name == "IS42S16160J-7TLI":
+                    block = hide_pin_names(block, ("VDD", "VDDQ", "VSS", "VSSQ"))
+                    block = functional_groups(block, name, [("Control", 0, -12.7), ("Data", 0, 12.7)])
+                elif name == "USB2512B-AEZG":
+                    block = hide_pin_names(block, ("VDD33", "VDDA33", "VSS_EP"))
+                elif name == "TPS62130RGTR":
+                    block = hide_pin_names(block, ("SW", "PVIN", "PGND"))
+                elif name == "TPS63070RNMR":
+                    block = hide_pin_names(block, ("VIN", "VOUT", "PGND"))
+                elif name == "TPS2121RUXR":
+                    block = hide_pin_names(block, ("OUT",))
+            else:
+                block = stock(symbol, name)
             mpn = name.replace("-I_SN", "-I/SN")
             fields = [field("Footprint", footprint)]
             if name not in ("C_0603", "TNPW0603", "CRCW0603"):

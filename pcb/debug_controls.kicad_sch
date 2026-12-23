@@ -7,5 +7,907 @@
 	(title_block
 		(title "Debug / Controls")
 	)
-	(lib_symbols)
+	(lib_symbols
+(symbol "roco_parts:B3U-1000P"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "SW"
+			(at 1.27 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3U-1000P"
+			(at 0 -1.524 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "switch normally-open pushbutton push-button"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "MPN" "B3U-1000P" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "B3U-1000P (Switch:SW_Push)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "B3U-1000P_0_1"
+			(circle
+				(center -2.032 0)
+				(radius 0.508)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 0 3.048)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.032 0)
+				(radius 0.508)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.27) (xy -2.54 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "roco_parts:CRCW0603"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "R"
+			(at 2.032 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R"
+			(at 0 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "R res resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "CRCW0603_0_1"
+			(rectangle
+				(start -1.016 -2.54)
+				(end 1.016 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "CRCW0603_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "roco_parts:C_0603"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "C"
+			(at 0.635 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "C"
+			(at 0.635 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "ki_keywords" "cap capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "C_0603 (Device:C)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "C_0603_0_1"
+			(polyline
+				(pts
+					(xy -2.032 0.762) (xy 2.032 0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.032 -0.762) (xy 2.032 -0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "C_0603_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "roco_parts:APT1608SGC"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "D"
+			(at 0 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "APT1608SGC"
+			(at 0 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "LED diode"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "MPN" "APT1608SGC" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "APT1608SGC (Device:LED)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "APT1608SGC_0_1"
+			(polyline
+				(pts
+					(xy -3.048 -0.762) (xy -4.572 -2.286) (xy -3.81 -2.286) (xy -4.572 -2.286) (xy -4.572 -1.524)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 -0.762) (xy -3.302 -2.286) (xy -2.54 -2.286) (xy -3.302 -2.286) (xy -3.302 -1.524)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0) (xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -1.27) (xy -1.27 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "APT1608SGC_1_1"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "roco_parts:ASV-24.000MHZ-LJ-T"
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "Y"
+			(at -5.08 6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "24MHz"
+			(at 1.27 -6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "ki_keywords" "3.3V HCMOS SMD Crystal Clock Oscillator"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+(property "Footprint" "Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "MPN" "ASV-24.000MHZ-LJ-T" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/ASV.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "ASV-24.000MHZ-LJ-T (Oscillator:ASV-xxxMHz)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "ASV-24.000MHZ-LJ-T_0_1"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.762) (xy -1.016 -0.762) (xy -1.016 0.762) (xy -0.508 0.762) (xy -0.508 -0.762) (xy 0 -0.762)
+					(xy 0 0.762) (xy 0.508 0.762) (xy 0.508 -0.762) (xy 0.762 -0.762)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "ASV-24.000MHZ-LJ-T_1_1"
+			(pin input line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "EN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "Vdd"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+)
+(wire (pts (xy 34.2900 29.2100) (xy 29.2100 29.2100)) (stroke (width 0) (type default)) (uuid "ef27bd0a-71f9-443d-972b-08cbc57c533c"))
+(global_label "PROGRAMN" (shape passive) (at 29.2100 29.2100 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "0932ee8a-73e4-41f1-a0d8-93894520b7f6"))
+(wire (pts (xy 44.4500 29.2100) (xy 49.5300 29.2100)) (stroke (width 0) (type default)) (uuid "983d8efd-2064-426a-b18f-2ee440366534"))
+(global_label "GND" (shape passive) (at 49.5300 29.2100 0) (effects (font (size 0.9 0.9)) (justify left)) (uuid "b0272432-2f94-4dcc-9a4b-4b61dd0c1e84"))
+(symbol (lib_id "roco_parts:B3U-1000P") (at 39.3700 29.2100 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "4e0370a2-abb8-4540-a536-2d721f93749d")
+(property "Reference" "SW1" (at 39.3700 22.8600 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "B3U-1000P" (at 39.3700 25.4000 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P" (at 39.3700 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "MPN" "B3U-1000P" (at 39.3700 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 39.3700 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "B3U-1000P (Switch:SW_Push)" (at 39.3700 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "SW1") (unit 1)))))
+(wire (pts (xy 39.3700 48.2600) (xy 39.3700 43.1800)) (stroke (width 0) (type default)) (uuid "e36b9402-f444-4e3a-900a-be864b07271a"))
+(global_label "+3V3" (shape passive) (at 39.3700 43.1800 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "2e2e1f01-e6ac-4f19-9926-3f8176468870"))
+(wire (pts (xy 39.3700 55.8800) (xy 39.3700 60.9600)) (stroke (width 0) (type default)) (uuid "a9d4a1dc-92d9-428c-8ab5-8476c6d784e4"))
+(global_label "PROGRAMN" (shape passive) (at 39.3700 60.9600 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "02e45713-7bf7-4984-8fe3-b61597df9087"))
+(symbol (lib_id "roco_parts:CRCW0603") (at 39.3700 52.0700 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "0745f805-c002-4eca-967d-f1cdb54b22c3")
+(property "Reference" "R120" (at 45.7200 50.8000 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "4.7k" (at 45.7200 53.3400 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 39.3700 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 39.3700 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "CRCW0603 (Device:R)" (at 39.3700 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R120") (unit 1)))))
+(wire (pts (xy 100.3300 29.2100) (xy 95.2500 29.2100)) (stroke (width 0) (type default)) (uuid "9d868771-ffbf-4678-b580-c80649f5d38f"))
+(global_label "app_reset_n" (shape passive) (at 95.2500 29.2100 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "2eb9bfbc-6b3f-45c7-aec6-76735400596f"))
+(wire (pts (xy 110.4900 29.2100) (xy 115.5700 29.2100)) (stroke (width 0) (type default)) (uuid "61f1e8fd-e74d-47cd-88ea-ca259457e782"))
+(global_label "GND" (shape passive) (at 115.5700 29.2100 0) (effects (font (size 0.9 0.9)) (justify left)) (uuid "5c225dba-5eb6-42a4-8ff8-1eb87231a276"))
+(symbol (lib_id "roco_parts:B3U-1000P") (at 105.4100 29.2100 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "164845be-df46-4b63-be04-ee4f9fec85c5")
+(property "Reference" "SW2" (at 105.4100 22.8600 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "B3U-1000P" (at 105.4100 25.4000 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P" (at 105.4100 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "MPN" "B3U-1000P" (at 105.4100 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 105.4100 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "B3U-1000P (Switch:SW_Push)" (at 105.4100 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "SW2") (unit 1)))))
+(wire (pts (xy 105.4100 48.2600) (xy 105.4100 43.1800)) (stroke (width 0) (type default)) (uuid "a2c31c55-8011-4c2d-bc1c-9c2a1cb2ac70"))
+(global_label "+3V3" (shape passive) (at 105.4100 43.1800 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "fec7e388-7401-4bd0-88ab-0bf679e72e4a"))
+(wire (pts (xy 105.4100 55.8800) (xy 105.4100 60.9600)) (stroke (width 0) (type default)) (uuid "b33b5aa1-d7bd-4402-9f7a-1b14ec515126"))
+(global_label "app_reset_n" (shape passive) (at 105.4100 60.9600 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "c657b17c-d18e-4342-9890-06e01388195c"))
+(symbol (lib_id "roco_parts:CRCW0603") (at 105.4100 52.0700 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "09a49ab5-bc78-41e3-99d3-947fea03698d")
+(property "Reference" "R121" (at 111.7600 50.8000 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "10k" (at 111.7600 53.3400 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 105.4100 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 105.4100 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "CRCW0603 (Device:R)" (at 105.4100 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R121") (unit 1)))))
+(wire (pts (xy 105.4100 74.9300) (xy 105.4100 69.8500)) (stroke (width 0) (type default)) (uuid "e1643f1a-6181-4da0-92f9-51666aa43579"))
+(global_label "app_reset_n" (shape passive) (at 105.4100 69.8500 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "e64c64cd-5504-473a-8867-e04b270b0dae"))
+(wire (pts (xy 105.4100 82.5500) (xy 105.4100 87.6300)) (stroke (width 0) (type default)) (uuid "7a0ae212-0d85-4f08-9fe6-eb0af3a7cce3"))
+(global_label "GND" (shape passive) (at 105.4100 87.6300 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "1cd78c5a-8f1d-46f7-a31d-45f2f4785835"))
+(symbol (lib_id "roco_parts:C_0603") (at 105.4100 78.7400 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "8f77e7fd-7f11-4dec-8913-84bd197b1ce0")
+(property "Reference" "C121" (at 106.0450 76.2000 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "100n" (at 106.0450 81.2800 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 105.4100 78.7400 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "C_0603 (Device:C)" (at 105.4100 78.7400 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "C121") (unit 1)))))
+(wire (pts (xy 166.3700 29.2100) (xy 161.2900 29.2100)) (stroke (width 0) (type default)) (uuid "a76d7d23-d57d-4d3e-a4c0-81a0915cd4ae"))
+(global_label "user_button_n[0]" (shape passive) (at 161.2900 29.2100 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "759ce8b3-3f7e-410d-bb90-89af3fe5e343"))
+(wire (pts (xy 176.5300 29.2100) (xy 181.6100 29.2100)) (stroke (width 0) (type default)) (uuid "7cd45dbe-cdf2-49eb-9343-83f2a830b937"))
+(global_label "GND" (shape passive) (at 181.6100 29.2100 0) (effects (font (size 0.9 0.9)) (justify left)) (uuid "57986191-4d8b-4ba1-8707-f3eadd259223"))
+(symbol (lib_id "roco_parts:B3U-1000P") (at 171.4500 29.2100 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "9abbfc69-e573-40ee-bf9c-a3c3388bc992")
+(property "Reference" "SW3" (at 171.4500 22.8600 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "B3U-1000P" (at 171.4500 25.4000 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P" (at 171.4500 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "MPN" "B3U-1000P" (at 171.4500 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 171.4500 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "B3U-1000P (Switch:SW_Push)" (at 171.4500 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "SW3") (unit 1)))))
+(wire (pts (xy 171.4500 48.2600) (xy 171.4500 43.1800)) (stroke (width 0) (type default)) (uuid "6c3a603e-cf62-47f4-a7ee-248895a77b66"))
+(global_label "+3V3" (shape passive) (at 171.4500 43.1800 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "159c1b64-26df-41d7-81f9-870313a5bde2"))
+(wire (pts (xy 171.4500 55.8800) (xy 171.4500 60.9600)) (stroke (width 0) (type default)) (uuid "827f7249-11cd-4ed5-8df5-c452c4d135eb"))
+(global_label "user_button_n[0]" (shape passive) (at 171.4500 60.9600 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "8f0cd637-626f-478d-895d-68ae29b3dca1"))
+(symbol (lib_id "roco_parts:CRCW0603") (at 171.4500 52.0700 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "6f44ca7f-caa3-474e-b6e3-29b865711880")
+(property "Reference" "R122" (at 177.8000 50.8000 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "10k" (at 177.8000 53.3400 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 171.4500 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 171.4500 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "CRCW0603 (Device:R)" (at 171.4500 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R122") (unit 1)))))
+(wire (pts (xy 171.4500 74.9300) (xy 171.4500 69.8500)) (stroke (width 0) (type default)) (uuid "b7e67b82-f0cb-4e94-99cc-8ce6f700e905"))
+(global_label "user_button_n[0]" (shape passive) (at 171.4500 69.8500 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "57696f65-7652-4d9a-ab6a-bf9a828e6c6e"))
+(wire (pts (xy 171.4500 82.5500) (xy 171.4500 87.6300)) (stroke (width 0) (type default)) (uuid "0e1422c6-2518-45d8-b26a-b89c58a3d397"))
+(global_label "GND" (shape passive) (at 171.4500 87.6300 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "5dd9940d-2db0-4560-9b51-813c7ea48655"))
+(symbol (lib_id "roco_parts:C_0603") (at 171.4500 78.7400 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "039b1ad3-3f24-4e8b-a82e-027e691107f2")
+(property "Reference" "C122" (at 172.0850 76.2000 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "100n" (at 172.0850 81.2800 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 171.4500 78.7400 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "C_0603 (Device:C)" (at 171.4500 78.7400 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "C122") (unit 1)))))
+(wire (pts (xy 232.4100 29.2100) (xy 227.3300 29.2100)) (stroke (width 0) (type default)) (uuid "ae603dc4-e299-46ee-8655-413266819d55"))
+(global_label "user_button_n[1]" (shape passive) (at 227.3300 29.2100 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "07d5764b-f971-4e1f-895d-f30bec2a546f"))
+(wire (pts (xy 242.5700 29.2100) (xy 247.6500 29.2100)) (stroke (width 0) (type default)) (uuid "76ec0956-a091-4f5f-99ca-eeed19d03236"))
+(global_label "GND" (shape passive) (at 247.6500 29.2100 0) (effects (font (size 0.9 0.9)) (justify left)) (uuid "6871a58b-1299-4005-850e-0b60dda4b81f"))
+(symbol (lib_id "roco_parts:B3U-1000P") (at 237.4900 29.2100 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "86f069c9-a425-48df-9448-0e871c90514e")
+(property "Reference" "SW4" (at 237.4900 22.8600 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "B3U-1000P" (at 237.4900 25.4000 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P" (at 237.4900 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "MPN" "B3U-1000P" (at 237.4900 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 237.4900 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "B3U-1000P (Switch:SW_Push)" (at 237.4900 29.2100 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "SW4") (unit 1)))))
+(wire (pts (xy 237.4900 48.2600) (xy 237.4900 43.1800)) (stroke (width 0) (type default)) (uuid "83189dac-ccf7-4616-bfcc-6c52c71c0beb"))
+(global_label "+3V3" (shape passive) (at 237.4900 43.1800 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "e6d73f06-a563-4612-86ca-e84485170b82"))
+(wire (pts (xy 237.4900 55.8800) (xy 237.4900 60.9600)) (stroke (width 0) (type default)) (uuid "4ff25ba7-3430-4473-a434-7ccfd0e97aaf"))
+(global_label "user_button_n[1]" (shape passive) (at 237.4900 60.9600 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "722d5c0f-36cb-4d0e-a15c-b1fd21181593"))
+(symbol (lib_id "roco_parts:CRCW0603") (at 237.4900 52.0700 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "6d139116-04ce-4dd4-9fd8-d5b84538c72e")
+(property "Reference" "R123" (at 243.8400 50.8000 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "10k" (at 243.8400 53.3400 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 237.4900 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 237.4900 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "CRCW0603 (Device:R)" (at 237.4900 52.0700 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R123") (unit 1)))))
+(wire (pts (xy 237.4900 74.9300) (xy 237.4900 69.8500)) (stroke (width 0) (type default)) (uuid "f0513e21-16db-4ca2-b1f1-083156ed298c"))
+(global_label "user_button_n[1]" (shape passive) (at 237.4900 69.8500 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "b544e89a-7ff1-4553-a1ba-86689634a0b7"))
+(wire (pts (xy 237.4900 82.5500) (xy 237.4900 87.6300)) (stroke (width 0) (type default)) (uuid "ca190e03-4189-42b2-a6b9-73dc1211b215"))
+(global_label "GND" (shape passive) (at 237.4900 87.6300 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "0f1e544a-6b9a-49eb-b6d1-7ca812d78f23"))
+(symbol (lib_id "roco_parts:C_0603") (at 237.4900 78.7400 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "44fd4614-d9fa-4fd5-a2e1-2c999c03e63c")
+(property "Reference" "C123" (at 238.1250 76.2000 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "100n" (at 238.1250 81.2800 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 237.4900 78.7400 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "C_0603 (Device:C)" (at 237.4900 78.7400 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "C123") (unit 1)))))
+(wire (pts (xy 39.3700 106.6800) (xy 39.3700 101.6000)) (stroke (width 0) (type default)) (uuid "b54178f7-104a-4f0e-9b45-f2331d0e61fb"))
+(global_label "user_led[0]" (shape passive) (at 39.3700 101.6000 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "6b1e881d-96e1-4ccc-ada6-4233b2f765d0"))
+(wire (pts (xy 39.3700 114.3000) (xy 39.3700 119.3800)) (stroke (width 0) (type default)) (uuid "774250ac-5db4-4d86-98f4-ef57cf638c25"))
+(global_label "LED_A0" (shape passive) (at 39.3700 119.3800 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "fff656f0-1033-4ade-b54c-d5699109ccd4"))
+(symbol (lib_id "roco_parts:CRCW0603") (at 39.3700 110.4900 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "8b574cc2-cec4-43fa-b51c-b3a0362a5d2a")
+(property "Reference" "R124" (at 45.7200 109.2200 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "680R" (at 45.7200 111.7600 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 39.3700 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 39.3700 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "CRCW0603 (Device:R)" (at 39.3700 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R124") (unit 1)))))
+(wire (pts (xy 39.3700 138.4300) (xy 39.3700 143.5100)) (stroke (width 0) (type default)) (uuid "b8f54810-9b37-42e4-89c7-52ef7b53be67"))
+(global_label "GND" (shape passive) (at 39.3700 143.5100 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "80c6b313-9cac-4688-8591-5b885c3f1131"))
+(wire (pts (xy 39.3700 130.8100) (xy 39.3700 125.7300)) (stroke (width 0) (type default)) (uuid "ff22abed-00cb-4143-bb43-eb7789a2e9ac"))
+(global_label "LED_A0" (shape passive) (at 39.3700 125.7300 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "eec721f4-5dfd-4f64-b94c-32cb61a54caf"))
+(symbol (lib_id "roco_parts:APT1608SGC") (at 39.3700 134.6200 90) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "498f0a74-a34b-4c3a-8880-ff16b87cbfb4")
+(property "Reference" "D20" (at 48.2600 132.0800 90) (effects (font (size 1.016 1.016)) ))
+(property "Value" "APT1608SGC" (at 48.2600 134.6200 90) (effects (font (size 1.016 1.016)) ))
+(property "Sim.Pins" "1=K 2=A" (at 39.3700 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 39.3700 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "MPN" "APT1608SGC" (at 39.3700 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 39.3700 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "APT1608SGC (Device:LED)" (at 39.3700 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "D20") (unit 1)))))
+(wire (pts (xy 105.4100 106.6800) (xy 105.4100 101.6000)) (stroke (width 0) (type default)) (uuid "fe7291e9-1da5-4dd1-a932-92cb6bea7b99"))
+(global_label "user_led[1]" (shape passive) (at 105.4100 101.6000 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "c3759fdf-74e0-43b5-9167-dddef1a5e8a8"))
+(wire (pts (xy 105.4100 114.3000) (xy 105.4100 119.3800)) (stroke (width 0) (type default)) (uuid "28e3de17-f7a3-4760-8270-2a59f4600006"))
+(global_label "LED_A1" (shape passive) (at 105.4100 119.3800 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "1d417988-81db-45e4-8cf5-7481e14e3520"))
+(symbol (lib_id "roco_parts:CRCW0603") (at 105.4100 110.4900 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "80d45d6b-300a-4e12-9110-81782fceb295")
+(property "Reference" "R125" (at 111.7600 109.2200 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "680R" (at 111.7600 111.7600 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 105.4100 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 105.4100 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "CRCW0603 (Device:R)" (at 105.4100 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R125") (unit 1)))))
+(wire (pts (xy 105.4100 138.4300) (xy 105.4100 143.5100)) (stroke (width 0) (type default)) (uuid "ebe1a7d5-2ff6-4a7c-b3eb-99ba4f3053b4"))
+(global_label "GND" (shape passive) (at 105.4100 143.5100 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "104849fa-a103-478b-ba59-5f2ee0b46d98"))
+(wire (pts (xy 105.4100 130.8100) (xy 105.4100 125.7300)) (stroke (width 0) (type default)) (uuid "84ead9e7-c26e-4457-8693-b49dcea0bf05"))
+(global_label "LED_A1" (shape passive) (at 105.4100 125.7300 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "f6801a8e-d42c-4c54-bdeb-a89bf9a2c7d5"))
+(symbol (lib_id "roco_parts:APT1608SGC") (at 105.4100 134.6200 90) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "f6628974-e1e7-457c-8d26-ac9dcbaba192")
+(property "Reference" "D21" (at 114.3000 132.0800 90) (effects (font (size 1.016 1.016)) ))
+(property "Value" "APT1608SGC" (at 114.3000 134.6200 90) (effects (font (size 1.016 1.016)) ))
+(property "Sim.Pins" "1=K 2=A" (at 105.4100 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 105.4100 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "MPN" "APT1608SGC" (at 105.4100 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 105.4100 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "APT1608SGC (Device:LED)" (at 105.4100 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "D21") (unit 1)))))
+(wire (pts (xy 171.4500 106.6800) (xy 171.4500 101.6000)) (stroke (width 0) (type default)) (uuid "ae8e326b-b5c9-4dcb-a2e5-22b54311410d"))
+(global_label "user_led[2]" (shape passive) (at 171.4500 101.6000 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "f56a3188-58a8-4b38-bcf8-7227aa9e154b"))
+(wire (pts (xy 171.4500 114.3000) (xy 171.4500 119.3800)) (stroke (width 0) (type default)) (uuid "af1a6a5a-71c0-4af1-9e07-97a729d384db"))
+(global_label "LED_A2" (shape passive) (at 171.4500 119.3800 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "e649a652-4c0a-4b8d-9a03-5ce0e5b28daa"))
+(symbol (lib_id "roco_parts:CRCW0603") (at 171.4500 110.4900 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "958889e2-3dc4-4d31-b70d-7e83ea9306ba")
+(property "Reference" "R126" (at 177.8000 109.2200 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "680R" (at 177.8000 111.7600 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 171.4500 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 171.4500 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "CRCW0603 (Device:R)" (at 171.4500 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R126") (unit 1)))))
+(wire (pts (xy 171.4500 138.4300) (xy 171.4500 143.5100)) (stroke (width 0) (type default)) (uuid "d4218e82-27d0-4f44-9917-f5fd3973c46b"))
+(global_label "GND" (shape passive) (at 171.4500 143.5100 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "b6b9e98b-563f-4627-b4e8-696e5e8c30c8"))
+(wire (pts (xy 171.4500 130.8100) (xy 171.4500 125.7300)) (stroke (width 0) (type default)) (uuid "8fa62bac-9951-4941-9c5f-0e623f279675"))
+(global_label "LED_A2" (shape passive) (at 171.4500 125.7300 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "1bbd078a-3f88-4158-9073-c879e2859512"))
+(symbol (lib_id "roco_parts:APT1608SGC") (at 171.4500 134.6200 90) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "b42c9270-d9a6-4236-b6fb-d2b181bf64da")
+(property "Reference" "D22" (at 180.3400 132.0800 90) (effects (font (size 1.016 1.016)) ))
+(property "Value" "APT1608SGC" (at 180.3400 134.6200 90) (effects (font (size 1.016 1.016)) ))
+(property "Sim.Pins" "1=K 2=A" (at 171.4500 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 171.4500 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "MPN" "APT1608SGC" (at 171.4500 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 171.4500 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "APT1608SGC (Device:LED)" (at 171.4500 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "D22") (unit 1)))))
+(wire (pts (xy 237.4900 106.6800) (xy 237.4900 101.6000)) (stroke (width 0) (type default)) (uuid "bdf4d221-6a46-43a1-954c-b25430838679"))
+(global_label "user_led[3]" (shape passive) (at 237.4900 101.6000 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "e6387c70-0918-466a-94f0-1607daed40a5"))
+(wire (pts (xy 237.4900 114.3000) (xy 237.4900 119.3800)) (stroke (width 0) (type default)) (uuid "78fe6485-1e9a-48a7-ba94-8693e1fb4eb3"))
+(global_label "LED_A3" (shape passive) (at 237.4900 119.3800 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "a2fe2e9d-3df7-411a-beb8-4b73e4d19765"))
+(symbol (lib_id "roco_parts:CRCW0603") (at 237.4900 110.4900 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "3b60cb77-5cd9-4838-b967-cc0045c9f0aa")
+(property "Reference" "R127" (at 243.8400 109.2200 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "680R" (at 243.8400 111.7600 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 237.4900 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 237.4900 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "CRCW0603 (Device:R)" (at 237.4900 110.4900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R127") (unit 1)))))
+(wire (pts (xy 237.4900 138.4300) (xy 237.4900 143.5100)) (stroke (width 0) (type default)) (uuid "40f3140f-1c50-49a1-bc84-a0c21547c3fb"))
+(global_label "GND" (shape passive) (at 237.4900 143.5100 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "9f5b7747-e0d0-4090-8d71-d4f64481dd98"))
+(wire (pts (xy 237.4900 130.8100) (xy 237.4900 125.7300)) (stroke (width 0) (type default)) (uuid "56404966-5c5c-4933-a504-5d26f7722ec2"))
+(global_label "LED_A3" (shape passive) (at 237.4900 125.7300 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "197d2e28-b3e1-40d0-b864-8b1d8f7aa373"))
+(symbol (lib_id "roco_parts:APT1608SGC") (at 237.4900 134.6200 90) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "db72de7f-d648-433d-8e39-8cddb5239056")
+(property "Reference" "D23" (at 246.3800 132.0800 90) (effects (font (size 1.016 1.016)) ))
+(property "Value" "APT1608SGC" (at 246.3800 134.6200 90) (effects (font (size 1.016 1.016)) ))
+(property "Sim.Pins" "1=K 2=A" (at 237.4900 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 237.4900 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "MPN" "APT1608SGC" (at 237.4900 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 237.4900 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "APT1608SGC (Device:LED)" (at 237.4900 134.6200 90) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "D23") (unit 1)))))
+(wire (pts (xy 43.1800 173.9900) (xy 38.1000 173.9900)) (stroke (width 0) (type default)) (uuid "6b543935-b3d9-45a0-9623-340ae9803af4"))
+(global_label "+3V3" (shape passive) (at 38.1000 173.9900 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "ab7e8cc7-1363-4be6-b29c-65f18595ca71"))
+(wire (pts (xy 50.8000 181.6100) (xy 50.8000 186.6900)) (stroke (width 0) (type default)) (uuid "def6457b-e474-445b-84db-a2d305e0bec2"))
+(global_label "GND" (shape passive) (at 50.8000 186.6900 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "c57820a1-dd21-4969-84f0-4d3f2af79b40"))
+(wire (pts (xy 58.4200 173.9900) (xy 63.5000 173.9900)) (stroke (width 0) (type default)) (uuid "427d9196-e18c-47ea-a4af-054bb2f45a84"))
+(global_label "clk_24" (shape passive) (at 63.5000 173.9900 0) (effects (font (size 0.9 0.9)) (justify left)) (uuid "72fbfa6c-ac57-471d-8c9d-aa3f2918e6e1"))
+(wire (pts (xy 50.8000 166.3700) (xy 50.8000 161.2900)) (stroke (width 0) (type default)) (uuid "3c0a030d-580a-4658-8997-d25d9f37211c"))
+(global_label "+3V3" (shape passive) (at 50.8000 161.2900 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "aa1cf84c-db20-438e-b1f5-13e4c3f66a4c"))
+(symbol (lib_id "roco_parts:ASV-24.000MHZ-LJ-T") (at 50.8000 173.9900 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "0b5e76f6-66c7-4c7f-b56c-afba05c1f0a3")
+(property "Reference" "Y1" (at 45.7200 167.6400 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "24MHz" (at 52.0700 180.3400 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm" (at 50.8000 173.9900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "MPN" "ASV-24.000MHZ-LJ-T" (at 50.8000 173.9900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/ASV.pdf" (at 50.8000 173.9900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "ASV-24.000MHZ-LJ-T (Oscillator:ASV-xxxMHz)" (at 50.8000 173.9900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "Y1") (unit 1)))))
+(wire (pts (xy 101.6000 170.1800) (xy 101.6000 165.1000)) (stroke (width 0) (type default)) (uuid "d09a68b8-7153-4f25-95cc-ba656bfa85d9"))
+(global_label "+3V3" (shape passive) (at 101.6000 165.1000 90) (effects (font (size 0.9 0.9)) (justify left)) (uuid "49062cee-7f03-4046-bcf6-2195c03906b5"))
+(wire (pts (xy 101.6000 177.8000) (xy 101.6000 182.8800)) (stroke (width 0) (type default)) (uuid "8ca6a196-6e14-4c63-bc59-4a80e902e2a6"))
+(global_label "GND" (shape passive) (at 101.6000 182.8800 270) (effects (font (size 0.9 0.9)) (justify right)) (uuid "32761034-b199-4f38-8f80-7af65b4c5516"))
+(symbol (lib_id "roco_parts:C_0603") (at 101.6000 173.9900 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "835af970-e884-42c1-a364-f9814b2a80fb")
+(property "Reference" "C124" (at 102.2350 171.4500 0) (effects (font (size 1.016 1.016)) ))
+(property "Value" "100n" (at 102.2350 176.5300 0) (effects (font (size 1.016 1.016)) ))
+(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 101.6000 173.9900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(property "Description" "C_0603 (Device:C)" (at 101.6000 173.9900 0) (effects (font (size 1.016 1.016)) (hide yes)))
+(instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "C124") (unit 1)))))
+
 )

@@ -2050,10 +2050,22 @@
 		(uuid "3a49b70f-da49-4282-b665-7f392704e6f1")
 	)
 	(junction
+		(at 341.63 74.93)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "3d12fb77-6b86-4751-a2be-417aab7496ac")
+	)
+	(junction
 		(at 184.15 66.04)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "84be9321-3254-4328-8e13-985d4e75afb5")
+	)
+	(junction
+		(at 325.12 74.93)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "bf560e0d-24e9-442a-b446-ff66f1e4ee74")
 	)
 	(no_connect
 		(at 87.63 48.26)
@@ -2061,13 +2073,23 @@
 	)
 	(wire
 		(pts
-			(xy 290.83 129.54) (xy 290.83 134.62)
+			(xy 341.63 100.33) (xy 341.63 105.41)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "00e3f53d-ffb0-4c41-9fc5-16026368a479")
+	)
+	(wire
+		(pts
+			(xy 325.12 74.93) (xy 317.5 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0273d623-3608-484c-927d-843e6cce3922")
 	)
 	(wire
 		(pts
@@ -2101,7 +2123,7 @@
 	)
 	(wire
 		(pts
-			(xy 322.58 86.36) (xy 322.58 91.44)
+			(xy 317.5 100.33) (xy 317.5 105.41)
 		)
 		(stroke
 			(width 0)
@@ -2351,6 +2373,16 @@
 	)
 	(wire
 		(pts
+			(xy 325.12 74.93) (xy 325.12 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5561e197-0b30-4672-8481-5c5abd4386ac")
+	)
+	(wire
+		(pts
 			(xy 190.5 91.44) (xy 185.42 91.44)
 		)
 		(stroke
@@ -2391,7 +2423,7 @@
 	)
 	(wire
 		(pts
-			(xy 322.58 78.74) (xy 322.58 73.66)
+			(xy 317.5 92.71) (xy 317.5 87.63)
 		)
 		(stroke
 			(width 0)
@@ -2418,6 +2450,16 @@
 			(type default)
 		)
 		(uuid "6fd9c53e-a4e7-4fcc-9c95-8d817b9ca69d")
+	)
+	(wire
+		(pts
+			(xy 350.52 43.18) (xy 350.52 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "750147cf-a3da-4300-8192-5b3e1f2e664e")
 	)
 	(wire
 		(pts
@@ -2478,6 +2520,26 @@
 			(type default)
 		)
 		(uuid "85afd8c9-ad16-498d-a761-9fe89179109e")
+	)
+	(wire
+		(pts
+			(xy 335.28 43.18) (xy 350.52 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "86e10b61-820f-4cb5-b587-93935e8240f5")
+	)
+	(wire
+		(pts
+			(xy 341.63 74.93) (xy 325.12 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "89069b90-43cc-47df-9490-1939985b7375")
 	)
 	(wire
 		(pts
@@ -2571,7 +2633,7 @@
 	)
 	(wire
 		(pts
-			(xy 290.83 121.92) (xy 290.83 116.84)
+			(xy 341.63 92.71) (xy 341.63 87.63)
 		)
 		(stroke
 			(width 0)
@@ -2641,6 +2703,16 @@
 	)
 	(wire
 		(pts
+			(xy 341.63 74.93) (xy 341.63 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c2ae063a-c6b2-4053-bea2-7c080d6bce3a")
+	)
+	(wire
+		(pts
 			(xy 330.2 45.72) (xy 335.28 45.72)
 		)
 		(stroke
@@ -2648,6 +2720,16 @@
 			(type default)
 		)
 		(uuid "c4550d14-d1bd-4e38-be49-4ccf00794a29")
+	)
+	(wire
+		(pts
+			(xy 317.5 74.93) (xy 317.5 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c730acf6-1210-47bd-a99c-80c54966d7c5")
 	)
 	(wire
 		(pts
@@ -2708,6 +2790,16 @@
 			(type default)
 		)
 		(uuid "d8addb6a-e4ba-4681-9f00-3bbd16913eb3")
+	)
+	(wire
+		(pts
+			(xy 350.52 74.93) (xy 341.63 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eaf0a56a-54dd-4eb1-a966-e58d7f91730b")
 	)
 	(wire
 		(pts
@@ -2779,16 +2871,6 @@
 		)
 		(uuid "33594f19-c227-4906-8789-64fd19f9ca51")
 	)
-	(label "HOST_VBUS"
-		(at 322.58 73.66 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left bottom)
-		)
-		(uuid "3cb2818c-7693-4f85-95ce-eeca56cb7a0b")
-	)
 	(label "HOST_DP"
 		(at 185.42 91.44 180)
 		(effects
@@ -2819,16 +2901,6 @@
 		)
 		(uuid "735da4d9-9773-46ac-b104-19da802e437b")
 	)
-	(label "HOST_VBUS"
-		(at 335.28 43.18 0)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left bottom)
-		)
-		(uuid "795ca495-e593-4927-9ad4-33795eddeaf6")
-	)
 	(label "HOST_VBUS_EN"
 		(at 191.77 151.13 0)
 		(effects
@@ -2838,16 +2910,6 @@
 			(justify left bottom)
 		)
 		(uuid "8047918d-7f16-4439-a429-c79afb45efd1")
-	)
-	(label "HOST_VBUS"
-		(at 290.83 116.84 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left bottom)
-		)
-		(uuid "861b5ab4-520f-4af2-b797-caa1e21ceb59")
 	)
 	(label "HOST_DP"
 		(at 184.15 46.99 90)
@@ -2868,6 +2930,16 @@
 			(justify right bottom)
 		)
 		(uuid "ab49a344-dc59-4fec-a7ff-f8cf503f2267")
+	)
+	(label "HOST_VBUS"
+		(at 325.12 72.39 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "cc5d3697-652f-40ff-a0e6-d12d449e4c88")
 	)
 	(label "HOST_DP"
 		(at 232.41 82.55 90)
@@ -3297,7 +3369,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 322.58 91.44 270)
+		(at 317.5 105.41 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -3429,7 +3501,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 290.83 134.62 270)
+		(at 341.63 105.41 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -4788,7 +4860,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 322.58 82.55 0)
+		(at 317.5 96.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4798,7 +4870,7 @@
 		(dnp no)
 		(uuid "a6ca10f6-6eb4-40f1-b16d-2989acc9ffd4")
 		(property "Reference" "R205"
-			(at 328.93 81.28 0)
+			(at 323.85 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4808,7 +4880,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 328.93 83.82 0)
+			(at 323.85 97.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4818,7 +4890,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 322.58 82.55 0)
+			(at 317.5 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4829,7 +4901,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 322.58 82.55 0)
+			(at 317.5 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4840,7 +4912,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 322.58 82.55 0)
+			(at 317.5 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4946,7 +5018,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:35ZLH150MEFC6.3X11")
-		(at 290.83 125.73 0)
+		(at 341.63 96.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4956,7 +5028,7 @@
 		(dnp no)
 		(uuid "bf4fba90-dd3f-459c-be22-caef0b75cdbc")
 		(property "Reference" "C202"
-			(at 299.83 123.19 0)
+			(at 350.63 93.98 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4966,7 +5038,7 @@
 			)
 		)
 		(property "Value" "150u 35V"
-			(at 299.83 128.27 0)
+			(at 350.63 99.06 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4976,7 +5048,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm"
-			(at 290.83 125.73 0)
+			(at 341.63 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4987,7 +5059,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Rubycon-ZLH.pdf"
-			(at 290.83 125.73 0)
+			(at 341.63 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4998,7 +5070,7 @@
 			)
 		)
 		(property "Description" "35ZLH150MEFC6.3X11 (Device:C_Polarized)"
-			(at 290.83 125.73 0)
+			(at 341.63 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5009,7 +5081,7 @@
 			)
 		)
 		(property "MPN" "35ZLH150MEFC6.3X11"
-			(at 290.83 125.73 0)
+			(at 341.63 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

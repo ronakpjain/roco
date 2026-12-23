@@ -17898,4 +17898,136 @@
 			)
 		)
 	)
+	(rectangle
+		(start 25 32)
+		(end 87 93.5)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "69fef94f-403b-499c-b11a-b2289ea8571b")
+	)
+	(rectangle
+		(start 25 107.5)
+		(end 85 168.5)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "6f5f3de8-2a34-4c31-ba01-602d9c72365d")
+	)
+	(rectangle
+		(start 124.5 87)
+		(end 236.5 168)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "b4eef62b-3519-4865-95f9-32782390f686")
+	)
+	(rectangle
+		(start 25 179.5)
+		(end 82.5 271.5)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "029ffca4-bb80-41d1-9eb3-53f62eb078c2")
+	)
+	(rectangle
+		(start 272 31.5)
+		(end 372.5 132)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "23094a11-e65f-4b50-bb50-de15d8914d4c")
+	)
+	(rectangle
+		(start 272 153.5)
+		(end 383 222)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "fc54eac8-b809-4a88-bb87-968313db8c98")
+	)
+	(rectangle
+		(start 446.5 135)
+		(end 549.5 187)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "2caa5f5c-7c0c-4e2c-8430-4fd8336b70bd")
+	)
+	(rectangle
+		(start 445 208.5)
+		(end 535 268)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "73963504-e805-4507-aa9c-ec79cb8fe235")
+	)
+	(rectangle
+		(start 583 83)
+		(end 692.5 246)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "df228a08-26e4-4e01-b4c9-4c0db3c43941")
+	)
+	(rectangle
+		(start 559 32)
+		(end 679.5 67.5)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "8a344c67-65a0-4ab8-87b7-bbd3a66cb07e")
+	)
+	(rectangle
+		(start 719 81.5)
+		(end 807 177.5)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "736194d7-1fe8-4aa3-b086-e5e55dc90b92")
+	)
 )

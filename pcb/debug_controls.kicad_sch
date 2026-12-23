@@ -9509,16 +9509,47 @@
 (text "USER 1" (at 105.4100 146.0500 0) (effects (font (size 1.016 1.016)) (justify left)) (uuid "ddc4626b-cf0b-4871-80a4-03cc427dec9b"))
 (text "USER 2" (at 171.4500 146.0500 0) (effects (font (size 1.016 1.016)) (justify left)) (uuid "aa80dc3d-ed8b-47b7-ae05-1553ab5ad65f"))
 (text "USER 3" (at 237.4900 146.0500 0) (effects (font (size 1.016 1.016)) (justify left)) (uuid "800a8a22-71f9-4876-866c-55291a801072"))
-(rectangle (start 294.6400 208.2800) (end 405.1300 276.8600) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "392d966c-42b5-4013-a02b-9ede90fe5854"))
-(text "Status LEDs" (at 298.4500 212.0900 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "cc553416-6411-4b46-90eb-01b0f7d4e0e3"))
-(symbol (lib_id "roco_parts:CRCW0603") (at 312.4200 236.2200 0) (unit 1) (in_bom yes) (on_board yes) (uuid "a1474fd6-fd7d-44de-ae42-c6c486bb761a")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(text "USER 0" (at 30.4800 148.5900 0) (effects (font (size 1.016 1.016)) (justify right)) (uuid "fba970c9-57b4-4419-b494-f75d04f72402"))
+(text "USER 1" (at 96.5200 148.5900 0) (effects (font (size 1.016 1.016)) (justify right)) (uuid "3b4e1eff-07ad-4b8a-9c5a-b4e77d823ebc"))
+(text "USER 2" (at 162.5600 148.5900 0) (effects (font (size 1.016 1.016)) (justify right)) (uuid "e7344aca-5d7e-4f07-8f38-7211602315dd"))
+(text "USER 3" (at 228.6000 148.5900 0) (effects (font (size 1.016 1.016)) (justify right)) (uuid "79987fd1-c89a-4b82-a9c4-2b0f5de7c6cf"))
+(rectangle (start 294.6400 208.2800) (end 405.1300 276.8600) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "dd870c1f-eabc-439e-9716-5adec7cc226e"))
+(text "Status LEDs" (at 298.4500 212.0900 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "c9da596e-265c-4daa-bf85-2beac5fe24c3"))
+(symbol (lib_id "roco_parts:CRCW0603") (at 312.4200 236.2200 0) (unit 1) (in_bom yes) (on_board yes) (uuid "fa2aa257-77aa-4bcf-ba27-24faa1b5f683")
 (property "Reference" "R128" (at 318.7700 234.9500 0) (effects (font (size 1.016 1.016)) ))
 (property "Value" "680R" (at 318.7700 237.4900 0) (effects (font (size 1.016 1.016)) ))
 (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 312.4200 236.2200 0) (effects (font (size 1.016 1.016)) (hide yes)))
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 312.4200 236.2200 0) (effects (font (size 1.016 1.016)) (hide yes)))
 (property "Description" "CRCW0603 (Device:R)" (at 312.4200 236.2200 0) (effects (font (size 1.016 1.016)) (hide yes)))
 (instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R128") (unit 1)))))
-(symbol (lib_id "roco_parts:APT1608SGC") (at 312.4200 248.9200 90) (unit 1) (in_bom yes) (on_board yes) (uuid "44c34b7d-402a-49f3-a9ed-2dffae9255f0")
+(symbol (lib_id "roco_parts:APT1608SGC") (at 312.4200 248.9200 90) (unit 1) (in_bom yes) (on_board yes) (uuid "304d38c6-779b-4cf9-a070-682d4895a35b")
 (property "Reference" "D24" (at 321.3100 247.6500 90) (effects (font (size 1.016 1.016)) ))
 (property "Value" "APT1608SGC" (at 321.3100 250.1900 90) (effects (font (size 1.016 1.016)) ))
 (property "Sim.Pins" "1=K 2=A" (at 312.4200 248.9200 90) (effects (font (size 1.016 1.016)) (hide yes)))
@@ -9527,26 +9558,26 @@
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 312.4200 248.9200 90) (effects (font (size 1.016 1.016)) (hide yes)))
 (property "Description" "APT1608SGC (Device:LED)" (at 312.4200 248.9200 90) (effects (font (size 1.016 1.016)) (hide yes)))
 (instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "D24") (unit 1)))))
-(wire (pts (xy 312.4200 224.7900) (xy 312.4200 232.4100)) (stroke (width 0) (type default)) (uuid "d29be519-4f70-48f6-b0ba-ee21ff97780b"))
-(wire (pts (xy 312.4200 240.0300) (xy 312.4200 245.1100)) (stroke (width 0) (type default)) (uuid "daf5a6c4-6788-4b36-a5de-3f0b79684792"))
-(wire (pts (xy 312.4200 252.7300) (xy 312.4200 259.0800)) (stroke (width 0) (type default)) (uuid "290e1a31-f450-47ce-acc2-678845e65fa6"))
-(symbol (lib_id "power:GND") (at 312.4200 259.0800 0) (unit 1) (in_bom yes) (on_board yes) (uuid "c82bcd97-28b4-4d5b-9d0a-8f029e38a22c")
+(wire (pts (xy 312.4200 224.7900) (xy 312.4200 232.4100)) (stroke (width 0) (type default)) (uuid "cbd07ef6-2a1e-4006-a4f5-f3311102777a"))
+(wire (pts (xy 312.4200 240.0300) (xy 312.4200 245.1100)) (stroke (width 0) (type default)) (uuid "13bf7b0f-2cee-498c-84e7-7d79d7fbe25f"))
+(wire (pts (xy 312.4200 252.7300) (xy 312.4200 259.0800)) (stroke (width 0) (type default)) (uuid "758cb944-fdd0-4ffe-806f-b159075b0933"))
+(symbol (lib_id "power:GND") (at 312.4200 259.0800 0) (unit 1) (in_bom yes) (on_board yes) (uuid "b938e5a0-9e9f-4c7b-8097-f8b8873ffe5e")
 (property "Reference" "#PWR_D24" (at 312.4200 255.9050 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Value" "GND" (at 312.4200 263.5250 0) (effects (font (size 1.27 1.27))))
 (instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "#PWR_D24") (unit 1)))))
-(symbol (lib_id "power:+3V3") (at 312.4200 224.7900 0) (unit 1) (in_bom yes) (on_board yes) (uuid "0819ccfa-32c8-4a8e-9192-5c6369e3ab05")
+(symbol (lib_id "power:+3V3") (at 312.4200 224.7900 0) (unit 1) (in_bom yes) (on_board yes) (uuid "50be2169-1de4-49d3-a576-8695fdf5deb9")
 (property "Reference" "#PWR_D24" (at 312.4200 227.9650 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Value" "+3V3" (at 312.4200 220.9800 0) (effects (font (size 1.27 1.27))))
 (instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "#PWR_D24") (unit 1)))))
-(text "3V3" (at 312.4200 269.2400 0) (effects (font (size 1.016 1.016)) (justify left)) (uuid "39ab9165-3819-43d6-8735-d1fff46f31fe"))
-(symbol (lib_id "roco_parts:CRCW0603") (at 345.4400 236.2200 0) (unit 1) (in_bom yes) (on_board yes) (uuid "a29621c7-5c39-49d6-adc9-8aa11b3e1976")
+(text "3V3" (at 312.4200 269.2400 0) (effects (font (size 1.016 1.016)) (justify left)) (uuid "3491ac5c-75b2-4c53-96d3-ecf84c5999d7"))
+(symbol (lib_id "roco_parts:CRCW0603") (at 345.4400 236.2200 0) (unit 1) (in_bom yes) (on_board yes) (uuid "c5ccf43a-72d2-48cc-a29f-ef8518aa2901")
 (property "Reference" "R129" (at 351.7900 234.9500 0) (effects (font (size 1.016 1.016)) ))
 (property "Value" "1k" (at 351.7900 237.4900 0) (effects (font (size 1.016 1.016)) ))
 (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 345.4400 236.2200 0) (effects (font (size 1.016 1.016)) (hide yes)))
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 345.4400 236.2200 0) (effects (font (size 1.016 1.016)) (hide yes)))
 (property "Description" "CRCW0603 (Device:R)" (at 345.4400 236.2200 0) (effects (font (size 1.016 1.016)) (hide yes)))
 (instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R129") (unit 1)))))
-(symbol (lib_id "roco_parts:APT1608SGC") (at 345.4400 248.9200 90) (unit 1) (in_bom yes) (on_board yes) (uuid "156d3755-0e4f-45f1-870e-e4ac7aa22ff2")
+(symbol (lib_id "roco_parts:APT1608SGC") (at 345.4400 248.9200 90) (unit 1) (in_bom yes) (on_board yes) (uuid "4c33ae48-02ec-4e4f-a730-0b2bbf69d601")
 (property "Reference" "D25" (at 354.3300 247.6500 90) (effects (font (size 1.016 1.016)) ))
 (property "Value" "APT1608SGC" (at 354.3300 250.1900 90) (effects (font (size 1.016 1.016)) ))
 (property "Sim.Pins" "1=K 2=A" (at 345.4400 248.9200 90) (effects (font (size 1.016 1.016)) (hide yes)))
@@ -9555,26 +9586,26 @@
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 345.4400 248.9200 90) (effects (font (size 1.016 1.016)) (hide yes)))
 (property "Description" "APT1608SGC (Device:LED)" (at 345.4400 248.9200 90) (effects (font (size 1.016 1.016)) (hide yes)))
 (instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "D25") (unit 1)))))
-(wire (pts (xy 345.4400 224.7900) (xy 345.4400 232.4100)) (stroke (width 0) (type default)) (uuid "aa0d3a71-ab1b-4e01-91a8-fe467708b3d1"))
-(wire (pts (xy 345.4400 240.0300) (xy 345.4400 245.1100)) (stroke (width 0) (type default)) (uuid "c3b27ca6-dbe0-4286-97b9-10d73302a89a"))
-(wire (pts (xy 345.4400 252.7300) (xy 345.4400 259.0800)) (stroke (width 0) (type default)) (uuid "cd229093-4771-43c9-8298-37ef99bebd72"))
-(symbol (lib_id "power:GND") (at 345.4400 259.0800 0) (unit 1) (in_bom yes) (on_board yes) (uuid "86617c9c-a035-4ff7-9c6f-9e08c6991842")
+(wire (pts (xy 345.4400 224.7900) (xy 345.4400 232.4100)) (stroke (width 0) (type default)) (uuid "ed897841-c8a1-4bf9-a001-a8a7d38c6614"))
+(wire (pts (xy 345.4400 240.0300) (xy 345.4400 245.1100)) (stroke (width 0) (type default)) (uuid "ea9b5bf9-2fe3-4a17-b47b-8e8accd00681"))
+(wire (pts (xy 345.4400 252.7300) (xy 345.4400 259.0800)) (stroke (width 0) (type default)) (uuid "2e214a8b-ed64-4984-8f92-07a57c9e8b9f"))
+(symbol (lib_id "power:GND") (at 345.4400 259.0800 0) (unit 1) (in_bom yes) (on_board yes) (uuid "456798f9-8e58-48de-a5c8-76aebae39222")
 (property "Reference" "#PWR_D25" (at 345.4400 255.9050 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Value" "GND" (at 345.4400 263.5250 0) (effects (font (size 1.27 1.27))))
 (instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "#PWR_D25") (unit 1)))))
-(symbol (lib_id "roco_power:SYS_5V") (at 345.4400 224.7900 0) (unit 1) (in_bom yes) (on_board yes) (uuid "c3195c14-d24c-45eb-a4f3-6f8a1fdc4f02")
+(symbol (lib_id "roco_power:SYS_5V") (at 345.4400 224.7900 0) (unit 1) (in_bom yes) (on_board yes) (uuid "cb6b6c7d-fae6-42a7-bfb1-b127cb7820f2")
 (property "Reference" "#PWR_D25" (at 345.4400 227.9650 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Value" "SYS_5V" (at 345.4400 220.9800 0) (effects (font (size 1.27 1.27))))
 (instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "#PWR_D25") (unit 1)))))
-(text "5V" (at 345.4400 269.2400 0) (effects (font (size 1.016 1.016)) (justify left)) (uuid "4b2e4131-5b77-40d0-a080-8f0f4acad8be"))
-(symbol (lib_id "roco_parts:CRCW0603") (at 378.4600 236.2200 0) (unit 1) (in_bom yes) (on_board yes) (uuid "d8c6c559-3832-438e-b5db-70a2e84c3f92")
+(text "5V" (at 345.4400 269.2400 0) (effects (font (size 1.016 1.016)) (justify left)) (uuid "b8349fc4-34b9-4476-a292-f08ec3a3b8ba"))
+(symbol (lib_id "roco_parts:CRCW0603") (at 378.4600 236.2200 0) (unit 1) (in_bom yes) (on_board yes) (uuid "79266bd9-672f-4b49-8a8c-32251b98f938")
 (property "Reference" "R130" (at 384.8100 234.9500 0) (effects (font (size 1.016 1.016)) ))
 (property "Value" "1k" (at 384.8100 237.4900 0) (effects (font (size 1.016 1.016)) ))
 (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 378.4600 236.2200 0) (effects (font (size 1.016 1.016)) (hide yes)))
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 378.4600 236.2200 0) (effects (font (size 1.016 1.016)) (hide yes)))
 (property "Description" "CRCW0603 (Device:R)" (at 378.4600 236.2200 0) (effects (font (size 1.016 1.016)) (hide yes)))
 (instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "R130") (unit 1)))))
-(symbol (lib_id "roco_parts:APT1608SGC") (at 378.4600 248.9200 90) (unit 1) (in_bom yes) (on_board yes) (uuid "206b2726-dcf3-4e9f-8028-d310bbcf2cd7")
+(symbol (lib_id "roco_parts:APT1608SGC") (at 378.4600 248.9200 90) (unit 1) (in_bom yes) (on_board yes) (uuid "837bb7f7-722a-49fe-8740-79ddef0d31b7")
 (property "Reference" "D26" (at 387.3500 247.6500 90) (effects (font (size 1.016 1.016)) ))
 (property "Value" "APT1608SGC" (at 387.3500 250.1900 90) (effects (font (size 1.016 1.016)) ))
 (property "Sim.Pins" "1=K 2=A" (at 378.4600 248.9200 90) (effects (font (size 1.016 1.016)) (hide yes)))
@@ -9583,14 +9614,14 @@
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 378.4600 248.9200 90) (effects (font (size 1.016 1.016)) (hide yes)))
 (property "Description" "APT1608SGC (Device:LED)" (at 378.4600 248.9200 90) (effects (font (size 1.016 1.016)) (hide yes)))
 (instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "D26") (unit 1)))))
-(wire (pts (xy 378.4600 224.7900) (xy 378.4600 232.4100)) (stroke (width 0) (type default)) (uuid "d11e01c3-5a79-4f3f-88a4-3ec924bd5ad2"))
-(wire (pts (xy 378.4600 240.0300) (xy 378.4600 245.1100)) (stroke (width 0) (type default)) (uuid "12b0adf3-2400-4733-b5c9-705bf73e6d13"))
-(wire (pts (xy 378.4600 252.7300) (xy 378.4600 259.0800)) (stroke (width 0) (type default)) (uuid "b9871dca-bd9c-41e6-936d-bfd08fe67fae"))
-(symbol (lib_id "power:GND") (at 378.4600 259.0800 0) (unit 1) (in_bom yes) (on_board yes) (uuid "7e0fcbe5-bf6a-4030-9cb3-c6ad9b27b4b4")
+(wire (pts (xy 378.4600 224.7900) (xy 378.4600 232.4100)) (stroke (width 0) (type default)) (uuid "28b1072c-42e6-4d59-8c9c-1e929441e5a4"))
+(wire (pts (xy 378.4600 240.0300) (xy 378.4600 245.1100)) (stroke (width 0) (type default)) (uuid "fff001f6-ad49-4c07-8273-7802e9614d39"))
+(wire (pts (xy 378.4600 252.7300) (xy 378.4600 259.0800)) (stroke (width 0) (type default)) (uuid "b5ee5a19-4429-45fe-88d8-60df9500e8cc"))
+(symbol (lib_id "power:GND") (at 378.4600 259.0800 0) (unit 1) (in_bom yes) (on_board yes) (uuid "c7524776-b4b0-4eff-a64b-3a3ef65a3d72")
 (property "Reference" "#PWR_D26" (at 378.4600 255.9050 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Value" "GND" (at 378.4600 263.5250 0) (effects (font (size 1.27 1.27))))
 (instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900" (reference "#PWR_D26") (unit 1)))))
-(wire (pts (xy 370.8400 224.7900) (xy 378.4600 224.7900)) (stroke (width 0) (type default)) (uuid "526fd2a1-eba4-4a7f-84b6-0fd090877187"))
-(global_label "DONE" (shape passive) (at 370.8400 224.7900 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "d9f0450a-2ddb-4d9f-9f7c-6d793cb4766f"))
-(text "DONE" (at 378.4600 269.2400 0) (effects (font (size 1.016 1.016)) (justify left)) (uuid "a20d8005-352e-400d-81db-31f83a9294c2"))
+(wire (pts (xy 370.8400 224.7900) (xy 378.4600 224.7900)) (stroke (width 0) (type default)) (uuid "6895d071-4df8-4628-aee5-42cc1e4fcb4d"))
+(global_label "DONE" (shape passive) (at 370.8400 224.7900 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "eb8486d4-743a-4635-b21d-3cb284063ded"))
+(text "DONE" (at 378.4600 269.2400 0) (effects (font (size 1.016 1.016)) (justify left)) (uuid "3e398e84-ea69-4aa9-ad1c-9e1c310353e5"))
 )

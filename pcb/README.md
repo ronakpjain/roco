@@ -53,6 +53,11 @@ The FPGA children are [power and ground](fpga_power.kicad_sch),
 [3](fpga_bank3.kicad_sch), [6](fpga_bank6.kicad_sch), [7](fpga_bank7.kicad_sch)
 and [8](fpga_bank8.kicad_sch).
 
+The USB debug children cover the [hub](usb_debug_hub.kicad_sch),
+[JTAG and UART bridge](usb_debug_ft2232.kicad_sch),
+[FIFO bridge](usb_debug_fifo.kicad_sch) and
+[FIFO isolation](usb_debug_fifo_iso.kicad_sch).
+
 ## Power and debug connections
 
 - J1 can power the board when the Type-C source advertises 3 A at 5 V.

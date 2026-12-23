@@ -1893,7 +1893,7 @@
 						)
 					)
 				)
-				(pin power_in line
+				(pin power_out line
 					(at -22.86 25.4 0)
 					(length 3.81)
 					(name "VCCD"
@@ -2679,16 +2679,6 @@
 			(type default)
 		)
 		(uuid "588f3b2b-4ad4-43a2-adfd-46d9f348a6bd")
-	)
-	(wire
-		(pts
-			(xy 274.32 40.64) (xy 274.32 45.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5907df52-04f4-4653-bcde-902ff7930dbc")
 	)
 	(wire
 		(pts
@@ -3984,28 +3974,6 @@
 		(uuid "416ea67a-2d19-433e-90e5-0178f947c6a8")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 350.52 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "FIFO_VCCD"
-		(shape passive)
-		(at 274.32 45.72 270)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "449a7490-16e7-4f87-ad02-ffd2004c4749")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 274.32 45.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7114,80 +7082,6 @@
 			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c53d816f-9644-4d5b-b7cf-5d86a82e22e2/317778c6-b222-57fd-963b-351decbbdd96"
 					(reference "FB4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 274.32 40.64 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e66ff500-e8d0-4def-8bf5-7b1e7d9c0268")
-		(property "Reference" "#FLG14"
-			(at 274.32 40.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 274.32 36.83 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 274.32 40.64 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 274.32 40.64 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 274.32 40.64 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "71bc7719-ac89-42a2-a44b-b03b3fe45ee9")
-		)
-		(instances
-			(project "roco_pcb"
-				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c53d816f-9644-4d5b-b7cf-5d86a82e22e2/317778c6-b222-57fd-963b-351decbbdd96"
-					(reference "#FLG14")
 					(unit 1)
 				)
 			)

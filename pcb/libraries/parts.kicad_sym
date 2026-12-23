@@ -5535,7 +5535,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at -22.86 25.4 0)
 				(length 3.81)
 				(name "VCCD"

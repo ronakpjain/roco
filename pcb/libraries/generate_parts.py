@@ -145,6 +145,10 @@ def stock(source, name):
         block = re.sub(r'\(pin input line(?=[^(]*\(at [^)]*\)\s*'
                        r'\(length [^)]*\)\s*\(name "(?:EECLK|EECS)")',
                        "(pin output line", block)
+        # With the selected 5 V VREGIN circuit, pin 39 sources local 3.3 V.
+        block = re.sub(r'\(pin power_in line(?=[^(]*\(at [^)]*\)\s*'
+                       r'\(length [^)]*\)\s*\(name "VCCD")',
+                       "(pin power_out line", block)
         block = functional_groups(block, name, [
             ("USB PHY", -5.08, 19.05), ("Microwire", -5.08, -3.81),
             ("Data bus", 8.89, 21.59), ("Control bus", 3.81, -3.81),

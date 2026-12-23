@@ -4837,7 +4837,7 @@
 (text "USB PHY" (at -5.08 19.05 0) (effects (font (size 1.016 1.016) (bold yes))))
 (text "Microwire" (at -5.08 -3.81 0) (effects (font (size 1.016 1.016) (bold yes))))
 (text "Data bus" (at 8.89 21.59 0) (effects (font (size 1.016 1.016) (bold yes))))
-(text "Control bus" (at 8.89 -3.81 0) (effects (font (size 1.016 1.016) (bold yes))))
+(text "Control bus" (at 3.81 -3.81 0) (effects (font (size 1.016 1.016) (bold yes))))
 			(rectangle
 				(start -19.05 34.29)
 				(end 19.05 -34.29)

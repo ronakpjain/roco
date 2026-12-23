@@ -147,7 +147,7 @@ def stock(source, name):
                        "(pin output line", block)
         block = functional_groups(block, name, [
             ("USB PHY", -5.08, 19.05), ("Microwire", -5.08, -3.81),
-            ("Data bus", 8.89, 21.59), ("Control bus", 8.89, -3.81),
+            ("Data bus", 8.89, 21.59), ("Control bus", 3.81, -3.81),
         ])
     if name == "FT2232HL":
         block = functional_groups(block, name, [

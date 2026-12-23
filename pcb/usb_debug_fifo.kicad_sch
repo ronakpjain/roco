@@ -1189,8 +1189,8 @@
 						)
 					)
 				)
-				(text "Data bus"
-					(at 8.89 21.59 0)
+				(text "Control bus"
+					(at 3.81 -3.81 0)
 					(effects
 						(font
 							(size 1.016 1.016)
@@ -1198,8 +1198,8 @@
 						)
 					)
 				)
-				(text "Control bus"
-					(at 8.89 -3.81 0)
+				(text "Data bus"
+					(at 8.89 21.59 0)
 					(effects
 						(font
 							(size 1.016 1.016)

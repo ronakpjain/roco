@@ -8,6 +8,42 @@
 		(title "Power")
 	)
 	(lib_symbols)
+(text "ROCO power tree" (at 15.24 15.24 0) (effects (font (size 2.54 2.54) (bold yes)) (justify left)) (uuid "ec971928-3193-479b-aac5-2c2127f3684d"))
+(rectangle (start 15.24 24.13) (end 275.59 123.19) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "6553d517-dc3a-4795-be47-63b5500c4c73"))
+(text "Power architecture: dual sources, priority mux, qualification and four rails" (at 19.05 27.94 0) (effects (font (size 1.27 1.27) (bold yes)) (justify left)) (uuid "28dc766a-d675-454a-8bb4-2485654684ec"))
+(rectangle (start 19.0500 35.5600) (end 69.8500 54.6100) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "af319054-616a-4e2f-804e-adafc0835266"))
+(text "USB-C J1" (at 21.5900 38.1000 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "13d92bfd-ad2c-4f1a-8fe1-271150d92c27"))
+(text "TUSB320; 3 A gate" (at 21.5900 41.9100 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "601cacb2-14dc-496e-8593-8544f6bde518"))
+(rectangle (start 19.0500 78.7400) (end 69.8500 97.7900) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "e31085f8-0a8b-47ea-89da-1b388b54d838"))
+(text "External J2" (at 21.5900 81.2800 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "abc2cebb-006e-462d-8688-d796fcaaedeb"))
+(text "Priority 5 V" (at 21.5900 85.0900 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "b10a571a-041f-4c19-81f3-3e920efb4656"))
+(rectangle (start 100.3300 35.5600) (end 151.1300 54.6100) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "9012a4d2-6d6d-4cb4-9c78-e558e843db62"))
+(text "USB eFuse" (at 102.8700 38.1000 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "e6581870-aa7c-475e-b57e-ebc8079a5da0"))
+(text "2.63 A + TVS" (at 102.8700 41.9100 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "4d5fbb56-d9f9-4e1a-be22-40ef847c5033"))
+(rectangle (start 100.3300 78.7400) (end 151.1300 97.7900) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "1fe2119c-0fbe-4424-bca7-eb73eac9242b"))
+(text "Ext eFuse" (at 102.8700 81.2800 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "2df2c2f0-14de-4c9b-a5f3-3699ae620f38"))
+(text "3.66 A + UVLO" (at 102.8700 85.0900 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "0e2774b1-cfd6-4fdb-a812-154141a03ece"))
+(rectangle (start 182.8800 57.1500) (end 233.6800 76.2000) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "5c950cc5-1cba-4ce2-b0c9-2beb54156ce1"))
+(text "Mux U7" (at 185.4200 59.6900 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "40108ac0-9aac-4163-a496-1af47d6084b7"))
+(text "TPS2121 J2 priority" (at 185.4200 63.5000 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "c5f99f70-ee66-4d95-997a-ee50945cfbfd"))
+(rectangle (start 223.5200 35.5600) (end 274.3200 54.6100) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "5c41e5a4-c215-484d-acbd-cb876823750b"))
+(text "Control rail" (at 226.0600 38.1000 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "3bcfb9a2-143c-47af-b71c-bbf26ad244f4"))
+(text "TPS7A1601 3.0 V" (at 226.0600 41.9100 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "868ad485-04e6-4e03-831d-870f19410492"))
+(rectangle (start 223.5200 78.7400) (end 274.3200 97.7900) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "9145eccd-345e-4a2b-97a3-55d10580031b"))
+(text "Supervisors" (at 226.0600 81.2800 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "b99ea630-f370-4e83-8e34-4ca05e6ee328"))
+(text "TPS3808 + LVC" (at 226.0600 85.0900 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "a003df4b-70ca-4390-a1c7-7964d09b6b21"))
+(polyline (pts (xy 69.8500 45.0900) (xy 100.3300 45.0900)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "72f85805-baaf-4163-918e-cec74d0bea30"))
+(polyline (pts (xy 69.8500 88.2700) (xy 100.3300 88.2700)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "147bfa37-9d96-447d-b3a1-d10485393559"))
+(polyline (pts (xy 151.1300 45.0900) (xy 166.3700 45.0900)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "71214c37-a76a-4f26-9333-343d56f894a8"))
+(polyline (pts (xy 166.3700 45.0900) (xy 166.3700 64.7700)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "484dd752-567a-4d8d-b51f-aa3b25739665"))
+(polyline (pts (xy 166.3700 64.7700) (xy 182.8800 64.7700)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "e4e30b28-50cc-4102-abec-0da6c7e7f112"))
+(polyline (pts (xy 151.1300 88.2700) (xy 166.3700 88.2700)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "f7858a75-cf46-4511-8621-727ae39e8431"))
+(polyline (pts (xy 166.3700 88.2700) (xy 166.3700 68.5800)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "3549e9e8-2932-4966-9ffe-b90ea393fe47"))
+(polyline (pts (xy 166.3700 68.5800) (xy 182.8800 68.5800)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "962d4781-ea77-4433-a06d-6e9c1edcd0be"))
+(junction (at 166.3700 64.7700) (diameter 0) (color 0 0 0 0) (uuid "cf6c868c-a77b-4e7b-ae72-a300168bdbf4"))
+(junction (at 166.3700 68.5800) (diameter 0) (color 0 0 0 0) (uuid "e9ecbc60-6cea-43e6-8a15-30a1914f3364"))
+(polyline (pts (xy 233.6800 66.6800) (xy 223.5200 66.6800)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "fc4ef94b-c54b-4b3f-a29d-bc05f4b672b0"))
+
 	
 	
 	
@@ -286,7 +322,7 @@
 			(page "1")
 		)
 	)
-(text "Protection, source selection, supervision and point-of-load regulators" (at 20.3200 15.2400 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "a0e69979-80dc-4e6e-aaa4-5ee0ed11ecc4"))
+(text "Protection, source selection, supervision and point-of-load regulators" (at 20.32 20.32 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "a0e69979-80dc-4e6e-aaa4-5ee0ed11ecc4"))
 (rectangle (start 15.2400 144.7800) (end 275.5900 178.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "b84a60ad-dc80-46e7-a9a6-f50145c347c4"))
 (text "Power architecture" (at 19.0500 148.5900 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "9984da28-a6bf-405a-8d83-3212e8803e44"))
 (rectangle (start 17.7800 152.4000) (end 55.8800 167.6400) (stroke (width 0.254) (type default) (color 0 0 1 0)) (fill (type none)) (uuid "da4e1c26-f51c-4fb7-a29e-fc41eb075125"))
@@ -318,7 +354,7 @@
 (text "Buck-boost" (at 265.4300 157.4800 0) (effects (font (size 1.27 1.27) (bold yes)) (justify center)) (uuid "9a461a2a-1e92-43e2-9247-5714f89703be"))
 (text "3.3 / 5.088 V" (at 265.4300 162.5600 0) (effects (font (size 0.9 0.9)) (justify center)) (uuid "07a1a4ea-f0fc-4f13-a4d0-bdb0332edf21"))
 (text "3 A USB-C powers board loads; host VBUS and expansion require J2." (at 17.7800 172.7200 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "5b24beed-2479-4473-ae95-7a6275bd38c8"))
-(text "Protection, source selection, supervision and point-of-load regulators" (at 20.3200 15.2400 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "54246dc9-b0dd-4c25-918d-052b132abb1c"))
+(text "Protection, source selection, supervision and point-of-load regulators" (at 20.32 20.32 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "54246dc9-b0dd-4c25-918d-052b132abb1c"))
 (rectangle (start 15.2400 144.7800) (end 275.5900 178.0000) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "9923565c-f9c8-49cb-9f4e-74b6ae4eeae5"))
 (text "Power architecture" (at 19.0500 148.5900 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "9c2cefb6-eaed-472a-a6d9-257a9c97d5dc"))
 (rectangle (start 17.7800 152.4000) (end 63.5000 167.6400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "080d54ee-7568-4d92-aba5-17a66b74df12"))
@@ -350,7 +386,7 @@
 (text "Buck-boost" (at 288.2900 157.4800 0) (effects (font (size 1.27 1.27) (bold yes))) (uuid "aa5eb777-38c0-427e-9d90-163ec69c050e"))
 (text "3.3 / 5.088 V" (at 289.4400 162.5600 0) (effects (font (size 0.9 0.9))) (uuid "6e31a660-494f-47e7-85b9-3bb1b085543a"))
 (text "3 A USB-C powers board loads; host VBUS and expansion require J2." (at 17.7800 172.7200 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "0c252726-e120-480d-aa7e-662027fdc682"))
-(text "Protection, source selection, supervision and point-of-load regulators" (at 20.3200 15.2400 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d9c5b80b-124a-49f7-923f-cd382ce77982"))
+(text "Protection, source selection, supervision and point-of-load regulators" (at 20.32 20.32 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d9c5b80b-124a-49f7-923f-cd382ce77982"))
 (rectangle (start 15.2400 144.7800) (end 275.5900 178.0000) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "95be6a16-4c1c-49f6-9289-91f486e0f139"))
 (text "Power architecture" (at 19.0500 148.5900 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "c8f24c39-1c55-4d7d-91a9-b826a9967790"))
 (rectangle (start 17.7800 152.4000) (end 63.5000 167.6400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "6c392ae8-d145-43e3-a6fc-1f57e51426fa"))
@@ -382,7 +418,7 @@
 (text "Buck-boost" (at 288.2900 157.4800 0) (effects (font (size 1.27 1.27) (bold yes))) (uuid "7f29412f-db23-4ade-912b-5b2f3c776822"))
 (text "3.3 / 5.088 V" (at 289.4400 162.5600 0) (effects (font (size 0.9 0.9))) (uuid "599662e7-ab5d-405b-9c81-ac57e723eac6"))
 (text "3 A USB-C powers board loads; host VBUS and expansion require J2." (at 17.7800 172.7200 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f882714d-2898-4d1d-9f58-5b3a43c08201"))
-(text "Protection, source selection, supervision and point-of-load regulators" (at 20.3200 15.2400 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "77253cdb-5e35-423f-83e3-791a465a8c99"))
+(text "Protection, source selection, supervision and point-of-load regulators" (at 20.32 20.32 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "77253cdb-5e35-423f-83e3-791a465a8c99"))
 (rectangle (start 15.2400 144.7800) (end 275.5900 178.0000) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "959eb1c1-1797-4da4-a974-c90e62739421"))
 (text "Power architecture" (at 19.0500 148.5900 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "8ea38e7c-3402-49c3-8765-2c2c26352d36"))
 (rectangle (start 17.7800 152.4000) (end 63.5000 167.6400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "8606109c-dee7-48af-a9cd-20d7ad621593"))
@@ -414,7 +450,7 @@
 (text "Buck-boost" (at 288.2900 157.4800 0) (effects (font (size 1.27 1.27) (bold yes))) (uuid "ffc5e3ec-2ab2-421c-aadd-540621e2626e"))
 (text "3.3 / 5.088 V" (at 289.4400 162.5600 0) (effects (font (size 0.9 0.9))) (uuid "cc825dfd-1ae8-48b3-a812-d91abf2b0183"))
 (text "3 A USB-C powers board loads; host VBUS and expansion require J2." (at 17.7800 172.7200 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "77691b1e-4b0c-4f6a-a1bf-9af9644dcacd"))
-(text "Protection, source selection, supervision and point-of-load regulators" (at 20.3200 15.2400 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "47ae3b32-5dda-4c8c-a7c4-c47e469905c8"))
+(text "Protection, source selection, supervision and point-of-load regulators" (at 20.32 20.32 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "47ae3b32-5dda-4c8c-a7c4-c47e469905c8"))
 (rectangle (start 15.2400 144.7800) (end 275.5900 178.0000) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "cb0359f7-eb90-454a-a83b-85bcda703982"))
 (text "Power architecture" (at 19.0500 148.5900 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "c0efe180-5c7c-406d-aec0-d5834ebb06ec"))
 (rectangle (start 17.7800 152.4000) (end 63.5000 167.6400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "5d0685ef-a4c7-48f1-bda9-ca69080b7676"))
@@ -446,7 +482,7 @@
 (text "Buck-boost" (at 288.2900 157.4800 0) (effects (font (size 1.27 1.27) (bold yes))) (uuid "ec9f2ce0-4f98-4452-9400-db69329d5eb5"))
 (text "3.3 / 5.088 V" (at 289.4400 162.5600 0) (effects (font (size 0.9 0.9))) (uuid "9b5db163-caf4-40b8-9eb4-8b39ea737fa7"))
 (text "3 A USB-C powers board loads; host VBUS and expansion require J2." (at 17.7800 172.7200 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "41cea429-fc25-4a39-b22e-655086114fd9"))
-(text "Protection, source selection, supervision and point-of-load regulators" (at 20.3200 15.2400 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f8299031-a893-46c7-98dd-5d6a0d14cb3a"))
+(text "Protection, source selection, supervision and point-of-load regulators" (at 20.32 20.32 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f8299031-a893-46c7-98dd-5d6a0d14cb3a"))
 (rectangle (start 15.2400 144.7800) (end 275.5900 178.0000) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "800e50e3-65a8-41f6-b2fd-7e138536f0d3"))
 (text "Power architecture" (at 19.0500 148.5900 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "5b403c08-e08d-4b9c-8d1d-d1f6720b95ef"))
 (rectangle (start 17.7800 152.4000) (end 63.5000 167.6400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "35184b7d-47be-4457-ab55-22de19ca978f"))
@@ -478,36 +514,38 @@
 (text "Buck-boost" (at 288.2900 157.4800 0) (effects (font (size 1.27 1.27) (bold yes))) (uuid "cf5b56cf-375f-4092-b836-ac8491e861ea"))
 (text "3.3 / 5.088 V" (at 289.4400 162.5600 0) (effects (font (size 0.9 0.9))) (uuid "996d1637-a0d2-4612-af02-7fe56cd27da2"))
 (text "3 A USB-C powers board loads; host VBUS and expansion require J2." (at 17.7800 172.7200 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "fccd8f32-0ecd-49b2-973f-db00593050f1"))
-(text "Protection, source selection, supervision and point-of-load regulators" (at 20.3200 15.2400 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "aeded5d0-5183-47f2-8230-a2279118eac2"))
-(rectangle (start 15.2400 144.7800) (end 275.5900 178.0000) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "6d6041cf-fcdf-4e7d-9191-aab8a7f425ae"))
-(text "Power architecture" (at 19.0500 148.5900 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "26e822db-a588-48ca-b6f4-fd2881878fa0"))
-(rectangle (start 17.7800 152.4000) (end 63.5000 167.6400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "eda43118-1323-4672-bc32-37f3c8fe556e"))
-(text "5 V input" (at 34.9250 157.4800 0) (effects (font (size 1.27 1.27) (bold yes))) (uuid "27325361-086f-40cd-ae52-184ed6373fbd"))
-(text "USB-C / J2" (at 36.6400 162.5600 0) (effects (font (size 0.9 0.9))) (uuid "17614d34-138e-4722-93a3-5fa377dc592b"))
-(polyline (pts (xy 64.7700 160.0200) (xy 67.3100 160.0200)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "4c84add9-55af-40ff-beae-c8e0ba83cad3"))
-(polyline (pts (xy 64.7700 158.7500) (xy 67.3100 160.0200) (xy 64.7700 161.2900)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "baa99c9c-c174-4139-86f1-239057a62d15"))
-(rectangle (start 68.5800 152.4000) (end 114.3000 167.6400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "05766b34-3d2f-4dd1-97c6-fd139c893b26"))
-(text "eFuse" (at 88.2650 157.4800 0) (effects (font (size 1.27 1.27) (bold yes))) (uuid "0c63d5c8-e307-444f-b9c2-c858a74136d1"))
-(text "limits + inrush" (at 85.4400 162.5600 0) (effects (font (size 0.9 0.9))) (uuid "bca5a118-92d5-4c71-8c32-f70394b400e4"))
-(polyline (pts (xy 115.5700 160.0200) (xy 118.1100 160.0200)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "e2bba948-34a3-4563-b39c-0649ddabd669"))
-(polyline (pts (xy 115.5700 158.7500) (xy 118.1100 160.0200) (xy 115.5700 161.2900)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "1071509d-a56f-454b-9d1d-edfb68b398d3"))
-(rectangle (start 119.3800 152.4000) (end 165.1000 167.6400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "6e281a66-cea9-466a-8037-6889dac47d1f"))
-(text "Mux" (at 140.3350 157.4800 0) (effects (font (size 1.27 1.27) (bold yes))) (uuid "6629b4ae-a32d-40ff-a2c5-3b2174806fff"))
-(text "external priority" (at 135.4400 162.5600 0) (effects (font (size 0.9 0.9))) (uuid "e87cb0b5-d7da-49d7-a650-9169a78f4a9a"))
-(polyline (pts (xy 166.3700 160.0200) (xy 168.9100 160.0200)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "a1282d7c-293b-45b9-ad48-20a642c95fe1"))
-(polyline (pts (xy 166.3700 158.7500) (xy 168.9100 160.0200) (xy 166.3700 161.2900)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "cf298040-97f3-40f1-9699-6425de5a5108"))
-(rectangle (start 170.1800 152.4000) (end 215.9000 167.6400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "74ae6d92-0750-4ae2-bb8e-5b0ae52e96c8"))
-(text "Supervise" (at 187.3250 157.4800 0) (effects (font (size 1.27 1.27) (bold yes))) (uuid "a427c1a9-534f-426c-b22c-47ab90c9711e"))
-(text "PG + PROGRAMN" (at 187.8400 162.5600 0) (effects (font (size 0.9 0.9))) (uuid "61b804b4-bd80-4954-ad7d-10bec88d32ad"))
-(polyline (pts (xy 217.1700 160.0200) (xy 219.7100 160.0200)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "b08ef121-ae2b-4134-8440-f8e436a4a844"))
-(polyline (pts (xy 217.1700 158.7500) (xy 219.7100 160.0200) (xy 217.1700 161.2900)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "0f298360-5011-4212-91eb-42f4d97b981c"))
-(rectangle (start 220.9800 152.4000) (end 266.7000 167.6400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "0bdaa697-640a-4d3f-b9cd-22c1ed73fa12"))
-(text "Bucks" (at 240.6650 157.4800 0) (effects (font (size 1.27 1.27) (bold yes))) (uuid "1b8581f2-c5a2-4a95-8e48-300b3c5c523a"))
-(text "1.1 / 2.5 V" (at 239.4400 162.5600 0) (effects (font (size 0.9 0.9))) (uuid "fec2ea18-a3f3-47a7-ae03-3f4d7b6e5f23"))
-(polyline (pts (xy 267.9700 160.0200) (xy 270.5100 160.0200)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "54eec9b1-84dc-4944-9e5d-60172915cad5"))
-(polyline (pts (xy 267.9700 158.7500) (xy 270.5100 160.0200) (xy 267.9700 161.2900)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "a458556e-3a7a-4a5d-ba78-f5822ada7ca1"))
-(rectangle (start 271.7800 152.4000) (end 317.5000 167.6400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "9aaadce3-a879-4605-bb6c-31122de25980"))
-(text "Buck-boost" (at 288.2900 157.4800 0) (effects (font (size 1.27 1.27) (bold yes))) (uuid "23e1a538-1519-408a-bd85-b7ccacca4fb2"))
-(text "3.3 / 5.088 V" (at 289.4400 162.5600 0) (effects (font (size 0.9 0.9))) (uuid "fc35dda0-45a0-437d-b819-a7e5d2fbb8d7"))
-(text "3 A USB-C powers board loads; host VBUS and expansion require J2." (at 17.7800 172.7200 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "0ac7e529-f876-4c07-8348-dc35fc06a24b"))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 )

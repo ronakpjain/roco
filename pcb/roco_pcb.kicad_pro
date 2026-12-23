@@ -959,7 +959,6 @@
     ]
   ],
   "text_variables": {
-    "BOARD_REV": "B",
     "FPGA_PART": "LFE5U-85F-6BG381C"
   },
   "tuning_profiles": {

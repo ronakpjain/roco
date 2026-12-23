@@ -8,1208 +8,7757 @@
 		(title "I/O Bank 2")
 	)
 	(lib_symbols
-		(symbol "roco:LFE5U-85F-6BG381C" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
-(property "Reference" "U" (at 0 5.08 0) (effects (font (size 1.27 1.27))))
-(property "Value" "LFE5U-85F-6BG381C" (at 0 2.54 0) (effects (font (size 1.27 1.27))))
-(property "Footprint" "roco:BGA381C80P20X20_1700X1700X176N" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Datasheet" "https://www.latticesemi.com/view_document?document_id=50487" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Lattice ECP5U-85, speed -6, caBGA381, commercial; exact 85F pinout" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(symbol "LFE5U-85F-6BG381C_1_1"
-(rectangle (start -35.56 0) (end 35.56 -73.66) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Bank 0" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin bidirectional line (at -40.64 -5.08 0) (length 5.08)
-(name "PT65B/PCLKC0_0" (effects (font (size 1.016 1.016))))
-(number "C11" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -7.62 0) (length 5.08)
-(name "PT63B/PCLKC0_1" (effects (font (size 1.016 1.016))))
-(number "A11" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -10.16 0) (length 5.08)
-(name "PT65A/PCLKT0_0" (effects (font (size 1.016 1.016))))
-(number "B11" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -12.70 0) (length 5.08)
-(name "PT63A/PCLKT0_1" (effects (font (size 1.016 1.016))))
-(number "A10" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -15.24 0) (length 5.08)
-(name "PT60B/GR_PCLK0_0" (effects (font (size 1.016 1.016))))
-(number "B10" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -17.78 0) (length 5.08)
-(name "PT58B" (effects (font (size 1.016 1.016))))
-(number "C10" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -20.32 0) (length 5.08)
-(name "PT60A/GR_PCLK0_1" (effects (font (size 1.016 1.016))))
-(number "A9" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -22.86 0) (length 5.08)
-(name "PT58A" (effects (font (size 1.016 1.016))))
-(number "B9" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -25.40 0) (length 5.08)
-(name "PT56B" (effects (font (size 1.016 1.016))))
-(number "E10" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -27.94 0) (length 5.08)
-(name "PT56A" (effects (font (size 1.016 1.016))))
-(number "D10" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -30.48 0) (length 5.08)
-(name "PT54A" (effects (font (size 1.016 1.016))))
-(number "C9" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -33.02 0) (length 5.08)
-(name "PT20B" (effects (font (size 1.016 1.016))))
-(number "E9" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -35.56 0) (length 5.08)
-(name "PT18B" (effects (font (size 1.016 1.016))))
-(number "A8" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -38.10 0) (length 5.08)
-(name "PT20A" (effects (font (size 1.016 1.016))))
-(number "D9" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -40.64 0) (length 5.08)
-(name "PT18A" (effects (font (size 1.016 1.016))))
-(number "A7" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -43.18 0) (length 5.08)
-(name "PT15B" (effects (font (size 1.016 1.016))))
-(number "B8" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -45.72 0) (length 5.08)
-(name "PT13B" (effects (font (size 1.016 1.016))))
-(number "D8" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -48.26 0) (length 5.08)
-(name "PT15A" (effects (font (size 1.016 1.016))))
-(number "C8" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -50.80 0) (length 5.08)
-(name "PT13A" (effects (font (size 1.016 1.016))))
-(number "E8" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -53.34 0) (length 5.08)
-(name "PT11B" (effects (font (size 1.016 1.016))))
-(number "C7" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -55.88 0) (length 5.08)
-(name "PT9B" (effects (font (size 1.016 1.016))))
-(number "D7" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -58.42 0) (length 5.08)
-(name "PT11A" (effects (font (size 1.016 1.016))))
-(number "C6" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -60.96 0) (length 5.08)
-(name "PT9A" (effects (font (size 1.016 1.016))))
-(number "E7" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -63.50 0) (length 5.08)
-(name "PT6B" (effects (font (size 1.016 1.016))))
-(number "D6" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -66.04 0) (length 5.08)
-(name "PT4B/ULC_GPLL1C_IN" (effects (font (size 1.016 1.016))))
-(number "B6" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -68.58 0) (length 5.08)
-(name "PT6A" (effects (font (size 1.016 1.016))))
-(number "E6" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -71.12 0) (length 5.08)
-(name "PT4A/ULC_GPLL1T_IN" (effects (font (size 1.016 1.016))))
-(number "A6" (effects (font (size 1.016 1.016)))))
-)
-(symbol "LFE5U-85F-6BG381C_2_1"
-(rectangle (start -35.56 0) (end 35.56 -88.90) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Bank 1" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin bidirectional line (at -40.64 -5.08 0) (length 5.08)
-(name "PT121B/URC_GPLL1C_IN" (effects (font (size 1.016 1.016))))
-(number "B20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -7.62 0) (length 5.08)
-(name "PT119B" (effects (font (size 1.016 1.016))))
-(number "B19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -10.16 0) (length 5.08)
-(name "PT121A/URC_GPLL1T_IN" (effects (font (size 1.016 1.016))))
-(number "A19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -12.70 0) (length 5.08)
-(name "PT119A" (effects (font (size 1.016 1.016))))
-(number "A18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -15.24 0) (length 5.08)
-(name "PT116B" (effects (font (size 1.016 1.016))))
-(number "B18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -17.78 0) (length 5.08)
-(name "PT114B" (effects (font (size 1.016 1.016))))
-(number "C17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -20.32 0) (length 5.08)
-(name "PT116A" (effects (font (size 1.016 1.016))))
-(number "A17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -22.86 0) (length 5.08)
-(name "PT114A" (effects (font (size 1.016 1.016))))
-(number "B17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -25.40 0) (length 5.08)
-(name "PT112B" (effects (font (size 1.016 1.016))))
-(number "D16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -27.94 0) (length 5.08)
-(name "PT110B" (effects (font (size 1.016 1.016))))
-(number "B16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -30.48 0) (length 5.08)
-(name "PT112A" (effects (font (size 1.016 1.016))))
-(number "C16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -33.02 0) (length 5.08)
-(name "PT110A" (effects (font (size 1.016 1.016))))
-(number "A16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -35.56 0) (length 5.08)
-(name "PT107B" (effects (font (size 1.016 1.016))))
-(number "E15" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -38.10 0) (length 5.08)
-(name "PT105B" (effects (font (size 1.016 1.016))))
-(number "C15" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -40.64 0) (length 5.08)
-(name "PT107A" (effects (font (size 1.016 1.016))))
-(number "D15" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -43.18 0) (length 5.08)
-(name "PT105A" (effects (font (size 1.016 1.016))))
-(number "B15" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -45.72 0) (length 5.08)
-(name "PT103A" (effects (font (size 1.016 1.016))))
-(number "A15" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -48.26 0) (length 5.08)
-(name "PT85B" (effects (font (size 1.016 1.016))))
-(number "E14" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -50.80 0) (length 5.08)
-(name "PT83B" (effects (font (size 1.016 1.016))))
-(number "C14" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -53.34 0) (length 5.08)
-(name "PT85A" (effects (font (size 1.016 1.016))))
-(number "D14" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -55.88 0) (length 5.08)
-(name "PT83A" (effects (font (size 1.016 1.016))))
-(number "A14" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -58.42 0) (length 5.08)
-(name "PT80B" (effects (font (size 1.016 1.016))))
-(number "E13" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -60.96 0) (length 5.08)
-(name "PT78B" (effects (font (size 1.016 1.016))))
-(number "C13" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -63.50 0) (length 5.08)
-(name "PT80A" (effects (font (size 1.016 1.016))))
-(number "D13" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -66.04 0) (length 5.08)
-(name "PT78A" (effects (font (size 1.016 1.016))))
-(number "B13" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -68.58 0) (length 5.08)
-(name "PT76B" (effects (font (size 1.016 1.016))))
-(number "A13" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -71.12 0) (length 5.08)
-(name "PT74B/GR_PCLK1_1" (effects (font (size 1.016 1.016))))
-(number "E12" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -73.66 0) (length 5.08)
-(name "PT76A" (effects (font (size 1.016 1.016))))
-(number "A12" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -76.20 0) (length 5.08)
-(name "PT74A/GR_PCLK1_0" (effects (font (size 1.016 1.016))))
-(number "D12" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -78.74 0) (length 5.08)
-(name "PT71B/PCLKC1_0" (effects (font (size 1.016 1.016))))
-(number "C12" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -81.28 0) (length 5.08)
-(name "PT69B/PCLKC1_1" (effects (font (size 1.016 1.016))))
-(number "E11" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -83.82 0) (length 5.08)
-(name "PT71A/PCLKT1_0" (effects (font (size 1.016 1.016))))
-(number "B12" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -86.36 0) (length 5.08)
-(name "PT69A/PCLKT1_1" (effects (font (size 1.016 1.016))))
-(number "D11" (effects (font (size 1.016 1.016)))))
-)
-(symbol "LFE5U-85F-6BG381C_3_1"
-(rectangle (start -35.56 0) (end 35.56 -91.44) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Bank 2" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin bidirectional line (at -40.64 -5.08 0) (length 5.08)
-(name "PR44D/PCLKC2_0" (effects (font (size 1.016 1.016))))
-(number "K20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -7.62 0) (length 5.08)
-(name "PR44B/PCLKC2_1" (effects (font (size 1.016 1.016))))
-(number "K19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -10.16 0) (length 5.08)
-(name "PR44C/PCLKT2_0" (effects (font (size 1.016 1.016))))
-(number "J20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -12.70 0) (length 5.08)
-(name "PR44A/PCLKT2_1" (effects (font (size 1.016 1.016))))
-(number "J19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -15.24 0) (length 5.08)
-(name "PR41D" (effects (font (size 1.016 1.016))))
-(number "K18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -17.78 0) (length 5.08)
-(name "PR41B" (effects (font (size 1.016 1.016))))
-(number "H20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -20.32 0) (length 5.08)
-(name "PR41C/GR_PCLK2_0" (effects (font (size 1.016 1.016))))
-(number "J18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -22.86 0) (length 5.08)
-(name "PR41A/GR_PCLK2_1" (effects (font (size 1.016 1.016))))
-(number "G19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -25.40 0) (length 5.08)
-(name "PR38D" (effects (font (size 1.016 1.016))))
-(number "G20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -27.94 0) (length 5.08)
-(name "PR38B" (effects (font (size 1.016 1.016))))
-(number "F19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -30.48 0) (length 5.08)
-(name "PR38C" (effects (font (size 1.016 1.016))))
-(number "F20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -33.02 0) (length 5.08)
-(name "PR38A" (effects (font (size 1.016 1.016))))
-(number "E20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -35.56 0) (length 5.08)
-(name "PR35D" (effects (font (size 1.016 1.016))))
-(number "E19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -38.10 0) (length 5.08)
-(name "PR35B" (effects (font (size 1.016 1.016))))
-(number "D19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -40.64 0) (length 5.08)
-(name "PR35C/VREF1_2" (effects (font (size 1.016 1.016))))
-(number "D20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -43.18 0) (length 5.08)
-(name "PR35A" (effects (font (size 1.016 1.016))))
-(number "C20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -45.72 0) (length 5.08)
-(name "PR29B" (effects (font (size 1.016 1.016))))
-(number "K17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -48.26 0) (length 5.08)
-(name "PR29A" (effects (font (size 1.016 1.016))))
-(number "K16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -50.80 0) (length 5.08)
-(name "PR20D" (effects (font (size 1.016 1.016))))
-(number "J16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -53.34 0) (length 5.08)
-(name "PR20B" (effects (font (size 1.016 1.016))))
-(number "H17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -55.88 0) (length 5.08)
-(name "PR20C" (effects (font (size 1.016 1.016))))
-(number "J17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -58.42 0) (length 5.08)
-(name "PR20A" (effects (font (size 1.016 1.016))))
-(number "H18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -60.96 0) (length 5.08)
-(name "PR17D" (effects (font (size 1.016 1.016))))
-(number "H16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -63.50 0) (length 5.08)
-(name "PR17B" (effects (font (size 1.016 1.016))))
-(number "G18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -66.04 0) (length 5.08)
-(name "PR17C" (effects (font (size 1.016 1.016))))
-(number "G16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -68.58 0) (length 5.08)
-(name "PR17A" (effects (font (size 1.016 1.016))))
-(number "F17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -71.12 0) (length 5.08)
-(name "PR14D" (effects (font (size 1.016 1.016))))
-(number "F18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -73.66 0) (length 5.08)
-(name "PR14B" (effects (font (size 1.016 1.016))))
-(number "E17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -76.20 0) (length 5.08)
-(name "PR14C" (effects (font (size 1.016 1.016))))
-(number "E18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -78.74 0) (length 5.08)
-(name "PR14A" (effects (font (size 1.016 1.016))))
-(number "D18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -81.28 0) (length 5.08)
-(name "PR11D" (effects (font (size 1.016 1.016))))
-(number "F16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -83.82 0) (length 5.08)
-(name "PR11C" (effects (font (size 1.016 1.016))))
-(number "E16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -86.36 0) (length 5.08)
-(name "PR11B/URC_GPLL0C_IN" (effects (font (size 1.016 1.016))))
-(number "D17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -88.90 0) (length 5.08)
-(name "PR11A/URC_GPLL0T_IN" (effects (font (size 1.016 1.016))))
-(number "C18" (effects (font (size 1.016 1.016)))))
-)
-(symbol "LFE5U-85F-6BG381C_4_1"
-(rectangle (start -35.56 0) (end 35.56 -88.90) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Bank 3" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin bidirectional line (at -40.64 -5.08 0) (length 5.08)
-(name "PR92D/LRC_GPLL0C_IN" (effects (font (size 1.016 1.016))))
-(number "T17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -7.62 0) (length 5.08)
-(name "PR92C/LRC_GPLL0T_IN" (effects (font (size 1.016 1.016))))
-(number "U16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -10.16 0) (length 5.08)
-(name "PR92B" (effects (font (size 1.016 1.016))))
-(number "U17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -12.70 0) (length 5.08)
-(name "PR92A" (effects (font (size 1.016 1.016))))
-(number "U18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -15.24 0) (length 5.08)
-(name "PR89D" (effects (font (size 1.016 1.016))))
-(number "T18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -17.78 0) (length 5.08)
-(name "PR89B" (effects (font (size 1.016 1.016))))
-(number "R18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -20.32 0) (length 5.08)
-(name "PR89C" (effects (font (size 1.016 1.016))))
-(number "U19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -22.86 0) (length 5.08)
-(name "PR89A" (effects (font (size 1.016 1.016))))
-(number "T19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -25.40 0) (length 5.08)
-(name "PR86D" (effects (font (size 1.016 1.016))))
-(number "U20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -27.94 0) (length 5.08)
-(name "PR86B" (effects (font (size 1.016 1.016))))
-(number "R20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -30.48 0) (length 5.08)
-(name "PR86C" (effects (font (size 1.016 1.016))))
-(number "T20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -33.02 0) (length 5.08)
-(name "PR86A" (effects (font (size 1.016 1.016))))
-(number "P20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -35.56 0) (length 5.08)
-(name "PR83D" (effects (font (size 1.016 1.016))))
-(number "P18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -38.10 0) (length 5.08)
-(name "PR83B" (effects (font (size 1.016 1.016))))
-(number "N20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -40.64 0) (length 5.08)
-(name "PR83C" (effects (font (size 1.016 1.016))))
-(number "P19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -43.18 0) (length 5.08)
-(name "PR83A" (effects (font (size 1.016 1.016))))
-(number "N19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -45.72 0) (length 5.08)
-(name "PR77A" (effects (font (size 1.016 1.016))))
-(number "T16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -48.26 0) (length 5.08)
-(name "PR56D" (effects (font (size 1.016 1.016))))
-(number "R17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -50.80 0) (length 5.08)
-(name "PR56B/VREF1_3" (effects (font (size 1.016 1.016))))
-(number "P16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -53.34 0) (length 5.08)
-(name "PR56C" (effects (font (size 1.016 1.016))))
-(number "R16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -55.88 0) (length 5.08)
-(name "PR56A" (effects (font (size 1.016 1.016))))
-(number "N17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -58.42 0) (length 5.08)
-(name "PR53D" (effects (font (size 1.016 1.016))))
-(number "P17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -60.96 0) (length 5.08)
-(name "PR53B" (effects (font (size 1.016 1.016))))
-(number "M17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -63.50 0) (length 5.08)
-(name "PR53C" (effects (font (size 1.016 1.016))))
-(number "N18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -66.04 0) (length 5.08)
-(name "PR53A" (effects (font (size 1.016 1.016))))
-(number "N16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -68.58 0) (length 5.08)
-(name "PR50D" (effects (font (size 1.016 1.016))))
-(number "M18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -71.12 0) (length 5.08)
-(name "PR50B" (effects (font (size 1.016 1.016))))
-(number "L17" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -73.66 0) (length 5.08)
-(name "PR50C/GR_PCLK3_1" (effects (font (size 1.016 1.016))))
-(number "L18" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -76.20 0) (length 5.08)
-(name "PR50A/GR_PCLK3_0" (effects (font (size 1.016 1.016))))
-(number "L16" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -78.74 0) (length 5.08)
-(name "PR47D/PCLKC3_0" (effects (font (size 1.016 1.016))))
-(number "M19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -81.28 0) (length 5.08)
-(name "PR47B/PCLKC3_1" (effects (font (size 1.016 1.016))))
-(number "M20" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -83.82 0) (length 5.08)
-(name "PR47C/PCLKT3_0" (effects (font (size 1.016 1.016))))
-(number "L19" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -86.36 0) (length 5.08)
-(name "PR47A/PCLKT3_1" (effects (font (size 1.016 1.016))))
-(number "L20" (effects (font (size 1.016 1.016)))))
-)
-(symbol "LFE5U-85F-6BG381C_5_1"
-(rectangle (start -35.56 0) (end 35.56 -88.90) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Bank 6" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin bidirectional line (at -40.64 -5.08 0) (length 5.08)
-(name "PL47A/PCLKT6_1" (effects (font (size 1.016 1.016))))
-(number "G2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -7.62 0) (length 5.08)
-(name "PL47C/PCLKT6_0" (effects (font (size 1.016 1.016))))
-(number "H2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -10.16 0) (length 5.08)
-(name "PL47B/PCLKC6_1" (effects (font (size 1.016 1.016))))
-(number "F1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -12.70 0) (length 5.08)
-(name "PL47D/PCLKC6_0" (effects (font (size 1.016 1.016))))
-(number "G1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -15.24 0) (length 5.08)
-(name "PL50A/GR_PCLK6_0" (effects (font (size 1.016 1.016))))
-(number "J4" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -17.78 0) (length 5.08)
-(name "PL50C/GR_PCLK6_1" (effects (font (size 1.016 1.016))))
-(number "J3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -20.32 0) (length 5.08)
-(name "PL50B" (effects (font (size 1.016 1.016))))
-(number "J5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -22.86 0) (length 5.08)
-(name "PL50D" (effects (font (size 1.016 1.016))))
-(number "K3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -25.40 0) (length 5.08)
-(name "PL53A" (effects (font (size 1.016 1.016))))
-(number "K2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -27.94 0) (length 5.08)
-(name "PL53C" (effects (font (size 1.016 1.016))))
-(number "H1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -30.48 0) (length 5.08)
-(name "PL53B" (effects (font (size 1.016 1.016))))
-(number "J1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -33.02 0) (length 5.08)
-(name "PL53D" (effects (font (size 1.016 1.016))))
-(number "K1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -35.56 0) (length 5.08)
-(name "PL56A" (effects (font (size 1.016 1.016))))
-(number "K4" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -38.10 0) (length 5.08)
-(name "PL56C" (effects (font (size 1.016 1.016))))
-(number "L4" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -40.64 0) (length 5.08)
-(name "PL56B/VREF1_6" (effects (font (size 1.016 1.016))))
-(number "K5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -43.18 0) (length 5.08)
-(name "PL56D" (effects (font (size 1.016 1.016))))
-(number "L5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -45.72 0) (length 5.08)
-(name "PL77A" (effects (font (size 1.016 1.016))))
-(number "M5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -48.26 0) (length 5.08)
-(name "PL83A" (effects (font (size 1.016 1.016))))
-(number "M4" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -50.80 0) (length 5.08)
-(name "PL83C" (effects (font (size 1.016 1.016))))
-(number "N4" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -53.34 0) (length 5.08)
-(name "PL83B" (effects (font (size 1.016 1.016))))
-(number "N5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -55.88 0) (length 5.08)
-(name "PL83D" (effects (font (size 1.016 1.016))))
-(number "P5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -58.42 0) (length 5.08)
-(name "PL86A" (effects (font (size 1.016 1.016))))
-(number "N3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -60.96 0) (length 5.08)
-(name "PL86C" (effects (font (size 1.016 1.016))))
-(number "L3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -63.50 0) (length 5.08)
-(name "PL86B" (effects (font (size 1.016 1.016))))
-(number "M3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -66.04 0) (length 5.08)
-(name "PL86D" (effects (font (size 1.016 1.016))))
-(number "L2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -68.58 0) (length 5.08)
-(name "PL89A" (effects (font (size 1.016 1.016))))
-(number "N2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -71.12 0) (length 5.08)
-(name "PL89C" (effects (font (size 1.016 1.016))))
-(number "L1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -73.66 0) (length 5.08)
-(name "PL89B" (effects (font (size 1.016 1.016))))
-(number "M1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -76.20 0) (length 5.08)
-(name "PL89D" (effects (font (size 1.016 1.016))))
-(number "N1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -78.74 0) (length 5.08)
-(name "PL92A" (effects (font (size 1.016 1.016))))
-(number "P1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -81.28 0) (length 5.08)
-(name "PL92B" (effects (font (size 1.016 1.016))))
-(number "P2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -83.82 0) (length 5.08)
-(name "PL92C/LLC_GPLL0T_IN" (effects (font (size 1.016 1.016))))
-(number "P3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -86.36 0) (length 5.08)
-(name "PL92D/LLC_GPLL0C_IN" (effects (font (size 1.016 1.016))))
-(number "P4" (effects (font (size 1.016 1.016)))))
-)
-(symbol "LFE5U-85F-6BG381C_6_1"
-(rectangle (start -35.56 0) (end 35.56 -86.36) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Bank 7" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin bidirectional line (at -40.64 -5.08 0) (length 5.08)
-(name "PL11A/ULC_GPLL0T_IN" (effects (font (size 1.016 1.016))))
-(number "A4" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -7.62 0) (length 5.08)
-(name "PL11B/ULC_GPLL0C_IN" (effects (font (size 1.016 1.016))))
-(number "A5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -10.16 0) (length 5.08)
-(name "PL11C" (effects (font (size 1.016 1.016))))
-(number "B5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -12.70 0) (length 5.08)
-(name "PL11D" (effects (font (size 1.016 1.016))))
-(number "C5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -15.24 0) (length 5.08)
-(name "PL14A" (effects (font (size 1.016 1.016))))
-(number "C4" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -17.78 0) (length 5.08)
-(name "PL14C" (effects (font (size 1.016 1.016))))
-(number "A3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -20.32 0) (length 5.08)
-(name "PL14B" (effects (font (size 1.016 1.016))))
-(number "B4" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -22.86 0) (length 5.08)
-(name "PL14D" (effects (font (size 1.016 1.016))))
-(number "B3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -25.40 0) (length 5.08)
-(name "PL17A" (effects (font (size 1.016 1.016))))
-(number "E4" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -27.94 0) (length 5.08)
-(name "PL17C" (effects (font (size 1.016 1.016))))
-(number "C3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -30.48 0) (length 5.08)
-(name "PL17B" (effects (font (size 1.016 1.016))))
-(number "D5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -33.02 0) (length 5.08)
-(name "PL17D" (effects (font (size 1.016 1.016))))
-(number "D3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -35.56 0) (length 5.08)
-(name "PL20A" (effects (font (size 1.016 1.016))))
-(number "F4" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -38.10 0) (length 5.08)
-(name "PL20C" (effects (font (size 1.016 1.016))))
-(number "E5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -40.64 0) (length 5.08)
-(name "PL20B" (effects (font (size 1.016 1.016))))
-(number "E3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -43.18 0) (length 5.08)
-(name "PL20D" (effects (font (size 1.016 1.016))))
-(number "F5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -45.72 0) (length 5.08)
-(name "PL35A" (effects (font (size 1.016 1.016))))
-(number "A2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -48.26 0) (length 5.08)
-(name "PL35C/VREF1_7" (effects (font (size 1.016 1.016))))
-(number "B2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -50.80 0) (length 5.08)
-(name "PL35B" (effects (font (size 1.016 1.016))))
-(number "B1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -53.34 0) (length 5.08)
-(name "PL35D" (effects (font (size 1.016 1.016))))
-(number "C2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -55.88 0) (length 5.08)
-(name "PL38A" (effects (font (size 1.016 1.016))))
-(number "C1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -58.42 0) (length 5.08)
-(name "PL38C" (effects (font (size 1.016 1.016))))
-(number "D2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -60.96 0) (length 5.08)
-(name "PL38B" (effects (font (size 1.016 1.016))))
-(number "D1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -63.50 0) (length 5.08)
-(name "PL38D" (effects (font (size 1.016 1.016))))
-(number "E1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -66.04 0) (length 5.08)
-(name "PL41A/GR_PCLK7_1" (effects (font (size 1.016 1.016))))
-(number "H4" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -68.58 0) (length 5.08)
-(name "PL41C/GR_PCLK7_0" (effects (font (size 1.016 1.016))))
-(number "H5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -71.12 0) (length 5.08)
-(name "PL41B" (effects (font (size 1.016 1.016))))
-(number "G5" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -73.66 0) (length 5.08)
-(name "PL41D" (effects (font (size 1.016 1.016))))
-(number "H3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -76.20 0) (length 5.08)
-(name "PL44A/PCLKT7_1" (effects (font (size 1.016 1.016))))
-(number "G3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -78.74 0) (length 5.08)
-(name "PL44C/PCLKT7_0" (effects (font (size 1.016 1.016))))
-(number "F2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -81.28 0) (length 5.08)
-(name "PL44B/PCLKC7_1" (effects (font (size 1.016 1.016))))
-(number "F3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -83.82 0) (length 5.08)
-(name "PL44D/PCLKC7_0" (effects (font (size 1.016 1.016))))
-(number "E2" (effects (font (size 1.016 1.016)))))
-)
-(symbol "LFE5U-85F-6BG381C_7_1"
-(rectangle (start -35.56 0) (end 35.56 -38.10) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Bank 8" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin bidirectional line (at -40.64 -5.08 0) (length 5.08)
-(name "PB4A/D7/IO7" (effects (font (size 1.016 1.016))))
-(number "R1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -7.62 0) (length 5.08)
-(name "PB6A/D5/MISO2/IO5" (effects (font (size 1.016 1.016))))
-(number "U1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -10.16 0) (length 5.08)
-(name "PB4B/D6/IO6" (effects (font (size 1.016 1.016))))
-(number "T1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -12.70 0) (length 5.08)
-(name "PB6B/D4/MOSI2/IO4" (effects (font (size 1.016 1.016))))
-(number "V1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -15.24 0) (length 5.08)
-(name "PB9A/D3/IO3" (effects (font (size 1.016 1.016))))
-(number "W1" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -17.78 0) (length 5.08)
-(name "PB11A/D1/MISO/IO1" (effects (font (size 1.016 1.016))))
-(number "V2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -20.32 0) (length 5.08)
-(name "PB9B/D2/IO2" (effects (font (size 1.016 1.016))))
-(number "Y2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -22.86 0) (length 5.08)
-(name "PB11B/D0/MOSI/IO0" (effects (font (size 1.016 1.016))))
-(number "W2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -25.40 0) (length 5.08)
-(name "PB13A/SN/CSN" (effects (font (size 1.016 1.016))))
-(number "T2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -27.94 0) (length 5.08)
-(name "PB15A/HOLDN/DI/BUSY/CSSPIN/CEN" (effects (font (size 1.016 1.016))))
-(number "R2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -30.48 0) (length 5.08)
-(name "PB13B/CS1N" (effects (font (size 1.016 1.016))))
-(number "U2" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -33.02 0) (length 5.08)
-(name "PB15B/DOUT/CSON" (effects (font (size 1.016 1.016))))
-(number "R3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -35.56 0) (length 5.08)
-(name "PB18A/WRITEN" (effects (font (size 1.016 1.016))))
-(number "T3" (effects (font (size 1.016 1.016)))))
-)
-(symbol "LFE5U-85F-6BG381C_8_1"
-(rectangle (start -35.56 0) (end 35.56 -58.42) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Configuration and reserved" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin bidirectional line (at -40.64 -5.08 0) (length 5.08)
-(name "INITN" (effects (font (size 1.016 1.016))))
-(number "V3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -7.62 0) (length 5.08)
-(name "CCLK" (effects (font (size 1.016 1.016))))
-(number "U3" (effects (font (size 1.016 1.016)))))
-(pin input line (at -40.64 -10.16 0) (length 5.08)
-(name "PROGRAMN" (effects (font (size 1.016 1.016))))
-(number "W3" (effects (font (size 1.016 1.016)))))
-(pin bidirectional line (at -40.64 -12.70 0) (length 5.08)
-(name "DONE" (effects (font (size 1.016 1.016))))
-(number "Y3" (effects (font (size 1.016 1.016)))))
-(pin input line (at -40.64 -15.24 0) (length 5.08)
-(name "CFG_1" (effects (font (size 1.016 1.016))))
-(number "T4" (effects (font (size 1.016 1.016)))))
-(pin input line (at -40.64 -17.78 0) (length 5.08)
-(name "CFG_2" (effects (font (size 1.016 1.016))))
-(number "R4" (effects (font (size 1.016 1.016)))))
-(pin input line (at -40.64 -20.32 0) (length 5.08)
-(name "CFG_0" (effects (font (size 1.016 1.016))))
-(number "U4" (effects (font (size 1.016 1.016)))))
-(pin output line (at -40.64 -22.86 0) (length 5.08)
-(name "TDO" (effects (font (size 1.016 1.016))))
-(number "V4" (effects (font (size 1.016 1.016)))))
-(pin input line (at -40.64 -25.40 0) (length 5.08)
-(name "TCK" (effects (font (size 1.016 1.016))))
-(number "T5" (effects (font (size 1.016 1.016)))))
-(pin input line (at -40.64 -27.94 0) (length 5.08)
-(name "TDI" (effects (font (size 1.016 1.016))))
-(number "R5" (effects (font (size 1.016 1.016)))))
-(pin input line (at -40.64 -30.48 0) (length 5.08)
-(name "TMS" (effects (font (size 1.016 1.016))))
-(number "U5" (effects (font (size 1.016 1.016)))))
-(pin passive line (at -40.64 -33.02 0) (length 5.08)
-(name "RESERVED" (effects (font (size 1.016 1.016))))
-(number "W4" (effects (font (size 1.016 1.016)))))
-(pin passive line (at -40.64 -35.56 0) (length 5.08)
-(name "RESERVED" (effects (font (size 1.016 1.016))))
-(number "W5" (effects (font (size 1.016 1.016)))))
-(pin passive line (at -40.64 -38.10 0) (length 5.08)
-(name "RESERVED" (effects (font (size 1.016 1.016))))
-(number "W8" (effects (font (size 1.016 1.016)))))
-(pin passive line (at -40.64 -40.64 0) (length 5.08)
-(name "RESERVED" (effects (font (size 1.016 1.016))))
-(number "W9" (effects (font (size 1.016 1.016)))))
-(pin passive line (at -40.64 -43.18 0) (length 5.08)
-(name "RESERVED" (effects (font (size 1.016 1.016))))
-(number "W10" (effects (font (size 1.016 1.016)))))
-(pin passive line (at -40.64 -45.72 0) (length 5.08)
-(name "RESERVED" (effects (font (size 1.016 1.016))))
-(number "W11" (effects (font (size 1.016 1.016)))))
-(pin passive line (at -40.64 -48.26 0) (length 5.08)
-(name "RESERVED" (effects (font (size 1.016 1.016))))
-(number "W13" (effects (font (size 1.016 1.016)))))
-(pin passive line (at -40.64 -50.80 0) (length 5.08)
-(name "RESERVED" (effects (font (size 1.016 1.016))))
-(number "W14" (effects (font (size 1.016 1.016)))))
-(pin passive line (at -40.64 -53.34 0) (length 5.08)
-(name "RESERVED" (effects (font (size 1.016 1.016))))
-(number "W17" (effects (font (size 1.016 1.016)))))
-(pin passive line (at -40.64 -55.88 0) (length 5.08)
-(name "RESERVED" (effects (font (size 1.016 1.016))))
-(number "W18" (effects (font (size 1.016 1.016)))))
-)
-(symbol "LFE5U-85F-6BG381C_9_1"
-(rectangle (start -35.56 0) (end 35.56 -106.68) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Ground 1" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin power_in line (at -40.64 -5.08 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "T7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -7.62 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "Y5" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -10.16 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "T8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -12.70 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "Y6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -15.24 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "Y7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -17.78 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "T9" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -20.32 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "Y8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -22.86 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "T10" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -25.40 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "Y11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -27.94 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "Y12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -30.48 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "T11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -33.02 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "Y14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -35.56 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "T12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -38.10 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "Y15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -40.64 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "Y16" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -43.18 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "T13" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -45.72 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "Y17" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -48.26 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "T14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -50.80 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "Y19" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -53.34 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "W20" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -55.88 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "C19" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -58.42 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "H19" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -60.96 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "R19" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -63.50 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "G17" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -66.04 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "M16" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -68.58 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "G15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -71.12 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "K15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -73.66 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "N15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -76.20 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "B14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -78.74 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "F14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -81.28 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "G14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -83.82 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "J14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -86.36 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "K14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -88.90 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "M14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -91.44 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "N14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -93.98 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "P14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -96.52 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "F13" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -99.06 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "G13" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -101.60 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "P13" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -104.14 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "G12" (effects (font (size 1.016 1.016)))))
-)
-(symbol "LFE5U-85F-6BG381C_10_1"
-(rectangle (start -35.56 0) (end 35.56 -106.68) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Ground 2" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin power_in line (at -40.64 -5.08 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "J12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -7.62 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "K12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -10.16 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "L12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -12.70 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "M12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -15.24 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "P12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -17.78 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "G11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -20.32 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "J11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -22.86 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "K11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -25.40 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "L11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -27.94 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "M11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -30.48 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "P11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -33.02 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "G10" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -35.56 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "J10" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -38.10 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "K10" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -40.64 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "L10" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -43.18 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "M10" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -45.72 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "G9" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -48.26 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "J9" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -50.80 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "K9" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -53.34 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "L9" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -55.88 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "M9" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -58.42 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "F8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -60.96 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "G8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -63.50 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "P8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -66.04 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "B7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -68.58 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "F7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -71.12 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "G7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -73.66 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "J7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -76.20 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "K7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -78.74 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "M7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -81.28 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "N7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -83.82 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "P7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -86.36 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "G6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -88.90 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "K6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -91.44 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "N6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -93.98 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "D4" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -96.52 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "G4" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -99.06 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "J2" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -101.60 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "M2" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -104.14 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V20" (effects (font (size 1.016 1.016)))))
-)
-(symbol "LFE5U-85F-6BG381C_11_1"
-(rectangle (start -35.56 0) (end 35.56 -88.90) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Ground 3" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin power_in line (at -40.64 -5.08 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V19" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -7.62 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "W19" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -10.16 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V16" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -12.70 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "W16" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -15.24 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -17.78 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "W15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -20.32 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "U14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -22.86 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -25.40 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "U13" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -27.94 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V13" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -30.48 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "U12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -33.02 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -35.56 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "W12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -38.10 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "U11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -40.64 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "U10" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -43.18 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "U9" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -45.72 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V9" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -48.26 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "U8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -50.80 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -53.34 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "U7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -55.88 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -58.42 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "W7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -60.96 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -63.50 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "W6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -66.04 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V5" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -68.58 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "T6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -71.12 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "U6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -73.66 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "T15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -76.20 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "U15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -78.74 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -81.28 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V10" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -83.82 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V18" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -86.36 0) (length 5.08)
-(name "GND" (effects (font (size 1.016 1.016))))
-(number "V17" (effects (font (size 1.016 1.016)))))
-)
-(symbol "LFE5U-85F-6BG381C_12_1"
-(rectangle (start -35.56 0) (end 35.56 -106.68) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Power 1" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin power_in line (at -40.64 -5.08 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "H13" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -7.62 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "J13" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -10.16 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "K13" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -12.70 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "L13" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -15.24 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "M13" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -17.78 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "N13" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -20.32 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "H12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -22.86 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "N12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -25.40 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "H11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -27.94 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "N11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -30.48 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "H10" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -33.02 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "N10" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -35.56 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "H9" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -38.10 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "N9" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -40.64 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "H8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -43.18 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "J8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -45.72 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "K8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -48.26 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "L8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -50.80 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "M8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -53.34 0) (length 5.08)
-(name "VCC" (effects (font (size 1.016 1.016))))
-(number "N8" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -55.88 0) (length 5.08)
-(name "VCCAUX" (effects (font (size 1.016 1.016))))
-(number "F15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -58.42 0) (length 5.08)
-(name "VCCAUX" (effects (font (size 1.016 1.016))))
-(number "P15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -60.96 0) (length 5.08)
-(name "VCCAUX" (effects (font (size 1.016 1.016))))
-(number "F6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -63.50 0) (length 5.08)
-(name "VCCAUX" (effects (font (size 1.016 1.016))))
-(number "P6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -66.04 0) (length 5.08)
-(name "VCCIO0" (effects (font (size 1.016 1.016))))
-(number "F10" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -68.58 0) (length 5.08)
-(name "VCCIO0" (effects (font (size 1.016 1.016))))
-(number "F9" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -71.12 0) (length 5.08)
-(name "VCCIO1" (effects (font (size 1.016 1.016))))
-(number "F12" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -73.66 0) (length 5.08)
-(name "VCCIO1" (effects (font (size 1.016 1.016))))
-(number "F11" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -76.20 0) (length 5.08)
-(name "VCCIO2" (effects (font (size 1.016 1.016))))
-(number "H15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -78.74 0) (length 5.08)
-(name "VCCIO2" (effects (font (size 1.016 1.016))))
-(number "J15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -81.28 0) (length 5.08)
-(name "VCCIO2" (effects (font (size 1.016 1.016))))
-(number "H14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -83.82 0) (length 5.08)
-(name "VCCIO3" (effects (font (size 1.016 1.016))))
-(number "L15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -86.36 0) (length 5.08)
-(name "VCCIO3" (effects (font (size 1.016 1.016))))
-(number "M15" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -88.90 0) (length 5.08)
-(name "VCCIO3" (effects (font (size 1.016 1.016))))
-(number "L14" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -91.44 0) (length 5.08)
-(name "VCCIO8" (effects (font (size 1.016 1.016))))
-(number "P10" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -93.98 0) (length 5.08)
-(name "VCCIO8" (effects (font (size 1.016 1.016))))
-(number "P9" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -96.52 0) (length 5.08)
-(name "VCCIO6" (effects (font (size 1.016 1.016))))
-(number "L7" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -99.06 0) (length 5.08)
-(name "VCCIO6" (effects (font (size 1.016 1.016))))
-(number "L6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -101.60 0) (length 5.08)
-(name "VCCIO6" (effects (font (size 1.016 1.016))))
-(number "M6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -104.14 0) (length 5.08)
-(name "VCCIO7" (effects (font (size 1.016 1.016))))
-(number "H7" (effects (font (size 1.016 1.016)))))
-)
-(symbol "LFE5U-85F-6BG381C_13_1"
-(rectangle (start -35.56 0) (end 35.56 -10.16) (stroke (width 0.254) (type default)) (fill (type background)))
-(text "Power 2" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-(pin power_in line (at -40.64 -5.08 0) (length 5.08)
-(name "VCCIO7" (effects (font (size 1.016 1.016))))
-(number "H6" (effects (font (size 1.016 1.016)))))
-(pin power_in line (at -40.64 -7.62 0) (length 5.08)
-(name "VCCIO7" (effects (font (size 1.016 1.016))))
-(number "J6" (effects (font (size 1.016 1.016)))))
-)
-)
+		(symbol "roco:LFE5U-85F-6BG381C"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "LFE5U-85F-6BG381C"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "roco:BGA381C80P20X20_1700X1700X176N"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.latticesemi.com/view_document?document_id=50487"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Lattice ECP5U-85, speed -6, caBGA381, commercial; exact 85F pinout"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_1_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -73.66)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Bank 0"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -71.12 0)
+					(length 5.08)
+					(name "PT4A/ULC_GPLL1T_IN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -40.64 0)
+					(length 5.08)
+					(name "PT18A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -35.56 0)
+					(length 5.08)
+					(name "PT18B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -20.32 0)
+					(length 5.08)
+					(name "PT60A/GR_PCLK0_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -12.7 0)
+					(length 5.08)
+					(name "PT63A/PCLKT0_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "PT63B/PCLKC0_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -66.04 0)
+					(length 5.08)
+					(name "PT4B/ULC_GPLL1C_IN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -43.18 0)
+					(length 5.08)
+					(name "PT15B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -22.86 0)
+					(length 5.08)
+					(name "PT58A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -15.24 0)
+					(length 5.08)
+					(name "PT60B/GR_PCLK0_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -10.16 0)
+					(length 5.08)
+					(name "PT65A/PCLKT0_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -58.42 0)
+					(length 5.08)
+					(name "PT11A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -53.34 0)
+					(length 5.08)
+					(name "PT11B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -48.26 0)
+					(length 5.08)
+					(name "PT15A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -30.48 0)
+					(length 5.08)
+					(name "PT54A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -17.78 0)
+					(length 5.08)
+					(name "PT58B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "PT65B/PCLKC0_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -63.5 0)
+					(length 5.08)
+					(name "PT6B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -55.88 0)
+					(length 5.08)
+					(name "PT9B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -45.72 0)
+					(length 5.08)
+					(name "PT13B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -38.1 0)
+					(length 5.08)
+					(name "PT20A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -27.94 0)
+					(length 5.08)
+					(name "PT56A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -68.58 0)
+					(length 5.08)
+					(name "PT6A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -60.96 0)
+					(length 5.08)
+					(name "PT9A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -50.8 0)
+					(length 5.08)
+					(name "PT13A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -33.02 0)
+					(length 5.08)
+					(name "PT20B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -25.4 0)
+					(length 5.08)
+					(name "PT56B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_2_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -88.9)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Bank 1"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -73.66 0)
+					(length 5.08)
+					(name "PT76A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -68.58 0)
+					(length 5.08)
+					(name "PT76B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -55.88 0)
+					(length 5.08)
+					(name "PT83A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -45.72 0)
+					(length 5.08)
+					(name "PT103A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -33.02 0)
+					(length 5.08)
+					(name "PT110A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -20.32 0)
+					(length 5.08)
+					(name "PT116A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -12.7 0)
+					(length 5.08)
+					(name "PT119A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -10.16 0)
+					(length 5.08)
+					(name "PT121A/URC_GPLL1T_IN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -83.82 0)
+					(length 5.08)
+					(name "PT71A/PCLKT1_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -66.04 0)
+					(length 5.08)
+					(name "PT78A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -43.18 0)
+					(length 5.08)
+					(name "PT105A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -27.94 0)
+					(length 5.08)
+					(name "PT110B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -22.86 0)
+					(length 5.08)
+					(name "PT114A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -15.24 0)
+					(length 5.08)
+					(name "PT116B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "PT119B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "PT121B/URC_GPLL1C_IN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -78.74 0)
+					(length 5.08)
+					(name "PT71B/PCLKC1_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -60.96 0)
+					(length 5.08)
+					(name "PT78B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -50.8 0)
+					(length 5.08)
+					(name "PT83B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -38.1 0)
+					(length 5.08)
+					(name "PT105B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -30.48 0)
+					(length 5.08)
+					(name "PT112A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -17.78 0)
+					(length 5.08)
+					(name "PT114B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -86.36 0)
+					(length 5.08)
+					(name "PT69A/PCLKT1_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -76.2 0)
+					(length 5.08)
+					(name "PT74A/GR_PCLK1_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -63.5 0)
+					(length 5.08)
+					(name "PT80A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -53.34 0)
+					(length 5.08)
+					(name "PT85A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -40.64 0)
+					(length 5.08)
+					(name "PT107A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -25.4 0)
+					(length 5.08)
+					(name "PT112B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -81.28 0)
+					(length 5.08)
+					(name "PT69B/PCLKC1_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -71.12 0)
+					(length 5.08)
+					(name "PT74B/GR_PCLK1_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -58.42 0)
+					(length 5.08)
+					(name "PT80B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -48.26 0)
+					(length 5.08)
+					(name "PT85B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -35.56 0)
+					(length 5.08)
+					(name "PT107B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_3_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -91.44)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Bank 2"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -88.9 0)
+					(length 5.08)
+					(name "PR11A/URC_GPLL0T_IN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -43.18 0)
+					(length 5.08)
+					(name "PR35A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -86.36 0)
+					(length 5.08)
+					(name "PR11B/URC_GPLL0C_IN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -78.74 0)
+					(length 5.08)
+					(name "PR14A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -38.1 0)
+					(length 5.08)
+					(name "PR35B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -40.64 0)
+					(length 5.08)
+					(name "PR35C/VREF1_2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -83.82 0)
+					(length 5.08)
+					(name "PR11C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -73.66 0)
+					(length 5.08)
+					(name "PR14B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -76.2 0)
+					(length 5.08)
+					(name "PR14C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -35.56 0)
+					(length 5.08)
+					(name "PR35D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -33.02 0)
+					(length 5.08)
+					(name "PR38A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -81.28 0)
+					(length 5.08)
+					(name "PR11D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -68.58 0)
+					(length 5.08)
+					(name "PR17A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -71.12 0)
+					(length 5.08)
+					(name "PR14D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -27.94 0)
+					(length 5.08)
+					(name "PR38B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -30.48 0)
+					(length 5.08)
+					(name "PR38C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -66.04 0)
+					(length 5.08)
+					(name "PR17C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -63.5 0)
+					(length 5.08)
+					(name "PR17B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -22.86 0)
+					(length 5.08)
+					(name "PR41A/GR_PCLK2_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -25.4 0)
+					(length 5.08)
+					(name "PR38D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -60.96 0)
+					(length 5.08)
+					(name "PR17D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -53.34 0)
+					(length 5.08)
+					(name "PR20B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -58.42 0)
+					(length 5.08)
+					(name "PR20A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -17.78 0)
+					(length 5.08)
+					(name "PR41B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -50.8 0)
+					(length 5.08)
+					(name "PR20D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -55.88 0)
+					(length 5.08)
+					(name "PR20C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -20.32 0)
+					(length 5.08)
+					(name "PR41C/GR_PCLK2_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -12.7 0)
+					(length 5.08)
+					(name "PR44A/PCLKT2_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -10.16 0)
+					(length 5.08)
+					(name "PR44C/PCLKT2_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -48.26 0)
+					(length 5.08)
+					(name "PR29A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -45.72 0)
+					(length 5.08)
+					(name "PR29B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -15.24 0)
+					(length 5.08)
+					(name "PR41D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "PR44B/PCLKC2_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "PR44D/PCLKC2_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_4_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -88.9)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Bank 3"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -76.2 0)
+					(length 5.08)
+					(name "PR50A/GR_PCLK3_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -71.12 0)
+					(length 5.08)
+					(name "PR50B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -73.66 0)
+					(length 5.08)
+					(name "PR50C/GR_PCLK3_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -83.82 0)
+					(length 5.08)
+					(name "PR47C/PCLKT3_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -86.36 0)
+					(length 5.08)
+					(name "PR47A/PCLKT3_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -60.96 0)
+					(length 5.08)
+					(name "PR53B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -68.58 0)
+					(length 5.08)
+					(name "PR50D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -78.74 0)
+					(length 5.08)
+					(name "PR47D/PCLKC3_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -81.28 0)
+					(length 5.08)
+					(name "PR47B/PCLKC3_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -66.04 0)
+					(length 5.08)
+					(name "PR53A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -55.88 0)
+					(length 5.08)
+					(name "PR56A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -63.5 0)
+					(length 5.08)
+					(name "PR53C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -43.18 0)
+					(length 5.08)
+					(name "PR83A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -38.1 0)
+					(length 5.08)
+					(name "PR83B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -50.8 0)
+					(length 5.08)
+					(name "PR56B/VREF1_3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -58.42 0)
+					(length 5.08)
+					(name "PR53D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -35.56 0)
+					(length 5.08)
+					(name "PR83D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -40.64 0)
+					(length 5.08)
+					(name "PR83C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -33.02 0)
+					(length 5.08)
+					(name "PR86A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -53.34 0)
+					(length 5.08)
+					(name "PR56C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "R16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -48.26 0)
+					(length 5.08)
+					(name "PR56D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "R17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -17.78 0)
+					(length 5.08)
+					(name "PR89B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "R18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -27.94 0)
+					(length 5.08)
+					(name "PR86B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "R20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -45.72 0)
+					(length 5.08)
+					(name "PR77A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "PR92D/LRC_GPLL0C_IN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -15.24 0)
+					(length 5.08)
+					(name "PR89D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -22.86 0)
+					(length 5.08)
+					(name "PR89A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -30.48 0)
+					(length 5.08)
+					(name "PR86C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "PR92C/LRC_GPLL0T_IN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -10.16 0)
+					(length 5.08)
+					(name "PR92B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -12.7 0)
+					(length 5.08)
+					(name "PR92A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -20.32 0)
+					(length 5.08)
+					(name "PR89C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -25.4 0)
+					(length 5.08)
+					(name "PR86D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_5_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -88.9)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Bank 6"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -10.16 0)
+					(length 5.08)
+					(name "PL47B/PCLKC6_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -12.7 0)
+					(length 5.08)
+					(name "PL47D/PCLKC6_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "PL47A/PCLKT6_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -27.94 0)
+					(length 5.08)
+					(name "PL53C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "PL47C/PCLKT6_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -30.48 0)
+					(length 5.08)
+					(name "PL53B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -17.78 0)
+					(length 5.08)
+					(name "PL50C/GR_PCLK6_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -15.24 0)
+					(length 5.08)
+					(name "PL50A/GR_PCLK6_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -20.32 0)
+					(length 5.08)
+					(name "PL50B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -33.02 0)
+					(length 5.08)
+					(name "PL53D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -25.4 0)
+					(length 5.08)
+					(name "PL53A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -22.86 0)
+					(length 5.08)
+					(name "PL50D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -35.56 0)
+					(length 5.08)
+					(name "PL56A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -40.64 0)
+					(length 5.08)
+					(name "PL56B/VREF1_6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -71.12 0)
+					(length 5.08)
+					(name "PL89C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -66.04 0)
+					(length 5.08)
+					(name "PL86D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -60.96 0)
+					(length 5.08)
+					(name "PL86C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -38.1 0)
+					(length 5.08)
+					(name "PL56C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -43.18 0)
+					(length 5.08)
+					(name "PL56D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -73.66 0)
+					(length 5.08)
+					(name "PL89B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -63.5 0)
+					(length 5.08)
+					(name "PL86B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -48.26 0)
+					(length 5.08)
+					(name "PL83A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -45.72 0)
+					(length 5.08)
+					(name "PL77A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -76.2 0)
+					(length 5.08)
+					(name "PL89D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -68.58 0)
+					(length 5.08)
+					(name "PL89A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -58.42 0)
+					(length 5.08)
+					(name "PL86A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -50.8 0)
+					(length 5.08)
+					(name "PL83C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -53.34 0)
+					(length 5.08)
+					(name "PL83B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -78.74 0)
+					(length 5.08)
+					(name "PL92A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -81.28 0)
+					(length 5.08)
+					(name "PL92B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -83.82 0)
+					(length 5.08)
+					(name "PL92C/LLC_GPLL0T_IN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -86.36 0)
+					(length 5.08)
+					(name "PL92D/LLC_GPLL0C_IN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -55.88 0)
+					(length 5.08)
+					(name "PL83D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_6_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -86.36)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Bank 7"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -45.72 0)
+					(length 5.08)
+					(name "PL35A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -17.78 0)
+					(length 5.08)
+					(name "PL14C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "PL11A/ULC_GPLL0T_IN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "PL11B/ULC_GPLL0C_IN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "A5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -50.8 0)
+					(length 5.08)
+					(name "PL35B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -48.26 0)
+					(length 5.08)
+					(name "PL35C/VREF1_7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -22.86 0)
+					(length 5.08)
+					(name "PL14D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -20.32 0)
+					(length 5.08)
+					(name "PL14B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -10.16 0)
+					(length 5.08)
+					(name "PL11C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -55.88 0)
+					(length 5.08)
+					(name "PL38A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -53.34 0)
+					(length 5.08)
+					(name "PL35D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -27.94 0)
+					(length 5.08)
+					(name "PL17C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -15.24 0)
+					(length 5.08)
+					(name "PL14A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -12.7 0)
+					(length 5.08)
+					(name "PL11D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -60.96 0)
+					(length 5.08)
+					(name "PL38B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -58.42 0)
+					(length 5.08)
+					(name "PL38C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -33.02 0)
+					(length 5.08)
+					(name "PL17D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -30.48 0)
+					(length 5.08)
+					(name "PL17B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -63.5 0)
+					(length 5.08)
+					(name "PL38D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -83.82 0)
+					(length 5.08)
+					(name "PL44D/PCLKC7_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -40.64 0)
+					(length 5.08)
+					(name "PL20B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -25.4 0)
+					(length 5.08)
+					(name "PL17A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -38.1 0)
+					(length 5.08)
+					(name "PL20C"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "E5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -78.74 0)
+					(length 5.08)
+					(name "PL44C/PCLKT7_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -81.28 0)
+					(length 5.08)
+					(name "PL44B/PCLKC7_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -35.56 0)
+					(length 5.08)
+					(name "PL20A"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -43.18 0)
+					(length 5.08)
+					(name "PL20D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -76.2 0)
+					(length 5.08)
+					(name "PL44A/PCLKT7_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -71.12 0)
+					(length 5.08)
+					(name "PL41B"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -73.66 0)
+					(length 5.08)
+					(name "PL41D"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -66.04 0)
+					(length 5.08)
+					(name "PL41A/GR_PCLK7_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -68.58 0)
+					(length 5.08)
+					(name "PL41C/GR_PCLK7_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_7_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -38.1)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Bank 8"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "PB4A/D7/IO7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "R1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -27.94 0)
+					(length 5.08)
+					(name "PB15A/HOLDN/DI/BUSY/CSSPIN/CEN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "R2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -33.02 0)
+					(length 5.08)
+					(name "PB15B/DOUT/CSON"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "R3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -10.16 0)
+					(length 5.08)
+					(name "PB4B/D6/IO6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -25.4 0)
+					(length 5.08)
+					(name "PB13A/SN/CSN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -35.56 0)
+					(length 5.08)
+					(name "PB18A/WRITEN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "PB6A/D5/MISO2/IO5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -30.48 0)
+					(length 5.08)
+					(name "PB13B/CS1N"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -12.7 0)
+					(length 5.08)
+					(name "PB6B/D4/MOSI2/IO4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -17.78 0)
+					(length 5.08)
+					(name "PB11A/D1/MISO/IO1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -15.24 0)
+					(length 5.08)
+					(name "PB9A/D3/IO3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -22.86 0)
+					(length 5.08)
+					(name "PB11B/D0/MOSI/IO0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -20.32 0)
+					(length 5.08)
+					(name "PB9B/D2/IO2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_8_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -58.42)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Configuration and reserved"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin input line
+					(at -40.64 -17.78 0)
+					(length 5.08)
+					(name "CFG_2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "R4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -40.64 -27.94 0)
+					(length 5.08)
+					(name "TDI"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "R5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -40.64 -15.24 0)
+					(length 5.08)
+					(name "CFG_1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -40.64 -25.4 0)
+					(length 5.08)
+					(name "TCK"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "CCLK"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -40.64 -20.32 0)
+					(length 5.08)
+					(name "CFG_0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -40.64 -30.48 0)
+					(length 5.08)
+					(name "TMS"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "INITN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at -40.64 -22.86 0)
+					(length 5.08)
+					(name "TDO"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -40.64 -10.16 0)
+					(length 5.08)
+					(name "PROGRAMN"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -40.64 -33.02 0)
+					(length 5.08)
+					(name "RESERVED"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -40.64 -35.56 0)
+					(length 5.08)
+					(name "RESERVED"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -40.64 -38.1 0)
+					(length 5.08)
+					(name "RESERVED"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -40.64 -40.64 0)
+					(length 5.08)
+					(name "RESERVED"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -40.64 -43.18 0)
+					(length 5.08)
+					(name "RESERVED"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -40.64 -45.72 0)
+					(length 5.08)
+					(name "RESERVED"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -40.64 -48.26 0)
+					(length 5.08)
+					(name "RESERVED"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -40.64 -50.8 0)
+					(length 5.08)
+					(name "RESERVED"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -40.64 -53.34 0)
+					(length 5.08)
+					(name "RESERVED"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -40.64 -55.88 0)
+					(length 5.08)
+					(name "RESERVED"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -40.64 -12.7 0)
+					(length 5.08)
+					(name "DONE"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_9_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -106.68)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Ground 1"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -76.2 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -55.88 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "C19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -96.52 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -78.74 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -104.14 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -99.06 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -81.28 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -68.58 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -63.5 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -58.42 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -83.82 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -86.36 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -71.12 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -88.9 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -66.04 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -91.44 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -73.66 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -101.6 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -93.98 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -60.96 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "R19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -10.16 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -17.78 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -22.86 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -30.48 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -35.56 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -43.18 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -48.26 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -53.34 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -12.7 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -15.24 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -20.32 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -25.4 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -27.94 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -33.02 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -38.1 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -40.64 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -45.72 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -50.8 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "Y19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_10_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -106.68)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Ground 2"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -66.04 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "B7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -93.98 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "D4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -68.58 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -58.42 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -96.52 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G4"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -86.36 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -71.12 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -60.96 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -45.72 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -33.02 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -17.78 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "G11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -99.06 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -73.66 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -48.26 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -35.56 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -20.32 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -88.9 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -76.2 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -50.8 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -38.1 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -22.86 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -53.34 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -40.64 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -25.4 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -10.16 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -101.6 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -78.74 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -55.88 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -43.18 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -27.94 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -12.7 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -91.44 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -81.28 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -83.82 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -63.5 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -30.48 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -15.24 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -104.14 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V20"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_11_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -88.9)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Ground 3"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -68.58 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -73.66 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "T15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -71.12 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -53.34 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -48.26 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -43.18 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -40.64 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -38.1 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -30.48 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -25.4 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -20.32 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -76.2 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "U15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -66.04 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V5"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -60.96 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -55.88 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -50.8 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -45.72 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -81.28 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -78.74 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -33.02 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -27.94 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -22.86 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -15.24 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -10.16 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -86.36 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V17"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -83.82 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V18"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "V19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -63.5 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -58.42 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -35.56 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -17.78 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -12.7 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W16"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "W19"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_12_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -106.68)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Power 1"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -60.96 0)
+					(length 5.08)
+					(name "VCCAUX"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -68.58 0)
+					(length 5.08)
+					(name "VCCIO0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -66.04 0)
+					(length 5.08)
+					(name "VCCIO0"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -73.66 0)
+					(length 5.08)
+					(name "VCCIO1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -71.12 0)
+					(length 5.08)
+					(name "VCCIO1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -55.88 0)
+					(length 5.08)
+					(name "VCCAUX"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "F15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -104.14 0)
+					(length 5.08)
+					(name "VCCIO7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -40.64 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -35.56 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -30.48 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -25.4 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -20.32 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -81.28 0)
+					(length 5.08)
+					(name "VCCIO2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -76.2 0)
+					(length 5.08)
+					(name "VCCIO2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -43.18 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -78.74 0)
+					(length 5.08)
+					(name "VCCIO2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -45.72 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -10.16 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "K13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -99.06 0)
+					(length 5.08)
+					(name "VCCIO6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -96.52 0)
+					(length 5.08)
+					(name "VCCIO6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -48.26 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -12.7 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -88.9 0)
+					(length 5.08)
+					(name "VCCIO3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L14"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -83.82 0)
+					(length 5.08)
+					(name "VCCIO3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "L15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -101.6 0)
+					(length 5.08)
+					(name "VCCIO6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -50.8 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -15.24 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -86.36 0)
+					(length 5.08)
+					(name "VCCIO3"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "M15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -53.34 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -38.1 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -33.02 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -27.94 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N11"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -22.86 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N12"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -17.78 0)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "N13"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -63.5 0)
+					(length 5.08)
+					(name "VCCAUX"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -93.98 0)
+					(length 5.08)
+					(name "VCCIO8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P9"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -91.44 0)
+					(length 5.08)
+					(name "VCCIO8"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P10"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -58.42 0)
+					(length 5.08)
+					(name "VCCAUX"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "P15"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(symbol "LFE5U-85F-6BG381C_13_1"
+				(rectangle
+					(start -35.56 0)
+					(end 35.56 -10.16)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "Power 2"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -5.08 0)
+					(length 5.08)
+					(name "VCCIO7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "H6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -40.64 -7.62 0)
+					(length 5.08)
+					(name "VCCIO7"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "J6"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(no_connect
+		(at 35.56 60.96)
+		(uuid "023eda6f-8dbd-4e19-9da9-24cb0b124eb7")
+	)
+	(no_connect
+		(at 35.56 116.84)
+		(uuid "0ac97710-19b4-4b12-81d8-354845c3116c")
+	)
+	(no_connect
+		(at 35.56 78.74)
+		(uuid "2899ea55-9ad8-4f13-8364-0e940c5002f7")
+	)
+	(no_connect
+		(at 35.56 121.92)
+		(uuid "2c022056-44d4-42d2-a847-3483cd6a5167")
+	)
+	(no_connect
+		(at 35.56 109.22)
+		(uuid "2c68ca99-c18a-4f92-a1a2-8083d789ee01")
+	)
+	(no_connect
+		(at 35.56 101.6)
+		(uuid "32742829-78b2-4881-9968-2d920d85ac96")
+	)
+	(no_connect
+		(at 35.56 127)
+		(uuid "4126edcd-46d1-42b9-9489-3ae400485be4")
+	)
+	(no_connect
+		(at 35.56 86.36)
+		(uuid "53e19b99-867a-4c88-afb7-a37d4b9cdef0")
+	)
+	(no_connect
+		(at 35.56 106.68)
+		(uuid "5ef5a911-4d6e-496a-b0f7-3d74439bbd8e")
+	)
+	(no_connect
+		(at 35.56 58.42)
+		(uuid "779213f1-2ddd-4139-b661-5d065fcb19c4")
+	)
+	(no_connect
+		(at 35.56 83.82)
+		(uuid "8f9ba390-5e42-4631-aaa7-5a38cce91bd2")
+	)
+	(no_connect
+		(at 35.56 124.46)
+		(uuid "972c6752-92ca-417c-8dab-e5eae90e9cc1")
+	)
+	(no_connect
+		(at 35.56 43.18)
+		(uuid "98d4ff94-d27f-4a20-b412-63f13145819c")
+	)
+	(no_connect
+		(at 35.56 45.72)
+		(uuid "a634b626-dc65-4bec-8afc-796f8d8f60ad")
+	)
+	(no_connect
+		(at 35.56 104.14)
+		(uuid "aaa1fbdd-e7ff-47a1-b6d6-d442e7d9f2ed")
+	)
+	(no_connect
+		(at 35.56 111.76)
+		(uuid "ad1231d9-6d51-43ec-b1f6-03f26d3e6d82")
+	)
+	(no_connect
+		(at 35.56 50.8)
+		(uuid "b2d23833-6d09-481f-935f-89e995849898")
+	)
+	(no_connect
+		(at 35.56 119.38)
+		(uuid "bf545763-6663-433c-bc0e-a5fa5fdcd110")
+	)
+	(no_connect
+		(at 35.56 114.3)
+		(uuid "c5cce7e1-b014-4f35-81ad-ddfe8d98717f")
+	)
+	(wire
+		(pts
+			(xy 35.56 66.04) (xy 30.48 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "14d0cac7-9985-4faa-96de-bffb8c4e9e9d")
+	)
+	(wire
+		(pts
+			(xy 35.56 68.58) (xy 30.48 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2645a998-de62-4b97-9d77-f8a676f02157")
+	)
+	(wire
+		(pts
+			(xy 35.56 53.34) (xy 30.48 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "49807dfa-1ce5-421c-8940-3649068f6383")
+	)
+	(wire
+		(pts
+			(xy 35.56 71.12) (xy 30.48 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4e0152a6-d416-4b3d-9956-026ee6f0c90b")
+	)
+	(wire
+		(pts
+			(xy 35.56 93.98) (xy 30.48 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "594e1cad-6421-42dc-8d6b-0291ce906609")
+	)
+	(wire
+		(pts
+			(xy 35.56 48.26) (xy 30.48 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6e8bae8c-c601-4094-b50f-2778357b5ee3")
+	)
+	(wire
+		(pts
+			(xy 35.56 81.28) (xy 30.48 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7c3e8b50-399c-4964-b7da-581433c899b7")
+	)
+	(wire
+		(pts
+			(xy 35.56 96.52) (xy 30.48 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7ffb6a3c-ea2b-4aa8-bf14-ea602b4796de")
+	)
+	(wire
+		(pts
+			(xy 35.56 88.9) (xy 30.48 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a3ceeb02-f489-47bf-8a60-1dc15131fc23")
+	)
+	(wire
+		(pts
+			(xy 35.56 73.66) (xy 30.48 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "acae4db6-984b-4446-a0ef-ff914ad86672")
+	)
+	(wire
+		(pts
+			(xy 35.56 63.5) (xy 30.48 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "db955766-2229-4c9a-98ff-b29a2aaf6fc1")
+	)
+	(wire
+		(pts
+			(xy 35.56 91.44) (xy 30.48 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f702a069-47d4-4dff-9f27-ffdc59c9028c")
+	)
+	(wire
+		(pts
+			(xy 35.56 76.2) (xy 30.48 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fd77b392-a651-4a98-b59f-9f10ad511206")
+	)
+	(wire
+		(pts
+			(xy 35.56 55.88) (xy 30.48 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ff0d574c-3881-4f21-8907-53e652eecdd5")
+	)
+	(wire
+		(pts
+			(xy 35.56 99.06) (xy 30.48 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ffa587c9-b89e-49fd-ae61-be1e38a1ebbc")
+	)
+	(global_label "fifo_d[7]"
+		(shape passive)
+		(at 30.48 76.2 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "031a455f-6733-4dcb-bc9f-ebe991e23bea")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_rd_n"
+		(shape passive)
+		(at 30.48 91.44 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "1b824951-c45d-48ba-87e9-4b1e04a9a864")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_d[2]"
+		(shape passive)
+		(at 30.48 63.5 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "2174afaa-e53f-49ff-ac9f-053f5f479be2")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_txe_n"
+		(shape passive)
+		(at 30.48 88.9 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "4b532063-79f5-4538-a89f-822de97e488c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_siwu_n"
+		(shape passive)
+		(at 30.48 99.06 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "557cd29f-2100-4d46-8e1d-0112d2865f8e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_d[0]"
+		(shape passive)
+		(at 30.48 53.34 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "6459b923-7f89-4cfa-aca1-1deec551f71f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_d[5]"
+		(shape passive)
+		(at 30.48 71.12 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "6cbf4c1e-b80b-4432-9ac8-979bd50189fe")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_d[1]"
+		(shape passive)
+		(at 30.48 55.88 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "74239f15-fcd1-4111-9670-8cc5facf470f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_oe_n"
+		(shape passive)
+		(at 30.48 96.52 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "79019b37-4515-4d3f-aead-bd0c47448d6e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_d[3]"
+		(shape passive)
+		(at 30.48 66.04 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "9b044ccc-ff13-40d1-81a4-420318091b7b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_clk_60"
+		(shape passive)
+		(at 30.48 48.26 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "a8be0916-8c2b-4703-9354-bbc088ccb583")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_d[4]"
+		(shape passive)
+		(at 30.48 68.58 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "b8d3ac0c-f07f-4552-b882-53f35ba27e34")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_d[6]"
+		(shape passive)
+		(at 30.48 73.66 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "c22f13f8-040e-4ac2-b7ab-d51d9d70f2db")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_rxf_n"
+		(shape passive)
+		(at 30.48 81.28 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "cdfa3d25-47ba-4f63-9f17-267c43fe3229")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "fifo_wr_n"
+		(shape passive)
+		(at 30.48 93.98 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "ef39a512-7ed3-4e24-84ee-7899b9f3639f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 30.48 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(symbol
 		(lib_id "roco:LFE5U-85F-6BG381C")
@@ -2430,53 +8979,4 @@
 			)
 		)
 	)
-(no_connect (at 35.5600 43.1800) (uuid "98d4ff94-d27f-4a20-b412-63f13145819c"))
-(no_connect (at 35.5600 45.7200) (uuid "a634b626-dc65-4bec-8afc-796f8d8f60ad"))
-(wire (pts (xy 35.5600 48.2600) (xy 30.4800 48.2600)) (stroke (width 0) (type default)) (uuid "6e8bae8c-c601-4094-b50f-2778357b5ee3"))
-(global_label "fifo_clk_60" (shape passive) (at 30.4800 48.2600 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "a8be0916-8c2b-4703-9354-bbc088ccb583"))
-(no_connect (at 35.5600 50.8000) (uuid "b2d23833-6d09-481f-935f-89e995849898"))
-(wire (pts (xy 35.5600 53.3400) (xy 30.4800 53.3400)) (stroke (width 0) (type default)) (uuid "49807dfa-1ce5-421c-8940-3649068f6383"))
-(global_label "fifo_d[0]" (shape passive) (at 30.4800 53.3400 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "6459b923-7f89-4cfa-aca1-1deec551f71f"))
-(wire (pts (xy 35.5600 55.8800) (xy 30.4800 55.8800)) (stroke (width 0) (type default)) (uuid "ff0d574c-3881-4f21-8907-53e652eecdd5"))
-(global_label "fifo_d[1]" (shape passive) (at 30.4800 55.8800 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "74239f15-fcd1-4111-9670-8cc5facf470f"))
-(no_connect (at 35.5600 58.4200) (uuid "779213f1-2ddd-4139-b661-5d065fcb19c4"))
-(no_connect (at 35.5600 60.9600) (uuid "023eda6f-8dbd-4e19-9da9-24cb0b124eb7"))
-(wire (pts (xy 35.5600 63.5000) (xy 30.4800 63.5000)) (stroke (width 0) (type default)) (uuid "db955766-2229-4c9a-98ff-b29a2aaf6fc1"))
-(global_label "fifo_d[2]" (shape passive) (at 30.4800 63.5000 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "2174afaa-e53f-49ff-ac9f-053f5f479be2"))
-(wire (pts (xy 35.5600 66.0400) (xy 30.4800 66.0400)) (stroke (width 0) (type default)) (uuid "14d0cac7-9985-4faa-96de-bffb8c4e9e9d"))
-(global_label "fifo_d[3]" (shape passive) (at 30.4800 66.0400 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "9b044ccc-ff13-40d1-81a4-420318091b7b"))
-(wire (pts (xy 35.5600 68.5800) (xy 30.4800 68.5800)) (stroke (width 0) (type default)) (uuid "2645a998-de62-4b97-9d77-f8a676f02157"))
-(global_label "fifo_d[4]" (shape passive) (at 30.4800 68.5800 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "b8d3ac0c-f07f-4552-b882-53f35ba27e34"))
-(wire (pts (xy 35.5600 71.1200) (xy 30.4800 71.1200)) (stroke (width 0) (type default)) (uuid "4e0152a6-d416-4b3d-9956-026ee6f0c90b"))
-(global_label "fifo_d[5]" (shape passive) (at 30.4800 71.1200 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "6cbf4c1e-b80b-4432-9ac8-979bd50189fe"))
-(wire (pts (xy 35.5600 73.6600) (xy 30.4800 73.6600)) (stroke (width 0) (type default)) (uuid "acae4db6-984b-4446-a0ef-ff914ad86672"))
-(global_label "fifo_d[6]" (shape passive) (at 30.4800 73.6600 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "c22f13f8-040e-4ac2-b7ab-d51d9d70f2db"))
-(wire (pts (xy 35.5600 76.2000) (xy 30.4800 76.2000)) (stroke (width 0) (type default)) (uuid "fd77b392-a651-4a98-b59f-9f10ad511206"))
-(global_label "fifo_d[7]" (shape passive) (at 30.4800 76.2000 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "031a455f-6733-4dcb-bc9f-ebe991e23bea"))
-(no_connect (at 35.5600 78.7400) (uuid "2899ea55-9ad8-4f13-8364-0e940c5002f7"))
-(wire (pts (xy 35.5600 81.2800) (xy 30.4800 81.2800)) (stroke (width 0) (type default)) (uuid "7c3e8b50-399c-4964-b7da-581433c899b7"))
-(global_label "fifo_rxf_n" (shape passive) (at 30.4800 81.2800 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "cdfa3d25-47ba-4f63-9f17-267c43fe3229"))
-(no_connect (at 35.5600 83.8200) (uuid "8f9ba390-5e42-4631-aaa7-5a38cce91bd2"))
-(no_connect (at 35.5600 86.3600) (uuid "53e19b99-867a-4c88-afb7-a37d4b9cdef0"))
-(wire (pts (xy 35.5600 88.9000) (xy 30.4800 88.9000)) (stroke (width 0) (type default)) (uuid "a3ceeb02-f489-47bf-8a60-1dc15131fc23"))
-(global_label "fifo_txe_n" (shape passive) (at 30.4800 88.9000 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "4b532063-79f5-4538-a89f-822de97e488c"))
-(wire (pts (xy 35.5600 91.4400) (xy 30.4800 91.4400)) (stroke (width 0) (type default)) (uuid "f702a069-47d4-4dff-9f27-ffdc59c9028c"))
-(global_label "fifo_rd_n" (shape passive) (at 30.4800 91.4400 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "1b824951-c45d-48ba-87e9-4b1e04a9a864"))
-(wire (pts (xy 35.5600 93.9800) (xy 30.4800 93.9800)) (stroke (width 0) (type default)) (uuid "594e1cad-6421-42dc-8d6b-0291ce906609"))
-(global_label "fifo_wr_n" (shape passive) (at 30.4800 93.9800 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "ef39a512-7ed3-4e24-84ee-7899b9f3639f"))
-(wire (pts (xy 35.5600 96.5200) (xy 30.4800 96.5200)) (stroke (width 0) (type default)) (uuid "7ffb6a3c-ea2b-4aa8-bf14-ea602b4796de"))
-(global_label "fifo_oe_n" (shape passive) (at 30.4800 96.5200 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "79019b37-4515-4d3f-aead-bd0c47448d6e"))
-(wire (pts (xy 35.5600 99.0600) (xy 30.4800 99.0600)) (stroke (width 0) (type default)) (uuid "ffa587c9-b89e-49fd-ae61-be1e38a1ebbc"))
-(global_label "fifo_siwu_n" (shape passive) (at 30.4800 99.0600 180) (effects (font (size 0.9 0.9)) (justify right)) (uuid "557cd29f-2100-4d46-8e1d-0112d2865f8e"))
-(no_connect (at 35.5600 101.6000) (uuid "32742829-78b2-4881-9968-2d920d85ac96"))
-(no_connect (at 35.5600 104.1400) (uuid "aaa1fbdd-e7ff-47a1-b6d6-d442e7d9f2ed"))
-(no_connect (at 35.5600 106.6800) (uuid "5ef5a911-4d6e-496a-b0f7-3d74439bbd8e"))
-(no_connect (at 35.5600 109.2200) (uuid "2c68ca99-c18a-4f92-a1a2-8083d789ee01"))
-(no_connect (at 35.5600 111.7600) (uuid "ad1231d9-6d51-43ec-b1f6-03f26d3e6d82"))
-(no_connect (at 35.5600 114.3000) (uuid "c5cce7e1-b014-4f35-81ad-ddfe8d98717f"))
-(no_connect (at 35.5600 116.8400) (uuid "0ac97710-19b4-4b12-81d8-354845c3116c"))
-(no_connect (at 35.5600 119.3800) (uuid "bf545763-6663-433c-bc0e-a5fa5fdcd110"))
-(no_connect (at 35.5600 121.9200) (uuid "2c022056-44d4-42d2-a847-3483cd6a5167"))
-(no_connect (at 35.5600 124.4600) (uuid "972c6752-92ca-417c-8dab-e5eae90e9cc1"))
-(no_connect (at 35.5600 127.0000) (uuid "4126edcd-46d1-42b9-9489-3ae400485be4"))
 )

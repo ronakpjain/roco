@@ -1742,9 +1742,15 @@
 		)
 		(uuid "b58b4f1f-89cb-4bd4-ac47-8ac4d6f299de")
 	)
+	(junction
+		(at 222.25 114.3)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d654047f-777d-463e-967b-2334d21b55c1")
+	)
 	(wire
 		(pts
-			(xy 127 146.05) (xy 127 151.13)
+			(xy 27.94 148.59) (xy 27.94 153.67)
 		)
 		(stroke
 			(width 0)
@@ -1764,7 +1770,7 @@
 	)
 	(wire
 		(pts
-			(xy 127 138.43) (xy 127 133.35)
+			(xy 27.94 140.97) (xy 27.94 135.89)
 		)
 		(stroke
 			(width 0)
@@ -1784,7 +1790,7 @@
 	)
 	(wire
 		(pts
-			(xy 127 105.41) (xy 127 100.33)
+			(xy 191.77 140.97) (xy 191.77 135.89)
 		)
 		(stroke
 			(width 0)
@@ -1794,7 +1800,7 @@
 	)
 	(wire
 		(pts
-			(xy 215.9 113.03) (xy 215.9 118.11)
+			(xy 222.25 148.59) (xy 222.25 153.67)
 		)
 		(stroke
 			(width 0)
@@ -1804,7 +1810,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 111.76) (xy 46.99 111.76)
+			(xy 142.24 121.92) (xy 137.16 121.92)
 		)
 		(stroke
 			(width 0)
@@ -1824,6 +1830,16 @@
 	)
 	(wire
 		(pts
+			(xy 191.77 121.92) (xy 191.77 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1cd9ad4c-3151-4805-98a9-58b1b61cc8bd")
+	)
+	(wire
+		(pts
 			(xy 161.29 49.53) (xy 156.21 49.53)
 		)
 		(stroke
@@ -1834,7 +1850,7 @@
 	)
 	(wire
 		(pts
-			(xy 215.9 105.41) (xy 215.9 100.33)
+			(xy 222.25 140.97) (xy 222.25 135.89)
 		)
 		(stroke
 			(width 0)
@@ -1844,7 +1860,17 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 138.43) (xy 167.64 133.35)
+			(xy 222.25 114.3) (xy 222.25 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2d399147-7d5f-4bc4-ae0e-76c0fc4b0b04")
+	)
+	(wire
+		(pts
+			(xy 121.92 140.97) (xy 121.92 135.89)
 		)
 		(stroke
 			(width 0)
@@ -1854,7 +1880,7 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 104.14) (xy 82.55 104.14)
+			(xy 167.64 114.3) (xy 172.72 114.3)
 		)
 		(stroke
 			(width 0)
@@ -1894,13 +1920,23 @@
 	)
 	(wire
 		(pts
-			(xy 55.88 138.43) (xy 55.88 133.35)
+			(xy 55.88 106.68) (xy 55.88 101.6)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "4ecccb91-5867-4e14-9d72-99dfe41ea841")
+	)
+	(wire
+		(pts
+			(xy 172.72 114.3) (xy 222.25 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5acbd72e-c8aa-487c-9bc6-443510800396")
 	)
 	(wire
 		(pts
@@ -1914,7 +1950,7 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 146.05) (xy 167.64 151.13)
+			(xy 121.92 148.59) (xy 121.92 153.67)
 		)
 		(stroke
 			(width 0)
@@ -1924,7 +1960,17 @@
 	)
 	(wire
 		(pts
-			(xy 127 113.03) (xy 127 118.11)
+			(xy 73.66 116.84) (xy 137.16 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "716ff8a4-5fef-4766-ac9d-ca42ef4f2ff2")
+	)
+	(wire
+		(pts
+			(xy 191.77 148.59) (xy 191.77 153.67)
 		)
 		(stroke
 			(width 0)
@@ -1934,7 +1980,27 @@
 	)
 	(wire
 		(pts
-			(xy 55.88 158.75) (xy 55.88 161.29)
+			(xy 172.72 121.92) (xy 191.77 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7476b11c-3635-415e-a70d-c1e5846032ed")
+	)
+	(wire
+		(pts
+			(xy 222.25 114.3) (xy 229.87 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7f2f4569-aa95-460f-8c97-62e2a74db4a5")
+	)
+	(wire
+		(pts
+			(xy 55.88 127) (xy 55.88 129.54)
 		)
 		(stroke
 			(width 0)
@@ -1974,7 +2040,7 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 111.76) (xy 82.55 111.76)
+			(xy 167.64 121.92) (xy 172.72 121.92)
 		)
 		(stroke
 			(width 0)
@@ -2004,7 +2070,7 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 105.41) (xy 168.91 100.33)
+			(xy 254 140.97) (xy 254 135.89)
 		)
 		(stroke
 			(width 0)
@@ -2054,7 +2120,7 @@
 	)
 	(wire
 		(pts
-			(xy 68.58 148.59) (xy 73.66 148.59)
+			(xy 68.58 116.84) (xy 73.66 116.84)
 		)
 		(stroke
 			(width 0)
@@ -2064,7 +2130,7 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 113.03) (xy 168.91 118.11)
+			(xy 254 148.59) (xy 254 153.67)
 		)
 		(stroke
 			(width 0)
@@ -2074,7 +2140,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 104.14) (xy 46.99 104.14)
+			(xy 142.24 114.3) (xy 137.16 114.3)
 		)
 		(stroke
 			(width 0)
@@ -2084,7 +2150,7 @@
 	)
 	(wire
 		(pts
-			(xy 207.01 138.43) (xy 207.01 133.35)
+			(xy 78.74 140.97) (xy 78.74 135.89)
 		)
 		(stroke
 			(width 0)
@@ -2114,7 +2180,7 @@
 	)
 	(wire
 		(pts
-			(xy 207.01 146.05) (xy 207.01 151.13)
+			(xy 78.74 148.59) (xy 78.74 153.67)
 		)
 		(stroke
 			(width 0)
@@ -2124,7 +2190,7 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 106.68) (xy 82.55 106.68)
+			(xy 167.64 116.84) (xy 172.72 116.84)
 		)
 		(stroke
 			(width 0)
@@ -2134,7 +2200,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 106.68) (xy 46.99 106.68)
+			(xy 142.24 116.84) (xy 137.16 116.84)
 		)
 		(stroke
 			(width 0)
@@ -2144,7 +2210,7 @@
 	)
 	(wire
 		(pts
-			(xy 40.64 146.05) (xy 35.56 146.05)
+			(xy 40.64 114.3) (xy 35.56 114.3)
 		)
 		(stroke
 			(width 0)
@@ -2184,23 +2250,13 @@
 	)
 	(wire
 		(pts
-			(xy 40.64 151.13) (xy 35.56 151.13)
+			(xy 40.64 119.38) (xy 35.56 119.38)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "fe89114c-09cc-41cb-a93f-48a2f0faa6d7")
-	)
-	(label "EXP_3V3_EN"
-		(at 73.66 148.59 0)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left bottom)
-		)
-		(uuid "13c63212-5fbd-49da-b09d-d60f70998419")
 	)
 	(label "EXP_3V3"
 		(at 179.07 54.61 0)
@@ -2212,38 +2268,8 @@
 		)
 		(uuid "35d880ea-ed87-49ff-a279-b2278ac671cc")
 	)
-	(label "EXP_3V3_ILIM"
-		(at 82.55 111.76 0)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left bottom)
-		)
-		(uuid "58e67cea-725a-48f3-ae1f-b17b11c9d85b")
-	)
-	(label "EXP_3V3_ILIM"
-		(at 127 100.33 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left bottom)
-		)
-		(uuid "67185e79-c827-4057-9293-9144f8530a33")
-	)
-	(label "EXP_3V3_EN"
-		(at 46.99 106.68 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right bottom)
-		)
-		(uuid "716eb0f2-a2ef-4d66-a30d-530ea0795f30")
-	)
 	(label "EXP_3V3"
-		(at 82.55 104.14 0)
+		(at 229.87 114.3 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2251,16 +2277,6 @@
 			(justify left bottom)
 		)
 		(uuid "95df1da0-233c-40c1-8dbe-d15d7a09b5dc")
-	)
-	(label "EXP_3V3"
-		(at 215.9 100.33 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left bottom)
-		)
-		(uuid "a2d7246b-a47c-4d22-99ce-ac676dbd138b")
 	)
 	(label "EXP_3V3"
 		(at 73.66 57.15 0)
@@ -2350,7 +2366,7 @@
 	)
 	(global_label "+3V3"
 		(shape passive)
-		(at 46.99 104.14 180)
+		(at 137.16 114.3 180)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2372,7 +2388,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 46.99 111.76 180)
+		(at 137.16 121.92 180)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2394,7 +2410,7 @@
 	)
 	(global_label "+3V3"
 		(shape passive)
-		(at 168.91 100.33 90)
+		(at 254 135.89 90)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2416,7 +2432,7 @@
 	)
 	(global_label "exp_power_req"
 		(shape passive)
-		(at 127 133.35 90)
+		(at 27.94 135.89 90)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2438,7 +2454,7 @@
 	)
 	(global_label "exp_power_req"
 		(shape passive)
-		(at 35.56 146.05 180)
+		(at 35.56 114.3 180)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2460,7 +2476,7 @@
 	)
 	(global_label "+3V3"
 		(shape passive)
-		(at 207.01 133.35 90)
+		(at 78.74 135.89 90)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2504,7 +2520,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 207.01 151.13 270)
+		(at 78.74 153.67 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2526,7 +2542,7 @@
 	)
 	(global_label "+3V3"
 		(shape passive)
-		(at 167.64 133.35 90)
+		(at 121.92 135.89 90)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2570,7 +2586,7 @@
 	)
 	(global_label "full_power_valid"
 		(shape passive)
-		(at 35.56 151.13 180)
+		(at 35.56 119.38 180)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2702,7 +2718,7 @@
 	)
 	(global_label "+3V3"
 		(shape passive)
-		(at 55.88 133.35 90)
+		(at 55.88 101.6 90)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2790,7 +2806,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 127 151.13 270)
+		(at 27.94 153.67 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2834,7 +2850,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 127 118.11 270)
+		(at 191.77 153.67 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2856,7 +2872,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 215.9 118.11 270)
+		(at 222.25 153.67 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2900,7 +2916,7 @@
 	)
 	(global_label "exp_oc_n"
 		(shape passive)
-		(at 82.55 106.68 0)
+		(at 172.72 116.84 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -2966,7 +2982,7 @@
 	)
 	(global_label "exp_oc_n"
 		(shape passive)
-		(at 168.91 118.11 270)
+		(at 254 153.67 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -3032,7 +3048,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 55.88 161.29 270)
+		(at 55.88 129.54 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -3054,7 +3070,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 167.64 151.13 270)
+		(at 121.92 153.67 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -3076,7 +3092,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 127 142.24 0)
+		(at 27.94 144.78 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3086,7 +3102,7 @@
 		(dnp no)
 		(uuid "375df739-f8eb-4945-b35c-a532f37b55cb")
 		(property "Reference" "R242"
-			(at 133.35 140.97 0)
+			(at 34.29 143.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3096,7 +3112,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 133.35 143.51 0)
+			(at 34.29 146.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3106,7 +3122,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 127 142.24 0)
+			(at 27.94 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3117,7 +3133,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 127 142.24 0)
+			(at 27.94 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3128,7 +3144,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 127 142.24 0)
+			(at 27.94 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3155,7 +3171,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:C_0603")
-		(at 207.01 142.24 0)
+		(at 78.74 144.78 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3165,7 +3181,7 @@
 		(dnp no)
 		(uuid "6c444d5c-8f4b-4c95-a4f1-536c5755f292")
 		(property "Reference" "C241"
-			(at 207.645 139.7 0)
+			(at 79.375 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3175,7 +3191,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 207.645 144.78 0)
+			(at 79.375 147.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3185,7 +3201,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 207.01 142.24 0)
+			(at 78.74 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3196,7 +3212,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 207.01 142.24 0)
+			(at 78.74 144.78 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3206,7 +3222,7 @@
 			)
 		)
 		(property "Description" "C_0603 (Device:C)"
-			(at 207.01 142.24 0)
+			(at 78.74 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3233,7 +3249,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 168.91 109.22 0)
+		(at 254 144.78 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3243,7 +3259,7 @@
 		(dnp no)
 		(uuid "711e90b3-bdf4-4ae3-ab34-5a827336673f")
 		(property "Reference" "R241"
-			(at 175.26 107.95 0)
+			(at 260.35 143.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3253,7 +3269,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 175.26 110.49 0)
+			(at 260.35 146.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3263,7 +3279,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 168.91 109.22 0)
+			(at 254 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3274,7 +3290,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 168.91 109.22 0)
+			(at 254 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3285,7 +3301,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 168.91 109.22 0)
+			(at 254 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3312,7 +3328,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:C_0603")
-		(at 167.64 142.24 0)
+		(at 121.92 144.78 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3322,7 +3338,7 @@
 		(dnp no)
 		(uuid "8dc7b599-42e6-488e-bdc3-858bf1b9867d")
 		(property "Reference" "C242"
-			(at 168.275 139.7 0)
+			(at 122.555 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3332,7 +3348,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 168.275 144.78 0)
+			(at 122.555 147.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3342,7 +3358,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 167.64 142.24 0)
+			(at 121.92 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3353,7 +3369,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 167.64 142.24 0)
+			(at 121.92 144.78 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3363,7 +3379,7 @@
 			)
 		)
 		(property "Description" "C_0603 (Device:C)"
-			(at 167.64 142.24 0)
+			(at 121.92 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3390,7 +3406,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:TPS2553DBVR")
-		(at 64.77 109.22 0)
+		(at 154.94 119.38 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3400,7 +3416,7 @@
 		(dnp no)
 		(uuid "a043264b-046a-47b3-9a41-dc0243aace3e")
 		(property "Reference" "U24"
-			(at 64.77 97.155 0)
+			(at 154.94 107.315 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3410,7 +3426,7 @@
 			)
 		)
 		(property "Value" "TPS2553DBVR"
-			(at 64.77 99.695 0)
+			(at 154.94 109.855 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3420,7 +3436,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 64.77 109.22 0)
+			(at 154.94 119.38 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3431,7 +3447,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPS2553.pdf"
-			(at 64.77 109.22 0)
+			(at 154.94 119.38 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3442,7 +3458,7 @@
 			)
 		)
 		(property "Description" "Active-high current-limited power switch, DBV"
-			(at 64.77 109.22 0)
+			(at 154.94 119.38 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3453,7 +3469,7 @@
 			)
 		)
 		(property "MPN" "TPS2553DBVR"
-			(at 64.77 109.22 0)
+			(at 154.94 119.38 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3612,7 +3628,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 127 109.22 0)
+		(at 191.77 144.78 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3622,7 +3638,7 @@
 		(dnp no)
 		(uuid "acde4f0f-07d7-41b1-a773-fd2829a9c6f0")
 		(property "Reference" "R240"
-			(at 133.35 107.95 0)
+			(at 198.12 143.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3632,7 +3648,7 @@
 			)
 		)
 		(property "Value" "88.7k"
-			(at 133.35 110.49 0)
+			(at 198.12 146.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3642,7 +3658,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 127 109.22 0)
+			(at 191.77 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3653,7 +3669,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 127 109.22 0)
+			(at 191.77 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3664,7 +3680,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 127 109.22 0)
+			(at 191.77 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3691,7 +3707,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:SN74LVC1G08DBVR")
-		(at 55.88 148.59 0)
+		(at 55.88 116.84 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3701,7 +3717,7 @@
 		(dnp no)
 		(uuid "bb1d21e4-9381-40db-97e6-2cab53e72302")
 		(property "Reference" "U25"
-			(at 73.66 124.46 0)
+			(at 73.66 107.315 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3711,7 +3727,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1G08DBVR"
-			(at 73.66 127 0)
+			(at 73.66 109.855 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3721,7 +3737,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
-			(at 55.88 148.59 0)
+			(at 55.88 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3732,7 +3748,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC1G08.pdf"
-			(at 55.88 148.59 0)
+			(at 55.88 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3743,7 +3759,7 @@
 			)
 		)
 		(property "Description" "SN74LVC1G08DBVR (74xGxx:74LVC1G08)"
-			(at 55.88 148.59 0)
+			(at 55.88 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3754,7 +3770,7 @@
 			)
 		)
 		(property "MPN" "SN74LVC1G08DBVR"
-			(at 55.88 148.59 0)
+			(at 55.88 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3790,7 +3806,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:GRM21BR61A106KE19L")
-		(at 215.9 109.22 0)
+		(at 222.25 144.78 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3800,7 +3816,7 @@
 		(dnp no)
 		(uuid "bfb2b182-00fc-44ec-b4fc-cc13b00e9cbd")
 		(property "Reference" "C240"
-			(at 216.535 106.68 0)
+			(at 222.885 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3810,7 +3826,7 @@
 			)
 		)
 		(property "Value" "10u"
-			(at 216.535 111.76 0)
+			(at 222.885 147.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3820,7 +3836,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 215.9 109.22 0)
+			(at 222.25 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3831,7 +3847,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 215.9 109.22 0)
+			(at 222.25 144.78 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3841,7 +3857,7 @@
 			)
 		)
 		(property "Description" "GRM21BR61A106KE19L (Device:C)"
-			(at 215.9 109.22 0)
+			(at 222.25 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3852,7 +3868,7 @@
 			)
 		)
 		(property "MPN" "GRM21BR61A106KE19L"
-			(at 215.9 109.22 0)
+			(at 222.25 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

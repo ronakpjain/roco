@@ -454,6 +454,7 @@ ANCHORS = {
     # --- Left: power entry and protection ---
     "J1": ((8.2, 2.58), 180),
     "J2": ((18.41, 5.84), 0),
+    "U31": ((11.3, 8.2), 0),
     "D1": ((4.47, 13.93), 0),
     "D3": ((11.18, 13.93), 0),
     "D4": ((19.09, 13.93), 0),
@@ -498,8 +499,7 @@ ANCHORS = {
     "D24": ((34.36, 39.99), 0),
     "D25": ((35.03, 46.28), 0),
     "D26": ((34.27, 52.57), 0),
-    # --- Right/top: USB hub, crystals, ESD, expansion headers ---
-    "U31": ((76.5, 5.39), 0),
+    # --- Right/top: USB hub, crystals, expansion headers ---
     "U30": ((69.44, 5.04), 0),
     "Y2": ((82.76, 4.49), 0),
     "J21": ((97.97, 8.81), 0),
@@ -538,12 +538,12 @@ ZONES = {
 
 ANCHOR_ZONE = {}
 for _zone, _refs in {
-    "entry": ("J1", "J2", "D1", "D3", "D4"),
+    "entry": ("J1", "J2", "U31", "D1", "D3", "D4"),
     "u11": ("U11",),
     "u10": ("U10",),
     "leftpower": ("U2", "U3", "U4", "U5", "U6", "U7", "D2",
                   "U51", "U52", "U8", "U9", "TP1"),
-    "topright": ("U31", "U30", "Y2", "U24", "U25", "J21", "J22"),
+    "topright": ("U30", "Y2", "U24", "U25", "J21", "J22"),
     "isolation": ("U40", "U36", "U37", "Q30"),
     "ftdi": ("U32", "U34", "Y3", "U33", "U35", "Y4"),
     "regs": ("U53", "L1", "U54", "L2", "U55", "L3", "U56", "L4",
@@ -558,6 +558,7 @@ for _zone, _refs in {
 
 SPECIAL_PASSIVES = {
     "C202": ((78.94, 58.02), 0),
+    "R123": ((67.56, 46.05), 0),  # Leave room for BTN1 above SW4.
     "R128": ((35.54, 42.23), 0),
     "R129": ((37.25, 49.21), 0),
     "R130": ((35.5, 55.06), 0),
@@ -1170,6 +1171,36 @@ class RectIndex:
         return False
 
 
+FRONT_LEGEND = {
+    # Captions replace the silkscreen references; the refs remain in CAD.
+    # Coordinates are the preferred text centres in board space.
+    "J1": ("USB-C", 7.1, 8.15, 0),
+    "J2": ("EXT 5V", 19.7, 10.8, 0),
+    "J20": ("USB HOST", 100, 54.5, 90),
+    "J21": ("PMOD", 94.2, 8.4, 90),
+    "J22": ("GPIO", 94.2, 22, 90),
+    "J40": ("JTAG", 47, 55.55, 0),
+    "J41": ("UART", 60, 56.5, 0),
+    "SW1": ("PROG", 50.88, 47.85, 0),
+    "SW2": ("RESET", 56.44, 47.85, 0),
+    "SW3": ("BTN0", 62, 47.85, 0),
+    "SW4": ("BTN1", 67.56, 47.85, 0),
+    "D20": ("L0", 50.55, 54.65, 0),
+    "D21": ("L1", 55.21, 54.65, 0),
+    "D22": ("L2", 59.86, 54.65, 0),
+    "D23": ("L3", 64.51, 54.65, 0),
+    "D24": ("3V3", 36.3, 40, 90),
+    "D25": ("SYS", 35.03, 48, 0),
+    "D26": ("DONE", 34.27, 50.8, 0),
+    "TP1": ("SYS5V", 35.03, 36, 0),
+    "TP2": ("1V1", 2.95, 61, 0),
+    "TP3": ("2V5", 7.48, 61, 0),
+    "TP4": ("3V3", 12.01, 61, 0),
+    "TP5": ("5V", 16.53, 61, 0),
+    "TP6": ("GND", 21.06, 61, 0),
+}
+
+
 def plan_silkscreen(placement, comps):
     """Lay out Reference on F.SilkS and Value on F.Fab inside the board.
 
@@ -1218,8 +1249,35 @@ def plan_silkscreen(placement, comps):
     ref_size = 0.8
     ref_thick = 0.10
     text_clear = 0.10
+    legend = []
+
+    # Give the operator-facing captions first choice of space.
+    for ref, (text, x, y, angle) in FRONT_LEGEND.items():
+        size, thickness = 0.8, 0.12
+        w = len(text) * size * 0.9 + thickness
+        h = size * 0.975 + thickness
+        if angle == 90:
+            w, h = h, w
+        offsets = sorted(
+            (dx * dx + dy * dy, dx / 4, dy / 4)
+            for dx in range(-16, 17) for dy in range(-16, 17)
+        )
+        for _, dx, dy in offsets:
+            tx, ty = x + dx, y + dy
+            rect = (tx - w / 2, ty - h / 2, tx + w / 2, ty + h / 2)
+            if not inside_rounded(*rect, BOARD_W, BOARD_H, BOARD_RADIUS, 0.40):
+                continue
+            if obstacles.hits(rect) or placed_text.hits(rect):
+                continue
+            placed_text.add(rect, text_clear)
+            legend.append(silk_text(ref, text, tx, ty, size, thickness, angle))
+            break
+        else:
+            raise ValueError(f"no silkscreen space for {ref} {text!r}")
 
     def hidden_reference(ref):
+        if ref in FRONT_LEGEND:
+            return True
         if is_passive(ref):
             return True
         if ref.startswith("TP"):
@@ -1341,10 +1399,43 @@ def plan_silkscreen(placement, comps):
         ov = layout.setdefault(ref, {})
         ov["Value"] = {"at": (lx, ly), "angle": 0,
                        "size": max(size, 0.10), "thickness": thick}
-    return layout
+    return layout, legend
 
 
-def write_board(path, placement, comps, nets, text_layout, fields):
+def silk_text(key, text, x, y, size, thickness, angle=0, back=False):
+    layer = "B.SilkS" if back else "F.SilkS"
+    mirror = " (justify mirror)" if back else ""
+    ident = uuid.uuid5(uuid.NAMESPACE_URL, "roco-pcb:silk:" + key)
+    return (f'  (gr_text {json.dumps(text, ensure_ascii=False)} '
+            f'(at {fmt(x)} {fmt(y)} {angle}) (layer "{layer}") (uuid "{ident}") '
+            f'(effects (font (size {size} {size}) (thickness {thickness})){mirror}))')
+
+
+def back_silkscreen():
+    for key, text, x, y, size, thickness in (
+        ("wordmark", "roco", 51, 16.5, 7, 0.85),
+        ("subtitle", "DUAL-HART RISC-V  /  LATTICE ECP5", 51, 23.5, 1.2, 0.19),
+        ("jtag-title", "J40  /  JTAG", 29, 34, 1.5, 0.22),
+        ("jtag-clock-data", "1 TCK  /  3 TMS  /  5 TDI  /  7 TDO", 29, 37.5, 0.95, 0.15),
+        ("jtag-config", "9 PROGRAM  /  10 INIT  /  12 3V3", 29, 40, 0.95, 0.15),
+        ("jtag-ground", "GND: 2, 4, 6, 8", 29, 42.5, 0.95, 0.15),
+        ("jtag-disable", "SHORT 11-12 FOR EXTERNAL PROBE", 29, 45, 0.95, 0.15),
+        ("uart-title", "J41  /  UART", 73, 34, 1.5, 0.22),
+        ("uart-pins", "1 GND  /  2 TX  /  3 RX  /  4 FTDI TX", 73, 37.5, 0.95, 0.15),
+        ("uart-shunt", "SHORT 3-4 FOR ONBOARD UART", 73, 40, 0.95, 0.15),
+        ("power-note", "USB-C: 5V / 3A SOURCE   |   USB HOST + EXP POWER: EXT 5V REQUIRED", 51, 50, 1.05, 0.16),
+    ):
+        yield silk_text(key, text, x, y, size, thickness, back=True)
+    for key, x0, x1, y in (
+        ("title-rule", 32, 70, 27),
+        ("legend-rule", 11, 91, 47),
+    ):
+        ident = uuid.uuid5(uuid.NAMESPACE_URL, "roco-pcb:silk:" + key)
+        yield (f'  (gr_line (start {x0} {y}) (end {x1} {y}) '
+               f'(stroke (width 0.20) (type default)) (layer "B.SilkS") (uuid "{ident}"))')
+
+
+def write_board(path, placement, comps, nets, text_layout, fields, legend):
     lines = [board_header()]
     lines.append('  (net 0 "")')
     for code in sorted(nets):
@@ -1363,6 +1454,8 @@ def write_board(path, placement, comps, nets, text_layout, fields):
                 '(at 0 0 0) (layer "F.Fab") (hide yes) '
                 '(effects (font (size 1 1) (thickness 0.15))))')
         lines.append("  )")
+    lines.extend(legend)
+    lines.extend(back_silkscreen())
     lines.extend(edge_cuts(BOARD_W, BOARD_H, BOARD_RADIUS))
     lines.append("  (embedded_fonts no)")
     lines.append(")")
@@ -1434,8 +1527,8 @@ def main():
         raise SystemExit(f"schematic/netlist ref mismatch: "
                          f"{sorted(set(positions) ^ set(comps))[:10]}")
     placement = layout(comps, nets, node_net, positions)
-    text_layout = plan_silkscreen(placement, comps)
-    write_board(args.output, placement, comps, nets, text_layout, fields)
+    text_layout, legend = plan_silkscreen(placement, comps)
+    write_board(args.output, placement, comps, nets, text_layout, fields, legend)
     print(f"Placed {len(placement.placed)} / {len(comps)} footprints on "
           f"{BOARD_W:g} x {BOARD_H:g} mm, six copper layers "
           f"({', '.join(LAYER_ORDER)})")

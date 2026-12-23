@@ -58,12 +58,9 @@ The USB debug children cover the [hub](usb_debug_hub.kicad_sch),
 [FIFO bridge](usb_debug_fifo.kicad_sch) and
 [FIFO isolation](usb_debug_fifo_iso.kicad_sch).
 
-The power children cover the [USB-C sink](power_input.kicad_sch),
-[5 V eFuses](power_protection.kicad_sch),
-[source mux and 3.0 V control supply](power_source.kicad_sch),
-[supervisors and qualification gates](power_supervisor.kicad_sch),
-[1.1 V and 2.5 V bucks](power_core.kicad_sch), and
-[3.3 V and 5.088 V buck-boosts](power_io.kicad_sch).
+The power sheet covers the [USB-C sink, eFuses, source mux and supervisors](power.kicad_sch)
+and has one child for the [point-of-load regulators](power_regulators.kicad_sch)
+(1.1 V and 2.5 V bucks, 3.3 V and 5.088 V buck-boosts).
 The FPGA power sheet includes a child for all
 [FPGA rail bypass capacitors](fpga_bypass.kicad_sch).
 

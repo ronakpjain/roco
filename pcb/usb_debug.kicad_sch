@@ -1769,6 +1769,42 @@
 						(type background)
 					)
 				)
+				(text "USB PHY"
+					(at -10.16 24.13 0)
+					(effects
+						(font
+							(size 1.016 1.016)
+							(bold yes)
+						)
+					)
+				)
+				(text "Microwire"
+					(at -10.16 -25.4 0)
+					(effects
+						(font
+							(size 1.016 1.016)
+							(bold yes)
+						)
+					)
+				)
+				(text "Channel A"
+					(at 6.35 38.1 0)
+					(effects
+						(font
+							(size 1.016 1.016)
+							(bold yes)
+						)
+					)
+				)
+				(text "Channel B"
+					(at 6.35 -15.24 0)
+					(effects
+						(font
+							(size 1.016 1.016)
+							(bold yes)
+						)
+					)
+				)
 			)
 			(symbol "FT2232HL_1_1"
 				(pin power_in line
@@ -3019,6 +3055,42 @@
 					)
 					(fill
 						(type background)
+					)
+				)
+				(text "USB PHY"
+					(at -5.08 19.05 0)
+					(effects
+						(font
+							(size 1.016 1.016)
+							(bold yes)
+						)
+					)
+				)
+				(text "Microwire"
+					(at -5.08 -3.81 0)
+					(effects
+						(font
+							(size 1.016 1.016)
+							(bold yes)
+						)
+					)
+				)
+				(text "Data bus"
+					(at 8.89 21.59 0)
+					(effects
+						(font
+							(size 1.016 1.016)
+							(bold yes)
+						)
+					)
+				)
+				(text "Control bus"
+					(at 8.89 -3.81 0)
+					(effects
+						(font
+							(size 1.016 1.016)
+							(bold yes)
+						)
 					)
 				)
 			)
@@ -6525,7 +6597,6 @@
 		)
 		(uuid "465800ac-a081-42cc-a6d4-cbe3a3f4aef1")
 	)
-	
 	(wire
 		(pts
 			(xy 250.19 276.86) (xy 245.11 276.86)
@@ -8786,8 +8857,6 @@
 		)
 		(uuid "f57e8371-adeb-4a1a-90cd-de9b5afb798f")
 	)
-	
-	
 	(wire
 		(pts
 			(xy 278.13 220.98) (xy 278.13 226.06)
@@ -12760,7 +12829,6 @@
 			)
 		)
 	)
-	
 	(global_label "GND"
 		(shape passive)
 		(at 417.83 364.49 270)
@@ -14587,7 +14655,6 @@
 			)
 		)
 	)
-	
 	(global_label "FIFO_USB_DP"
 		(shape passive)
 		(at 59.69 321.31 180)
@@ -14940,7 +15007,6 @@
 			)
 		)
 	)
-	
 	(global_label "+3V3"
 		(shape passive)
 		(at 222.25 208.28 90)
@@ -16304,7 +16370,7 @@
 		(dnp no)
 		(uuid "2454a4a9-ef3c-482f-a611-25066b0f5640")
 		(property "Reference" "U32"
-			(at 128.3800 153.2000 0)
+			(at 128.38 153.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16314,7 +16380,7 @@
 			)
 		)
 		(property "Value" "FT2232HL"
-			(at 128.3800 155.7400 0)
+			(at 128.38 155.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20691,7 +20757,7 @@
 		(dnp no)
 		(uuid "b788be22-97a9-4f12-9e88-0dc16f687b04")
 		(property "Reference" "Q30"
-			(at 467.3600 267.3350 0)
+			(at 467.36 267.335 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20701,7 +20767,7 @@
 			)
 		)
 		(property "Value" "2N7002"
-			(at 467.3600 269.2400 0)
+			(at 467.36 269.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22155,7 +22221,7 @@
 		(dnp no)
 		(uuid "f240e36e-87f5-402d-a3f7-a4f4493069eb")
 		(property "Reference" "U33"
-			(at 124.4600 287.8300 0)
+			(at 124.46 287.83 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22165,7 +22231,7 @@
 			)
 		)
 		(property "Value" "FT232HL"
-			(at 124.4600 290.3700 0)
+			(at 124.46 290.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22646,5 +22712,4 @@
 			)
 		)
 	)
-
 )

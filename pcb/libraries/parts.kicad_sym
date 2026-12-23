@@ -2647,6 +2647,7 @@
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/W25Q128JV.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Description" "W25Q128JVSIQ (Memory_Flash:W25Q128JVS)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "W25Q128JVSIQ_0_1"
+(text "SPI NOR" (at 4.445 3.81 0) (effects (font (size 1.016 1.016) (bold yes))))
 			(rectangle
 				(start -7.62 10.16)
 				(end 10.16 -10.16)
@@ -2681,7 +2682,7 @@
 			(pin bidirectional line
 				(at -10.16 0 0)
 				(length 2.54)
-				(name "DO/IO_{1}"
+				(name "IO1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2699,7 +2700,7 @@
 			(pin bidirectional line
 				(at -10.16 -2.54 0)
 				(length 2.54)
-				(name "~{WP}/IO_{2}"
+				(name "IO2 / ~{WP}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2735,7 +2736,7 @@
 			(pin bidirectional line
 				(at -10.16 2.54 0)
 				(length 2.54)
-				(name "DI/IO_{0}"
+				(name "IO0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2771,7 +2772,7 @@
 			(pin bidirectional line
 				(at -10.16 -5.08 0)
 				(length 2.54)
-				(name "~{HOLD}/~{RESET}/IO_{3}"
+				(name "IO3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2872,9 +2873,7 @@
 (pin power_in line (at 15.24 -40.64 180) (length 2.54) (name "VSSQ" (effects (font (size 1.016 1.016)))) (number "52" (effects (font (size 1.016 1.016)))))
 ))
 (symbol "ASV-24.000MHZ-LJ-T"
-		(pin_names
-			(offset 0.254)
-		)
+		(pin_names hide)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -2918,6 +2917,10 @@
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/ASV.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Description" "ASV-24.000MHZ-LJ-T (Oscillator:ASV-xxxMHz)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "ASV-24.000MHZ-LJ-T_0_1"
+(text "EN" (at -3.56 0 0) (effects (font (size 1.016 1.016) (bold yes))))
+(text "OUT" (at 3.3 0 0) (effects (font (size 1.016 1.016) (bold yes))))
+(text "VDD" (at 0 3.3 0) (effects (font (size 1.016 1.016) (bold yes))))
+(text "GND" (at 0 -3.3 0) (effects (font (size 1.016 1.016) (bold yes))))
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -3001,7 +3004,7 @@
 			(pin power_in line
 				(at 0 7.62 270)
 				(length 2.54)
-				(name "Vdd"
+				(name "VDD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3489,6 +3492,10 @@
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/FT2232H.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Description" "FT2232HL (Interface_USB:FT2232HL)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "FT2232HL_0_1"
+(text "USB PHY" (at -10.16 24.13 0) (effects (font (size 1.016 1.016) (bold yes))))
+(text "Microwire" (at -10.16 -25.4 0) (effects (font (size 1.016 1.016) (bold yes))))
+(text "Channel A" (at 6.35 38.1 0) (effects (font (size 1.016 1.016) (bold yes))))
+(text "Channel B" (at 6.35 -15.24 0) (effects (font (size 1.016 1.016) (bold yes))))
 			(rectangle
 				(start -26.67 -52.07)
 				(end 26.67 52.07)
@@ -4701,6 +4708,10 @@
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/FT232H.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Description" "FT232HL (Interface_USB:FT232H)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "FT232HL_0_1"
+(text "USB PHY" (at -5.08 19.05 0) (effects (font (size 1.016 1.016) (bold yes))))
+(text "Microwire" (at -5.08 -3.81 0) (effects (font (size 1.016 1.016) (bold yes))))
+(text "Data bus" (at 8.89 21.59 0) (effects (font (size 1.016 1.016) (bold yes))))
+(text "Control bus" (at 8.89 -3.81 0) (effects (font (size 1.016 1.016) (bold yes))))
 			(rectangle
 				(start -19.05 34.29)
 				(end 19.05 -34.29)

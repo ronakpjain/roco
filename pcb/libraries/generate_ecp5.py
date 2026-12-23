@@ -52,9 +52,11 @@ def build_symbol(name, csv_path, doc_id, description):
               f'(property "Description" {q(description)} (at 0 0 0) (effects (font (size 1.27 1.27)) hide))']
     for unit, (label, members) in enumerate(units, 1):
         height = (len(members) + 2) * 2.54
+        # Pin ends stay fixed when opening existing drawings or swapping units.
+        # The banks are single-column symbols; keep only the width their names need.
         output += [f'(symbol "{name}_{unit}_1"',
-                   f'(rectangle (start -35.56 0) (end 35.56 {-height:.2f}) (stroke (width 0.254) (type default)) (fill (type background)))',
-                   f'(text {q(label)} (at 0 -2.54 0) (effects (font (size 1.27 1.27))))']
+                   f'(rectangle (start -35.56 0) (end -2.54 {-height:.2f}) (stroke (width 0.254) (type default)) (fill (type background)))',
+                   f'(text {q(label)} (at -19.05 -2.54 0) (effects (font (size 1.27 1.27) (bold yes))))']
         for index, r in enumerate(members):
             pin_name, ball = r[1], r[ball_col]
             if re.fullmatch(r'P[LRTB]\d+[ABCD]', pin_name):

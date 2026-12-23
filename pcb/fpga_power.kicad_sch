@@ -605,7 +605,7 @@
 			(symbol "LFE5U-85F-6BG381C_1_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -73.66)
+					(end -2.54 -73.66)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -615,10 +615,11 @@
 					)
 				)
 				(text "Bank 0"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -1112,7 +1113,7 @@
 			(symbol "LFE5U-85F-6BG381C_2_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -88.9)
+					(end -2.54 -88.9)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -1122,10 +1123,11 @@
 					)
 				)
 				(text "Bank 1"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -1727,7 +1729,7 @@
 			(symbol "LFE5U-85F-6BG381C_3_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -91.44)
+					(end -2.54 -91.44)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -1737,10 +1739,11 @@
 					)
 				)
 				(text "Bank 2"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -2360,7 +2363,7 @@
 			(symbol "LFE5U-85F-6BG381C_4_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -88.9)
+					(end -2.54 -88.9)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -2370,10 +2373,11 @@
 					)
 				)
 				(text "Bank 3"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -2975,7 +2979,7 @@
 			(symbol "LFE5U-85F-6BG381C_5_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -88.9)
+					(end -2.54 -88.9)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -2985,10 +2989,11 @@
 					)
 				)
 				(text "Bank 6"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -3590,7 +3595,7 @@
 			(symbol "LFE5U-85F-6BG381C_6_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -86.36)
+					(end -2.54 -86.36)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -3600,10 +3605,11 @@
 					)
 				)
 				(text "Bank 7"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -4187,7 +4193,7 @@
 			(symbol "LFE5U-85F-6BG381C_7_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -38.1)
+					(end -2.54 -38.1)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -4197,10 +4203,11 @@
 					)
 				)
 				(text "Bank 8"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -4442,7 +4449,7 @@
 			(symbol "LFE5U-85F-6BG381C_8_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -58.42)
+					(end -2.54 -58.42)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -4452,10 +4459,11 @@
 					)
 				)
 				(text "Configuration and reserved"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -4841,7 +4849,7 @@
 			(symbol "LFE5U-85F-6BG381C_9_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -106.68)
+					(end -2.54 -106.68)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -4851,10 +4859,11 @@
 					)
 				)
 				(text "Ground 1"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -5582,7 +5591,7 @@
 			(symbol "LFE5U-85F-6BG381C_10_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -106.68)
+					(end -2.54 -106.68)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -5592,10 +5601,11 @@
 					)
 				)
 				(text "Ground 2"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -6323,7 +6333,7 @@
 			(symbol "LFE5U-85F-6BG381C_11_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -88.9)
+					(end -2.54 -88.9)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -6333,10 +6343,11 @@
 					)
 				)
 				(text "Ground 3"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -6938,7 +6949,7 @@
 			(symbol "LFE5U-85F-6BG381C_12_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -106.68)
+					(end -2.54 -106.68)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -6948,10 +6959,11 @@
 					)
 				)
 				(text "Power 1"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -7679,7 +7691,7 @@
 			(symbol "LFE5U-85F-6BG381C_13_1"
 				(rectangle
 					(start -35.56 0)
-					(end 35.56 -10.16)
+					(end -2.54 -10.16)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -7689,10 +7701,11 @@
 					)
 				)
 				(text "Power 2"
-					(at 0 -2.54 0)
+					(at -19.05 -2.54 0)
 					(effects
 						(font
 							(size 1.27 1.27)
+							(bold yes)
 						)
 					)
 				)
@@ -14595,7 +14608,7 @@
 		(fields_autoplaced yes)
 		(uuid "18c937f7-a1f5-433a-a378-6ca9f6ded5ca")
 		(property "Reference" "U1"
-			(at 113.03 90.1699 0)
+			(at 76.2 90.1699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14606,7 +14619,7 @@
 			)
 		)
 		(property "Value" "LFE5U-85F-6BG381C"
-			(at 113.03 92.7099 0)
+			(at 76.2 92.7099 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16126,7 +16139,7 @@
 		(fields_autoplaced yes)
 		(uuid "2d0ed7ca-58d3-4ffc-9c32-e72278c6c918")
 		(property "Reference" "U1"
-			(at 113.03 222.2499 0)
+			(at 76.2 222.2499 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16137,7 +16150,7 @@
 			)
 		)
 		(property "Value" "LFE5U-85F-6BG381C"
-			(at 113.03 224.7899 0)
+			(at 76.2 224.7899 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17434,7 +17447,7 @@
 		(fields_autoplaced yes)
 		(uuid "3dd2980a-9c01-4dae-85e3-92197f005ac4")
 		(property "Reference" "U1"
-			(at 229.87 90.1699 0)
+			(at 193.04 90.1699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17445,7 +17458,7 @@
 			)
 		)
 		(property "Value" "LFE5U-85F-6BG381C"
-			(at 229.87 92.7099 0)
+			(at 193.04 92.7099 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22644,7 +22657,7 @@
 		(fields_autoplaced yes)
 		(uuid "d64d9dfb-878d-4abe-9f7b-48e464629bf6")
 		(property "Reference" "U1"
-			(at 346.71 81.2799 0)
+			(at 309.88 81.2799 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22655,7 +22668,7 @@
 			)
 		)
 		(property "Value" "LFE5U-85F-6BG381C"
-			(at 346.71 83.8199 0)
+			(at 309.88 83.8199 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

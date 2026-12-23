@@ -1,4 +1,4 @@
-"""Build the placeable Rev B library from parts.csv and KiCad 10 symbols."""
+"""Build the project library from parts.csv and KiCad 10 symbols."""
 
 import csv
 from functools import lru_cache
@@ -109,6 +109,16 @@ def symbols(library):
     return {b.split('"', 1)[0]: '(symbol "' + b for b in blocks}
 
 
+def functional_groups(block, name, groups):
+    """Label the pin groups in otherwise empty space inside a stock body."""
+    graphics = []
+    for label, x, y in groups:
+        graphics.append(f'(text "{label}" (at {x:g} {y:g} 0) '
+                        '(effects (font (size 1.016 1.016) (bold yes))))')
+    return block.replace(f'(symbol "{name}_0_1"',
+                         f'(symbol "{name}_0_1"\n' + "\n".join(graphics), 1)
+
+
 def stock(source, name):
     lib, base = source.split(":")
     block = symbols(lib)[base]
@@ -135,6 +145,29 @@ def stock(source, name):
         block = re.sub(r'\(pin input line(?=[^(]*\(at [^)]*\)\s*'
                        r'\(length [^)]*\)\s*\(name "(?:EECLK|EECS)")',
                        "(pin output line", block)
+        block = functional_groups(block, name, [
+            ("USB PHY", -5.08, 19.05), ("Microwire", -5.08, -3.81),
+            ("Data bus", 8.89, 21.59), ("Control bus", 8.89, -3.81),
+        ])
+    if name == "FT2232HL":
+        block = functional_groups(block, name, [
+            ("USB PHY", -10.16, 24.13), ("Microwire", -10.16, -25.4),
+            ("Channel A", 6.35, 38.1), ("Channel B", 6.35, -15.24),
+        ])
+    if name == "W25Q128JVSIQ":
+        # Short package pin names keep the vertical supply names clear.
+        for long_name, short_name in [
+            ("DI/IO_{0}", "IO0"), ("DO/IO_{1}", "IO1"), ("~{WP}/IO_{2}", "IO2 / ~{WP}"),
+            ("~{HOLD}/~{RESET}/IO_{3}", "IO3"),
+        ]:
+            block = block.replace(f'(name "{long_name}"', f'(name "{short_name}"')
+        block = functional_groups(block, name, [("SPI NOR", 4.445, 3.81)])
+    if name == "ASV-24.000MHZ-LJ-T":
+        block = block.replace('(name "Vdd"', '(name "VDD"')
+        block = re.sub(r'\(pin_names\s+\(offset [^)]*\)\s*\)', '(pin_names hide)', block, count=1)
+        block = functional_groups(block, name, [
+            ("EN", -3.56, 0), ("OUT", 3.3, 0), ("VDD", 0, 3.3), ("GND", 0, -3.3),
+        ])
     # A stock filter can exclude a local equivalent; the exact footprint is preassigned.
     return re.sub(r'\n\t\t\(property "(Footprint|Datasheet|ki_fp_filters|Description)" .*?\n\t\t\)',
                   "", block, flags=re.S)

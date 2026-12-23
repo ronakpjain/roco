@@ -1711,8 +1711,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--netlist", type=Path,
                         help="use an existing kicadsexpr netlist instead of exporting")
-    parser.add_argument("--output", type=Path, default=PCB / "roco_pcb.kicad_pcb")
+    parser.add_argument("--output", type=Path, default=PCB / "build" / "floorplan.kicad_pcb",
+                        help="write a fresh floorplan (default: build/floorplan.kicad_pcb)")
     args = parser.parse_args()
+
+    if args.output.resolve() == PCB / "roco_pcb.kicad_pcb":
+        parser.error("the project board contains routing; choose a separate output file")
 
     netlist_path = args.netlist
     if netlist_path is None:

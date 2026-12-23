@@ -2,8 +2,8 @@
 
 The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
 `LFE5U-85F-6BG381C` (CABGA381). The board is a 102 × 66 mm six-layer floorplan
-with 316 placed footprints and front/back silkscreen. Copper routing and
-hardware validation are pending.
+with 316 placed footprints and front/back silkscreen. Routing is in progress;
+hardware validation is pending.
 
 ## Open and check the project
 
@@ -90,8 +90,8 @@ enabled with 0.10 mm minimum clearance.
 ## Schematic and layout audit
 
 - **Checked:** ERC, local libraries, FPGA pin ownership and schematic-to-board
-  parity. The current PCB reports 499 unrouted connections and no other DRC
-  findings. The board generator is `libraries/generate_board.py`.
+  parity. The floorplan generator, `libraries/generate_board.py`, writes
+  `build/floorplan.kicad_pcb` separately from the routed project board.
 - **USB:** The USB2512B `VBUS_DET` uses the datasheet's two 100 kΩ resistors
   on upstream VBUS. `CFG_SEL[1:0]` is strapped to `00`, which selects
   self-powered mode per the [USB2512B datasheet](docs/datasheets/USB251xB.pdf),
@@ -109,9 +109,9 @@ enabled with 0.10 mm minimum clearance.
   routing signals. Validate [core current, regulator headroom and source
   switchover](docs/power_budget.md). The planning case with 25% full-load
   margin reaches 3.68 A near the external eFuse's nominal 3.66 A limit.
-- **Fabrication and mechanics:** The copper reference planes are stackup
-  intent; the board has no pours yet. Confirm the fab stackup, BGA escape,
-  impedance and power copper. Check mating plugs, cable access and a
+- **Fabrication and mechanics:** In1.Cu and In3.Cu are filled ground
+  references. Confirm the fab stackup, BGA escape, impedance and power copper.
+  Check mating plugs, cable access and a
   mounting strategy; the board has no dedicated mounting holes. Verify
   [parts and footprints](docs/parts_selection.md) against exact order codes.
 

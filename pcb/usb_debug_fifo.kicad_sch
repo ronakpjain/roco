@@ -2327,17 +2327,6 @@
 		)
 		(uuid "8163fc82-f164-54d0-803f-2a6ff7df9648")
 	)
-	(text "Program U35 for 245 FIFO before enabling sync mode."
-		(exclude_from_sim no)
-		(at 48 129.5 0)
-		(effects
-			(font
-				(size 1.15 1.15)
-			)
-			(justify left)
-		)
-		(uuid "865cb746-b0f1-5738-810e-d51bb204fb54")
-	)
 	(text "Supply Decoupling"
 		(exclude_from_sim no)
 		(at 294 85.6 0)
@@ -7314,5 +7303,16 @@
 				)
 			)
 		)
+	)
+	(text "Program U35 for 245 FIFO before enabling sync mode."
+		(exclude_from_sim no)
+		(at 48 129.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e783e7e8-479b-41a4-ba02-65b85e9e5e25")
 	)
 )

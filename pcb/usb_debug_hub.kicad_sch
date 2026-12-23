@@ -1805,17 +1805,6 @@
 		)
 		(uuid "6af9977a-e88a-5806-9e19-3f1792740799")
 	)
-	(text "Place upstream ESD protection next to J1."
-		(exclude_from_sim no)
-		(at 23 80.795 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "794d4790-aa7e-5867-8d4e-31efaa08c3a7")
-	)
 	(text "USB 2.0 hub: embedded, non-removable FTDI devices"
 		(exclude_from_sim no)
 		(at 20 17 0)
@@ -6164,5 +6153,16 @@
 				)
 			)
 		)
+	)
+	(text "Place upstream ESD protection next to J1."
+		(exclude_from_sim no)
+		(at 19 80.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0496a3f3-00ec-49ef-8e26-878a64e8e861")
 	)
 )

@@ -2592,17 +2592,6 @@
 		)
 		(uuid "14373d3d-020e-5534-9e9f-842231315cc8")
 	)
-	(text "Channel A: MPSSE/JTAG. Channel B: UART."
-		(exclude_from_sim no)
-		(at 171.91 233.255 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "416fca08-ae0c-5c3b-bb51-e4b199f50b2b")
-	)
 	(text "Configuration EEPROM (U34)"
 		(exclude_from_sim no)
 		(at 52 140.6 0)
@@ -7183,5 +7172,16 @@
 				)
 			)
 		)
+	)
+	(text "Channel A: MPSSE/JTAG. Channel B: UART."
+		(exclude_from_sim no)
+		(at 167.91 233.26 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b97bacfa-3bf0-4cbf-9282-45082068387d")
 	)
 )

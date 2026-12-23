@@ -110,7 +110,8 @@ enabled with 0.10 mm minimum clearance.
   switchover](docs/power_budget.md). The planning case with 25% full-load
   margin reaches 3.68 A near the external eFuse's nominal 3.66 A limit.
 - **Fabrication and mechanics:** In1.Cu and In3.Cu are filled ground
-  references. Confirm the fab stackup, BGA escape, impedance and power copper.
+  references. In4.Cu carries the 1.1 V core and 3.3 V distribution pours.
+  Confirm the fab stackup, BGA escape, impedance and power copper.
   Check mating plugs, cable access and a
   mounting strategy; the board has no dedicated mounting holes. Verify
   [parts and footprints](docs/parts_selection.md) against exact order codes.

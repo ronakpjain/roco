@@ -9,8 +9,8 @@
 	)
 	(lib_symbols)
 	(sheet
-		(at 154 48)
-		(size 58 26)
+		(at 152 43)
+		(size 57 26)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -24,7 +24,7 @@
 		)
 		(uuid "317778c6-b222-57fd-963b-351decbbdd96")
 		(property "Sheetname" "FT232H FIFO"
-			(at 154 46.73 0)
+			(at 152 41.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35,7 +35,7 @@
 			)
 		)
 		(property "Sheetfile" "usb_debug_fifo.kicad_sch"
-			(at 154 75.27 0)
+			(at 152 70.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -54,8 +54,8 @@
 		)
 	)
 	(sheet
-		(at 22 48)
-		(size 58 26)
+		(at 20 43)
+		(size 57 26)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -69,7 +69,7 @@
 		)
 		(uuid "914c236d-ec59-5e5f-9f1c-73e08800ed28")
 		(property "Sheetname" "USB 2.0 Hub"
-			(at 22 46.73 0)
+			(at 20 41.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -80,7 +80,7 @@
 			)
 		)
 		(property "Sheetfile" "usb_debug_hub.kicad_sch"
-			(at 22 75.27 0)
+			(at 20 70.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -99,8 +99,8 @@
 		)
 	)
 	(sheet
-		(at 88 48)
-		(size 58 26)
+		(at 86 43)
+		(size 57 26)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -114,7 +114,7 @@
 		)
 		(uuid "bbf253d6-2bc6-558a-9ea8-f28ec6795775")
 		(property "Sheetname" "FT2232H JTAG / UART"
-			(at 88 46.73 0)
+			(at 86 41.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -125,7 +125,7 @@
 			)
 		)
 		(property "Sheetfile" "usb_debug_ft2232.kicad_sch"
-			(at 88 75.27 0)
+			(at 86 70.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -144,8 +144,8 @@
 		)
 	)
 	(sheet
-		(at 220 48)
-		(size 58 26)
+		(at 218 43)
+		(size 57 26)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -159,7 +159,7 @@
 		)
 		(uuid "f5539664-85a8-5bf2-af0d-88b872b50c4f")
 		(property "Sheetname" "FIFO Bus Switches"
-			(at 220 46.73 0)
+			(at 218 41.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -170,7 +170,7 @@
 			)
 		)
 		(property "Sheetfile" "usb_debug_fifo_iso.kicad_sch"
-			(at 220 75.27 0)
+			(at 218 70.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -190,7 +190,7 @@
 	)
 	(text "USB-C Debug / Programming"
 		(exclude_from_sim no)
-		(at 22 22 0)
+		(at 22 21 0)
 		(effects
 			(font
 				(size 3.175 3.175)
@@ -202,7 +202,7 @@
 	)
 	(text "USB 2.0 hub distribution, FT2232H JTAG/UART bridge and FT232H synchronous FIFO bridge."
 		(exclude_from_sim no)
-		(at 22 29.5 0)
+		(at 22 28.5 0)
 		(effects
 			(font
 				(size 1.524 1.524)
@@ -213,7 +213,7 @@
 	)
 	(text "U30 hub, 24 MHz crystal\nESD U31, straps and bias"
 		(exclude_from_sim no)
-		(at 26 61 0)
+		(at 24 56 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -224,7 +224,7 @@
 	)
 	(text "U32 bridge + U34 EEPROM\nCh A: JTAG, Ch B: UART"
 		(exclude_from_sim no)
-		(at 92 61 0)
+		(at 90 56 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -235,7 +235,7 @@
 	)
 	(text "U33 bridge + U35 EEPROM\nSynchronous FIFO + PWR"
 		(exclude_from_sim no)
-		(at 158 61 0)
+		(at 156 56 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -246,7 +246,7 @@
 	)
 	(text "U36 data / U37 control\nQ30 isolation enable"
 		(exclude_from_sim no)
-		(at 224 61 0)
+		(at 222 56 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -256,8 +256,8 @@
 		(uuid "1aa7b9dd-fddd-4f45-b0ad-4fc4bbd8ac1b")
 	)
 	(rectangle
-		(start 22 84)
-		(end 278 162)
+		(start 20 78)
+		(end 276 156)
 		(stroke
 			(width 0.1524)
 			(type dash)
@@ -269,7 +269,7 @@
 	)
 	(text "USB signal path"
 		(exclude_from_sim no)
-		(at 26 89.6 0)
+		(at 24 83.6 0)
 		(effects
 			(font
 				(size 2 2)
@@ -280,8 +280,8 @@
 		(uuid "4866eb06-8991-4b1a-ae45-99b1b95fc46e")
 	)
 	(rectangle
-		(start 28 98)
-		(end 64 111)
+		(start 26 92)
+		(end 62 105)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -293,7 +293,7 @@
 	)
 	(text "USB-C J1"
 		(exclude_from_sim no)
-		(at 46 102.3 0)
+		(at 44 96.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -304,7 +304,7 @@
 	)
 	(text "VBUS + CC"
 		(exclude_from_sim no)
-		(at 46 106.7 0)
+		(at 44 100.7 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -313,7 +313,7 @@
 		(uuid "655d6078-ccb6-4c60-97f4-dd477f4bfb40")
 	)
 	(polyline
-		(pts (xy 66 104.5) (xy 72 104.5))
+		(pts (xy 64 98.5) (xy 70 98.5))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -324,7 +324,7 @@
 		(uuid "4c1f65ba-63eb-49db-b774-2b740b37b4ed")
 	)
 	(polyline
-		(pts (xy 69.46 103.23) (xy 72 104.5) (xy 69.46 105.77))
+		(pts (xy 67.46 97.23) (xy 70 98.5) (xy 67.46 99.77))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -335,8 +335,8 @@
 		(uuid "cdc2b121-1181-4eae-b8ae-0085220c264b")
 	)
 	(rectangle
-		(start 72 98)
-		(end 104 111)
+		(start 70 92)
+		(end 102 105)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -348,7 +348,7 @@
 	)
 	(text "ESD U31"
 		(exclude_from_sim no)
-		(at 88 102.3 0)
+		(at 86 96.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -359,7 +359,7 @@
 	)
 	(text "upstream ESD"
 		(exclude_from_sim no)
-		(at 88 106.7 0)
+		(at 86 100.7 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -368,7 +368,7 @@
 		(uuid "87b0420a-72d2-4c86-939a-b14871daa370")
 	)
 	(polyline
-		(pts (xy 106 104.5) (xy 112 104.5))
+		(pts (xy 104 98.5) (xy 110 98.5))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -379,7 +379,7 @@
 		(uuid "4a9d24ff-8ebd-4534-ae33-fb7ee5b6e861")
 	)
 	(polyline
-		(pts (xy 109.46 103.23) (xy 112 104.5) (xy 109.46 105.77))
+		(pts (xy 107.46 97.23) (xy 110 98.5) (xy 107.46 99.77))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -390,8 +390,8 @@
 		(uuid "462c0c56-6a83-4fbb-8abb-7f508faf2ef2")
 	)
 	(rectangle
-		(start 112 98)
-		(end 162 111)
+		(start 110 92)
+		(end 160 105)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -403,7 +403,7 @@
 	)
 	(text "Hub U30"
 		(exclude_from_sim no)
-		(at 137 102.3 0)
+		(at 135 96.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -414,7 +414,7 @@
 	)
 	(text "USB2512B · 24 MHz"
 		(exclude_from_sim no)
-		(at 137 106.7 0)
+		(at 135 100.7 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -423,7 +423,7 @@
 		(uuid "ad5e3d51-2c31-49c0-9596-36b06b2a3730")
 	)
 	(polyline
-		(pts (xy 164 104.5) (xy 172 104.5))
+		(pts (xy 162 98.5) (xy 170 98.5))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -434,7 +434,7 @@
 		(uuid "934a69f2-05e7-4ef1-9175-bdaa81289222")
 	)
 	(polyline
-		(pts (xy 169.46 103.23) (xy 172 104.5) (xy 169.46 105.77))
+		(pts (xy 167.46 97.23) (xy 170 98.5) (xy 167.46 99.77))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -445,8 +445,8 @@
 		(uuid "632e0ace-a59d-4334-81aa-e6ab09590b15")
 	)
 	(rectangle
-		(start 172 98)
-		(end 272 111)
+		(start 170 92)
+		(end 270 105)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -458,7 +458,7 @@
 	)
 	(text "USB 2.0 downlink ports"
 		(exclude_from_sim no)
-		(at 222 102.3 0)
+		(at 220 96.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -469,7 +469,7 @@
 	)
 	(text "Port 1: FT2232H   ·   Port 2: FT232H"
 		(exclude_from_sim no)
-		(at 222 106.7 0)
+		(at 220 100.7 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -478,8 +478,8 @@
 		(uuid "5209879c-2c84-4a1e-958e-a6edc3dfb0fe")
 	)
 	(rectangle
-		(start 28 117)
-		(end 82 130)
+		(start 26 111)
+		(end 80 124)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -491,7 +491,7 @@
 	)
 	(text "FT2232HL U32"
 		(exclude_from_sim no)
-		(at 55 121.3 0)
+		(at 53 115.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -502,7 +502,7 @@
 	)
 	(text "Port 1 · U34 EEPROM"
 		(exclude_from_sim no)
-		(at 55 125.7 0)
+		(at 53 119.7 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -511,7 +511,7 @@
 		(uuid "55b8b466-b96c-466f-b796-9031e8cc2482")
 	)
 	(polyline
-		(pts (xy 84 123.5) (xy 92 123.5))
+		(pts (xy 82 117.5) (xy 90 117.5))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -522,7 +522,7 @@
 		(uuid "d0852c76-0a04-4756-891c-55768800da56")
 	)
 	(polyline
-		(pts (xy 89.46 122.23) (xy 92 123.5) (xy 89.46 124.77))
+		(pts (xy 87.46 116.23) (xy 90 117.5) (xy 87.46 118.77))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -533,8 +533,8 @@
 		(uuid "5d70d0d5-05a8-4943-a048-eabdb25cc907")
 	)
 	(rectangle
-		(start 92 117)
-		(end 150 130)
+		(start 90 111)
+		(end 148 124)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -546,7 +546,7 @@
 	)
 	(text "JTAG / UART"
 		(exclude_from_sim no)
-		(at 121 121.3 0)
+		(at 119 115.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -557,7 +557,7 @@
 	)
 	(text "MPSSE ch A · UART ch B"
 		(exclude_from_sim no)
-		(at 121 125.7 0)
+		(at 119 119.7 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -566,7 +566,7 @@
 		(uuid "d8a82e67-8777-48c0-b3a1-df62d8a80cf4")
 	)
 	(polyline
-		(pts (xy 152 123.5) (xy 160 123.5))
+		(pts (xy 150 117.5) (xy 158 117.5))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -577,7 +577,7 @@
 		(uuid "dbb0d0ed-0430-44f5-b514-3dbaac2d163d")
 	)
 	(polyline
-		(pts (xy 157.46 122.23) (xy 160 123.5) (xy 157.46 124.77))
+		(pts (xy 155.46 116.23) (xy 158 117.5) (xy 155.46 118.77))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -588,8 +588,8 @@
 		(uuid "0dd58f76-883a-4e31-9bf3-5e57203b4c6b")
 	)
 	(rectangle
-		(start 160 117)
-		(end 228 130)
+		(start 158 111)
+		(end 226 124)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -601,7 +601,7 @@
 	)
 	(text "J40 JTAG / J41 UART"
 		(exclude_from_sim no)
-		(at 194 121.3 0)
+		(at 192 115.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -612,7 +612,7 @@
 	)
 	(text "Debug / Controls sheet"
 		(exclude_from_sim no)
-		(at 194 125.7 0)
+		(at 192 119.7 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -621,8 +621,8 @@
 		(uuid "a16d75fe-50a2-4737-af4d-41942697133f")
 	)
 	(rectangle
-		(start 28 136)
-		(end 82 149)
+		(start 26 130)
+		(end 80 143)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -634,7 +634,7 @@
 	)
 	(text "FT232HL U33"
 		(exclude_from_sim no)
-		(at 55 140.3 0)
+		(at 53 134.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -645,7 +645,7 @@
 	)
 	(text "Port 2 · U35 EEPROM"
 		(exclude_from_sim no)
-		(at 55 144.7 0)
+		(at 53 138.7 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -654,7 +654,7 @@
 		(uuid "ef8928b2-bf76-420c-940e-189bdaf1eb8a")
 	)
 	(polyline
-		(pts (xy 84 142.5) (xy 92 142.5))
+		(pts (xy 82 136.5) (xy 90 136.5))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -665,7 +665,7 @@
 		(uuid "48ddc504-acf4-4c38-ae42-062dee37427c")
 	)
 	(polyline
-		(pts (xy 89.46 141.23) (xy 92 142.5) (xy 89.46 143.77))
+		(pts (xy 87.46 135.23) (xy 90 136.5) (xy 87.46 137.77))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -676,8 +676,8 @@
 		(uuid "50f7f96c-6af8-4066-8577-4f280fd531f3")
 	)
 	(rectangle
-		(start 92 136)
-		(end 140 149)
+		(start 90 130)
+		(end 138 143)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -689,7 +689,7 @@
 	)
 	(text "FIFO bus"
 		(exclude_from_sim no)
-		(at 116 140.3 0)
+		(at 114 134.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -700,7 +700,7 @@
 	)
 	(text "synchronous 8-bit"
 		(exclude_from_sim no)
-		(at 116 144.7 0)
+		(at 114 138.7 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -709,7 +709,7 @@
 		(uuid "2dadf514-58c8-49eb-ab65-1f610237fa51")
 	)
 	(polyline
-		(pts (xy 142 142.5) (xy 150 142.5))
+		(pts (xy 140 136.5) (xy 148 136.5))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -720,7 +720,7 @@
 		(uuid "94614fb9-e60f-4fc5-a4dc-91807708555c")
 	)
 	(polyline
-		(pts (xy 147.46 141.23) (xy 150 142.5) (xy 147.46 143.77))
+		(pts (xy 145.46 135.23) (xy 148 136.5) (xy 145.46 137.77))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -731,8 +731,8 @@
 		(uuid "b0ab278f-0a55-4da7-866f-d711d6e9be0f")
 	)
 	(rectangle
-		(start 150 136)
-		(end 198 149)
+		(start 148 130)
+		(end 196 143)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -744,7 +744,7 @@
 	)
 	(text "U36 / U37"
 		(exclude_from_sim no)
-		(at 174 140.3 0)
+		(at 172 134.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -755,7 +755,7 @@
 	)
 	(text "bus switches + Q30"
 		(exclude_from_sim no)
-		(at 174 144.7 0)
+		(at 172 138.7 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -764,7 +764,7 @@
 		(uuid "1c67dc20-88bd-464c-b564-3668cf4db4f1")
 	)
 	(polyline
-		(pts (xy 200 142.5) (xy 208 142.5))
+		(pts (xy 198 136.5) (xy 206 136.5))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -775,7 +775,7 @@
 		(uuid "4502e7dd-22f7-4b84-a523-f809d2b90622")
 	)
 	(polyline
-		(pts (xy 205.46 141.23) (xy 208 142.5) (xy 205.46 143.77))
+		(pts (xy 203.46 135.23) (xy 206 136.5) (xy 203.46 137.77))
 		(stroke
 			(width 0.254)
 			(type default)
@@ -786,8 +786,8 @@
 		(uuid "8ad1bcb3-1020-45b2-9b38-c6eaa6e514c8")
 	)
 	(rectangle
-		(start 208 136)
-		(end 272 149)
+		(start 206 130)
+		(end 270 143)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -799,7 +799,7 @@
 	)
 	(text "FPGA FIFO"
 		(exclude_from_sim no)
-		(at 240 140.3 0)
+		(at 238 134.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -810,7 +810,7 @@
 	)
 	(text "ECP5 Bank 2 · FIFO_ISO_EN"
 		(exclude_from_sim no)
-		(at 240 144.7 0)
+		(at 238 138.7 0)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -818,9 +818,9 @@
 		)
 		(uuid "17c722bc-4777-4bfe-8249-f7586f2754b7")
 	)
-	(text "Cross-sheet links use existing global net labels. Power, J1 protection and the ESD network live on the Power sheet."
+	(text "Cross-sheet links use global labels and power symbols. Power, J1 protection and the ESD network live on the Power sheet."
 		(exclude_from_sim no)
-		(at 28 156.5 0)
+		(at 26 150.5 0)
 		(effects
 			(font
 				(size 1.1 1.1)

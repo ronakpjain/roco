@@ -7347,8 +7347,8 @@
 		)
 	)
 	(rectangle
-		(start 12.7 109.22)
-		(end 275 160.02)
+		(start 114.3 82.55)
+		(end 276.86 133.35)
 		(stroke
 			(width 0.254)
 			(type default)
@@ -7356,11 +7356,34 @@
 		(fill
 			(type none)
 		)
-		(uuid "16c92f53-7df5-4307-a92d-725f43be24d9")
+		(uuid "28bc1c55-ec6d-4df3-a351-21070a83bb0c")
 	)
-	(text "Configuration mode and JTAG bias"
+	(rectangle
+		(start 114.3 25.4)
+		(end 276.86 78.74)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "7c611519-efaa-450e-b14e-081c0e35989b")
+	)
+	(text "CFG[2:0] = 010"
 		(exclude_from_sim no)
-		(at 16.51 113.03 0)
+		(at 118.11 35.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "05c41539-e328-43ed-9428-e357ec30b578")
+	)
+	(text "Master SPI boot straps"
+		(exclude_from_sim no)
+		(at 118.11 29.21 0)
 		(effects
 			(font
 				(size 1.524 1.524)
@@ -7368,18 +7391,19 @@
 			)
 			(justify left)
 		)
-		(uuid "7edebeae-e616-49da-acfb-8d9e16a2bf6d")
+		(uuid "5cc25f84-479e-4d89-b18e-c482e9774a6a")
 	)
-	(text "Master SPI boot: CFG[2:0] = 010"
+	(text "Configuration status and JTAG clock bias"
 		(exclude_from_sim no)
-		(at 16.51 118.11 0)
+		(at 118.11 86.36 0)
 		(effects
 			(font
-				(size 1.27 1.27)
+				(size 1.524 1.524)
+				(bold yes)
 			)
 			(justify left)
 		)
-		(uuid "ddecf494-b969-4ebd-a400-30efca12d0e3")
+		(uuid "b77ac34d-f903-48dd-bdac-4e62b1ddb740")
 	)
 	(no_connect
 		(at 35.56 81.28)
@@ -7433,7 +7457,7 @@
 	)
 	(wire
 		(pts
-			(xy 222.25 128.27) (xy 222.25 123.19)
+			(xy 245.11 113.03) (xy 245.11 118.11)
 		)
 		(stroke
 			(width 0)
@@ -7443,7 +7467,7 @@
 	)
 	(wire
 		(pts
-			(xy 222.25 135.89) (xy 222.25 140.97)
+			(xy 245.11 105.41) (xy 245.11 100.33)
 		)
 		(stroke
 			(width 0)
@@ -7473,7 +7497,7 @@
 	)
 	(wire
 		(pts
-			(xy 143.51 128.27) (xy 143.51 123.19)
+			(xy 143.51 105.41) (xy 143.51 100.33)
 		)
 		(stroke
 			(width 0)
@@ -7513,7 +7537,7 @@
 	)
 	(wire
 		(pts
-			(xy 25.4 128.27) (xy 25.4 123.19)
+			(xy 143.51 58.42) (xy 143.51 63.5)
 		)
 		(stroke
 			(width 0)
@@ -7533,7 +7557,7 @@
 	)
 	(wire
 		(pts
-			(xy 104.14 135.89) (xy 104.14 140.97)
+			(xy 245.11 50.8) (xy 245.11 45.72)
 		)
 		(stroke
 			(width 0)
@@ -7563,7 +7587,7 @@
 	)
 	(wire
 		(pts
-			(xy 25.4 135.89) (xy 25.4 140.97)
+			(xy 143.51 50.8) (xy 143.51 45.72)
 		)
 		(stroke
 			(width 0)
@@ -7573,7 +7597,7 @@
 	)
 	(wire
 		(pts
-			(xy 104.14 128.27) (xy 104.14 123.19)
+			(xy 245.11 58.42) (xy 245.11 63.5)
 		)
 		(stroke
 			(width 0)
@@ -7593,7 +7617,7 @@
 	)
 	(wire
 		(pts
-			(xy 143.51 135.89) (xy 143.51 140.97)
+			(xy 143.51 113.03) (xy 143.51 118.11)
 		)
 		(stroke
 			(width 0)
@@ -7603,7 +7627,7 @@
 	)
 	(wire
 		(pts
-			(xy 182.88 135.89) (xy 182.88 140.97)
+			(xy 194.31 113.03) (xy 194.31 118.11)
 		)
 		(stroke
 			(width 0)
@@ -7623,7 +7647,7 @@
 	)
 	(wire
 		(pts
-			(xy 182.88 128.27) (xy 182.88 123.19)
+			(xy 194.31 105.41) (xy 194.31 100.33)
 		)
 		(stroke
 			(width 0)
@@ -7633,7 +7657,7 @@
 	)
 	(wire
 		(pts
-			(xy 64.77 135.89) (xy 64.77 140.97)
+			(xy 194.31 58.42) (xy 194.31 63.5)
 		)
 		(stroke
 			(width 0)
@@ -7643,7 +7667,7 @@
 	)
 	(wire
 		(pts
-			(xy 64.77 128.27) (xy 64.77 123.19)
+			(xy 194.31 50.8) (xy 194.31 45.72)
 		)
 		(stroke
 			(width 0)
@@ -7653,12 +7677,12 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 222.25 123.19 90)
+		(at 245.11 118.11 270)
 		(effects
 			(font
 				(size 0.9 0.9)
 			)
-			(justify left)
+			(justify right)
 		)
 		(uuid "03a2f7ab-a350-4f97-be6f-a8d7e40f91d7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -7675,7 +7699,7 @@
 	)
 	(global_label "INITN"
 		(shape passive)
-		(at 143.51 140.97 270)
+		(at 143.51 118.11 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -7697,7 +7721,7 @@
 	)
 	(global_label "+3V3"
 		(shape passive)
-		(at 64.77 123.19 90)
+		(at 194.31 45.72 90)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -7741,12 +7765,12 @@
 	)
 	(global_label "CFG_0"
 		(shape passive)
-		(at 25.4 140.97 270)
+		(at 143.51 45.72 90)
 		(effects
 			(font
 				(size 0.9 0.9)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "505c031f-6f12-418b-bbee-8c67b94a3394")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -7763,7 +7787,7 @@
 	)
 	(global_label "CFG_1"
 		(shape passive)
-		(at 64.77 140.97 270)
+		(at 194.31 63.5 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -7785,7 +7809,7 @@
 	)
 	(global_label "+3V3"
 		(shape passive)
-		(at 143.51 123.19 90)
+		(at 143.51 100.33 90)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -7829,12 +7853,12 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 25.4 123.19 90)
+		(at 143.51 63.5 270)
 		(effects
 			(font
 				(size 0.9 0.9)
 			)
-			(justify left)
+			(justify right)
 		)
 		(uuid "714b7970-190e-4b7a-8073-af380d55230a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -7895,7 +7919,7 @@
 	)
 	(global_label "+3V3"
 		(shape passive)
-		(at 182.88 123.19 90)
+		(at 194.31 100.33 90)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -7939,12 +7963,12 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 104.14 123.19 90)
+		(at 245.11 63.5 270)
 		(effects
 			(font
 				(size 0.9 0.9)
 			)
-			(justify left)
+			(justify right)
 		)
 		(uuid "b684dfe7-1fd4-4ebc-92db-b9fb016a0e4d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -7961,7 +7985,7 @@
 	)
 	(global_label "DONE"
 		(shape passive)
-		(at 182.88 140.97 270)
+		(at 194.31 118.11 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -8049,12 +8073,12 @@
 	)
 	(global_label "TCK"
 		(shape passive)
-		(at 222.25 140.97 270)
+		(at 245.11 100.33 90)
 		(effects
 			(font
 				(size 0.9 0.9)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "d5acbd93-85bc-48ec-93c7-39ed018acf2e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -8137,12 +8161,12 @@
 	)
 	(global_label "CFG_2"
 		(shape passive)
-		(at 104.14 140.97 270)
+		(at 245.11 45.72 90)
 		(effects
 			(font
 				(size 0.9 0.9)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "fd6010d5-f9c7-4cf8-a0d6-d1f24d5786ff")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -9378,7 +9402,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 25.4 132.08 0)
+		(at 143.51 54.61 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9388,7 +9412,7 @@
 		(dnp no)
 		(uuid "3398e127-e2c1-49e9-80df-4c3f8fb03c29")
 		(property "Reference" "R140"
-			(at 31.75 130.81 0)
+			(at 149.86 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9398,7 +9422,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 31.75 133.35 0)
+			(at 149.86 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9408,7 +9432,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 25.4 132.08 0)
+			(at 143.51 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9419,7 +9443,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 25.4 132.08 0)
+			(at 143.51 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9430,7 +9454,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 25.4 132.08 0)
+			(at 143.51 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9457,7 +9481,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 64.77 132.08 0)
+		(at 194.31 54.61 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9467,7 +9491,7 @@
 		(dnp no)
 		(uuid "3ebef569-11e6-4ea8-be54-89fdddd227f7")
 		(property "Reference" "R141"
-			(at 71.12 130.81 0)
+			(at 200.66 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9477,7 +9501,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 71.12 133.35 0)
+			(at 200.66 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9487,7 +9511,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 64.77 132.08 0)
+			(at 194.31 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9498,7 +9522,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 64.77 132.08 0)
+			(at 194.31 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9509,7 +9533,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 64.77 132.08 0)
+			(at 194.31 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9536,7 +9560,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 182.88 132.08 0)
+		(at 194.31 109.22 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9546,7 +9570,7 @@
 		(dnp no)
 		(uuid "58f94eb8-a5a2-4abf-8c83-2f91ed794ae5")
 		(property "Reference" "R144"
-			(at 189.23 130.81 0)
+			(at 200.66 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9556,7 +9580,7 @@
 			)
 		)
 		(property "Value" "4.7k"
-			(at 189.23 133.35 0)
+			(at 200.66 110.49 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9566,7 +9590,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 182.88 132.08 0)
+			(at 194.31 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9577,7 +9601,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 182.88 132.08 0)
+			(at 194.31 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9588,7 +9612,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 182.88 132.08 0)
+			(at 194.31 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9615,7 +9639,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 143.51 132.08 0)
+		(at 143.51 109.22 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9625,7 +9649,7 @@
 		(dnp no)
 		(uuid "723b9813-38da-4739-888b-34e9241f8dce")
 		(property "Reference" "R143"
-			(at 149.86 130.81 0)
+			(at 149.86 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9635,7 +9659,7 @@
 			)
 		)
 		(property "Value" "4.7k"
-			(at 149.86 133.35 0)
+			(at 149.86 110.49 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9645,7 +9669,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 143.51 132.08 0)
+			(at 143.51 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9656,7 +9680,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 143.51 132.08 0)
+			(at 143.51 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9667,7 +9691,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 143.51 132.08 0)
+			(at 143.51 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9694,7 +9718,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 222.25 132.08 0)
+		(at 245.11 109.22 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9704,7 +9728,7 @@
 		(dnp no)
 		(uuid "91489074-3bd7-44db-88a8-923794bd869b")
 		(property "Reference" "R145"
-			(at 228.6 130.81 0)
+			(at 251.46 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9714,7 +9738,7 @@
 			)
 		)
 		(property "Value" "4.7k"
-			(at 228.6 133.35 0)
+			(at 251.46 110.49 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9724,7 +9748,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 222.25 132.08 0)
+			(at 245.11 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9735,7 +9759,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 222.25 132.08 0)
+			(at 245.11 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9746,7 +9770,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 222.25 132.08 0)
+			(at 245.11 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9773,7 +9797,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 104.14 132.08 0)
+		(at 245.11 54.61 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9783,7 +9807,7 @@
 		(dnp no)
 		(uuid "ba44fbad-1423-44e1-a73e-845100eeaa02")
 		(property "Reference" "R142"
-			(at 110.49 130.81 0)
+			(at 251.46 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9793,7 +9817,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 110.49 133.35 0)
+			(at 251.46 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9803,7 +9827,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 104.14 132.08 0)
+			(at 245.11 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9814,7 +9838,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 104.14 132.08 0)
+			(at 245.11 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9825,7 +9849,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 104.14 132.08 0)
+			(at 245.11 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

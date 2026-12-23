@@ -2310,7 +2310,7 @@
 		(dnp no)
 		(uuid "4ef40074-0bf2-42ca-9c39-357292b4306a")
 		(property "Reference" "U52"
-			(at 313.69 76.2 0)
+			(at 321.31 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2321,7 +2321,7 @@
 			)
 		)
 		(property "Value" "TPS3808G01DBVR"
-			(at 313.69 78.74 0)
+			(at 321.31 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2414,7 +2414,7 @@
 		(dnp no)
 		(uuid "516ae418-732d-4689-b03f-ac16b0b91140")
 		(property "Reference" "U51"
-			(at 114.3 76.2 0)
+			(at 122 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2425,7 +2425,7 @@
 			)
 		)
 		(property "Value" "TPS3808G01DBVR"
-			(at 114.3 78.74 0)
+			(at 122 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

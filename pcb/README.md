@@ -39,7 +39,7 @@ STEP model locations and how to regenerate the assets.
 
 | Sheet under [roco_pcb](roco_pcb.kicad_sch) | Scope |
 | --- | --- |
-| [Power entry and rails](power.kicad_sch) | Source selection, protection, supervision and regulators |
+| [Power entry and rails](power.kicad_sch) | USB-C sink and 3 A qualification; child sheets cover input protection, source selection, supervision and regulators |
 | [ECP5 FPGA](fpga.kicad_sch) | U1 bank wiring, configuration, JTAG and power |
 | [Boot and main memory](memory.kicad_sch) | 32 MiB x16 SDR SDRAM and 16 MiB SPI NOR |
 | [USB debug and programming](usb_debug.kicad_sch) | USB2512B hub, FT2232HL JTAG/UART and FT232HL FIFO |
@@ -57,6 +57,15 @@ The USB debug children cover the [hub](usb_debug_hub.kicad_sch),
 [JTAG and UART bridge](usb_debug_ft2232.kicad_sch),
 [FIFO bridge](usb_debug_fifo.kicad_sch) and
 [FIFO isolation](usb_debug_fifo_iso.kicad_sch).
+
+The power children cover the [USB-C sink](power_input.kicad_sch),
+[5 V eFuses](power_protection.kicad_sch),
+[source mux and 3.0 V control supply](power_source.kicad_sch),
+[supervisors and qualification gates](power_supervisor.kicad_sch),
+[1.1 V and 2.5 V bucks](power_core.kicad_sch), and
+[3.3 V and 5.088 V buck-boosts](power_io.kicad_sch).
+The FPGA power sheet includes a child for all
+[FPGA rail bypass capacitors](fpga_bypass.kicad_sch).
 
 ## Power and debug connections
 

@@ -396,6 +396,172 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "roco_parts:SMBJ6.0CA"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SMBJ6.0CA"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Diode_SMD:D_SMB"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Vishay-SMBJ.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "SMBJ6.0CA (Device:D_TVS)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "SMBJ6.0CA"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode TVS thyrector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SMBJ6.0CA_0_1"
+				(polyline
+					(pts
+						(xy -2.54 1.27) (xy -2.54 -1.27) (xy 2.54 1.27) (xy 2.54 -1.27) (xy -2.54 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.508 1.27) (xy 0 1.27) (xy 0 -1.27) (xy -0.508 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SMBJ6.0CA_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "A1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "roco_parts:SN74LVC2G02DCUR"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -2290,19 +2456,6 @@
 		(uuid "a38a3dbe-22fe-531a-aad3-613522d98521")
 	)
 	(rectangle
-		(start 19 43)
-		(end 95 62)
-		(stroke
-			(width 0.2)
-			(type dash)
-			(color 160 150 130 1)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "a9cbd52e-f6ce-599c-b212-2c343da8e8bb")
-	)
-	(rectangle
 		(start 280 28)
 		(end 405 205)
 		(stroke
@@ -2361,17 +2514,6 @@
 			(justify left)
 		)
 		(uuid "afc6e9f0-6f82-5966-a621-bb715f7a628f")
-	)
-	(text "Reserved: VBUS shunt TVS near J1"
-		(exclude_from_sim no)
-		(at 20.32 52.07 0)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left)
-		)
-		(uuid "e137fe77-fb87-5326-a971-d6f67c428d40")
 	)
 	(text "USB-C sink: main supply enabled only on a 3 A advertisement."
 		(exclude_from_sim no)
@@ -2556,6 +2698,16 @@
 			(type default)
 		)
 		(uuid "619dcf52-55b1-5584-a9c4-e891f38da986")
+	)
+	(wire
+		(pts
+			(xy 63.5 57.15) (xy 63.5 62.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "62ac80c9-12a2-4b4b-aa73-e3d4850a4ba9")
 	)
 	(wire
 		(pts
@@ -2759,6 +2911,16 @@
 	)
 	(wire
 		(pts
+			(xy 63.5 49.53) (xy 63.5 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "da7c52ec-f78f-4b6d-9272-6b4382a3c2e1")
+	)
+	(wire
+		(pts
 			(xy 384.81 78.74) (xy 384.81 83.82)
 		)
 		(stroke
@@ -2915,6 +3077,28 @@
 		(uuid "22777a5e-1ded-507f-b641-71e51538a341")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 364.49 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 63.5 62.23 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "25a9ac04-311e-44f1-83be-1a4cf3ab4554")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3739,6 +3923,28 @@
 			)
 		)
 	)
+	(global_label "VBUS"
+		(shape passive)
+		(at 63.5 44.45 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "fad23165-22bf-46c2-8568-51bcb70fb139")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "roco_power:TUSB320LAIRWBR")
 		(at 208.28 95.25 0)
@@ -4415,6 +4621,96 @@
 		)
 	)
 	(symbol
+		(lib_id "roco_parts:SMBJ6.0CA")
+		(at 63.5 53.34 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "94cb1638-0ab1-4e70-8bff-50919a094512")
+		(property "Reference" "D3"
+			(at 74.93 52.07 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "SMBJ6.0CA"
+			(at 74.93 54.61 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SMB"
+			(at 63.5 53.34 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Vishay-SMBJ.pdf"
+			(at 63.5 53.34 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "SMBJ6.0CA (Device:D_TVS)"
+			(at 63.5 53.34 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "SMBJ6.0CA"
+			(at 63.5 53.34 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c3363118-2cd5-49f5-baa1-ba15e2b6bac5")
+		)
+		(pin "2"
+			(uuid "d4795ca9-640c-4e2a-9802-9d7004e73a33")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/670842ae-ee3a-4009-87f2-ce8dd8cede54/276f8802-9efe-59e4-8104-855ebfdfdcba"
+					(reference "D3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "roco_parts:SN74LVC2G02DCUR")
 		(at 374.65 149.86 0)
 		(unit 3)
@@ -4426,7 +4722,7 @@
 		(dnp no)
 		(uuid "c0135791-0232-4b71-b469-18ad7e50d999")
 		(property "Reference" "U4"
-			(at 378.46 148.59 0)
+			(at 392.43 148.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4437,7 +4733,7 @@
 			)
 		)
 		(property "Value" "SN74LVC2G02DCUR"
-			(at 378.46 151.13 0)
+			(at 392.43 151.13 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

@@ -53,10 +53,10 @@ The FPGA children are [power and ground](fpga_power.kicad_sch),
 [3](fpga_bank3.kicad_sch), [6](fpga_bank6.kicad_sch), [7](fpga_bank7.kicad_sch)
 and [8](fpga_bank8.kicad_sch).
 
-The USB debug children cover the [hub](usb_debug_hub.kicad_sch),
-[JTAG and UART bridge](usb_debug_ft2232.kicad_sch),
-[FIFO bridge](usb_debug_fifo.kicad_sch) and
-[FIFO isolation](usb_debug_fifo_iso.kicad_sch).
+The [USB debug and programming](usb_debug.kicad_sch) sheet contains the
+USB 2.0 hub and FT2232H JTAG/UART bridge. Its
+[FIFO child sheet](usb_debug_fifo.kicad_sch) contains the FT232H FIFO
+bridge, EEPROM, bus switches and isolation control.
 
 The power sheet covers the [USB-C sink, eFuses, source mux and supervisors](power.kicad_sch)
 and has one child for the [point-of-load regulators](power_regulators.kicad_sch)

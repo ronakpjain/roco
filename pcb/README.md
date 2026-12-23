@@ -80,12 +80,17 @@ The FPGA power sheet includes a child for all
 `roco_pcb.kicad_pro` sets 0.10 mm minimum clearance and track width, 0.15 mm
 Default signal geometry and clearance, 0.45/0.20 mm vias with a 0.10 mm
 annular ring, 0.18 mm hole clearance, 0.20 mm hole-to-hole and 0.30 mm
-copper-to-edge. Netclasses add Power (1.0 mm tracks, 0.80/0.40 mm vias),
-USB_Diff (90 Ω target, 0.15/0.15 mm) and SDRAM (50 Ω target, 0.15 mm).
+copper-to-edge. Netclasses add Power (1.0 mm tracks, 0.45/0.20 mm vias),
+PowerControl (0.25 mm feedback/soft-start/enable), Switch (0.65/0.55/0.25 mm
+converter switching nodes), USB_Diff (90 Ω target, 0.15/0.15 mm) and SDRAM
+(50 Ω target, 0.15 mm). Main power trunks were routed at 0.65–1.25 mm; local
+branches may neck below that.
 `roco_pcb.kicad_dru` sets 0.30 mm spacing from high-speed tracks to
-other tracks and vias. Differential partners use their own gap; fine-pitch
-pads use netclass clearance. Silkscreen overlap and over-mask checks are
-enabled with 0.10 mm minimum clearance.
+other tracks and vias, 0.23 mm minimum track width for Power/Switch nets and
+0.19 mm for PowerControl. The 3W rule is unconditional, so differential
+partners follow it too and KiCad/Freerouting evaluate the same constraint.
+Silkscreen overlap and over-mask checks are enabled with 0.10 mm minimum
+clearance.
 
 ## Schematic and layout audit
 

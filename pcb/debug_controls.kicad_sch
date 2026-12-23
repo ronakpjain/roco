@@ -1969,8 +1969,8 @@
 		(start 12.7 13.97)
 		(end 282 96.52)
 		(stroke
-			(width 0.254)
-			(type default)
+			(width 0.1524)
+			(type dash)
 		)
 		(fill
 			(type none)
@@ -1981,8 +1981,8 @@
 		(start 12.7 156.21)
 		(end 145 194.31)
 		(stroke
-			(width 0.254)
-			(type default)
+			(width 0.1524)
+			(type dash)
 		)
 		(fill
 			(type none)
@@ -1993,8 +1993,8 @@
 		(start 294.64 195.58)
 		(end 405.13 250.19)
 		(stroke
-			(width 0.254)
-			(type default)
+			(width 0.1524)
+			(type dash)
 		)
 		(fill
 			(type none)
@@ -2005,8 +2005,8 @@
 		(start 12.7 99.06)
 		(end 282 153.67)
 		(stroke
-			(width 0.254)
-			(type default)
+			(width 0.1524)
+			(type dash)
 		)
 		(fill
 			(type none)
@@ -2017,8 +2017,8 @@
 		(start 12.7 195.58)
 		(end 287 282)
 		(stroke
-			(width 0.254)
-			(type default)
+			(width 0.1524)
+			(type dash)
 		)
 		(fill
 			(type none)

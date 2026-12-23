@@ -8,6 +8,73 @@
 		(title "USB-C Debug / Programming")
 	)
 	(lib_symbols)
+	(rectangle
+		(start 22 98)
+		(end 172 150)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "4640af4b-6100-51f1-bb01-bd7b73698263")
+	)
+	(text "USB 2.0 hub distribution, FT2232H JTAG/UART bridge and FT232H synchronous FIFO bridge."
+		(exclude_from_sim no)
+		(at 22 32 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left)
+		)
+		(uuid "1d2066dd-c148-57b4-adc1-b4fbd295a4ce")
+	)
+	(text "U36/U37 bus switches,"
+		(exclude_from_sim no)
+		(at 221 81.5 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left)
+		)
+		(uuid "20cd6533-48ec-5ea2-b77c-558c68f3aaea")
+	)
+	(text "Q30 enable and bypass"
+		(exclude_from_sim no)
+		(at 221 85.5 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left)
+		)
+		(uuid "24a97723-ff01-52d1-a66f-22e57de29bc3")
+	)
+	(text "J1 -> ESD U31 -> USB2512B hub U30 (24 MHz)"
+		(exclude_from_sim no)
+		(at 28 112 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left)
+		)
+		(uuid "24b4954a-0120-5bac-ade2-1db6ec1675d3")
+	)
+	(text "upstream ESD and strapping"
+		(exclude_from_sim no)
+		(at 23 85.5 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left)
+		)
+		(uuid "3d23f40a-d080-5e97-b53b-838ea70bf3fd")
+	)
 	(text "USB-C Debug / Programming"
 		(exclude_from_sim no)
 		(at 22 24 0)
@@ -20,143 +87,27 @@
 		)
 		(uuid "417fff8d-95bf-5db8-bf94-94c124a85607")
 	)
-	(text "USB 2.0 hub distribution, FT2232H JTAG/UART bridge and FT232H synchronous FIFO bridge."
+	(text "Port 2 -> FT232HL U33: synchronous FIFO -> U36/U37 bus switches"
 		(exclude_from_sim no)
-		(at 22 32 0)
+		(at 28 123.6 0)
 		(effects
 			(font
-				(size 1.5 1.5)
-				(bold no)
+				(size 1.2 1.2)
 			)
 			(justify left)
 		)
-		(uuid "1d2066dd-c148-57b4-adc1-b4fbd295a4ce")
+		(uuid "4a242a7b-6ec9-50b2-9512-9c13e79953ee")
 	)
-	(sheet
-		(at 22 48)
-		(size 58 26)
+	(text "Power sheet has J1/protection; Debug / Controls has J40 JTAG and J41 UART."
 		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "914c236d-ec59-5e5f-9f1c-73e08800ed28")
-		(property "Sheetname" "USB 2.0 Hub"
-			(at 22 46.73 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "usb_debug_hub.kicad_sch"
-			(at 22 75.27 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(instances
-			(project "roco"
-				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c53d816f-9644-4d5b-b7cf-5d86a82e22e2"
-					(page "18")
-				)
-			)
-		)
-	)
-	(text "U30 hub, 24 MHz crystal,"
-		(exclude_from_sim no)
-		(at 23 81.5 0)
+		(at 28 135.2 0)
 		(effects
 			(font
-				(size 1.05 1.05)
-				(bold no)
+				(size 1.2 1.2)
 			)
 			(justify left)
 		)
-		(uuid "f0bff50c-b70f-5767-ae37-0812e2b9362e")
-	)
-	(text "upstream ESD and strapping"
-		(exclude_from_sim no)
-		(at 23 85.5 0)
-		(effects
-			(font
-				(size 1.05 1.05)
-				(bold no)
-			)
-			(justify left)
-		)
-		(uuid "3d23f40a-d080-5e97-b53b-838ea70bf3fd")
-	)
-	(sheet
-		(at 88 48)
-		(size 58 26)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "bbf253d6-2bc6-558a-9ea8-f28ec6795775")
-		(property "Sheetname" "FT2232H JTAG / UART"
-			(at 88 46.73 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "usb_debug_ft2232.kicad_sch"
-			(at 88 75.27 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(instances
-			(project "roco"
-				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c53d816f-9644-4d5b-b7cf-5d86a82e22e2"
-					(page "19")
-				)
-			)
-		)
-	)
-	(text "U32 bridge, U34 EEPROM,"
-		(exclude_from_sim no)
-		(at 89 81.5 0)
-		(effects
-			(font
-				(size 1.05 1.05)
-				(bold no)
-			)
-			(justify left)
-		)
-		(uuid "f0ff655b-0bf8-5f16-abb9-87bbb0c82ee0")
+		(uuid "7413abf0-2012-5f5d-a8b0-8b2f89b81eb9")
 	)
 	(text "12 MHz crystal, rail filters"
 		(exclude_from_sim no)
@@ -164,11 +115,88 @@
 		(effects
 			(font
 				(size 1.05 1.05)
-				(bold no)
 			)
 			(justify left)
 		)
 		(uuid "7bba9ed4-6123-52f1-9abf-e73d649c805a")
+	)
+	(text "12 MHz crystal, rail filters"
+		(exclude_from_sim no)
+		(at 155 85.5 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left)
+		)
+		(uuid "7d3ac31c-7cea-5609-9cb7-f6032b614780")
+	)
+	(text "Cross-sheet links use existing global net labels;"
+		(exclude_from_sim no)
+		(at 28 129.4 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left)
+		)
+		(uuid "a45cdeef-245d-5ed6-a518-d818a72964a1")
+	)
+	(text "Port 1 -> FT2232HL U32: channel A MPSSE/JTAG, channel B UART"
+		(exclude_from_sim no)
+		(at 28 117.8 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left)
+		)
+		(uuid "a4ac09f2-968f-5a7d-9715-7057c02549b5")
+	)
+	(text "Architecture"
+		(exclude_from_sim no)
+		(at 26 104 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "be8c40f6-0180-5b73-95c0-bb5bccce2dc2")
+	)
+	(text "U33 bridge, U35 EEPROM,"
+		(exclude_from_sim no)
+		(at 155 81.5 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left)
+		)
+		(uuid "caff15e7-2aa8-5e59-a08a-e5d1b59b2b1c")
+	)
+	(text "U30 hub, 24 MHz crystal,"
+		(exclude_from_sim no)
+		(at 23 81.5 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left)
+		)
+		(uuid "f0bff50c-b70f-5767-ae37-0812e2b9362e")
+	)
+	(text "U32 bridge, U34 EEPROM,"
+		(exclude_from_sim no)
+		(at 89 81.5 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left)
+		)
+		(uuid "f0ff655b-0bf8-5f16-abb9-87bbb0c82ee0")
 	)
 	(sheet
 		(at 154 48)
@@ -215,29 +243,95 @@
 			)
 		)
 	)
-	(text "U33 bridge, U35 EEPROM,"
+	(sheet
+		(at 22 48)
+		(size 58 26)
 		(exclude_from_sim no)
-		(at 155 81.5 0)
-		(effects
-			(font
-				(size 1.05 1.05)
-				(bold no)
-			)
-			(justify left)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
 		)
-		(uuid "caff15e7-2aa8-5e59-a08a-e5d1b59b2b1c")
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "914c236d-ec59-5e5f-9f1c-73e08800ed28")
+		(property "Sheetname" "USB 2.0 Hub"
+			(at 22 46.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "usb_debug_hub.kicad_sch"
+			(at 22 75.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "roco"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c53d816f-9644-4d5b-b7cf-5d86a82e22e2"
+					(page "18")
+				)
+			)
+		)
 	)
-	(text "12 MHz crystal, rail filters"
+	(sheet
+		(at 88 48)
+		(size 58 26)
 		(exclude_from_sim no)
-		(at 155 85.5 0)
-		(effects
-			(font
-				(size 1.05 1.05)
-				(bold no)
-			)
-			(justify left)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
 		)
-		(uuid "7d3ac31c-7cea-5609-9cb7-f6032b614780")
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "bbf253d6-2bc6-558a-9ea8-f28ec6795775")
+		(property "Sheetname" "FT2232H JTAG / UART"
+			(at 88 46.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "usb_debug_ft2232.kicad_sch"
+			(at 88 75.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "roco"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c53d816f-9644-4d5b-b7cf-5d86a82e22e2"
+					(page "19")
+				)
+			)
+		)
 	)
 	(sheet
 		(at 220 48)
@@ -284,113 +378,4 @@
 			)
 		)
 	)
-	(text "U36/U37 bus switches,"
-		(exclude_from_sim no)
-		(at 221 81.5 0)
-		(effects
-			(font
-				(size 1.05 1.05)
-				(bold no)
-			)
-			(justify left)
-		)
-		(uuid "20cd6533-48ec-5ea2-b77c-558c68f3aaea")
-	)
-	(text "Q30 enable and bypass"
-		(exclude_from_sim no)
-		(at 221 85.5 0)
-		(effects
-			(font
-				(size 1.05 1.05)
-				(bold no)
-			)
-			(justify left)
-		)
-		(uuid "24a97723-ff01-52d1-a66f-22e57de29bc3")
-	)
-	(rectangle
-		(start 22.00 98.00)
-		(end 172.00 150.00)
-		(stroke
-			(width 0.15)
-			(type dash)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "4640af4b-6100-51f1-bb01-bd7b73698263")
-	)
-	(text "Architecture"
-		(exclude_from_sim no)
-		(at 26 104 0)
-		(effects
-			(font
-				(size 2 2)
-				(bold yes)
-			)
-			(justify left)
-		)
-		(uuid "be8c40f6-0180-5b73-95c0-bb5bccce2dc2")
-	)
-	(text "J1 -> ESD U31 -> USB2512B hub U30 (24 MHz)"
-		(exclude_from_sim no)
-		(at 28 112 0)
-		(effects
-			(font
-				(size 1.2 1.2)
-				(bold no)
-			)
-			(justify left)
-		)
-		(uuid "24b4954a-0120-5bac-ade2-1db6ec1675d3")
-	)
-	(text "Port 1 -> FT2232HL U32: channel A MPSSE/JTAG, channel B UART"
-		(exclude_from_sim no)
-		(at 28 117.8 0)
-		(effects
-			(font
-				(size 1.2 1.2)
-				(bold no)
-			)
-			(justify left)
-		)
-		(uuid "a4ac09f2-968f-5a7d-9715-7057c02549b5")
-	)
-	(text "Port 2 -> FT232HL U33: synchronous FIFO -> U36/U37 bus switches"
-		(exclude_from_sim no)
-		(at 28 123.6 0)
-		(effects
-			(font
-				(size 1.2 1.2)
-				(bold no)
-			)
-			(justify left)
-		)
-		(uuid "4a242a7b-6ec9-50b2-9512-9c13e79953ee")
-	)
-	(text "Cross-sheet links use existing global net labels;"
-		(exclude_from_sim no)
-		(at 28 129.4 0)
-		(effects
-			(font
-				(size 1.2 1.2)
-				(bold no)
-			)
-			(justify left)
-		)
-		(uuid "a45cdeef-245d-5ed6-a518-d818a72964a1")
-	)
-	(text "Power sheet has J1/protection; Debug / Controls has J40 JTAG and J41 UART."
-		(exclude_from_sim no)
-		(at 28 135.2 0)
-		(effects
-			(font
-				(size 1.2 1.2)
-				(bold no)
-			)
-			(justify left)
-		)
-		(uuid "7413abf0-2012-5f5d-a8b0-8b2f89b81eb9")
-	)
-	(embedded_fonts no)
 )

@@ -1942,7 +1942,7 @@
 		(start 280 25)
 		(end 357.45 148.18)
 		(stroke
-			(width 0.15)
+			(width 0.1524)
 			(type dash)
 		)
 		(fill
@@ -1954,7 +1954,7 @@
 		(start 130 115)
 		(end 257.35 185.41)
 		(stroke
-			(width 0.15)
+			(width 0.1524)
 			(type dash)
 		)
 		(fill
@@ -1966,8 +1966,8 @@
 		(start 30 25)
 		(end 269.24 113.03)
 		(stroke
-			(width 0.254)
-			(type default)
+			(width 0.1524)
+			(type dash)
 		)
 		(fill
 			(type none)

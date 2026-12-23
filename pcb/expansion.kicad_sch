@@ -1676,8 +1676,8 @@
 		(start 12.7 13.97)
 		(end 275 74.93)
 		(stroke
-			(width 0.254)
-			(type default)
+			(width 0.1524)
+			(type dash)
 		)
 		(fill
 			(type none)
@@ -1688,8 +1688,8 @@
 		(start 12.7 85.09)
 		(end 275 163.83)
 		(stroke
-			(width 0.254)
-			(type default)
+			(width 0.1524)
+			(type dash)
 		)
 		(fill
 			(type none)

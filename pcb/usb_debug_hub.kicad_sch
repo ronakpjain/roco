@@ -1689,7 +1689,7 @@
 		(start 15 95)
 		(end 88.13 150.52)
 		(stroke
-			(width 0.15)
+			(width 0.1524)
 			(type dash)
 		)
 		(fill
@@ -1701,7 +1701,7 @@
 		(start 94.26 78.32)
 		(end 211.1 163.47)
 		(stroke
-			(width 0.15)
+			(width 0.1524)
 			(type dash)
 		)
 		(fill
@@ -1713,7 +1713,7 @@
 		(start 220 130)
 		(end 312.36 189.61)
 		(stroke
-			(width 0.15)
+			(width 0.1524)
 			(type dash)
 		)
 		(fill
@@ -1725,7 +1725,7 @@
 		(start 220 25)
 		(end 300.52 114.63)
 		(stroke
-			(width 0.15)
+			(width 0.1524)
 			(type dash)
 		)
 		(fill
@@ -1737,7 +1737,7 @@
 		(start 15 25)
 		(end 81.25 87.8)
 		(stroke
-			(width 0.15)
+			(width 0.1524)
 			(type dash)
 		)
 		(fill
@@ -1749,7 +1749,7 @@
 		(start 15 158)
 		(end 74.33 252.22)
 		(stroke
-			(width 0.15)
+			(width 0.1524)
 			(type dash)
 		)
 		(fill

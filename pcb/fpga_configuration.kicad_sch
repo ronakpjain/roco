@@ -7350,8 +7350,8 @@
 		(start 114.3 82.55)
 		(end 276.86 133.35)
 		(stroke
-			(width 0.254)
-			(type default)
+			(width 0.1524)
+			(type dash)
 		)
 		(fill
 			(type none)
@@ -7362,8 +7362,8 @@
 		(start 114.3 25.4)
 		(end 276.86 78.74)
 		(stroke
-			(width 0.254)
-			(type default)
+			(width 0.1524)
+			(type dash)
 		)
 		(fill
 			(type none)

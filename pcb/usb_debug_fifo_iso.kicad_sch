@@ -1049,7 +1049,7 @@
 		(start 190 32)
 		(end 222.17 83.96)
 		(stroke
-			(width 0.15)
+			(width 0.1524)
 			(type dash)
 		)
 		(fill
@@ -1061,7 +1061,7 @@
 		(start 20 32)
 		(end 166.37 140.28)
 		(stroke
-			(width 0.15)
+			(width 0.1524)
 			(type dash)
 		)
 		(fill

@@ -1,8 +1,9 @@
 # roco PCB · KiCad 10
 
 The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
-`LFE5U-85F-6BG381C` (CABGA381). The board file is empty; layout and hardware
-validation are pending.
+`LFE5U-85F-6BG381C` (CABGA381). The board is a 102 × 66 mm six-layer floorplan
+with 316 placed footprints and front/back silkscreen. Copper routing and
+hardware validation are pending.
 
 ## Open and check the project
 
@@ -18,6 +19,7 @@ validation are pending.
    ```sh
    make -C pcb check     # Python 3: hierarchy, local assets, pins, PDF hashes
    make -C pcb previews  # KiCad CLI: render library symbols and local footprints
+   make -C pcb renders   # KiCad CLI: assembled top, angled and underside PNGs
    make -C pcb reports   # KiCad CLI: write build/erc.rpt and build/drc.rpt
    ```
 
@@ -47,11 +49,9 @@ STEP model locations and how to regenerate the assets.
 | [Debug and user controls](debug_controls.kicad_sch) | Reference clock, pushbuttons, LEDs and headers |
 | [Expansion](expansion.kicad_sch) | Pmod, GPIO and shared switched 3.3 V |
 
-The FPGA children are [power and ground](fpga_power.kicad_sch),
-[configuration and JTAG](fpga_configuration.kicad_sch), and banks
-[0](fpga_bank0.kicad_sch), [1](fpga_bank1.kicad_sch), [2](fpga_bank2.kicad_sch),
-[3](fpga_bank3.kicad_sch), [6](fpga_bank6.kicad_sch), [7](fpga_bank7.kicad_sch)
-and [8](fpga_bank8.kicad_sch).
+The [FPGA sheet](fpga.kicad_sch) contains configuration, JTAG and banks
+0, 1, 2, 3, 6, 7 and 8. Its [power and ground](fpga_power.kicad_sch) child
+contains the rail and ground units.
 
 The [USB debug and programming](usb_debug.kicad_sch) sheet contains the
 USB 2.0 hub and FT2232H JTAG/UART bridge. Its
@@ -81,21 +81,39 @@ The FPGA power sheet includes a child for all
 Default signal geometry and clearance, 0.45/0.20 mm vias with a 0.10 mm
 annular ring, 0.18 mm hole clearance, 0.20 mm hole-to-hole and 0.30 mm
 copper-to-edge. Netclasses add Power (1.0 mm tracks, 0.80/0.40 mm vias),
-USB_Diff (90 ohm, 0.15/0.15 mm) and SDRAM (50 ohm single-ended, 0.15 mm).
-High-speed 3W track spacing is in `roco_pcb.kicad_dru` so fine-pitch pads
-use the 0.15 mm netclass clearance. Silkscreen overlap and over-copper checks
-are ignored while the floorplan keeps origin-placed reference/value text;
-the only remaining DRC items are the unrouted connections.
+USB_Diff (90 Ω target, 0.15/0.15 mm) and SDRAM (50 Ω target, 0.15 mm).
+`roco_pcb.kicad_dru` sets 0.30 mm spacing from high-speed tracks to
+other tracks and vias. Differential partners use their own gap; fine-pitch
+pads use netclass clearance. Silkscreen overlap and over-mask checks are
+enabled with 0.10 mm minimum clearance.
 
-## Before layout
+## Schematic and layout audit
 
-- Validate [core current, regulator headroom and source switchover](docs/power_budget.md).
-- Review upstream USB power-mode behavior and FTDI EEPROM programming.
-  Verify the [parts list](docs/parts_selection.md) and footprints against the
-  exact order codes before purchasing parts.
-- Agree on the fabricator's stackup, BGA escape limits, USB impedance and
-  power copper requirements before release. The configured rules are layout
-  defaults, not manufacturing signoff.
+- **Checked:** ERC, local libraries, FPGA pin ownership and schematic-to-board
+  parity. The current PCB reports 499 unrouted connections and no other DRC
+  findings. The board generator is `libraries/generate_board.py`.
+- **USB:** The USB2512B `VBUS_DET` uses the datasheet's two 100 kΩ resistors
+  on upstream VBUS. `CFG_SEL[1:0]` is strapped to `00`, which selects
+  self-powered mode per the [USB2512B datasheet](docs/datasheets/USB251xB.pdf),
+  Table 5-1. Resolve the descriptor and power behavior when USB-C is the only
+  source; also verify reset timing and both FTDI EEPROM images. J1 and J20
+  have nearby ESD clamps (U31 and U21); route connector
+  → clamp → receiver with short ground returns. J1 and U30 are about 61 mm
+  apart by footprint origin, so plan a continuous ground reference across
+  the top of the board for the upstream pair.
+- **Memory and FPGA:** Plan the 96 MHz SDRAM route and the BGA escape before
+  committing the remaining passive locations. The FPGA bypass ring is a
+  placement start; reassign positions based on each rail's balls and verify
+  loop inductance and nearby ground vias, especially for the core rail.
+- **Power:** Prioritize input and output capacitor loops on U53–U56 before
+  routing signals. Validate [core current, regulator headroom and source
+  switchover](docs/power_budget.md). The planning case with 25% full-load
+  margin reaches 3.68 A near the external eFuse's nominal 3.66 A limit.
+- **Fabrication and mechanics:** The copper reference planes are stackup
+  intent; the board has no pours yet. Confirm the fab stackup, BGA escape,
+  impedance and power copper. Check mating plugs, cable access and a
+  mounting strategy; the board has no dedicated mounting holes. Verify
+  [parts and footprints](docs/parts_selection.md) against exact order codes.
 
 See the [hardware reference index](docs/README.md) for source PDFs, pin
 ownership, boot behavior and library maintenance.

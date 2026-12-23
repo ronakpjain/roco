@@ -11881,7 +11881,7 @@
 			(uuid "9b25aeb1-20f4-4956-9e0b-8287e6875c9a")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
 					(reference "U1")
 					(unit 9)
@@ -13104,7 +13104,7 @@
 			(uuid "9b25aeb1-20f4-4956-9e0b-8287e6875c9d")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
 					(reference "U1")
 					(unit 12)
@@ -14324,7 +14324,7 @@
 			(uuid "9b25aeb1-20f4-4956-9e0b-8287e6875c9b")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
 					(reference "U1")
 					(unit 10)
@@ -15546,7 +15546,7 @@
 			(uuid "9b25aeb1-20f4-4956-9e0b-8287e6875c9e")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
 					(reference "U1")
 					(unit 13)
@@ -15624,7 +15624,7 @@
 			(uuid "19910328-5343-4c43-a85e-c417a0b7d37b")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
 					(reference "#PWR07")
 					(unit 1)
@@ -15707,7 +15707,7 @@
 			(uuid "67fa424f-f704-4fd1-8fac-0e949d3700ec")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
 					(reference "#PWR05")
 					(unit 1)
@@ -15801,7 +15801,7 @@
 			(uuid "6c93e002-cb86-45c0-beef-7fb0ea884b02")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
 					(reference "#PWR06")
 					(unit 1)
@@ -15880,7 +15880,7 @@
 			(uuid "7e52acfe-3fa0-45b6-88e4-04d19f7b72f8")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
 					(reference "#PWR01")
 					(unit 1)
@@ -15964,7 +15964,7 @@
 			(uuid "57b784e9-291e-4cae-a1c8-fc35f0935d93")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
 					(reference "#PWR02")
 					(unit 1)
@@ -17184,7 +17184,7 @@
 			(uuid "9b25aeb1-20f4-4956-9e0b-8287e6875c9c")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
 					(reference "U1")
 					(unit 11)
@@ -17266,7 +17266,7 @@
 			(uuid "98293516-7a35-4e52-ae4a-4f2939a14462")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
 					(reference "#PWR04")
 					(unit 1)
@@ -17347,7 +17347,7 @@
 			(uuid "541c44cc-097c-4548-9d70-df275637c1cc")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
 					(reference "#PWR03")
 					(unit 1)

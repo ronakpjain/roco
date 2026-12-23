@@ -471,19 +471,19 @@ ANCHORS = {
     "U9": ((30, 29.92), 0),
     "TP1": ((34.4, 37.6), 0),
     # --- Left/bottom: regulators ---
-    "U53": ((4.2, 43.25), 0),
-    "L1": ((9.5, 43.25), 0),
-    "U55": ((14.8, 43.25), 0),
-    "L3": ((20.1, 43.25), 0),
-    "U54": ((4.2, 54.8), 0),
-    "L2": ((9.5, 54.8), 0),
-    "U56": ((14.8, 54.8), 0),
-    "L4": ((20.1, 54.8), 0),
-    "TP2": ((2.95, 61.75), 0),
-    "TP3": ((7.48, 61.75), 0),
-    "TP4": ((12.01, 61.75), 0),
-    "TP5": ((16.54, 61.75), 0),
-    "TP6": ((21.07, 61.75), 0),
+    "U53": ((4.2, 41), 180),
+    "L1": ((9.5, 41), 0),
+    "U55": ((19.45, 41), 0),
+    "L3": ((24.75, 41), 0),
+    "U54": ((4.2, 54.3), 180),
+    "L2": ((9.5, 54.3), 0),
+    "U56": ((19.45, 54.3), 0),
+    "L4": ((24.75, 54.3), 0),
+    "TP2": ((3.65, 63.55), 0),
+    "TP3": ((8.18, 63.55), 0),
+    "TP4": ((12.71, 63.55), 0),
+    "TP5": ((17.24, 63.55), 0),
+    "TP6": ((21.77, 63.55), 0),
     # --- Bottom: clock, controls, headers ---
     "Y1": ((42.6, 52.8), 0),
     "J40": ((45.81, 61.6), 90),
@@ -514,7 +514,7 @@ ANCHORS = {
     "U35": ((90.37, 39.09), 0),
     "Y4": ((98.22, 38.17), 0),
     # --- Right/bottom: USB full-speed host ---
-    "U20": ((71.1, 58.2), 0),
+    "U20": ((71.1, 60.2), 0),
     "U21": ((85.4, 51.4), 0),
     "U22": ((79.43, 53.7), 0),
     "U23": ((74.9, 52.5), 0),
@@ -528,8 +528,11 @@ ZONES = {
     "ftdi": (74.62, 0.8986, 101.1, 46.28),
     "host": (67.28, 46.28, 85, 65.5),
     "isolation": (63.08, 19.32, 74.62, 46.28),
-    "leftpower": (0.8947, 17.52, 38.83, 40.79),
-    "regs": (0.8947, 38.64, 38.83, 65.5),
+    "leftpower": (1.05, 19.15, 37.20, 34.05),
+    "buck-core": (1.25, 35.75, 14.10, 48.65),
+    "buck-aux": (1.25, 49.35, 14.10, 61.85),
+    "boost-io": (14.55, 35.75, 29.05, 48.65),
+    "boost-host": (14.55, 49.35, 29.05, 61.85),
     "status": (32.21, 38.64, 39.91, 57.06),
     "topright": (62.81, 0.8986, 101.1, 19.32),
     "u10": (38.83, 0.8986, 62.63, 19.59),
@@ -546,8 +549,10 @@ for _zone, _refs in {
     "topright": ("U30", "Y2", "U24", "U25", "J21", "J22"),
     "isolation": ("U40", "U36", "U37", "Q30"),
     "ftdi": ("U32", "U34", "Y3", "U33", "U35", "Y4"),
-    "regs": ("U53", "L1", "U54", "L2", "U55", "L3", "U56", "L4",
-             "TP2", "TP3", "TP4", "TP5", "TP6"),
+    "buck-core": ("U53", "L1"),
+    "buck-aux": ("U54", "L2"),
+    "boost-io": ("U55", "L3"),
+    "boost-host": ("U56", "L4"),
     "controls": ("Y1", "J40", "J41", "SW1", "SW2", "SW3", "SW4",
                  "D20", "D21", "D22", "D23"),
     "host": ("U20", "U21", "U22", "U23", "J20"),
@@ -557,10 +562,49 @@ for _zone, _refs in {
         ANCHOR_ZONE[_ref] = _zone
 
 SPECIAL_PASSIVES = {
+    # Keep the power capacitors in matching input/output rows.
+    "C50": ((3.5, 46.2), 90),
+    "C53": ((7.1, 46.2), 90),
+    "C54": ((10.7, 46.2), 90),
+    "C60": ((3.5, 59.5), 90),
+    "C63": ((7.1, 59.5), 90),
+    "C64": ((10.7, 59.5), 90),
+    "C70": ((15.9, 40.25), 90),
+    "C71": ((15.9, 44.05), 90),
+    "C73": ((18.9, 46.2), 90),
+    "C74": ((22.5, 46.2), 90),
+    "C75": ((26.1, 46.2), 90),
+    "C80": ((15.9, 53.55), 90),
+    "C81": ((15.9, 57.35), 90),
+    "C83": ((18.9, 59.5), 90),
+    "C84": ((22.5, 59.5), 90),
+    "C85": ((26.1, 59.5), 90),
     "C202": ((78.94, 61.2), 0),
     "R128": ((31.25, 39.95), 90),
     "R129": ((31.25, 46.25), 90),
     "R130": ((31.25, 52.55), 90),
+}
+
+# Matching small-part rows, with the auxiliary rail's ferrite next to its
+# output bank.
+REGULATOR_SMALL_PARTS = {
+    "C51": ((2.7, 37.55), 0),
+    "C52": ((6, 37.55), 0),
+    "R50": ((9.3, 37.55), 0),
+    "R51": ((12.6, 37.55), 0),
+    "C61": ((2.7, 50.85), 0),
+    "C62": ((6, 50.85), 0),
+    "R60": ((9.3, 50.85), 0),
+    "R61": ((12.6, 50.85), 0),
+    "FB1": ((13.4, 55.9), 90),
+    "C72": ((17.45, 37.55), 0),
+    "R70": ((20.75, 37.55), 0),
+    "R71": ((24.05, 37.55), 0),
+    "R72": ((27.35, 37.55), 0),
+    "C82": ((17.45, 50.85), 0),
+    "R80": ((20.75, 50.85), 0),
+    "R81": ((24.05, 50.85), 0),
+    "R82": ((27.35, 50.85), 0),
 }
 
 
@@ -758,6 +802,11 @@ def layout(comps, nets, node_net, positions):
     caption_space = RectIndex()
     for ref in ALIGNED_CAPTIONS:
         caption_space.add(front_caption_box(*FRONT_LEGEND[ref]), 0.12)
+    for start, end in circuit_lines():
+        caption_space.add((*start, *end), 0.18)
+    regulator_cells = RectIndex()
+    for name in ("buck-core", "buck-aux", "boost-io", "boost-host"):
+        regulator_cells.add(ZONES[name])
     major_refs = {ref for ref in comps if not is_passive(ref)}
     missing = major_refs - set(ANCHORS)
     extra = set(ANCHORS) - major_refs
@@ -798,6 +847,8 @@ def layout(comps, nets, node_net, positions):
     # A few deliberately placed larger passives (the radial bulk capacitor).
     for ref, ((cx, cy), angle) in SPECIAL_PASSIVES.items():
         placement.place_at_center(ref, cx, cy, angle)
+    for ref, ((cx, cy), angle) in REGULATOR_SMALL_PARTS.items():
+        placement.place_at_center(ref, cx, cy, angle, min_gap=0.20)
 
     # 3. Remaining passives: assign each to the nearest non-TP major on its
     #    schematic sheet, keeping the existing schematic-driven grouping.
@@ -811,6 +862,14 @@ def layout(comps, nets, node_net, positions):
             continue
         if sheet_of.get(ref) == "fpga.kicad_sch":
             assignments[ref] = "U11"
+            continue
+        if sheet_of.get(ref) == "power_regulators.kicad_sch":
+            # Each regulator occupies one quadrant of the schematic sheet.
+            _, x, y = positions[ref][0]
+            if y < 180:
+                assignments[ref] = "U53" if x < 300 else "U54"
+            else:
+                assignments[ref] = "U55" if x < 300 else "U56"
             continue
         sheets = {entry[0] for entry in positions.get(ref, [])}
         if not sheets:
@@ -842,6 +901,12 @@ def layout(comps, nets, node_net, positions):
         box = placement.placed[anchor][3]
         return ((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0)
 
+    def passive_space(ref, result):
+        if result is None or caption_space.hits(result[2]):
+            return False
+        return (sheet_of.get(ref) == "power_regulators.kicad_sch"
+                or not regulator_cells.hits(result[2]))
+
     def place_on_lattice(ref, zone, slots):
         fpdef = placement.fpdef(ref)
         b = fpdef.bbox
@@ -852,7 +917,7 @@ def layout(comps, nets, node_net, positions):
                     cx + hw > zone[2] + 1e-6 or cy + hh > zone[3] + 1e-6:
                 continue
             result = placement.fits(ref, cx, cy, 0, min_gap=PLACE_GAP)
-            if result is None or caption_space.hits(result[2]):
+            if not passive_space(ref, result):
                 continue
             ox, oy, world = result
             placement.placed[ref] = (ox, oy, 0, world)
@@ -883,7 +948,7 @@ def layout(comps, nets, node_net, positions):
                         cx + hw > zone[2] + 1e-6 or cy + hh > zone[3] + 1e-6:
                     continue
                 result = placement.fits(ref, cx, cy, angle, min_gap=min_gap)
-                if result is None or caption_space.hits(result[2]):
+                if not passive_space(ref, result):
                     continue
                 ox, oy, world = result
                 placement.placed[ref] = (ox, oy, angle, world)
@@ -918,9 +983,15 @@ def layout(comps, nets, node_net, positions):
         pitch, base = grids[bucket]
         for anchor in sorted(by_anchor,
                              key=lambda a: (-len(by_anchor[a]), natural_key(a))):
-            zone = ZONES[ANCHOR_ZONE[anchor]]
+            zone_name = ANCHOR_ZONE[anchor]
+            zone = ZONES[zone_name]
             ax, ay = anchor_center(anchor)
-            pts = lattice_candidates(pitch, base, zone)
+            if bucket == "small" and zone_name == "leftpower":
+                # Common rows above, between and below the two IC rows.
+                pts = [(2.5 + 3.35 * column, y) for column in range(11)
+                       for y in (20.35, 25.85, 27.55, 32.7)]
+            else:
+                pts = lattice_candidates(pitch, base, zone)
             pts.sort(key=lambda p: ((p[0] - ax) ** 2 + (p[1] - ay) ** 2, p[0], p[1]))
             refs = sorted(
                 by_anchor[anchor],
@@ -931,14 +1002,17 @@ def layout(comps, nets, node_net, positions):
                        footprint_def(*comps[r][1].split(":", 1)).bbox[1])),
                     natural_key(r)))
             for ref in refs:
-                if not place_on_lattice(ref, zone, pts) and \
-                        not place_dense(ref, zone, (ax, ay)) and \
-                        not place_dense(ref, zone, (ax, ay), min_gap=0.20) and \
-                        not place_dense(ref, (BOARD_MARGIN, BOARD_MARGIN,
-                                              BOARD_W - BOARD_MARGIN,
-                                              BOARD_H - BOARD_MARGIN),
-                                        (ax, ay), min_gap=0.20):
-                    raise SystemExit(f"no {bucket}-passive slot for {ref} near {anchor} in {zone}")
+                if place_on_lattice(ref, zone, pts) or \
+                        place_dense(ref, zone, (ax, ay)) or \
+                        place_dense(ref, zone, (ax, ay), min_gap=0.20):
+                    continue
+                if sheet_of.get(ref) != "power_regulators.kicad_sch" and \
+                        place_dense(ref, (BOARD_MARGIN, BOARD_MARGIN,
+                                          BOARD_W - BOARD_MARGIN,
+                                          BOARD_H - BOARD_MARGIN),
+                                    (ax, ay), min_gap=0.20):
+                    continue
+                raise SystemExit(f"no {bucket}-passive slot for {ref} near {anchor} in {zone}")
 
     if len(placement.placed) != len(comps):
         missing_refs = sorted(set(comps) - set(placement.placed), key=natural_key)
@@ -1181,7 +1255,7 @@ FRONT_LEGEND = {
     "J20": ("USB HOST", 100.25, 58.5, 90),
     "J21": ("PMOD", 94.45, 8.81, 90),
     "J22": ("GPIO", 94.45, 24.15, 90),
-    "J40": ("JTAG", 45.81, 57.9, 0),
+    "J40": ("JTAG", 45.81, 58.15, 0),
     "J41": ("UART", 60, 60.25, 0),
     "SW1": ("PROG", 49.7, 48.9, 0),
     "SW2": ("RESET", 54.9, 48.9, 0),
@@ -1195,24 +1269,46 @@ FRONT_LEGEND = {
     "D25": ("SYS", 34.4, 47.95, 0),
     "D26": ("DONE", 34.4, 54.25, 0),
     "TP1": ("SYS5V", 34.4, 35.85, 0),
-    "TP2": ("1V1", 2.95, 64.2, 0),
-    "TP3": ("2V5", 7.48, 64.2, 0),
-    "TP4": ("3V3", 12.01, 64.2, 0),
-    "TP5": ("5V", 16.54, 64.2, 0),
-    "TP6": ("GND", 21.07, 64.2, 0),
-    "U53": ("1V1 BUCK", 6.85, 40.15, 0),
-    "U55": ("3V3 BUCK-BOOST", 17.45, 40.15, 0),
-    "U54": ("2V5 BUCK", 6.85, 51.7, 0),
-    "U56": ("5V BUCK-BOOST", 17.45, 51.7, 0),
+    "TP2": ("1V1", 3.65, 65.08, 0),
+    "TP3": ("2V5", 8.18, 65.08, 0),
+    "TP4": ("3V3", 12.71, 65.08, 0),
+    "TP5": ("5V", 17.24, 65.08, 0),
+    "TP6": ("GND", 21.77, 65.08, 0),
+    "U53": ("1V1 BUCK", 7.68, 36.2, 0),
+    "U55": ("3V3 BUCK-BOOST", 21.78, 36.2, 0),
+    "U54": ("2V5 BUCK", 7.68, 49.5, 0),
+    "U56": ("5V BUCK-BOOST", 21.78, 49.5, 0),
+    "U11": ("BOOT FLASH", 32.03, 17.55, 0),
+    "U10": ("SDRAM", 50.77, 15.3, 0),
 }
 ALIGNED_CAPTIONS = (
     "J1", "J21", "J22", "J40", "J41",
     "SW1", "SW2", "SW3", "SW4", "D20", "D21", "D22", "D23",
     "D24", "D25", "D26", "TP2", "TP3", "TP4", "TP5", "TP6",
-    "U53", "U54", "U55", "U56",
+    "U53", "U54", "U55", "U56", "U10", "U11",
 )
 CAPTION_SIZE = 0.8
 CAPTION_STROKE = 0.12
+FRAME_STROKE = 0.15
+
+# Draw shared walls once. Dimensions are board-space mm; regulator
+# parts, control pairs, and status indicators keep their own labeled cells.
+CIRCUIT_GRIDS = (
+    ((1.05, 14.3, 29.25), (35.35, 48.8, 61.96)),
+    ((47.13, 52.3, 57.5, 62.7, 67.95), (48.05, 57.4)),
+    ((29.9, 36.85), (34.8, 55.35)),
+    ((26.15, 38), (0.7, 18.4)),
+    ((38.85, 62.7), (0.45, 14.5)),
+    ((0.8, 37.45), (18.9, 34.3)),
+)
+
+
+def circuit_lines():
+    for xs, ys in CIRCUIT_GRIDS:
+        for x in xs:
+            yield (x, ys[0]), (x, ys[-1])
+        for y in ys:
+            yield (xs[0], y), (xs[-1], y)
 
 
 def front_caption_box(text, x, y, angle):
@@ -1266,6 +1362,13 @@ def plan_silkscreen(placement, comps):
     ref_thick = 0.10
     text_clear = 0.10
     legend = []
+    for index, (start, end) in enumerate(circuit_lines()):
+        obstacles.add((*start, *end), FRAME_STROKE / 2 + 0.10)
+        ident = uuid.uuid5(uuid.NAMESPACE_URL, f"roco-pcb:silk:circuit-frame:{index}")
+        legend.append(
+            f'  (gr_line (start {fmt(start[0])} {fmt(start[1])}) '
+            f'(end {fmt(end[0])} {fmt(end[1])}) (stroke (width {FRAME_STROKE}) '
+            f'(type default)) (layer "F.SilkS") (uuid "{ident}"))')
 
     # Give the operator-facing captions first choice of space.
     nearby = sorted((dx * dx + dy * dy, dx / 4, dy / 4)
@@ -1276,7 +1379,7 @@ def plan_silkscreen(placement, comps):
         for _, dx, dy in offsets:
             tx, ty = x + dx, y + dy
             rect = front_caption_box(text, tx, ty, angle)
-            if not inside_rounded(*rect, BOARD_W, BOARD_H, BOARD_RADIUS, 0.40):
+            if not inside_rounded(*rect, BOARD_W, BOARD_H, BOARD_RADIUS, 0.30):
                 continue
             if obstacles.hits(rect) or placed_text.hits(rect):
                 continue

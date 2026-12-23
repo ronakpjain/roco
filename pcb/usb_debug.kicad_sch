@@ -378,4 +378,8 @@
 			)
 		)
 	)
+(rectangle (start 15.2400 170.1800) (end 290.0000 186.6900) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "223d71b0-2236-43b5-882e-a1db2752163e"))
+(text "USB debug hierarchy" (at 19.0500 173.9900 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "39826bf0-da31-4b4f-9c28-9ff7baa3eb5a"))
+(text "One upstream USB-C link is shared by the hub." (at 19.0500 177.8000 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "2d123e98-c141-4087-830c-808a95d62d0b"))
+(text "FT2232H: JTAG and UART; FT232H: synchronous FIFO." (at 19.0500 182.2450 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "26341efc-7788-4d80-9459-ccd9839805f2"))
 )

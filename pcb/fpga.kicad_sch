@@ -509,4 +509,7 @@
 			)
 		)
 	)
+(rectangle (start 12.7000 12.7000) (end 274.3200 27.9400) (stroke (width 0.254) (type default)) (fill (type background)) (uuid "fcee3913-3995-434a-83fb-08c89151b8a9"))
+(text "ECP5 bank map" (at 16.5100 16.5100 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "4672058b-d3c3-44fb-b230-fcaa6112f66c"))
+(text "Bank 0-1: SDRAM | Bank 2: FIFO | Bank 3: Pmod/GPIO | Bank 6: UART/PHY | Bank 7: clock/controls | Bank 8: SPI flash" (at 16.5100 22.8600 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f6d1dd8c-a291-4d5b-be54-ab3822835d22"))
 )

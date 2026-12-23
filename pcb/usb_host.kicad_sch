@@ -5534,4 +5534,8 @@
 			)
 		)
 	)
+(rectangle (start 15.2400 210.8200) (end 290.0000 227.3300) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "fc1d5aaf-87c5-4345-a766-983a6daa38fc"))
+(text "Host data and power" (at 19.0500 214.6300 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "09cf4730-8253-4c49-9317-66edf09b1955"))
+(text "TUSB1106: full-speed 12 Mbit/s, 3.3 V bypass." (at 19.0500 218.4400 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f88c48d7-c80f-4098-bc48-2a63e356514e"))
+(text "VBUS is gated by external power and FPGA_RAILS_OK." (at 19.0500 222.8850 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "00369d0f-6b8f-4c4d-9cb6-5e2c3f66c789"))
 )

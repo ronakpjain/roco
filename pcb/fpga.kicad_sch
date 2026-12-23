@@ -5,6 +5,105 @@
 	(uuid "ef101b1b-a66a-4e4c-96ba-9861f8531672")
 	(paper "A4")
 	(lib_symbols)
+	(text "SDRAM data and masks"
+		(exclude_from_sim no)
+		(at 29.4 50.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "389263b3-242d-4214-b476-6fd5e8aa7934")
+	)
+	(text "FTDI synchronous FIFO"
+		(exclude_from_sim no)
+		(at 207.2 50.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "45dce622-9b0d-43cd-a61f-10a38831bf99")
+	)
+	(text "Boot straps and JTAG TAP"
+		(exclude_from_sim no)
+		(at 118.3 139.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4a7610c3-5f03-4f0b-8c58-408aa29d0ccd")
+	)
+	(text "UART, USB PHY and source status"
+		(exclude_from_sim no)
+		(at 118.3 101.4 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4e0b2ab0-6888-43a1-ad5a-a7e73fbdd0ba")
+	)
+	(text "SDRAM address, clock and control"
+		(exclude_from_sim no)
+		(at 118.3 50.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "8d82198f-99c5-4fb9-992f-e171b87bcfd2")
+	)
+	(text "Pmod and GPIO"
+		(exclude_from_sim no)
+		(at 29.4 101.4 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "8fe24554-35fe-40e9-ae11-5240b16d181a")
+	)
+	(text "SPI flash I/O"
+		(exclude_from_sim no)
+		(at 29.4 139.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9c1c510e-1e27-4ec4-af5f-b2bb617e47ec")
+	)
+	(text "Reference clock and user controls"
+		(exclude_from_sim no)
+		(at 207.2 101.4 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f1e2c34d-6adf-4647-b56b-59a63b8c173a")
+	)
+	(text "VCC, VCCAUX, VCCIO and bypass"
+		(exclude_from_sim no)
+		(at 207.2 139.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f2678554-9497-4d80-bdba-28b7fb82b1f7")
+	)
 	(sheet
 		(at 114.3 127)
 		(size 71.12 25.4)

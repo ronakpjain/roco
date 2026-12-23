@@ -8,6 +8,139 @@
 		(title "FPGA Computer - System Overview")
 	)
 	(lib_symbols)
+	(text "USB 2.0 hub\nFTDI JTAG, UART and FIFO"
+		(exclude_from_sim no)
+		(at 24 95.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "85039d4b-4250-4a9f-acee-890e313446ae")
+	)
+	(text "ROCO"
+		(exclude_from_sim no)
+		(at 20 19 0)
+		(effects
+			(font
+				(size 3.175 3.175)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "95b271ec-1ad7-4335-aabc-53cbf9e8a286")
+	)
+	(text "USB-A, PHY and\ncurrent-limited VBUS"
+		(exclude_from_sim no)
+		(at 114 95.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "96d57b05-de90-4dce-a2ef-3bec5fa69456")
+	)
+	(text "16 MiB SPI NOR\n32 MiB x16 SDR SDRAM"
+		(exclude_from_sim no)
+		(at 204 47.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ab2a3c32-6028-4a55-b667-932c8d708a15")
+	)
+	(text "Clock, buttons and LEDs\nRecovery JTAG and UART headers"
+		(exclude_from_sim no)
+		(at 204 95.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b9a039cc-6185-4e11-9644-a84fedbcd547")
+	)
+	(text "Cross-sheet signals use global net labels."
+		(exclude_from_sim no)
+		(at 110 148 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "bba14527-2aa5-447d-baef-a7464e0db0a1")
+	)
+	(text "Schematic overview · dual-hart RISC-V on LFE5U-85F"
+		(exclude_from_sim no)
+		(at 20 25 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left)
+		)
+		(uuid "c214ec9b-bc7d-45fb-8ac7-0056d1bf8595")
+	)
+	(text "Dual-hart RISC-V SoC\nI/O banks, configuration and power"
+		(exclude_from_sim no)
+		(at 114 47.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ca858a75-dab4-4127-a997-833ca78744cc")
+	)
+	(text "J1: 5 V / 3 A Type-C source, or use the external 5 V input."
+		(exclude_from_sim no)
+		(at 110 136 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ccb5fbf1-6807-4544-a75e-1b1c69bc3dfb")
+	)
+	(text "USB-C / 5 V adapter\nSource mux and four regulators"
+		(exclude_from_sim no)
+		(at 24 47.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d13496a5-0422-4d5b-849b-7f7ca0301ae6")
+	)
+	(text "Pmod and GPIO\nShared switched 3.3 V"
+		(exclude_from_sim no)
+		(at 24 143.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "df8954ec-c129-444d-80a6-dcabe9664d51")
+	)
+	(text "USB-A VBUS and expansion power require the external input."
+		(exclude_from_sim no)
+		(at 110 142 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "eae1f304-c3ed-4b4a-9b35-6a3f5c7a8d2b")
+	)
 	(sheet
 		(at 20 83)
 		(size 75 25)
@@ -23,7 +156,7 @@
 			(color 0 0 0 0)
 		)
 		(uuid "66d37696-5680-4189-9ab9-ec55dfa2b913")
-		(property "Sheetname" "USB-C Debug / Programming"
+		(property "Sheetname" "USB debug and programming"
 			(at 20 81.73 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46,7 +179,7 @@
 			)
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c"
 					(page "14")
 				)
@@ -68,7 +201,7 @@
 			(color 0 0 0 0)
 		)
 		(uuid "670842ae-ee3a-4009-87f2-ce8dd8cede54")
-		(property "Sheetname" "Power"
+		(property "Sheetname" "Power entry and rails"
 			(at 20 33.73 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91,7 +224,7 @@
 			)
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c"
 					(page "2")
 				)
@@ -136,7 +269,7 @@
 			)
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c"
 					(page "17")
 				)
@@ -158,7 +291,7 @@
 			(color 0 0 0 0)
 		)
 		(uuid "c47ca17b-9c4d-49cf-b9e4-c2859e14e900")
-		(property "Sheetname" "Debug / Controls"
+		(property "Sheetname" "Debug and user controls"
 			(at 200 81.73 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -181,7 +314,7 @@
 			)
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c"
 					(page "16")
 				)
@@ -203,7 +336,7 @@
 			(color 0 0 0 0)
 		)
 		(uuid "c6e5dea1-5f7f-48bc-bd9f-699d039314a4")
-		(property "Sheetname" "FPGA"
+		(property "Sheetname" "ECP5 FPGA"
 			(at 110 33.73 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -226,7 +359,7 @@
 			)
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c"
 					(page "3")
 				)
@@ -248,7 +381,7 @@
 			(color 0 0 0 0)
 		)
 		(uuid "cbe5e3e8-48b7-4ec4-b358-ffa8c7b5d778")
-		(property "Sheetname" "USB Full-Speed Host"
+		(property "Sheetname" "USB full-speed host"
 			(at 110 81.73 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -271,7 +404,7 @@
 			)
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c"
 					(page "15")
 				)
@@ -293,7 +426,7 @@
 			(color 0 0 0 0)
 		)
 		(uuid "dcefd2ed-1bd2-43da-9ba3-7b5154670a0b")
-		(property "Sheetname" "Memory"
+		(property "Sheetname" "Boot and main memory"
 			(at 200 33.73 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -316,7 +449,7 @@
 			)
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c"
 					(page "13")
 				)
@@ -328,5 +461,4 @@
 			(page "1")
 		)
 	)
-	(embedded_fonts no)
 )

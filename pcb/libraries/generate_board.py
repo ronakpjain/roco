@@ -34,11 +34,16 @@ STOCK = Path(os.getenv(
 if not STOCK.is_dir():
     STOCK = Path("/usr/share/kicad/footprints")
 
-BOARD_W = 180.0
-BOARD_H = 110.0
-BOARD_MARGIN = 1.0
-PLACE_GAP = 0.7
+BOARD_W = 136.0
+BOARD_H = 88.0
+BOARD_MARGIN = 1.5
+PLACE_GAP = 0.25
+BOARD_RADIUS = 4.0
 LAYER_ORDER = ("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu")
+SMALL_PITCH = (3.65, 2.50)
+SMALL_BASE = (4.0, 3.0)
+LARGE_PITCH = (4.95, 3.55)
+LARGE_BASE = (6.5, 5.8)
 
 # ---------------------------------------------------------------------------
 # Minimal S-expression parser preserving source spans, so footprint blocks can
@@ -219,8 +224,9 @@ class FootprintDef:
         x0, y0, x1, y1 = bbox_union(boxes)
         return (x0 - 0.3, y0 - 0.3, x1 + 0.3, y1 + 0.3)
 
-    def embedded(self, ref, value, x, y, angle, node_net):
+    def embedded(self, ref, value, x, y, angle, node_net, text_overrides=None):
         """Emit a board footprint with reference/value updates and pad nets."""
+        text_overrides = text_overrides or {}
         out = [f'  (footprint {json.dumps(self.lib + ":" + self.name)}',
                '    (layer "F.Cu")',
                f'    (uuid "{uuid.uuid5(uuid.NAMESPACE_URL, "roco-pcb:" + ref)}")',
@@ -245,6 +251,10 @@ class FootprintDef:
                     raw = raw[:match.start(1)] + json.dumps(new_value) + raw[match.end(1):]
             elif kind == "fp_text" and len(child.args) > 1:
                 text_kind = child.args[1]
+                if text_kind == "user" and 'F.SilkS' in raw:
+                    # Drop stale library decoration text (e.g. Designator9);
+                    # references are laid out separately on silkscreen.
+                    continue
                 new_value = ref if text_kind == "reference" else \
                     value if text_kind == "value" else None
                 if new_value is not None:
@@ -275,6 +285,28 @@ class FootprintDef:
                         parts = [parts[0], parts[1], fmt(angle % 360)]
                     at_new = "(at " + " ".join(parts) + ")"
                     raw = raw[:match.start()] + at_new + raw[match.end():]
+            if kind == "property" and len(child.args) > 2:
+                prop = child.args[1]
+            elif kind == "fp_text" and len(child.args) > 1:
+                prop = {"reference": "Reference", "value": "Value"}.get(
+                    child.args[1])
+            else:
+                prop = None
+            if prop in text_overrides:
+                ov = text_overrides[prop]
+                lx, ly = ov["at"]
+                ta = ov.get("angle", 0)
+                ts = ov.get("size")
+                tt = ov.get("thickness")
+                raw = re.sub(r"\(at\s+[^)]*\)",
+                             f"(at {fmt(lx)} {fmt(ly)} {fmt(ta)})", raw,
+                             count=1)
+                if ts is not None:
+                    raw = re.sub(r"\(size\s+[-\d.]+\s+[-\d.]+\)",
+                                 f"(size {fmt(ts)} {fmt(ts)})", raw, count=1)
+                if tt is not None:
+                    raw = re.sub(r"\(thickness\s+[-\d.]+\)",
+                                 f"(thickness {fmt(tt)})", raw, count=1)
             out.append("    " + raw.replace("\n", "\n    "))
         out.append("  )")
         return "\n".join(out)
@@ -370,78 +402,115 @@ def is_passive(ref):
 # isolation, expansion headers and USB host. Bottom: controls and headers.
 ANCHORS = {
     # --- Centre: FPGA, memory, isolation ---
-    "U1": ((90, 55), 0),
-    "U10": ((86, 25), 0),
-    "U11": ((108, 24), 0),
-    "U40": ((113, 43.5), 0),
-    "U36": ((113, 54), 0),
-    "U37": ((113, 63.5), 0),
-    "Q30": ((107, 74), 0),
+    "U1": ((64.0, 44.0), 0),
+    "U10": ((64.0, 10.0), 90),
+    "U11": ((42.0, 9.0), 0),
+    "U40": ((88.0, 34.0), 0),
+    "U36": ((87.0, 45.0), 0),
+    "U37": ((87.0, 56.0), 0),
+    "Q30": ((88.0, 64.0), 0),
     # --- Left: power entry and protection ---
-    "J1": ((17, 5.5), 180),
-    "J2": ((35, 7.5), 0),
-    "D1": ((10, 16), 0),
-    "D3": ((16, 18), 0),
-    "D4": ((27, 18), 0),
-    "U2": ((11, 27), 0),
-    "U3": ((21, 27), 0),
-    "U4": ((29, 27), 0),
-    "U6": ((39, 27), 0),
-    "U5": ((11, 38), 0),
-    "D2": ((21, 38), 0),
-    "U7": ((31, 38), 0),
-    "U51": ((42, 40), 0),
-    "U52": ((51, 40), 0),
-    "U8": ((43, 51), 0),
-    "U9": ((52, 51), 0),
-    "TP1": ((60, 62), 0),
+    "J1": ((14.0, 7.0), 180),
+    "J2": ((29.0, 7.0), 0),
+    "D1": ((6.5, 17.0), 0),
+    "D3": ((13.5, 16.5), 0),
+    "D4": ((22.0, 16.5), 0),
+    "U2": ((10.0, 29.0), 0),
+    "U3": ((18.0, 29.0), 0),
+    "U4": ((26.0, 29.0), 0),
+    "U6": ((36.0, 29.0), 0),
+    "U5": ((11.0, 39.0), 0),
+    "D2": ((21.0, 39.0), 0),
+    "U7": ((29.0, 39.0), 0),
+    "U51": ((38.0, 39.0), 0),
+    "U52": ((44.0, 38.5), 0),
+    "U8": ((10.0, 49.0), 0),
+    "U9": ((19.0, 49.0), 0),
+    "TP1": ((34.0, 55.5), 0),
     # --- Left/bottom: regulators ---
-    "U53": ((16, 82), 0),
-    "L1": ((25, 82), 0),
-    "U54": ((16, 99), 0),
-    "L2": ((25, 99), 0),
-    "U55": ((42, 82), 0),
-    "L3": ((51, 82), 0),
-    "U56": ((42, 99), 0),
-    "L4": ((51, 99), 0),
-    "TP2": ((32, 73), 0),
-    "TP3": ((41, 73), 0),
-    "TP4": ((50, 73), 0),
-    "TP5": ((59, 73), 0),
-    "TP6": ((8, 90), 0),
+    "U53": ((10.0, 67.0), 0),
+    "L1": ((20.0, 67.0), 0),
+    "U54": ((10.0, 78.0), 0),
+    "L2": ((20.0, 78.0), 0),
+    "U55": ((33.0, 67.0), 0),
+    "L3": ((43.0, 67.0), 0),
+    "U56": ((33.0, 78.0), 0),
+    "L4": ((43.0, 78.0), 0),
+    "TP2": ((51.5, 63.0), 0),
+    "TP3": ((51.5, 69.0), 0),
+    "TP4": ((51.5, 75.0), 0),
+    "TP5": ((51.5, 81.0), 0),
+    "TP6": ((6.0, 84.0), 0),
     # --- Bottom: clock, controls, headers ---
-    "Y1": ((90, 80), 0),
-    "J40": ((68, 100), 0),
-    "J41": ((77, 101.5), 0),
-    "SW1": ((88, 101), 0),
-    "SW2": ((96, 101), 0),
-    "SW3": ((104, 101), 0),
-    "SW4": ((112, 101), 0),
-    "D20": ((88, 106), 0),
-    "D21": ((96, 106), 0),
-    "D22": ((104, 106), 0),
-    "D23": ((112, 106), 0),
+    "Y1": ((63.0, 66.5), 0),
+    "J40": ((65.0, 83.0), 90),
+    "J41": ((80.0, 84.5), 90),
+    "SW1": ((61.0, 74.5), 0),
+    "SW2": ((67.0, 74.5), 0),
+    "SW3": ((73.0, 74.5), 0),
+    "SW4": ((79.0, 74.5), 0),
+    "D20": ((61.0, 78.0), 0),
+    "D21": ((67.0, 78.0), 0),
+    "D22": ((73.0, 78.0), 0),
+    "D23": ((79.0, 78.0), 0),
     # --- Right/top: USB hub, crystals, ESD, expansion headers ---
-    "U31": ((122, 12), 0),
-    "U30": ((132, 18), 0),
-    "Y2": ((146, 18), 0),
-    "J21": ((171, 17), 0),
-    "J22": ((171, 34), 0),
-    "U24": ((158, 26), 0),
-    "U25": ((158, 34), 0),
+    "U31": ((107.0, 15.0), 0),
+    "U30": ((98.0, 11.0), 0),
+    "Y2": ((110.0, 7.0), 0),
+    "J21": ((131.0, 12.0), 0),
+    "J22": ((131.0, 30.5), 0),
+    "U24": ((95.0, 21.0), 0),
+    "U25": ((109.0, 20.0), 0),
     # --- Right/middle: FT2232H, FT232H, EEPROMs, crystals ---
-    "U32": ((134, 47), 0),
-    "U34": ((150, 44), 0),
-    "Y3": ((150, 53), 0),
-    "U33": ((134, 71), 0),
-    "U35": ((150, 64), 0),
-    "Y4": ((150, 73), 0),
+    "U32": ((108.0, 45.0), 0),
+    "U34": ((121.0, 43.0), 0),
+    "Y3": ((120.0, 34.0), 0),
+    "U33": ((108.0, 61.0), 0),
+    "U35": ((121.0, 54.0), 0),
+    "Y4": ((121.0, 64.0), 0),
     # --- Right/bottom: USB full-speed host ---
-    "U20": ((143, 91), 0),
-    "U21": ((151, 90), 0),
-    "U22": ((141, 101), 0),
-    "U23": ((148, 101), 0),
-    "J20": ((166, 100), 180),
+    "U20": ((93.0, 72.0), 0),
+    "U21": ((100.0, 71.5), 0),
+    "U22": ((109.0, 72.0), 0),
+    "U23": ((101.0, 80.0), 0),
+    "J20": ((125.5, 77.5), 180),
+}
+
+# Passive neighbourhood boxes (clusters of related parts share a zone).
+ZONES = {
+    "entry": (4.0, 2.0, 36.0, 24.5),
+    "u11": (35.0, 4.0, 51.0, 24.5),
+    "u10": (51.0, 17.5, 78.0, 26.5),
+    "leftpower": (4.0, 24.5, 48.5, 60.0),
+    "topright": (81.0, 2.0, 126.0, 26.5),
+    "isolation": (79.0, 29.0, 97.5, 67.5),
+    "ftdi": (98.0, 29.0, 134.0, 68.0),
+    "regs": (4.0, 60.0, 56.0, 86.5),
+    "controls": (56.0, 60.0, 85.5, 86.7),
+    "host": (86.0, 65.0, 115.5, 86.5),
+}
+
+ANCHOR_ZONE = {}
+for _zone, _refs in {
+    "entry": ("J1", "J2", "D1", "D3", "D4"),
+    "u11": ("U11",),
+    "u10": ("U10",),
+    "leftpower": ("U2", "U3", "U4", "U5", "U6", "U7", "D2",
+                  "U51", "U52", "U8", "U9", "TP1"),
+    "topright": ("U31", "U30", "Y2", "U24", "U25", "J21", "J22"),
+    "isolation": ("U40", "U36", "U37", "Q30"),
+    "ftdi": ("U32", "U34", "Y3", "U33", "U35", "Y4"),
+    "regs": ("U53", "L1", "U54", "L2", "U55", "L3", "U56", "L4",
+             "TP2", "TP3", "TP4", "TP5", "TP6"),
+    "controls": ("Y1", "J40", "J41", "SW1", "SW2", "SW3", "SW4",
+                 "D20", "D21", "D22", "D23"),
+    "host": ("U20", "U21", "U22", "U23", "J20"),
+}.items():
+    for _ref in _refs:
+        ANCHOR_ZONE[_ref] = _zone
+
+SPECIAL_PASSIVES = {
+    "C202": ((109.0, 80.5), 0),
 }
 
 
@@ -527,7 +596,7 @@ class Placement:
 def bypass_ring_slots(u1_box, cs0603, cs0805):
     """Neat two/three-row ring of FPGA bypass caps around the CABGA381."""
     x0, y0, x1, y1 = u1_box
-    gap = PLACE_GAP
+    gap = 0.7
     bbox = footprint_def(*cs0603[0][1].split(":", 1)).bbox
     w06 = bbox[2] - bbox[0]
     h06 = bbox[3] - bbox[1]
@@ -540,7 +609,7 @@ def bypass_ring_slots(u1_box, cs0603, cs0805):
 
     # Top: 3 rows x 7 columns of 0603, horizontal.
     pitch_x = w06 + 0.45
-    pitch_y = h06 + 0.7
+    pitch_y = h06 + 0.9
     row0 = y0 - gap - h06 / 2.0
     for row in range(3):
         y = row0 - row * pitch_y
@@ -550,9 +619,9 @@ def bypass_ring_slots(u1_box, cs0603, cs0805):
 
     # Left: 2 columns x 6 rows of 0603, vertical.
     col0 = x0 - gap - h06 / 2.0
-    col_x = [col0 - i * (h06 + 0.7) for i in range(2)]
-    row_span = 63.0 - 47.0
-    ys = [47.0 + i * row_span / 5.0 for i in range(6)]
+    col_x = [col0 - i * (h06 + 0.9) for i in range(2)]
+    row_span = 16.0
+    ys = [cy - row_span / 2.0 + i * row_span / 5.0 for i in range(6)]
     left_slots = []
     for x in col_x:
         for y in ys:
@@ -560,7 +629,7 @@ def bypass_ring_slots(u1_box, cs0603, cs0805):
 
     # Right: 2 columns x 6 rows of 0603, vertical.
     col0r = x1 + gap + h06 / 2.0
-    col_xr = [col0r + i * (h06 + 0.7) for i in range(2)]
+    col_xr = [col0r + i * (h06 + 0.9) for i in range(2)]
     right_slots = []
     for x in col_xr:
         for y in ys:
@@ -571,7 +640,7 @@ def bypass_ring_slots(u1_box, cs0603, cs0805):
     bot0 = y1 + gap + h08 / 2.0
     bottom_slots = []
     for row in range(2):
-        y = bot0 + row * (h08 + 0.7)
+        y = bot0 + row * (h08 + 0.9)
         for col in range(6):
             x = cx + (col - 2.5) * pitch8
             bottom_slots.append((x, y, 0))
@@ -591,6 +660,25 @@ def bypass_ring_slots(u1_box, cs0603, cs0805):
     return chosen
 
 
+def lattice_points(pitch, base, bounds):
+    """Return all lattice points on a base-origin pitch grid inside bounds."""
+    px, py = pitch
+    x0, y0, x1, y1 = bounds
+    pts = []
+    i = 0
+    while base[0] + i * px <= x1 + 1e-6:
+        x = base[0] + i * px
+        if x >= x0 - 1e-6:
+            j = 0
+            while base[1] + j * py <= y1 + 1e-6:
+                y = base[1] + j * py
+                if y >= y0 - 1e-6:
+                    pts.append((x, y))
+                j += 1
+        i += 1
+    return pts
+
+
 def layout(comps, nets, node_net, positions):
     placement = Placement(comps, nets, node_net)
     major_refs = {ref for ref in comps if not is_passive(ref)}
@@ -605,14 +693,11 @@ def layout(comps, nets, node_net, positions):
         (cx, cy), angle = ANCHORS[ref]
         placement.place_at_center(ref, cx, cy, angle)
 
-    # 2. FPGA bypass capacitors in a ring around U1.
+    # 2. FPGA bypass capacitors in a neat ring around U1.
     sheet_of = {}
     for ref, entries in positions.items():
         sheets = {entry[0] for entry in entries}
-        if len(sheets) == 1:
-            sheet_of[ref] = next(iter(sheets))
-        else:
-            sheet_of[ref] = None
+        sheet_of[ref] = next(iter(sheets)) if len(sheets) == 1 else None
     bypass_refs = sorted(
         (ref for ref in comps if sheet_of.get(ref) == "fpga_bypass.kicad_sch"),
         key=natural_key)
@@ -630,8 +715,12 @@ def layout(comps, nets, node_net, positions):
     for ref, cx, cy, angle in bypass_ring_slots(u1_box, cs0603, cs0805):
         placement.place_at_center(ref, cx, cy, angle, min_gap=0.1)
 
+    # A few deliberately placed larger passives (the radial bulk capacitor).
+    for ref, ((cx, cy), angle) in SPECIAL_PASSIVES.items():
+        placement.place_at_center(ref, cx, cy, angle)
+
     # 3. Remaining passives: assign each to the nearest non-TP major on its
-    #    schematic sheet, then flood outward from that anchor's courtyard.
+    #    schematic sheet, keeping the existing schematic-driven grouping.
     by_sheet = defaultdict(list)
     for ref, entries in positions.items():
         by_sheet[entries[0][0]].append(ref)
@@ -641,7 +730,6 @@ def layout(comps, nets, node_net, positions):
         if ref in placement.placed:
             continue
         if sheet_of.get(ref) == "fpga.kicad_sch":
-            # FPGA configuration straps (CFG/PROGRAMN/INITN/DONE/TCK) near U11/U1.
             assignments[ref] = "U11"
             continue
         sheets = {entry[0] for entry in positions.get(ref, [])}
@@ -664,29 +752,81 @@ def layout(comps, nets, node_net, positions):
                     best = (d2, m)
         assignments[ref] = best[1]
 
-    # Pre-sort half-millimetre offsets by distance from the anchor centre.
-    offsets = []
-    for hx in range(-240, 241):
-        for hy in range(-240, 241):
-            offsets.append((hx * hx + hy * hy, hx * 0.5, hy * 0.5))
-    offsets.sort()
-
-    # Larger parts (1210/0805/electrolytic/inductor beads) first, so they get
-    # the closest slots; then small passives.
     groups = defaultdict(list)
     for ref, anchor in assignments.items():
+        if anchor not in ANCHOR_ZONE:
+            raise SystemExit(f"no zone for anchor {anchor} ({ref})")
         groups[anchor].append(ref)
-    ordered = []
+
+    def anchor_center(anchor):
+        box = placement.placed[anchor][3]
+        return ((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0)
+
+    def place_on_lattice(ref, zone, slots):
+        fpdef = placement.fpdef(ref)
+        b = fpdef.bbox
+        hw = (b[2] - b[0]) / 2.0
+        hh = (b[3] - b[1]) / 2.0
+        for cx, cy in slots:
+            if cx - hw < zone[0] - 1e-6 or cy - hh < zone[1] - 1e-6 or \
+                    cx + hw > zone[2] + 1e-6 or cy + hh > zone[3] + 1e-6:
+                continue
+            result = placement.fits(ref, cx, cy, 0, min_gap=PLACE_GAP)
+            if result is None:
+                continue
+            ox, oy, world = result
+            placement.placed[ref] = (ox, oy, 0, world)
+            return True
+        return False
+
+    # 4a. Larger passives (1210 bulk caps) on their own coarser aligned grid.
+    large_refs = []
+    small_refs = []
     for anchor, refs in groups.items():
-        refs.sort(key=lambda r: (
-            -((footprint_def(*comps[r][1].split(":", 1)).bbox[2] -
-               footprint_def(*comps[r][1].split(":", 1)).bbox[0]) *
-              (footprint_def(*comps[r][1].split(":", 1)).bbox[3] -
-               footprint_def(*comps[r][1].split(":", 1)).bbox[1])),
-            natural_key(r)))
-        ordered.extend((anchor, ref) for ref in refs)
-    for anchor, ref in ordered:
-        placement.place_passive_near(ref, anchor, offsets)
+        for ref in refs:
+            fp = comps[ref][1]
+            b = footprint_def(*fp.split(":", 1)).bbox
+            if (b[2] - b[0]) > 3.5 or (b[3] - b[1]) > 2.1:
+                large_refs.append((anchor, ref))
+            else:
+                small_refs.append((anchor, ref))
+
+    large_by_anchor = defaultdict(list)
+    for anchor, ref in large_refs:
+        large_by_anchor[anchor].append(ref)
+    for anchor in sorted(large_by_anchor,
+                         key=lambda a: (-len(large_by_anchor[a]), natural_key(a))):
+        zone = ZONES[ANCHOR_ZONE[anchor]]
+        ax, ay = anchor_center(anchor)
+        pts = lattice_points(LARGE_PITCH, LARGE_BASE, zone)
+        pts.sort(key=lambda p: ((p[0] - ax) ** 2 + (p[1] - ay) ** 2, p[0], p[1]))
+        refs = sorted(large_by_anchor[anchor], key=natural_key)
+        for ref in refs:
+            if not place_on_lattice(ref, zone, pts):
+                raise SystemExit(f"no large-passive slot for {ref} near {anchor} in {zone}")
+
+    # 4b. Small passives (0603/0805) on the global aligned grid. Process the
+    #     biggest groups first so each IC keeps a contiguous tidy patch.
+    small_by_anchor = defaultdict(list)
+    for anchor, ref in small_refs:
+        small_by_anchor[anchor].append(ref)
+    for anchor in sorted(small_by_anchor,
+                         key=lambda a: (-len(small_by_anchor[a]), natural_key(a))):
+        zone = ZONES[ANCHOR_ZONE[anchor]]
+        ax, ay = anchor_center(anchor)
+        pts = lattice_points(SMALL_PITCH, SMALL_BASE, zone)
+        pts.sort(key=lambda p: ((p[0] - ax) ** 2 + (p[1] - ay) ** 2, p[0], p[1]))
+        refs = sorted(
+            small_by_anchor[anchor],
+            key=lambda r: (
+                -((footprint_def(*comps[r][1].split(":", 1)).bbox[2] -
+                   footprint_def(*comps[r][1].split(":", 1)).bbox[0]) *
+                  (footprint_def(*comps[r][1].split(":", 1)).bbox[3] -
+                   footprint_def(*comps[r][1].split(":", 1)).bbox[1])),
+                natural_key(r)))
+        for ref in refs:
+            if not place_on_lattice(ref, zone, pts):
+                raise SystemExit(f"no small-passive slot for {ref} near {anchor} in {zone}")
 
     if len(placement.placed) != len(comps):
         missing_refs = sorted(set(comps) - set(placement.placed), key=natural_key)
@@ -789,7 +929,239 @@ def board_header():
     return "\n".join(lines)
 
 
-def write_board(path, placement, comps, nets):
+def rotate_xy(x, y, angle):
+    angle = int(angle) % 360
+    if angle == 0:
+        return (x, y)
+    if angle == 90:
+        return (y, -x)
+    if angle == 180:
+        return (-x, -y)
+    if angle == 270:
+        return (-y, x)
+    raise ValueError(f"unsupported rotation {angle}")
+
+
+def text_extent(text, size, thickness):
+    """Conservative KiCad stroke-text bounding box width/height."""
+    width = len(text) * size * 1.02 + thickness
+    height = size * 1.55 + thickness * 0.95
+    return (width, height)
+
+
+def inside_rounded(x0, y0, x1, y1, width, height, radius, margin):
+    """True when an axis-aligned box lies inside the inset rounded outline."""
+    if x0 < margin or y0 < margin or x1 > width - margin or \
+            y1 > height - margin:
+        return False
+    r = radius - margin
+    if r <= 0:
+        return True
+    for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+        if x < radius and y < radius:
+            if (x - radius) ** 2 + (y - radius) ** 2 > r * r:
+                return False
+        elif x > width - radius and y < radius:
+            if (x - (width - radius)) ** 2 + (y - radius) ** 2 > r * r:
+                return False
+        elif x < radius and y > height - radius:
+            if (x - radius) ** 2 + (y - (height - radius)) ** 2 > r * r:
+                return False
+        elif x > width - radius and y > height - radius:
+            if (x - (width - radius)) ** 2 + \
+                    (y - (height - radius)) ** 2 > r * r:
+                return False
+    return True
+
+
+class RectIndex:
+    def __init__(self, cell=6.0):
+        self.cell = cell
+        self.buckets = defaultdict(list)
+        self.items = []
+
+    def add(self, rect, clearance=0.0):
+        idx = len(self.items)
+        self.items.append((rect, clearance))
+        x0, y0, x1, y1 = rect
+        pad = clearance + 0.2
+        i0 = int((x0 - pad) // self.cell)
+        i1 = int((x1 + pad) // self.cell)
+        j0 = int((y0 - pad) // self.cell)
+        j1 = int((y1 + pad) // self.cell)
+        for i in range(i0, i1 + 1):
+            for j in range(j0, j1 + 1):
+                self.buckets[(i, j)].append(idx)
+
+    def hits(self, rect):
+        x0, y0, x1, y1 = rect
+        pad = 0.2
+        i0 = int((x0 - pad) // self.cell)
+        i1 = int((x1 + pad) // self.cell)
+        j0 = int((y0 - pad) // self.cell)
+        j1 = int((y1 + pad) // self.cell)
+        seen = set()
+        for i in range(i0, i1 + 1):
+            for j in range(j0, j1 + 1):
+                for idx in self.buckets.get((i, j), ()):
+                    if idx in seen:
+                        continue
+                    seen.add(idx)
+                    (ox0, oy0, ox1, oy1), clear = self.items[idx]
+                    if not (x1 + clear <= ox0 or x0 - clear >= ox1 or
+                            y1 + clear <= oy0 or y0 - clear >= oy1):
+                        return True
+        return False
+
+
+def plan_silkscreen(placement, comps):
+    """Lay out Reference on F.SilkS and Value on F.Fab inside the board.
+
+    Every reference is placed near its own footprint on a 0.25 mm search
+    grid, avoiding pads, footprint graphics, other references and the rounded
+    board edge.  Values stay on F.Fab, centred on the footprint and scaled to
+    fit inside it and the board.
+    """
+    obstacles = RectIndex()
+    for ref in comps:
+        ox, oy, angle, box = placement.placed[ref]
+        fpdef = placement.fpdef(ref)
+        for _num, px, py, pw, ph in fpdef.pads:
+            local = (px - pw / 2.0, py - ph / 2.0,
+                     px + pw / 2.0, py + ph / 2.0)
+            rb = rotate_bbox(local, angle)
+            rect = (ox + rb[0], oy + rb[1], ox + rb[2], oy + rb[3])
+            obstacles.add(rect, 0.07)
+        for child in fpdef.root.children:
+            if not child.args or not child.args[0].startswith("fp_"):
+                continue
+            if child.args[0] == "fp_text":
+                continue
+            layer = shape_layer(child)
+            if layer not in ("F.SilkS", "F.Fab"):
+                continue
+            pts = shape_points(child)
+            if not pts:
+                continue
+            half = shape_half_stroke(child)
+            xs = []
+            ys = []
+            for lx, ly in pts:
+                rx, ry = rotate_xy(lx, ly, angle)
+                xs.append(ox + rx)
+                ys.append(oy + ry)
+            pad = half + (0.08 if layer == "F.SilkS" else 0.02)
+            if child.args[0] == "fp_arc":
+                pad += 0.15
+            rect = (min(xs) - pad, min(ys) - pad,
+                    max(xs) + pad, max(ys) + pad)
+            obstacles.add(rect, 0.06 if layer == "F.SilkS" else 0.0)
+
+    placed_text = RectIndex()
+    layout = {}
+    ref_size = 0.8
+    ref_thick = 0.10
+    text_clear = 0.10
+
+    def order_key(ref):
+        _ox, _oy, angle, _box = placement.placed[ref]
+        vertical = int(angle) % 180 == 90
+        if is_passive(ref) and vertical:
+            return (0, natural_key(ref))
+        if is_passive(ref):
+            return (1, natural_key(ref))
+        return (2, natural_key(ref))
+
+    def place_reference(ref):
+        ox, oy, angle, box = placement.placed[ref]
+        cx = (box[0] + box[2]) / 2.0
+        cy = (box[1] + box[3]) / 2.0
+        w, h = text_extent(ref, ref_size, ref_thick)
+        pref = 90 if (is_passive(ref) and int(angle) % 180 == 90) else 0
+        for radius in (2.5, 4.0, 6.0, 9.0, 13.0):
+            candidates = []
+            n = int(round(radius / 0.25))
+            for text_angle in (pref, 0 if pref == 90 else 90):
+                hw, hh = (h / 2.0, w / 2.0) if text_angle == 90 \
+                    else (w / 2.0, h / 2.0)
+                for i in range(-n, n + 1):
+                    dx = i * 0.25
+                    for j in range(-n, n + 1):
+                        dy = j * 0.25
+                        if dx * dx + dy * dy > radius * radius + 1e-6:
+                            continue
+                        score = dx * dx * 1.3 + dy * dy + \
+                            1e-4 * (abs(dx) + abs(dy))
+                        if text_angle == 0:
+                            if dy > 0:
+                                score += 0.35 * dy
+                        else:
+                            score += 0.18 * abs(dy)
+                            if dx > 0:
+                                score += 0.05 * dx
+                        if text_angle != pref:
+                            score += 0.5
+                        candidates.append((score, dx, dy, text_angle, hw, hh))
+            candidates.sort(key=lambda c: (c[0], c[4], c[1], c[2]))
+            for _score, dx, dy, ta, hw, hh in candidates:
+                tx = cx + dx
+                ty = cy + dy
+                rect = (tx - hw, ty - hh, tx + hw, ty + hh)
+                if not inside_rounded(rect[0], rect[1], rect[2], rect[3],
+                                      BOARD_W, BOARD_H, BOARD_RADIUS, 0.45):
+                    continue
+                if obstacles.hits(rect):
+                    continue
+                if placed_text.items:
+                    x0, y0, x1, y1 = rect
+                    hit = False
+                    for (p0, q0, p1, q1), _c in placed_text.items:
+                        if not (x1 + text_clear <= p0 or
+                                x0 - text_clear >= p1 or
+                                y1 + text_clear <= q0 or
+                                y0 - text_clear >= q1):
+                            hit = True
+                            break
+                    if hit:
+                        continue
+                lx, ly = rotate_xy(tx - ox, ty - oy, -angle)
+                ov = layout.setdefault(ref, {})
+                ov["Reference"] = {"at": (lx, ly), "angle": ta,
+                                   "size": ref_size, "thickness": ref_thick}
+                placed_text.add(rect, text_clear)
+                return True
+        return False
+
+    for ref in sorted(comps, key=order_key):
+        if not place_reference(ref):
+            raise SystemExit(f"no silkscreen reference slot for {ref}")
+
+    # Value labels stay on F.Fab, centred on each footprint and fitted inside
+    # both the footprint courtyard and the rounded board outline.
+    for ref in sorted(comps, key=natural_key):
+        ox, oy, angle, box = placement.placed[ref]
+        cx = (box[0] + box[2]) / 2.0
+        cy = (box[1] + box[3]) / 2.0
+        value = comps[ref][0]
+        size = 0.5
+        thick = min(0.08, max(0.03, size * 0.14))
+        while size > 0.18:
+            vw, vh = text_extent(value, size, thick)
+            rect = (cx - vw / 2.0, cy - vh / 2.0,
+                    cx + vw / 2.0, cy + vh / 2.0)
+            if inside_rounded(rect[0], rect[1], rect[2], rect[3],
+                              BOARD_W, BOARD_H, BOARD_RADIUS, 0.35):
+                break
+            size *= 0.9
+            thick = min(0.08, max(0.03, size * 0.14))
+        lx, ly = rotate_xy(cx - ox, cy - oy, -angle)
+        ov = layout.setdefault(ref, {})
+        ov["Value"] = {"at": (lx, ly), "angle": 0,
+                       "size": max(size, 0.10), "thickness": thick}
+    return layout
+
+
+def write_board(path, placement, comps, nets, text_layout):
     lines = [board_header()]
     lines.append('  (net 0 "")')
     for code in sorted(nets):
@@ -799,15 +1171,44 @@ def write_board(path, placement, comps, nets):
         lib, name = fp_id.split(":", 1)
         x, y, angle, _box = placement.placed[ref]
         lines.append(footprint_def(lib, name).embedded(
-            ref, value, x, y, angle, placement.node_net))
-    lines.append(
-        '  (gr_rect (start 0 0) (end 180 110) (stroke (width 0.1) (type default)) '
-        '(fill none) (layer "Edge.Cuts") '
-        f'(uuid "{uuid.uuid5(uuid.NAMESPACE_URL, "roco-pcb:edge-cuts")}"))')
+            ref, value, x, y, angle, placement.node_net,
+            text_layout.get(ref)))
+    lines.extend(edge_cuts(BOARD_W, BOARD_H, BOARD_RADIUS))
     lines.append("  (embedded_fonts no)")
     lines.append(")")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n")
+
+
+def edge_cuts(width, height, radius):
+    """Closed stadium-corner rectangle: 4 straight lines + 4 quarter arcs."""
+    r = radius
+    k = r / (2.0 ** 0.5)
+    stroke = "(stroke (width 0.1) (type default)) (fill none) (layer \"Edge.Cuts\")"
+    out = []
+    segments = [
+        ("line-top", "gr_line", (r, 0.0), None, (width - r, 0.0)),
+        ("arc-tr", "gr_arc", (width - r, 0.0), (width - r + k, r - k),
+         (width, r)),
+        ("line-right", "gr_line", (width, r), None, (width, height - r)),
+        ("arc-br", "gr_arc", (width, height - r),
+         (width - r + k, height - r + k), (width - r, height)),
+        ("line-bottom", "gr_line", (width - r, height), None, (r, height)),
+        ("arc-bl", "gr_arc", (r, height), (r - k, height - r + k),
+         (0.0, height - r)),
+        ("line-left", "gr_line", (0.0, height - r), None, (0.0, r)),
+        ("arc-tl", "gr_arc", (0.0, r), (r - k, r - k), (r, 0.0)),
+    ]
+    for name, kind, start, mid, end in segments:
+        u = uuid.uuid5(uuid.NAMESPACE_URL, "roco-pcb:edge-cuts:" + name)
+        if kind == "gr_line":
+            body = f"(start {fmt(start[0])} {fmt(start[1])}) (end {fmt(end[0])} {fmt(end[1])})"
+        else:
+            body = (f"(start {fmt(start[0])} {fmt(start[1])}) "
+                    f"(mid {fmt(mid[0])} {fmt(mid[1])}) "
+                    f"(end {fmt(end[0])} {fmt(end[1])})")
+        out.append(f'  ({kind} {body} {stroke} (uuid "{u}"))')
+    return out
 
 
 def main():
@@ -829,7 +1230,8 @@ def main():
         raise SystemExit(f"schematic/netlist ref mismatch: "
                          f"{sorted(set(positions) ^ set(comps))[:10]}")
     placement = layout(comps, nets, node_net, positions)
-    write_board(args.output, placement, comps, nets)
+    text_layout = plan_silkscreen(placement, comps)
+    write_board(args.output, placement, comps, nets, text_layout)
     print(f"Placed {len(placement.placed)} / {len(comps)} footprints on "
           f"{BOARD_W:g} x {BOARD_H:g} mm, six copper layers "
           f"({', '.join(LAYER_ORDER)})")

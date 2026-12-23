@@ -35,7 +35,7 @@ if not STOCK.is_dir():
     STOCK = Path("/usr/share/kicad/footprints")
 
 BOARD_W = 102.0
-BOARD_H = 62.0
+BOARD_H = 66.0
 BOARD_MARGIN = 0.5
 PLACE_GAP = 0.32
 BOARD_RADIUS = 3.5
@@ -454,56 +454,56 @@ ANCHORS = {
     # --- Left: power entry and protection ---
     "J1": ((8.2, 2.58), 180),
     "J2": ((18.41, 5.84), 0),
-    "U31": ((11.3, 8.2), 0),
+    "U31": ((11.75, 8.2), 0),
     "D1": ((4.47, 13.93), 0),
     "D3": ((11.18, 13.93), 0),
     "D4": ((19.09, 13.93), 0),
-    "U2": ((5.82, 22.73), 0),
-    "U3": ((10.74, 22.73), 0),
+    "U2": ((5.8, 22.73), 0),
+    "U3": ((11, 22.73), 0),
     "U4": ((17, 22.73), 0),
-    "U6": ((23.26, 22.73), 0),
-    "U51": ((29.08, 22.73), 0),
-    "U52": ((34.72, 22.73), 0),
-    "U5": ((6.26, 29.92), 0),
-    "D2": ((13.42, 29.92), 0),
-    "U7": ((19.24, 29.92), 0),
-    "U8": ((25.05, 29.92), 0),
-    "U9": ((30.87, 29.92), 0),
-    "TP1": ((35.03, 37.61), 0),
+    "U6": ((23, 22.73), 0),
+    "U51": ((29, 22.73), 0),
+    "U52": ((35, 22.73), 0),
+    "U5": ((5.8, 29.92), 0),
+    "D2": ((12, 29.92), 0),
+    "U7": ((18, 29.92), 0),
+    "U8": ((24, 29.92), 0),
+    "U9": ((30, 29.92), 0),
+    "TP1": ((34.4, 37.6), 0),
     # --- Left/bottom: regulators ---
-    "U53": ((4.17, 43.35), 0),
-    "L1": ((9.48, 43.13), 0),
-    "U55": ((14.82, 43.26), 0),
-    "L3": ((19.86, 43.13), 0),
-    "U54": ((4.17, 53.68), 0),
-    "L2": ((9.48, 53.46), 0),
-    "U56": ((14.82, 53.59), 0),
-    "L4": ((19.86, 53.46), 0),
-    "TP2": ((2.95, 58.86), 0),
-    "TP3": ((7.48, 58.86), 0),
-    "TP4": ((12.01, 58.86), 0),
-    "TP5": ((16.53, 58.86), 0),
-    "TP6": ((21.06, 58.86), 0),
+    "U53": ((4.2, 43.25), 0),
+    "L1": ((9.5, 43.25), 0),
+    "U55": ((14.8, 43.25), 0),
+    "L3": ((20.1, 43.25), 0),
+    "U54": ((4.2, 54.8), 0),
+    "L2": ((9.5, 54.8), 0),
+    "U56": ((14.8, 54.8), 0),
+    "L4": ((20.1, 54.8), 0),
+    "TP2": ((2.95, 61.75), 0),
+    "TP3": ((7.48, 61.75), 0),
+    "TP4": ((12.01, 61.75), 0),
+    "TP5": ((16.54, 61.75), 0),
+    "TP6": ((21.07, 61.75), 0),
     # --- Bottom: clock, controls, headers ---
-    "Y1": ((43.14, 51.49), 0),
-    "J40": ((45.81, 58.4), 90),
-    "J41": ((60, 59.675), 90),
-    "SW1": ((50.88, 49.95), 0),
-    "SW2": ((56.44, 49.95), 0),
-    "SW3": ((62.00, 49.95), 0),
-    "SW4": ((67.56, 49.95), 0),
-    "D20": ((50.55, 52.74), 0),
-    "D21": ((55.21, 52.74), 0),
-    "D22": ((59.86, 52.74), 0),
-    "D23": ((64.51, 52.74), 0),
-    "D24": ((34.36, 39.99), 0),
-    "D25": ((35.03, 46.28), 0),
-    "D26": ((34.27, 52.57), 0),
+    "Y1": ((42.6, 52.8), 0),
+    "J40": ((45.81, 61.6), 90),
+    "J41": ((60, 62.875), 90),
+    "SW1": ((49.7, 51.25), 0),
+    "SW2": ((54.9, 51.25), 0),
+    "SW3": ((60.1, 51.25), 0),
+    "SW4": ((65.3, 51.25), 0),
+    "D20": ((49.7, 55), 0),
+    "D21": ((54.9, 55), 0),
+    "D22": ((60.1, 55), 0),
+    "D23": ((65.3, 55), 0),
+    "D24": ((34.4, 39.95), 0),
+    "D25": ((34.4, 46.25), 0),
+    "D26": ((34.4, 52.55), 0),
     # --- Right/top: USB hub, crystals, expansion headers ---
     "U30": ((69.44, 5.04), 0),
     "Y2": ((82.76, 4.49), 0),
     "J21": ((97.97, 8.81), 0),
-    "J22": ((98.23, 24.15), 0),
+    "J22": ((97.97, 24.15), 0),
     "U24": ((75.16, 10.78), 0),
     "U25": ((82.32, 10.78), 0),
     # --- Right/middle: FT2232H, FT232H, EEPROMs, crystals ---
@@ -514,22 +514,22 @@ ANCHORS = {
     "U35": ((90.37, 39.09), 0),
     "Y4": ((98.22, 38.17), 0),
     # --- Right/bottom: USB full-speed host ---
-    "U20": ((71.1, 54.8), 0),
-    "U21": ((85.4, 47.8), 0),
-    "U22": ((79.43, 50.77), 0),
-    "U23": ((74.9, 49.65), 0),
-    "J20": ((91.5, 58), 0),
+    "U20": ((71.1, 58.2), 0),
+    "U21": ((85.4, 51.4), 0),
+    "U22": ((79.43, 53.7), 0),
+    "U23": ((74.9, 52.5), 0),
+    "J20": ((91.5, 62), 0),
 }
 
 # Passive neighbourhood boxes (clusters of related parts share a zone).
 ZONES = {
-    "controls": (39.01, 46.28, 67.11, 61.91),
+    "controls": (39.01, 46.28, 67.11, 65.5),
     "entry": (0.8947, 0.8986, 25.95, 17.34),
     "ftdi": (74.62, 0.8986, 101.1, 46.28),
-    "host": (67.28, 46.28, 85, 61.91),
+    "host": (67.28, 46.28, 85, 65.5),
     "isolation": (63.08, 19.32, 74.62, 46.28),
     "leftpower": (0.8947, 17.52, 38.83, 40.79),
-    "regs": (0.8947, 38.64, 38.83, 61.91),
+    "regs": (0.8947, 38.64, 38.83, 65.5),
     "status": (32.21, 38.64, 39.91, 57.06),
     "topright": (62.81, 0.8986, 101.1, 19.32),
     "u10": (38.83, 0.8986, 62.63, 19.59),
@@ -557,11 +557,10 @@ for _zone, _refs in {
         ANCHOR_ZONE[_ref] = _zone
 
 SPECIAL_PASSIVES = {
-    "C202": ((78.94, 58.02), 0),
-    "R123": ((67.56, 46.05), 0),  # Leave room for BTN1 above SW4.
-    "R128": ((35.54, 42.23), 0),
-    "R129": ((37.25, 49.21), 0),
-    "R130": ((35.5, 55.06), 0),
+    "C202": ((78.94, 61.2), 0),
+    "R128": ((31.25, 39.95), 90),
+    "R129": ((31.25, 46.25), 90),
+    "R130": ((31.25, 52.55), 90),
 }
 
 
@@ -756,6 +755,9 @@ def lattice_candidates(pitch, base, bounds):
 
 def layout(comps, nets, node_net, positions):
     placement = Placement(comps, nets, node_net)
+    caption_space = RectIndex()
+    for ref in ALIGNED_CAPTIONS:
+        caption_space.add(front_caption_box(*FRONT_LEGEND[ref]), 0.12)
     major_refs = {ref for ref in comps if not is_passive(ref)}
     missing = major_refs - set(ANCHORS)
     extra = set(ANCHORS) - major_refs
@@ -850,7 +852,7 @@ def layout(comps, nets, node_net, positions):
                     cx + hw > zone[2] + 1e-6 or cy + hh > zone[3] + 1e-6:
                 continue
             result = placement.fits(ref, cx, cy, 0, min_gap=PLACE_GAP)
-            if result is None:
+            if result is None or caption_space.hits(result[2]):
                 continue
             ox, oy, world = result
             placement.placed[ref] = (ox, oy, 0, world)
@@ -881,7 +883,7 @@ def layout(comps, nets, node_net, positions):
                         cx + hw > zone[2] + 1e-6 or cy + hh > zone[3] + 1e-6:
                     continue
                 result = placement.fits(ref, cx, cy, angle, min_gap=min_gap)
-                if result is None:
+                if result is None or caption_space.hits(result[2]):
                     continue
                 ox, oy, world = result
                 placement.placed[ref] = (ox, oy, angle, world)
@@ -1174,41 +1176,55 @@ class RectIndex:
 FRONT_LEGEND = {
     # Captions replace the silkscreen references; the refs remain in CAD.
     # Coordinates are the preferred text centres in board space.
-    "J1": ("USB-C", 7.1, 8.15, 0),
+    "J1": ("USB-C", 8.2, 8.15, 0),
     "J2": ("EXT 5V", 24.1, 5.8, 90),
-    "J20": ("USB HOST", 100, 54.5, 90),
-    "J21": ("PMOD", 94.2, 8.4, 90),
-    "J22": ("GPIO", 94.2, 22, 90),
-    "J40": ("JTAG", 47, 55.55, 0),
-    "J41": ("UART", 60, 56.5, 0),
-    "SW1": ("PROG", 50.88, 47.85, 0),
-    "SW2": ("RESET", 56.44, 47.85, 0),
-    "SW3": ("BTN0", 62, 47.85, 0),
-    "SW4": ("BTN1", 67.56, 47.85, 0),
-    "D20": ("L0", 50.55, 54.65, 0),
-    "D21": ("L1", 55.21, 54.65, 0),
-    "D22": ("L2", 59.86, 54.65, 0),
-    "D23": ("L3", 64.51, 54.65, 0),
-    "D24": ("3V3", 36.3, 40, 90),
-    "D25": ("SYS", 35.03, 48, 0),
-    "D26": ("DONE", 34.27, 50.8, 0),
-    "TP1": ("SYS5V", 35.03, 36, 0),
-    "TP2": ("1V1", 2.95, 61, 0),
-    "TP3": ("2V5", 7.48, 61, 0),
-    "TP4": ("3V3", 12.01, 61, 0),
-    "TP5": ("5V", 16.53, 61, 0),
-    "TP6": ("GND", 21.06, 61, 0),
+    "J20": ("USB HOST", 100.25, 58.5, 90),
+    "J21": ("PMOD", 94.45, 8.81, 90),
+    "J22": ("GPIO", 94.45, 24.15, 90),
+    "J40": ("JTAG", 45.81, 57.9, 0),
+    "J41": ("UART", 60, 60.25, 0),
+    "SW1": ("PROG", 49.7, 48.9, 0),
+    "SW2": ("RESET", 54.9, 48.9, 0),
+    "SW3": ("BTN0", 60.1, 48.9, 0),
+    "SW4": ("BTN1", 65.3, 48.9, 0),
+    "D20": ("L0", 49.7, 56.65, 0),
+    "D21": ("L1", 54.9, 56.65, 0),
+    "D22": ("L2", 60.1, 56.65, 0),
+    "D23": ("L3", 65.3, 56.65, 0),
+    "D24": ("3V3", 34.4, 41.65, 0),
+    "D25": ("SYS", 34.4, 47.95, 0),
+    "D26": ("DONE", 34.4, 54.25, 0),
+    "TP1": ("SYS5V", 34.4, 35.85, 0),
+    "TP2": ("1V1", 2.95, 64.2, 0),
+    "TP3": ("2V5", 7.48, 64.2, 0),
+    "TP4": ("3V3", 12.01, 64.2, 0),
+    "TP5": ("5V", 16.54, 64.2, 0),
+    "TP6": ("GND", 21.07, 64.2, 0),
+    "U53": ("1V1 BUCK", 6.85, 40.15, 0),
+    "U55": ("3V3 BUCK-BOOST", 17.45, 40.15, 0),
+    "U54": ("2V5 BUCK", 6.85, 51.7, 0),
+    "U56": ("5V BUCK-BOOST", 17.45, 51.7, 0),
 }
+ALIGNED_CAPTIONS = (
+    "J1", "J21", "J22", "J40", "J41",
+    "SW1", "SW2", "SW3", "SW4", "D20", "D21", "D22", "D23",
+    "D24", "D25", "D26", "TP2", "TP3", "TP4", "TP5", "TP6",
+    "U53", "U54", "U55", "U56",
+)
+CAPTION_SIZE = 0.8
+CAPTION_STROKE = 0.12
+
+
+def front_caption_box(text, x, y, angle):
+    w = len(text) * CAPTION_SIZE * 0.9 + CAPTION_STROKE
+    h = 0.9
+    if angle == 90:
+        w, h = h, w
+    return (x - w / 2, y - h / 2, x + w / 2, y + h / 2)
 
 
 def plan_silkscreen(placement, comps):
-    """Lay out Reference on F.SilkS and Value on F.Fab inside the board.
-
-    Every reference is placed near its own footprint on a 0.25 mm search
-    grid, avoiding pads, footprint graphics, other references and the rounded
-    board edge.  Values stay on F.Fab, centred on the footprint and scaled to
-    fit inside it and the board.
-    """
+    """Place operator captions and major references clear of assembly geometry."""
     obstacles = RectIndex()
     for ref in comps:
         ox, oy, angle, box = placement.placed[ref]
@@ -1252,25 +1268,20 @@ def plan_silkscreen(placement, comps):
     legend = []
 
     # Give the operator-facing captions first choice of space.
-    for ref, (text, x, y, angle) in FRONT_LEGEND.items():
-        size, thickness = 0.8, 0.12
-        w = len(text) * size * 0.9 + thickness
-        h = size * 0.975 + thickness
-        if angle == 90:
-            w, h = h, w
-        offsets = sorted(
-            (dx * dx + dy * dy, dx / 4, dy / 4)
-            for dx in range(-16, 17) for dy in range(-16, 17)
-        )
+    nearby = sorted((dx * dx + dy * dy, dx / 4, dy / 4)
+                    for dx in range(-16, 17) for dy in range(-16, 17))
+    for ref in sorted(FRONT_LEGEND, key=lambda ref: ref not in ALIGNED_CAPTIONS):
+        text, x, y, angle = FRONT_LEGEND[ref]
+        offsets = [(0, 0, 0)] if ref in ALIGNED_CAPTIONS else nearby
         for _, dx, dy in offsets:
             tx, ty = x + dx, y + dy
-            rect = (tx - w / 2, ty - h / 2, tx + w / 2, ty + h / 2)
+            rect = front_caption_box(text, tx, ty, angle)
             if not inside_rounded(*rect, BOARD_W, BOARD_H, BOARD_RADIUS, 0.40):
                 continue
             if obstacles.hits(rect) or placed_text.hits(rect):
                 continue
             placed_text.add(rect, text_clear)
-            legend.append(silk_text(ref, text, tx, ty, size, thickness, angle))
+            legend.append(silk_text(ref, text, tx, ty, CAPTION_SIZE, CAPTION_STROKE, angle))
             break
         else:
             raise ValueError(f"no silkscreen space for {ref} {text!r}")

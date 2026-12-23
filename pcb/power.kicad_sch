@@ -354,7 +354,6 @@
 
 
 
-(text "Protection, source selection, supervision and point-of-load regulators" (at 20.32 20.32 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "54246dc9-b0dd-4c25-918d-052b132abb1c"))
 
 
 
@@ -386,7 +385,6 @@
 
 
 
-(text "Protection, source selection, supervision and point-of-load regulators" (at 20.32 20.32 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d9c5b80b-124a-49f7-923f-cd382ce77982"))
 
 
 
@@ -418,7 +416,6 @@
 
 
 
-(text "Protection, source selection, supervision and point-of-load regulators" (at 20.32 20.32 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "77253cdb-5e35-423f-83e3-791a465a8c99"))
 
 
 
@@ -450,7 +447,6 @@
 
 
 
-(text "Protection, source selection, supervision and point-of-load regulators" (at 20.32 20.32 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "47ae3b32-5dda-4c8c-a7c4-c47e469905c8"))
 
 
 
@@ -482,7 +478,11 @@
 
 
 
-(text "Protection, source selection, supervision and point-of-load regulators" (at 20.32 20.32 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f8299031-a893-46c7-98dd-5d6a0d14cb3a"))
+
+
+
+
+
 
 
 

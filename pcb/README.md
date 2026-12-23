@@ -75,6 +75,18 @@ The FPGA power sheet includes a child for all
 - The schematic brings the FIFO, USB host and expansion signals to the FPGA.
   Those interfaces are [reserved in the current RTL](docs/README.md#fpga-interfaces).
 
+## Design rules
+
+`roco_pcb.kicad_pro` sets 0.10 mm minimum clearance and track width, 0.15 mm
+Default signal geometry and clearance, 0.45/0.20 mm vias with a 0.10 mm
+annular ring, 0.18 mm hole clearance, 0.20 mm hole-to-hole and 0.30 mm
+copper-to-edge. Netclasses add Power (1.0 mm tracks, 0.80/0.40 mm vias),
+USB_Diff (90 ohm, 0.15/0.15 mm) and SDRAM (50 ohm single-ended, 0.15 mm).
+High-speed 3W track spacing is in `roco_pcb.kicad_dru` so fine-pitch pads
+use the 0.15 mm netclass clearance. Silkscreen overlap and over-copper checks
+are ignored while the floorplan keeps origin-placed reference/value text;
+the only remaining DRC items are the unrouted connections.
+
 ## Before layout
 
 - Validate [core current, regulator headroom and source switchover](docs/power_budget.md).
@@ -82,8 +94,8 @@ The FPGA power sheet includes a child for all
   Verify the [parts list](docs/parts_selection.md) and footprints against the
   exact order codes before purchasing parts.
 - Agree on the fabricator's stackup, BGA escape limits, USB impedance and
-  power copper requirements before setting routing rules. The KiCad defaults
-  are not manufacturing specifications.
+  power copper requirements before release. The configured rules are layout
+  defaults, not manufacturing signoff.
 
 See the [hardware reference index](docs/README.md) for source PDFs, pin
 ownership, boot behavior and library maintenance.

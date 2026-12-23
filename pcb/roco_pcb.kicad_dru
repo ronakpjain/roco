@@ -1,0 +1,12 @@
+(version 1)
+
+# High-speed spacing for USB_Diff and SDRAM. 3W center-to-center with 0.15 mm
+# traces is 0.30 mm edge-to-edge clearance. This is scoped to tracks/vias so
+# fine-pitch component pads are governed by the 0.15 mm netclass clearance.
+(rule "High-speed 3W track clearance"
+  (constraint clearance (min 0.30))
+  (condition "A.Type == 'Track' && B.Type == 'Track' && (A.NetClass == 'USB_Diff' || B.NetClass == 'USB_Diff' || A.NetClass == 'SDRAM' || B.NetClass == 'SDRAM')"))
+
+(rule "High-speed 3W track-to-via clearance"
+  (constraint clearance (min 0.30))
+  (condition "(A.Type == 'Track' && B.Type == 'Via' && (A.NetClass == 'USB_Diff' || A.NetClass == 'SDRAM')) || (B.Type == 'Track' && A.Type == 'Via' && (B.NetClass == 'USB_Diff' || B.NetClass == 'SDRAM'))"))

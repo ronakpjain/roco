@@ -2759,6 +2759,146 @@
 		)
 		(uuid "fea48df1-74e6-446a-9b45-b7261f8513a3")
 	)
+	(label "HOST_VBUS_ILIM"
+		(at 335.28 50.8 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "12376b32-7df1-4ff7-a13c-49ef5f97eed3")
+	)
+	(label "HOST_VBUS"
+		(at 233.68 52.07 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "33594f19-c227-4906-8789-64fd19f9ca51")
+	)
+	(label "HOST_VBUS"
+		(at 322.58 73.66 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "3cb2818c-7693-4f85-95ce-eeca56cb7a0b")
+	)
+	(label "HOST_DP"
+		(at 185.42 91.44 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "3f93cf95-744f-4aa4-90c0-2adde022e15d")
+	)
+	(label "HOST_DM"
+		(at 250.19 82.55 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "623bdcaf-532f-4d09-af9e-0640168e3a6f")
+	)
+	(label "HOST_DM"
+		(at 184.15 69.85 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "735da4d9-9773-46ac-b104-19da802e437b")
+	)
+	(label "HOST_VBUS"
+		(at 335.28 43.18 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "795ca495-e593-4927-9ad4-33795eddeaf6")
+	)
+	(label "HOST_VBUS_EN"
+		(at 191.77 151.13 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "8047918d-7f16-4439-a429-c79afb45efd1")
+	)
+	(label "HOST_VBUS"
+		(at 290.83 116.84 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "861b5ab4-520f-4af2-b797-caa1e21ceb59")
+	)
+	(label "HOST_DP"
+		(at 184.15 46.99 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "a6e2bfbc-88f6-49e6-9503-de560365c8f6")
+	)
+	(label "HOST_VBUS_EN"
+		(at 299.72 45.72 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "ab49a344-dc59-4fec-a7ff-f8cf503f2267")
+	)
+	(label "HOST_DP"
+		(at 232.41 82.55 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "d440046c-9b7f-4c0b-87a2-a8bfe9a1f75b")
+	)
+	(label "HOST_DM"
+		(at 215.9 91.44 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "e37aa535-06af-43ed-9fae-9a948f7cfaf7")
+	)
+	(label "HOST_VBUS_ILIM"
+		(at 289.56 77.47 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "fdf6118a-880f-45e8-ba76-b78f92c4b7a6")
+	)
 	(global_label "+3V3"
 		(shape passive)
 		(at 92.71 43.18 0)
@@ -2771,28 +2911,6 @@
 		(uuid "0d208db8-7e67-47d7-b871-0acb0c35d729")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 92.71 43.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "HOST_VBUS_ILIM"
-		(shape passive)
-		(at 335.28 50.8 0)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "12376b32-7df1-4ff7-a13c-49ef5f97eed3")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 335.28 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3045,72 +3163,6 @@
 			)
 		)
 	)
-	(global_label "HOST_VBUS"
-		(shape passive)
-		(at 233.68 52.07 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "33594f19-c227-4906-8789-64fd19f9ca51")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 158.75 58.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "HOST_VBUS"
-		(shape passive)
-		(at 322.58 73.66 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "3cb2818c-7693-4f85-95ce-eeca56cb7a0b")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 322.58 73.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "HOST_DP"
-		(shape passive)
-		(at 185.42 91.44 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "3f93cf95-744f-4aa4-90c0-2adde022e15d")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 185.42 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "+3V3"
 		(shape passive)
 		(at 52.07 90.17 90)
@@ -3199,28 +3251,6 @@
 			)
 		)
 	)
-	(global_label "HOST_DM"
-		(shape passive)
-		(at 250.19 82.55 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "623bdcaf-532f-4d09-af9e-0640168e3a6f")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 250.19 59.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "GND"
 		(shape passive)
 		(at 229.87 156.21 270)
@@ -3233,28 +3263,6 @@
 		(uuid "735bd626-34e1-48a9-8546-37e324b43fc2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 229.87 156.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "HOST_DM"
-		(shape passive)
-		(at 184.15 69.85 270)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "735da4d9-9773-46ac-b104-19da802e437b")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 184.15 69.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3287,28 +3295,6 @@
 			)
 		)
 	)
-	(global_label "HOST_VBUS"
-		(shape passive)
-		(at 335.28 43.18 0)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "795ca495-e593-4927-9ad4-33795eddeaf6")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 335.28 43.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "GND"
 		(shape passive)
 		(at 322.58 91.44 270)
@@ -3331,28 +3317,6 @@
 			)
 		)
 	)
-	(global_label "HOST_VBUS_EN"
-		(shape passive)
-		(at 191.77 151.13 0)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "8047918d-7f16-4439-a429-c79afb45efd1")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 191.77 151.13 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "+3V3"
 		(shape passive)
 		(at 40.64 90.17 90)
@@ -3365,28 +3329,6 @@
 		(uuid "823e6e4f-ba7a-433c-ad9a-3ed88745ee7b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 40.64 90.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "HOST_VBUS"
-		(shape passive)
-		(at 290.83 116.84 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "861b5ab4-520f-4af2-b797-caa1e21ceb59")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 290.83 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3453,50 +3395,6 @@
 		(uuid "97a7247d-5a93-4607-8da6-28cd4154386c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 212.09 149.86 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "HOST_DP"
-		(shape passive)
-		(at 184.15 46.99 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "a6e2bfbc-88f6-49e6-9503-de560365c8f6")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 184.15 46.99 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "HOST_VBUS_EN"
-		(shape passive)
-		(at 299.72 45.72 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "ab49a344-dc59-4fec-a7ff-f8cf503f2267")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 299.72 45.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3793,28 +3691,6 @@
 			)
 		)
 	)
-	(global_label "HOST_DP"
-		(shape passive)
-		(at 232.41 82.55 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "d440046c-9b7f-4c0b-87a2-a8bfe9a1f75b")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 232.41 59.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "+3V3"
 		(shape passive)
 		(at 92.71 45.72 0)
@@ -3849,28 +3725,6 @@
 		(uuid "de3704d6-41d1-4077-841c-379a2e20a162")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 40.64 107.95 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "HOST_DM"
-		(shape passive)
-		(at 215.9 91.44 0)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "e37aa535-06af-43ed-9fae-9a948f7cfaf7")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 215.9 69.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3959,28 +3813,6 @@
 		(uuid "fc8dbf25-f747-42ac-86f3-69ee31a2ee6b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 143.51 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "HOST_VBUS_ILIM"
-		(shape passive)
-		(at 289.56 77.47 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "fdf6118a-880f-45e8-ba76-b78f92c4b7a6")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 289.56 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

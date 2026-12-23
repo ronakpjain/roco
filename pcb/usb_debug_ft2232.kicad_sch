@@ -3684,27 +3684,315 @@
 		)
 		(uuid "fe6477f9-c014-47f8-9706-76b121178f3b")
 	)
-	(global_label "UART_PHY_3V3"
-		(shape passive)
+	(label "UART_PHY_3V3"
 		(at 212.09 99.06 90)
 		(effects
 			(font
 				(size 0.9 0.9)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "00491262-42f4-499f-a092-4de871779a6c")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 212.09 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	)
+	(label "UART_PLL_3V3"
+		(at 215.9 43.18 0)
+		(effects
+			(font
+				(size 0.9 0.9)
 			)
+			(justify left bottom)
 		)
+		(uuid "05d46262-6190-476c-a2a3-58a2c9599de6")
+	)
+	(label "UART_XI"
+		(at 55.88 222.25 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "0d50add6-2eda-4d54-99e9-1b4bf759e6e0")
+	)
+	(label "UART_EEDO"
+		(at 134.62 170.18 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "0fec9d19-0103-44d5-8e07-6a3e4a5709d2")
+	)
+	(label "UART_PLL_3V3"
+		(at 214.63 99.06 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "13d07e64-21c6-4d85-99c9-be996d837cbd")
+	)
+	(label "UART_XI"
+		(at 189.23 190.5 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "1a47b4f5-db31-49bd-a417-ced9935c3d68")
+	)
+	(label "UART_VCORE"
+		(at 336.55 101.6 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "25abfeaa-e006-4c68-876f-851f2a4e9c44")
+	)
+	(label "UART_EECLK"
+		(at 67.31 156.21 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "2f9515e4-289f-48fd-a5ca-4738da0d706c")
+	)
+	(label "UART_VCORE"
+		(at 347.98 101.6 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "32a581f9-1855-49e0-81dc-835e94d95930")
+	)
+	(label "UART_VCORE"
+		(at 219.71 99.06 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "3d86db04-c215-4cfb-a9b6-7d635fb07258")
+	)
+	(label "UART_VCORE"
+		(at 224.79 99.06 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "3db310c9-ba1c-480c-a9d1-259fd5c44056")
+	)
+	(label "UART_VCORE"
+		(at 222.25 99.06 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "4031612f-04a3-4ce7-ba69-ee53b68ad21c")
+	)
+	(label "UART_PLL_3V3"
+		(at 323.85 102.87 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "54e30ea0-bc58-4d02-bca8-f0573751569e")
+	)
+	(label "UART_PHY_3V3"
+		(at 238.76 45.72 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "59cb15be-2eb9-40ba-b63a-97c3c9fde638")
+	)
+	(label "UART_EECLK"
+		(at 189.23 180.34 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "5e5e83fe-b128-4531-8e7b-7656c39c36ee")
+	)
+	(label "UART_XO"
+		(at 91.44 222.25 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "6cb4115d-71d5-4853-ae2a-387d30aa3c52")
+	)
+	(label "UART_VCORE"
+		(at 360.68 101.6 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "7616b4f0-0840-4b66-bc67-ce0a7a429085")
+	)
+	(label "UART_EEDATA"
+		(at 189.23 182.88 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "7b55717c-36bd-49ab-bb2b-d250425e96d4")
+	)
+	(label "UART_EEDATA"
+		(at 118.11 173.99 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "7e1ab00b-88d7-4de3-a531-af9cbe174515")
+	)
+	(label "UART_EEDO"
+		(at 67.31 161.29 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "854c59f0-9955-4f9f-9ae7-092742dc5cfa")
+	)
+	(label "UART_VCORE"
+		(at 189.23 116.84 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "8a9c4e3c-7b0a-4ae2-9e5e-99384f3a72c3")
+	)
+	(label "UART_EEDO"
+		(at 118.11 156.21 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "93f58f91-8b5e-4bd1-acfe-01417156e8e1")
+	)
+	(label "UART_PLL_3V3"
+		(at 252.73 45.72 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "990d6ab9-801e-4c4b-a0b7-a749d45ad211")
+	)
+	(label "UART_EECS"
+		(at 67.31 153.67 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "9e60cc8f-9c43-44ab-84dc-213dde7ea19a")
+	)
+	(label "UART_PHY_3V3"
+		(at 312.42 102.87 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "a0b5c237-2e9c-409f-afaf-985ded606c3a")
+	)
+	(label "UART_REF"
+		(at 189.23 144.78 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "bcb674b6-14dc-426a-aa67-f5e5e7ad5003")
+	)
+	(label "UART_EEDATA"
+		(at 67.31 158.75 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "dbea3510-46b0-49d9-a5b5-930481fbddaa")
+	)
+	(label "UART_REF"
+		(at 123.19 219.71 90)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "e190694f-29f7-4dfa-96b8-563bc56a2f80")
+	)
+	(label "UART_XO"
+		(at 189.23 200.66 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "eb0f94f5-9326-4070-96f4-08ba0ddb4f3c")
+	)
+	(label "UART_PHY_3V3"
+		(at 171.45 43.18 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "ecb34e63-f8a2-4a45-ad30-b6c4507dd50f")
+	)
+	(label "UART_EECS"
+		(at 189.23 177.8 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "f1edcd62-280b-43cd-b036-da1fa1535664")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -3718,28 +4006,6 @@
 		(uuid "018e724e-40ab-4b4d-ac58-021761ad717f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 224.79 220.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_PLL_3V3"
-		(shape passive)
-		(at 215.9 43.18 0)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "05d46262-6190-476c-a2a3-58a2c9599de6")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 215.9 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3784,94 +4050,6 @@
 		(uuid "0b18bd28-1aec-4d1f-8fdf-66ab097bc75c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 113.03 237.49 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_XI"
-		(shape passive)
-		(at 55.88 222.25 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "0d50add6-2eda-4d54-99e9-1b4bf759e6e0")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 55.88 222.25 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_EEDO"
-		(shape passive)
-		(at 134.62 170.18 270)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "0fec9d19-0103-44d5-8e07-6a3e4a5709d2")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 134.62 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_PLL_3V3"
-		(shape passive)
-		(at 214.63 99.06 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "13d07e64-21c6-4d85-99c9-be996d837cbd")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 214.63 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_XI"
-		(shape passive)
-		(at 189.23 190.5 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "1a47b4f5-db31-49bd-a417-ced9935c3d68")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 189.23 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3970,28 +4148,6 @@
 			)
 		)
 	)
-	(global_label "UART_VCORE"
-		(shape passive)
-		(at 336.55 101.6 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "25abfeaa-e006-4c68-876f-851f2a4e9c44")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 336.55 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "GND"
 		(shape passive)
 		(at 299.72 157.48 270)
@@ -4026,28 +4182,6 @@
 		(uuid "29b58fc5-222a-4b30-b217-79dc468e5e82")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 237.49 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_EECLK"
-		(shape passive)
-		(at 67.31 156.21 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "2f9515e4-289f-48fd-a5ca-4738da0d706c")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 67.31 156.21 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4102,72 +4236,6 @@
 			)
 		)
 	)
-	(global_label "UART_VCORE"
-		(shape passive)
-		(at 347.98 101.6 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "32a581f9-1855-49e0-81dc-835e94d95930")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 347.98 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_VCORE"
-		(shape passive)
-		(at 219.71 99.06 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "3d86db04-c215-4cfb-a9b6-7d635fb07258")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 219.71 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_VCORE"
-		(shape passive)
-		(at 224.79 99.06 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "3db310c9-ba1c-480c-a9d1-259fd5c44056")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 224.79 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "GND"
 		(shape passive)
 		(at 222.25 220.98 270)
@@ -4202,28 +4270,6 @@
 		(uuid "3f629156-91a7-4d8d-9475-3baf85ee5094")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 189.23 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_VCORE"
-		(shape passive)
-		(at 222.25 99.06 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "4031612f-04a3-4ce7-ba69-ee53b68ad21c")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 222.25 99.06 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4300,28 +4346,6 @@
 			)
 		)
 	)
-	(global_label "UART_PLL_3V3"
-		(shape passive)
-		(at 323.85 102.87 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "54e30ea0-bc58-4d02-bca8-f0573751569e")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 323.85 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "+3V3"
 		(shape passive)
 		(at 299.72 139.7 90)
@@ -4356,50 +4380,6 @@
 		(uuid "5719f3ef-36fb-4735-aaa6-248871ee1fe6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 189.23 205.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_PHY_3V3"
-		(shape passive)
-		(at 238.76 45.72 270)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "59cb15be-2eb9-40ba-b63a-97c3c9fde638")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 238.76 45.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_EECLK"
-		(shape passive)
-		(at 189.23 180.34 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "5e5e83fe-b128-4531-8e7b-7656c39c36ee")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 189.23 180.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4498,28 +4478,6 @@
 			)
 		)
 	)
-	(global_label "UART_XO"
-		(shape passive)
-		(at 91.44 222.25 0)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "6cb4115d-71d5-4853-ae2a-387d30aa3c52")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 91.44 222.25 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "+3V3"
 		(shape passive)
 		(at 312.42 139.7 90)
@@ -4554,28 +4512,6 @@
 		(uuid "742051ea-3f6e-4de4-a232-8853137f024f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 347.98 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_VCORE"
-		(shape passive)
-		(at 360.68 101.6 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "7616b4f0-0840-4b66-bc67-ce0a7a429085")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 360.68 101.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4630,72 +4566,6 @@
 			)
 		)
 	)
-	(global_label "UART_EEDATA"
-		(shape passive)
-		(at 189.23 182.88 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "7b55717c-36bd-49ab-bb2b-d250425e96d4")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 189.23 182.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_EEDATA"
-		(shape passive)
-		(at 118.11 173.99 270)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "7e1ab00b-88d7-4de3-a531-af9cbe174515")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 118.11 173.99 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_EEDO"
-		(shape passive)
-		(at 67.31 161.29 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "854c59f0-9955-4f9f-9ae7-092742dc5cfa")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 67.31 161.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "UART_USB_DP"
 		(shape passive)
 		(at 189.23 139.7 180)
@@ -4708,28 +4578,6 @@
 		(uuid "86fc28b2-0340-4732-a72a-30df213156ec")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 189.23 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_VCORE"
-		(shape passive)
-		(at 189.23 116.84 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "8a9c4e3c-7b0a-4ae2-9e5e-99384f3a72c3")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 189.23 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4762,28 +4610,6 @@
 			)
 		)
 	)
-	(global_label "UART_EEDO"
-		(shape passive)
-		(at 118.11 156.21 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "93f58f91-8b5e-4bd1-acfe-01417156e8e1")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 118.11 156.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "GND"
 		(shape passive)
 		(at 219.71 220.98 270)
@@ -4806,28 +4632,6 @@
 			)
 		)
 	)
-	(global_label "UART_PLL_3V3"
-		(shape passive)
-		(at 252.73 45.72 270)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "990d6ab9-801e-4c4b-a0b7-a749d45ad211")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 252.73 45.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "GND"
 		(shape passive)
 		(at 299.72 114.3 270)
@@ -4840,50 +4644,6 @@
 		(uuid "99311c77-46fc-43ef-98bf-c1982d0216c4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 299.72 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_EECS"
-		(shape passive)
-		(at 67.31 153.67 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "9e60cc8f-9c43-44ab-84dc-213dde7ea19a")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 67.31 153.67 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_PHY_3V3"
-		(shape passive)
-		(at 312.42 102.87 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "a0b5c237-2e9c-409f-afaf-985ded606c3a")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 312.42 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4994,28 +4754,6 @@
 		(uuid "b0b40470-11e4-42f8-8e5b-d4587c618325")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 153.67 43.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_REF"
-		(shape passive)
-		(at 189.23 144.78 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "bcb674b6-14dc-426a-aa67-f5e5e7ad5003")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 189.23 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5224,28 +4962,6 @@
 			)
 		)
 	)
-	(global_label "UART_EEDATA"
-		(shape passive)
-		(at 67.31 158.75 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "dbea3510-46b0-49d9-a5b5-930481fbddaa")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 67.31 158.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "+3V3"
 		(shape passive)
 		(at 323.85 139.7 90)
@@ -5258,28 +4974,6 @@
 		(uuid "dc88d70a-48cf-413b-8f72-67de46ae19dc")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 323.85 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_REF"
-		(shape passive)
-		(at 123.19 219.71 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "e190694f-29f7-4dfa-96b8-563bc56a2f80")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 123.19 219.71 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5334,50 +5028,6 @@
 			)
 		)
 	)
-	(global_label "UART_XO"
-		(shape passive)
-		(at 189.23 200.66 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "eb0f94f5-9326-4070-96f4-08ba0ddb4f3c")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 189.23 200.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_PHY_3V3"
-		(shape passive)
-		(at 171.45 43.18 0)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "ecb34e63-f8a2-4a45-ad30-b6c4507dd50f")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 171.45 43.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "GND"
 		(shape passive)
 		(at 323.85 157.48 270)
@@ -5412,28 +5062,6 @@
 		(uuid "f0f56033-9088-4909-b3d6-bc8746400978")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 232.41 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_EECS"
-		(shape passive)
-		(at 189.23 177.8 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "f1edcd62-280b-43cd-b036-da1fa1535664")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 189.23 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

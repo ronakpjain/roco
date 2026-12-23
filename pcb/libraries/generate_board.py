@@ -1344,7 +1344,7 @@ def plan_silkscreen(placement, comps):
     return layout
 
 
-def write_board(path, placement, comps, nets, text_layout):
+def write_board(path, placement, comps, nets, text_layout, fields):
     lines = [board_header()]
     lines.append('  (net 0 "")')
     for code in sorted(nets):
@@ -1353,9 +1353,16 @@ def write_board(path, placement, comps, nets, text_layout):
         value, fp_id = comps[ref]
         lib, name = fp_id.split(":", 1)
         x, y, angle, _box = placement.placed[ref]
-        lines.append(footprint_def(lib, name).embedded(
+        footprint = footprint_def(lib, name).embedded(
             ref, value, x, y, angle, placement.node_net,
-            text_layout.get(ref)))
+            text_layout.get(ref))
+        lines.append(footprint.removesuffix("  )"))
+        for name, value in fields[ref].items():
+            lines.append(
+                f'    (property {json.dumps(name)} {json.dumps(value, ensure_ascii=False)} '
+                '(at 0 0 0) (layer "F.Fab") (hide yes) '
+                '(effects (font (size 1 1) (thickness 0.15))))')
+        lines.append("  )")
     lines.extend(edge_cuts(BOARD_W, BOARD_H, BOARD_RADIUS))
     lines.append("  (embedded_fonts no)")
     lines.append(")")
@@ -1406,6 +1413,15 @@ def main():
         netlist_path = PCB / "build" / "roco.net"
         export_netlist(netlist_path)
     comps, nets, node_net = parse_netlist(netlist_path)
+    fields = {
+        comp.one("ref").args[1]: {
+            field.one("name").args[1]: field.args[1]
+            for field in comp.one("fields").all("field")
+            if len(field.args) > 1
+            and field.one("name").args[1] not in ("Reference", "Value", "Footprint")
+        }
+        for comp in parse(netlist_path.read_text()).one("components").all("comp")
+    }
     if len(comps) != 316 or len(nets) != 431:
         raise SystemExit(f"unexpected netlist size: {len(comps)} components, {len(nets)} nets")
     positions = schematic_positions()
@@ -1419,7 +1435,7 @@ def main():
                          f"{sorted(set(positions) ^ set(comps))[:10]}")
     placement = layout(comps, nets, node_net, positions)
     text_layout = plan_silkscreen(placement, comps)
-    write_board(args.output, placement, comps, nets, text_layout)
+    write_board(args.output, placement, comps, nets, text_layout, fields)
     print(f"Placed {len(placement.placed)} / {len(comps)} footprints on "
           f"{BOARD_W:g} x {BOARD_H:g} mm, six copper layers "
           f"({', '.join(LAYER_ORDER)})")

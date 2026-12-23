@@ -602,6 +602,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -715,6 +717,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -828,6 +832,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -941,6 +947,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -1054,6 +1062,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -1167,6 +1178,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -1280,6 +1293,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -1393,6 +1408,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -1506,6 +1523,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -1619,6 +1638,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -1732,6 +1753,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -1845,6 +1868,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -1958,6 +1983,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -2071,6 +2099,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -2184,6 +2214,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -2297,6 +2329,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -2410,6 +2444,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -2523,6 +2559,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -2636,6 +2675,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -2749,6 +2790,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -2862,6 +2905,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -2975,6 +3021,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -3088,6 +3137,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -3201,6 +3253,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -3314,6 +3368,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -3427,6 +3483,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -3540,6 +3599,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -3653,6 +3715,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -3766,6 +3831,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -3879,6 +3947,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -3992,6 +4062,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -4105,6 +4178,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -4218,6 +4294,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -4331,6 +4410,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -4444,6 +4526,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -4557,6 +4642,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -4670,6 +4757,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -4783,6 +4873,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_1210_3225Metric"
     (layer "F.Cu")
@@ -4896,6 +4989,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -5009,6 +5105,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -5122,6 +5220,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -5235,6 +5335,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -5348,6 +5450,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -5461,6 +5565,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -5574,6 +5680,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -5687,6 +5795,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -5800,6 +5910,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -5913,6 +6026,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -6026,6 +6141,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -6139,6 +6256,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -6252,6 +6371,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -6365,6 +6486,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -6478,6 +6601,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -6591,6 +6716,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -6704,6 +6831,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm"
     (layer "F.Cu")
@@ -8054,6 +8183,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "35ZLH150MEFC6.3X11" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Rubycon-ZLH.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "35ZLH150MEFC6.3X11 (Device:C_Polarized)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -8167,6 +8300,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -8280,6 +8415,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -8393,6 +8530,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -8506,6 +8646,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -8619,6 +8761,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -8732,6 +8876,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -8845,6 +8991,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -8958,6 +9106,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -9071,6 +9221,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -9184,6 +9336,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -9297,6 +9451,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -9410,6 +9566,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -9523,6 +9681,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -9636,6 +9796,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -9749,6 +9911,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -9862,6 +10026,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -9975,6 +10141,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -10088,6 +10256,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -10201,6 +10371,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -10314,6 +10486,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -10427,6 +10601,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -10540,6 +10716,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -10653,6 +10831,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -10766,6 +10946,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -10879,6 +11061,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -10992,6 +11176,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -11105,6 +11291,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -11218,6 +11406,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -11331,6 +11521,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -11444,6 +11637,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -11557,6 +11752,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -11670,6 +11867,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -11783,6 +11982,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -11896,6 +12097,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -12009,6 +12212,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -12122,6 +12327,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -12235,6 +12442,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -12348,6 +12557,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -12461,6 +12672,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -12574,6 +12787,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -12687,6 +12902,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -12800,6 +13017,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -12913,6 +13133,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -13026,6 +13248,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -13139,6 +13364,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -13252,6 +13479,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -13365,6 +13594,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -13478,6 +13709,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -13591,6 +13824,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -13704,6 +13939,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -13817,6 +14054,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -13930,6 +14169,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -14043,6 +14284,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -14156,6 +14399,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -14269,6 +14514,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -14382,6 +14629,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -14495,6 +14744,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -14608,6 +14859,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -14721,6 +14974,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -14834,6 +15089,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -14947,6 +15204,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -15060,6 +15319,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -15173,6 +15434,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -15286,6 +15549,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -15399,6 +15664,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -15512,6 +15779,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -15625,6 +15894,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -15738,6 +16010,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -15851,6 +16126,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -15964,6 +16242,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -16077,6 +16357,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -16190,6 +16472,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -16303,6 +16587,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -16416,6 +16702,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -16529,6 +16818,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -16642,6 +16933,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -16755,6 +17048,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -16868,6 +17163,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -16981,6 +17278,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -17094,6 +17393,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -17207,6 +17508,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -17320,6 +17623,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -17433,6 +17738,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -17546,6 +17853,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -17659,6 +17968,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -17772,6 +18083,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -17885,6 +18198,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -17998,6 +18313,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -18111,6 +18428,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -18224,6 +18543,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -18337,6 +18658,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0603_1608Metric"
     (layer "F.Cu")
@@ -18450,6 +18773,8 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Description" "C_0603 (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -18563,6 +18888,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -18676,6 +19004,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -18789,6 +19120,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -18902,6 +19236,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -19015,6 +19352,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -19128,6 +19468,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
@@ -19241,6 +19584,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "GRM21BR61A106KE19L" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "GRM21BR61A106KE19L (Device:C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:SOT-553"
     (layer "F.Cu")
@@ -19533,6 +19879,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "TPD2E2U06DRLR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPD2E2U06.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "TPD2E2U06DRLR (Power_Protection:TPD2E2U06DRL)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:SOT-23"
     (layer "F.Cu")
@@ -19848,6 +20198,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "BAT54C" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "BAT54C (Diode:BAT54C)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Diode_SMD:D_SMB"
     (layer "F.Cu")
@@ -20113,6 +20466,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "SMBJ6.0CA" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Vishay-SMBJ.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "SMBJ6.0CA (Device:D_TVS)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Diode_SMD:D_SMB"
     (layer "F.Cu")
@@ -20378,6 +20735,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "SMBJ6.0CA" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Vishay-SMBJ.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "SMBJ6.0CA (Device:D_TVS)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "LED_SMD:LED_0603_1608Metric"
     (layer "F.Cu")
@@ -20534,6 +20895,11 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Sim.Pins" "1=K 2=A" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "MPN" "APT1608SGC" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "APT1608SGC (Device:LED)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "LED_SMD:LED_0603_1608Metric"
     (layer "F.Cu")
@@ -20690,6 +21056,11 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Sim.Pins" "1=K 2=A" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "MPN" "APT1608SGC" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "APT1608SGC (Device:LED)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "LED_SMD:LED_0603_1608Metric"
     (layer "F.Cu")
@@ -20846,6 +21217,11 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Sim.Pins" "1=K 2=A" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "MPN" "APT1608SGC" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "APT1608SGC (Device:LED)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "LED_SMD:LED_0603_1608Metric"
     (layer "F.Cu")
@@ -21002,6 +21378,11 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Sim.Pins" "1=K 2=A" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "MPN" "APT1608SGC" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "APT1608SGC (Device:LED)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "LED_SMD:LED_0603_1608Metric"
     (layer "F.Cu")
@@ -21158,6 +21539,11 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Sim.Pins" "1=K 2=A" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "MPN" "APT1608SGC" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "APT1608SGC (Device:LED)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "LED_SMD:LED_0603_1608Metric"
     (layer "F.Cu")
@@ -21314,6 +21700,11 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Sim.Pins" "1=K 2=A" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "MPN" "APT1608SGC" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "APT1608SGC (Device:LED)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "LED_SMD:LED_0603_1608Metric"
     (layer "F.Cu")
@@ -21470,6 +21861,11 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Sim.Pins" "1=K 2=A" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "MPN" "APT1608SGC" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Kingbright-LED.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "APT1608SGC (Device:LED)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Inductor_SMD:L_0603_1608Metric"
     (layer "F.Cu")
@@ -21583,6 +21979,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "BLM18PG121SN1D" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "BLM18PG121SN1D (Device:FerriteBead)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Inductor_SMD:L_0603_1608Metric"
     (layer "F.Cu")
@@ -21696,6 +22095,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "BLM18PG121SN1D" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "BLM18PG121SN1D (Device:FerriteBead)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Inductor_SMD:L_0603_1608Metric"
     (layer "F.Cu")
@@ -21809,6 +22211,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "BLM18PG121SN1D" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "BLM18PG121SN1D (Device:FerriteBead)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Inductor_SMD:L_0603_1608Metric"
     (layer "F.Cu")
@@ -21922,6 +22327,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "BLM18PG121SN1D" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "BLM18PG121SN1D (Device:FerriteBead)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Inductor_SMD:L_0603_1608Metric"
     (layer "F.Cu")
@@ -22035,6 +22443,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "BLM18PG121SN1D" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "BLM18PG121SN1D (Device:FerriteBead)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
     (layer "F.Cu")
@@ -22344,6 +22755,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "USB4105-GF-A" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/USB4105.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "USB4105-GF-A (Connector:USB_C_Receptacle_USB2.0_16P)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:B2P-VH"
     (layer "F.Cu")
@@ -22376,6 +22791,10 @@
     (pad "1" thru_hole rect (at 0 0) (size 3 3) (drill 1.7) (layers "*.Cu" "*.Mask") (net 72 "EXT_5V_RAW"))
     (pad "2" thru_hole circle (at 3.96 0) (size 3 3) (drill 1.7) (layers "*.Cu" "*.Mask") (net 104 "GND"))
     (model "${KIPRJMOD}/libraries/3dmodels/B2P-VH.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "B2P-VH(LF)(SN)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/JST-VH.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "B2P-VH(LF)(SN) (Connector_Generic:Conn_01x02)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:TE_292303-1"
     (layer "F.Cu")
@@ -22405,6 +22824,10 @@
     (pad "SH" thru_hole circle (at 6.57 2.71) (size 3.1 3.1) (drill 2.3) (layers "*.Cu" "*.Mask") (net 104 "GND"))
     (fp_line (start 7.0299 4.65) (end 7.0299 9.8) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
     (model "${KIPRJMOD}/libraries/3dmodels/TE_292303-1.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "292303-1" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TE-292303.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "292303-1 (Connector:USB_A)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical"
     (layer "F.Cu")
@@ -22678,6 +23101,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "TSW-106-07-G-D" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Samtec-TSW.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "TSW-106-07-G-D (Connector_Generic:Conn_02x06_Odd_Even)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical"
     (layer "F.Cu")
@@ -22937,6 +23364,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "TSW-105-07-G-D" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Samtec-TSW.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "TSW-105-07-G-D (Connector_Generic:Conn_02x05_Odd_Even)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical"
     (layer "F.Cu")
@@ -23210,6 +23641,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "TSW-106-07-G-D" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Samtec-TSW.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "TSW-106-07-G-D (Connector_Generic:Conn_02x06_Odd_Even)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
     (layer "F.Cu")
@@ -23409,6 +23844,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "TSW-104-07-G-S" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Samtec-TSW.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "TSW-104-07-G-S (Connector_Generic:Conn_01x04)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:SRP4020TA"
     (layer "F.Cu")
@@ -23432,6 +23871,10 @@
     (fp_line (start -2.32 2.15) (end 2.32 2.15) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
     (fp_line (start 2.32 2.15) (end 2.32 1.5) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
     (model "${KIPRJMOD}/libraries/3dmodels/SRP4020TA.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "SRP4020TA-1R5M" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/SRP4020TA.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "SRP4020TA-1R5M (Device:L)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:SRP4020TA"
     (layer "F.Cu")
@@ -23455,6 +23898,10 @@
     (fp_line (start -2.32 2.15) (end 2.32 2.15) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
     (fp_line (start 2.32 2.15) (end 2.32 1.5) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
     (model "${KIPRJMOD}/libraries/3dmodels/SRP4020TA.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "SRP4020TA-1R5M" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/SRP4020TA.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "SRP4020TA-1R5M (Device:L)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:SRP4020TA"
     (layer "F.Cu")
@@ -23478,6 +23925,10 @@
     (fp_line (start -2.32 2.15) (end 2.32 2.15) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
     (fp_line (start 2.32 2.15) (end 2.32 1.5) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
     (model "${KIPRJMOD}/libraries/3dmodels/SRP4020TA.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "SRP4020TA-1R5M" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/SRP4020TA.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "SRP4020TA-1R5M (Device:L)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:SRP4020TA"
     (layer "F.Cu")
@@ -23501,6 +23952,10 @@
     (fp_line (start -2.32 2.15) (end 2.32 2.15) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
     (fp_line (start 2.32 2.15) (end 2.32 1.5) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
     (model "${KIPRJMOD}/libraries/3dmodels/SRP4020TA.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "SRP4020TA-1R5M" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/SRP4020TA.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "SRP4020TA-1R5M (Device:L)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:SOT-23"
     (layer "F.Cu")
@@ -23816,6 +24271,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -23929,6 +24387,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -24042,6 +24503,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -24155,6 +24619,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -24268,6 +24735,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -24381,6 +24851,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -24494,6 +24967,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -24607,6 +25083,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -24720,6 +25199,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -24833,6 +25315,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -24946,6 +25431,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -25059,6 +25547,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -25172,6 +25663,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -25285,6 +25779,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -25398,6 +25895,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -25511,6 +26011,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -25624,6 +26127,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -25737,6 +26243,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -25850,6 +26359,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -25963,6 +26475,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -26076,6 +26591,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -26189,6 +26707,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -26302,6 +26823,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -26415,6 +26939,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -26528,6 +27055,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -26641,6 +27171,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -26754,6 +27287,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -26867,6 +27403,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -26980,6 +27519,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -27093,6 +27635,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -27206,6 +27751,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -27319,6 +27867,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -27432,6 +27983,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -27545,6 +28099,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -27658,6 +28215,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -27771,6 +28331,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -27884,6 +28447,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -27997,6 +28563,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -28110,6 +28679,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -28223,6 +28795,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -28336,6 +28911,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -28449,6 +29027,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -28562,6 +29143,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -28675,6 +29259,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -28788,6 +29375,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -28901,6 +29491,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -29014,6 +29607,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -29127,6 +29723,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -29240,6 +29839,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -29353,6 +29955,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -29466,6 +30071,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -29579,6 +30187,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -29692,6 +30303,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -29805,6 +30419,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -29918,6 +30535,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -30031,6 +30651,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -30144,6 +30767,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -30257,6 +30883,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -30370,6 +30999,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -30483,6 +31115,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -30596,6 +31231,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -30709,6 +31347,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -30822,6 +31463,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -30935,6 +31579,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -31048,6 +31695,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -31161,6 +31811,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -31274,6 +31927,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -31387,6 +32043,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -31500,6 +32159,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -31613,6 +32275,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -31726,6 +32391,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -31839,6 +32507,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -31952,6 +32623,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -32065,6 +32739,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -32178,6 +32855,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -32291,6 +32971,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -32404,6 +33087,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -32517,6 +33203,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -32630,6 +33319,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -32743,6 +33435,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -32856,6 +33551,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -32969,6 +33667,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -33082,6 +33783,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -33195,6 +33899,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -33308,6 +34015,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -33421,6 +34131,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -33534,6 +34247,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Resistor_SMD:R_0603_1608Metric"
     (layer "F.Cu")
@@ -33647,6 +34363,9 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "CRCW0603 (Device:R)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Button_Switch_SMD:SW_SPST_B3U-1000P"
     (layer "F.Cu")
@@ -33890,6 +34609,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "B3U-1000P" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "B3U-1000P (Switch:SW_Push)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Button_Switch_SMD:SW_SPST_B3U-1000P"
     (layer "F.Cu")
@@ -34133,6 +34856,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "B3U-1000P" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "B3U-1000P (Switch:SW_Push)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Button_Switch_SMD:SW_SPST_B3U-1000P"
     (layer "F.Cu")
@@ -34376,6 +35103,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "B3U-1000P" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "B3U-1000P (Switch:SW_Push)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Button_Switch_SMD:SW_SPST_B3U-1000P"
     (layer "F.Cu")
@@ -34619,6 +35350,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "B3U-1000P" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/B3U.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "B3U-1000P (Switch:SW_Push)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:Keystone_5015"
     (layer "F.Cu")
@@ -34636,6 +35371,10 @@
     (fp_line (start 1.35 0.5) (end -1.35 0.5) (stroke (width 0.12) (type default)) (layer "F.Fab"))
     (fp_line (start -1.35 0.5) (end -1.35 -0.5) (stroke (width 0.12) (type default)) (layer "F.Fab"))
     (model "${KIPRJMOD}/libraries/3dmodels/Keystone_5015.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "5015" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Keystone-5015.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "5015 (Connector:TestPoint)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:Keystone_5015"
     (layer "F.Cu")
@@ -34653,6 +35392,10 @@
     (fp_line (start 1.35 0.5) (end -1.35 0.5) (stroke (width 0.12) (type default)) (layer "F.Fab"))
     (fp_line (start -1.35 0.5) (end -1.35 -0.5) (stroke (width 0.12) (type default)) (layer "F.Fab"))
     (model "${KIPRJMOD}/libraries/3dmodels/Keystone_5015.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "5015" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Keystone-5015.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "5015 (Connector:TestPoint)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:Keystone_5015"
     (layer "F.Cu")
@@ -34670,6 +35413,10 @@
     (fp_line (start 1.35 0.5) (end -1.35 0.5) (stroke (width 0.12) (type default)) (layer "F.Fab"))
     (fp_line (start -1.35 0.5) (end -1.35 -0.5) (stroke (width 0.12) (type default)) (layer "F.Fab"))
     (model "${KIPRJMOD}/libraries/3dmodels/Keystone_5015.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "5015" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Keystone-5015.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "5015 (Connector:TestPoint)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:Keystone_5015"
     (layer "F.Cu")
@@ -34687,6 +35434,10 @@
     (fp_line (start 1.35 0.5) (end -1.35 0.5) (stroke (width 0.12) (type default)) (layer "F.Fab"))
     (fp_line (start -1.35 0.5) (end -1.35 -0.5) (stroke (width 0.12) (type default)) (layer "F.Fab"))
     (model "${KIPRJMOD}/libraries/3dmodels/Keystone_5015.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "5015" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Keystone-5015.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "5015 (Connector:TestPoint)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:Keystone_5015"
     (layer "F.Cu")
@@ -34704,6 +35455,10 @@
     (fp_line (start 1.35 0.5) (end -1.35 0.5) (stroke (width 0.12) (type default)) (layer "F.Fab"))
     (fp_line (start -1.35 0.5) (end -1.35 -0.5) (stroke (width 0.12) (type default)) (layer "F.Fab"))
     (model "${KIPRJMOD}/libraries/3dmodels/Keystone_5015.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "5015" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Keystone-5015.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "5015 (Connector:TestPoint)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:Keystone_5015"
     (layer "F.Cu")
@@ -34721,6 +35476,10 @@
     (fp_line (start 1.35 0.5) (end -1.35 0.5) (stroke (width 0.12) (type default)) (layer "F.Fab"))
     (fp_line (start -1.35 0.5) (end -1.35 -0.5) (stroke (width 0.12) (type default)) (layer "F.Fab"))
     (model "${KIPRJMOD}/libraries/3dmodels/Keystone_5015.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "5015" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/Keystone-5015.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "5015 (Connector:TestPoint)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:BGA381C80P20X20_1700X1700X176N"
     (layer "F.Cu")
@@ -35139,6 +35898,9 @@
         (scale (xyz 1 1 1))
         (rotate (xyz -90 0 180))
       )
+
+    (property "Datasheet" "https://www.latticesemi.com/view_document?document_id=50487" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "Lattice ECP5U-45, speed -6, caBGA381, commercial; exact 85F pinout" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:RPW0010A-MFG"
     (layer "F.Cu")
@@ -35281,6 +36043,8 @@
         (scale (xyz 1 1 1))
         (rotate (xyz 0 0 0))
       )
+
+    (property "Datasheet" "https://www.ti.com/lit/gpn/tps25947" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:RWB0012A_TEX"
     (layer "F.Cu")
@@ -35341,6 +36105,8 @@
         (scale (xyz 1 1 1))
         (rotate (xyz 0 0 0))
       )
+
+    (property "Datasheet" "https://www.ti.com/lit/gpn/tusb320lai" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
     (layer "F.Cu")
@@ -35605,6 +36371,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "SN74LVC2G02DCUR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC2G02.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "SN74LVC2G02DCUR (74xGxx:74LVC2G02)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:Texas_DGN0008C_HVSSOP-8-1EP_3x3mm_P0.65mm"
     (layer "F.Cu")
@@ -35935,6 +36705,8 @@
         (scale (xyz 1 1 1))
         (rotate (xyz 0 0 0))
       )
+
+    (property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps7a16.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:RPW0010A-MFG"
     (layer "F.Cu")
@@ -36077,6 +36849,8 @@
         (scale (xyz 1 1 1))
         (rotate (xyz 0 0 0))
       )
+
+    (property "Datasheet" "https://www.ti.com/lit/gpn/tps25947" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:RUX0012A"
     (layer "F.Cu")
@@ -36109,6 +36883,10 @@
     (pad "11" smd roundrect (at -0.25 -1.15) (size 0.2 0.6) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.25) (net 109 "MUX_SS"))
     (pad "12" smd roundrect (at -0.75 -1.15) (size 0.2 0.6) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.25) (net 104 "GND"))
     (model "${KIPRJMOD}/libraries/3dmodels/RUX0012A.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "TPS2121RUXR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPS2121.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "Dual input power mux, RUX" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:SOT-23-5"
     (layer "F.Cu")
@@ -36436,6 +37214,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "SN74LVC1G08DBVR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC1G08.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "SN74LVC1G08DBVR (74xGxx:74LVC1G08)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:SOT-23-5"
     (layer "F.Cu")
@@ -36763,6 +37545,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "SN74LVC1G08DBVR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC1G08.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "SN74LVC1G08DBVR (74xGxx:74LVC1G08)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_SO:TSOP-II-54_22.2x10.16mm_P0.8mm"
     (layer "F.Cu")
@@ -37329,6 +38115,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "IS42S16160J-7TLI" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/IS42S16160J.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "256 Mbit x16 SDR SDRAM, TSOP-II" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm"
     (layer "F.Cu")
@@ -37629,6 +38419,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "W25Q128JVSIQ" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/W25Q128JV.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "W25Q128JVSIQ (Memory_Flash:W25Q128JVS)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
     (layer "F.Cu")
@@ -37941,6 +38735,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "TUSB1106PWR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TUSB1106.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "USB full-speed transceiver, PW" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:Texas_DRT-3"
     (layer "F.Cu")
@@ -38184,6 +38982,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "TPD2EUSB30DRTR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPD2EUSB30.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "TPD2EUSB30DRTR (Power_Protection:TPD2EUSB30)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:SOT-23-6"
     (layer "F.Cu")
@@ -38472,6 +39274,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "TPS2553DBVR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPS2553.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "Active-high current-limited power switch, DBV" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:SOT-23-5"
     (layer "F.Cu")
@@ -38799,6 +39605,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "SN74LVC1G08DBVR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC1G08.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "SN74LVC1G08DBVR (74xGxx:74LVC1G08)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:SOT-23-6"
     (layer "F.Cu")
@@ -39087,6 +39897,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "TPS2553DBVR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPS2553.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "Active-high current-limited power switch, DBV" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:SOT-23-5"
     (layer "F.Cu")
@@ -39414,6 +40228,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "SN74LVC1G08DBVR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC1G08.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "SN74LVC1G08DBVR (74xGxx:74LVC1G08)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm"
     (layer "F.Cu")
@@ -40033,6 +40851,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "USB2512B-AEZG" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/USB251xB.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "Two-port USB 2.0 hub, 36-QFN with exposed ground pad" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:Texas_DRT-3"
     (layer "F.Cu")
@@ -40276,6 +41098,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "TPD2EUSB30DRTR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPD2EUSB30.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "TPD2EUSB30DRTR (Power_Protection:TPD2EUSB30)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_QFP:LQFP-64_10x10mm_P0.5mm"
     (layer "F.Cu")
@@ -41002,6 +41828,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "FT2232HL" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/FT2232H.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "FT2232HL (Interface_USB:FT2232HL)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_QFP:LQFP-48_7x7mm_P0.5mm"
     (layer "F.Cu")
@@ -41632,6 +42462,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "FT232HL" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/FT232H.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "FT232HL (Interface_USB:FT232H)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
     (layer "F.Cu")
@@ -41932,6 +42766,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "93LC56BT-I/SN" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/93LC56B.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "128 x 16 Microwire EEPROM, standard SOIC" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
     (layer "F.Cu")
@@ -42232,6 +43070,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "93LC56BT-I/SN" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/93LC56B.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "128 x 16 Microwire EEPROM, standard SOIC" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm"
     (layer "F.Cu")
@@ -42568,6 +43410,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "SN74CB3Q3245PWR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74CB3Q3245.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "Eight-channel bus switch, PW" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm"
     (layer "F.Cu")
@@ -42904,6 +43750,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "SN74CB3Q3245PWR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74CB3Q3245.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "Eight-channel bus switch, PW" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
     (layer "F.Cu")
@@ -43240,6 +44090,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "SN74LVC125APWR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/SN74LVC125A.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "SN74LVC125APWR (74xx:74LVC125)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:SOT-23-6"
     (layer "F.Cu")
@@ -43528,6 +44382,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "TPS3808G01DBVR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPS3808.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "TPS3808G01DBVR (Power_Supervisor:TPS3808DBV)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Package_TO_SOT_SMD:SOT-23-6"
     (layer "F.Cu")
@@ -43816,6 +44674,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "TPS3808G01DBVR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPS3808.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "TPS3808G01DBVR (Power_Supervisor:TPS3808DBV)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:RGT0016C"
     (layer "F.Cu")
@@ -43854,6 +44716,10 @@
     (pad "17" smd roundrect (at 0 0) (size 1.68 1.68) (layers "F.Cu" "F.Mask") (roundrect_rratio 0.0297619) (net 104 "GND"))
     (pad "" smd roundrect (at 0 0) (size 1.55 1.55) (layers "F.Paste") (roundrect_rratio 0.0322581))
     (model "${KIPRJMOD}/libraries/3dmodels/RGT0016C.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "TPS62130RGTR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPS62130.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "3 A synchronous buck, RGT" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:RGT0016C"
     (layer "F.Cu")
@@ -43892,6 +44758,10 @@
     (pad "17" smd roundrect (at 0 0) (size 1.68 1.68) (layers "F.Cu" "F.Mask") (roundrect_rratio 0.0297619) (net 104 "GND"))
     (pad "" smd roundrect (at 0 0) (size 1.55 1.55) (layers "F.Paste") (roundrect_rratio 0.0322581))
     (model "${KIPRJMOD}/libraries/3dmodels/RGT0016C.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "TPS62130RGTR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPS62130.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "3 A synchronous buck, RGT" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:RNM0015A"
     (layer "F.Cu")
@@ -43941,6 +44811,10 @@
     (pad "13" smd roundrect (at 0.525 -1.225) (size 0.6 0.35) (layers "F.Cu") (roundrect_rratio 0.142857) (net 125 "SYS_5V"))
     (pad "" smd roundrect (at 0.525 -1.225) (size 0.35 0.25) (layers "F.Mask" "F.Paste") (roundrect_rratio 0.2))
     (model "${KIPRJMOD}/libraries/3dmodels/RNM0015A.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "TPS63070RNMR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPS63070.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "Adjustable buck-boost converter, RNM" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "roco:RNM0015A"
     (layer "F.Cu")
@@ -43990,6 +44864,10 @@
     (pad "13" smd roundrect (at 0.525 -1.225) (size 0.6 0.35) (layers "F.Cu") (roundrect_rratio 0.142857) (net 125 "SYS_5V"))
     (pad "" smd roundrect (at 0.525 -1.225) (size 0.35 0.25) (layers "F.Mask" "F.Paste") (roundrect_rratio 0.2))
     (model "${KIPRJMOD}/libraries/3dmodels/RNM0015A.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+
+    (property "MPN" "TPS63070RNMR" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPS63070.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "Adjustable buck-boost converter, RNM" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm"
     (layer "F.Cu")
@@ -44200,6 +45078,10 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "MPN" "ASV-24.000MHZ-LJ-T" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/ASV.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "ASV-24.000MHZ-LJ-T (Oscillator:ASV-xxxMHz)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Crystal:Crystal_SMD_Abracon_ABM3B-4Pin_5.0x3.2mm"
     (layer "F.Cu")
@@ -44374,6 +45256,12 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "private" "KLC_S3.3" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "private_1" "KLC_S4.1" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "MPN" "ABM3B-24.000MHZ-10-1-U-T" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/ABM3B.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "ABM3B-24.000MHZ-10-1-U-T (Device:Crystal_GND24)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Crystal:Crystal_SMD_Abracon_ABM3B-4Pin_5.0x3.2mm"
     (layer "F.Cu")
@@ -44548,6 +45436,12 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "private" "KLC_S3.3" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "private_1" "KLC_S4.1" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "MPN" "ABM3B-12.000MHZ-10-1-U-T" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/ABM3B.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "ABM3B-12.000MHZ-10-1-U-T (Device:Crystal_GND24)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (footprint "Crystal:Crystal_SMD_Abracon_ABM3B-4Pin_5.0x3.2mm"
     (layer "F.Cu")
@@ -44722,6 +45616,12 @@
     			(xyz 0 0 0)
     		)
     	)
+
+    (property "private" "KLC_S3.3" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "private_1" "KLC_S4.1" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "MPN" "ABM3B-12.000MHZ-10-1-U-T" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "${KIPRJMOD}/docs/datasheets/ABM3B.pdf" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "ABM3B-12.000MHZ-10-1-U-T (Device:Crystal_GND24)" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   )
   (gr_line (start 3.5 0) (end 98.5 0) (stroke (width 0.1) (type default)) (fill none) (layer "Edge.Cuts") (uuid "77ef9beb-962f-5256-838a-c9ed75138809"))
   (gr_arc (start 98.5 0) (mid 100.9749 1.0251) (end 102 3.5) (stroke (width 0.1) (type default)) (fill none) (layer "Edge.Cuts") (uuid "02ca5ed7-28df-58c1-a62c-1baf91c08d92"))

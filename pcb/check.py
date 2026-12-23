@@ -1,4 +1,4 @@
-"""Offline checks for the Rev B project, pin plan and reference archive."""
+"""Offline checks for the PCB project, pin plan and reference archive."""
 
 import csv
 import hashlib

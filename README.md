@@ -5,7 +5,7 @@ carrier board (`pcb/`), a dual-hart RV32IMA SoC (`soc/`), a host C++20 C
 toolchain (`cc/`), and a freestanding supervisor operating system (`os/`).
 
 The toolchain, SoC RTL, C11 functional model, and OS run together in simulation
-today. The Rev B schematics and PCB layout in `pcb/` are incomplete.
+today. The schematic is in `pcb/`; PCB layout is pending.
 
 [Build and run](#build-and-run) · [System overview](#system-overview) ·
 [Verification](#verification) · [Layout](#layout) · [Documentation](#documentation)
@@ -30,7 +30,7 @@ today. The Rev B schematics and PCB layout in `pcb/` are incomplete.
   user isolation, a 2 MiB RAM filesystem, an interactive shell, a modal `vi`
   editor, an in-guest C compiler (`cc`), an in-guest kernel linker (`ldkernel`),
   and warm-boot / SPI flash installation (`install`, `install -f`).
-- **Hardware (`pcb/`).** KiCad 10 Rev B design for an `LFE5U-85F-6BG381C` with
+- **Hardware (`pcb/`).** KiCad 10 design for an `LFE5U-85F-6BG381C` with
   32 MiB SDR SDRAM, 16 MiB SPI NOR flash, FT2232HL (JTAG + UART), FT232HL
   (synchronous FIFO), and a full-speed USB-A host port.
 
@@ -120,14 +120,14 @@ make -C soc test_flash    # SPI flash cold boot and UART recovery
   `explorer-<full-sha>`.
 - **Hardware:** `soc/constraints/roco.lpf` targets the `LFE5U-85F-6BG381C`;
   routed timing is tracked in [FPGA timing notes](soc/docs/timing.md) and
-  `.github/workflows/timing.yml`. The Rev B PCB has not been fabricated or
+  `.github/workflows/timing.yml`. The PCB has not been fabricated or
   brought up yet.
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `pcb/` | KiCad 10 Rev B schematics, PCB layout, libraries, budgets, pin plan, and datasheets. |
+| `pcb/` | KiCad 10 schematics, board file, libraries, power budget, pin plan, and datasheets. |
 | `soc/` | Dual-hart RV32 SystemVerilog RTL, Verilator/Icarus testbenches, formal harnesses, ECP5 constraints, and Lattice Diamond flow. |
 | `soc/model/` | Standalone C11 functional model (`roco-model`). |
 | `cc/` | C++20 C compiler, RV32 assembler, ELF32 linker, target cost model, and GoogleTest suite. |

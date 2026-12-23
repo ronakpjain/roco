@@ -1,4 +1,4 @@
-# Rev B hardware references
+# Hardware references
 
 [KiCad project](../README.md) · [Parts and quantities](parts_selection.md) ·
 [Power calculations](power_budget.md) · [Pin plan](pin_plan.csv) ·

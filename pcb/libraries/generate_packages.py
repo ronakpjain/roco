@@ -1,4 +1,4 @@
-"""Generate Rev B local packages. Dimensions in mm, board viewed from above."""
+"""Generate local packages. Dimensions in mm, board viewed from above."""
 
 from pathlib import Path
 

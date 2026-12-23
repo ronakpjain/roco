@@ -2,7 +2,7 @@
 
 A five-stage pipelined RV32I processor with instruction and data caches,
 an Sv32 memory-management unit, an SDRAM controller, a UART bootloader
-and a small memory-mapped peripheral set, targeting the roco Rev B board (Lattice LFE5U-85F-6BG381C,
+and a small memory-mapped peripheral set, targeting the roco board (Lattice LFE5U-85F-6BG381C,
 16-bit SDR SDRAM, FT2232H UART).
 
 The design is plain SystemVerilog with no vendor primitives below the

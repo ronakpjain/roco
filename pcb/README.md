@@ -1,8 +1,8 @@
-# roco Rev B · KiCad 10
+# roco PCB · KiCad 10
 
-Rev B targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
-`LFE5U-85F-6BG381C` (CABGA381). **Schematic capture is in progress.**
-The board file is empty. There is no orderable BOM or fabrication package.
+The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
+`LFE5U-85F-6BG381C` (CABGA381). The board file is empty; layout and hardware
+validation are pending.
 
 ## Open and check the project
 
@@ -37,15 +37,15 @@ STEP model locations and how to regenerate the assets.
 
 ## Sheet map
 
-| Sheet under [roco_pcb](roco_pcb.kicad_sch) | In the project today | Intended scope |
-| --- | --- | --- |
-| [Power](power.kicad_sch) | Partial USB-C input, CC controller and eFuse circuit | Source selection, protection, supervision and regulators |
-| [FPGA](fpga.kicad_sch) | U1 split across nine child sheets | Bank wiring, configuration, JTAG and power |
-| [Memory](memory.kicad_sch) | Empty | 32 MiB x16 SDR SDRAM and 16 MiB SPI NOR |
-| [USB debug](usb_debug.kicad_sch) | Empty | USB2512B hub, FT2232HL JTAG/UART and FT232HL FIFO |
-| [USB host](usb_host.kicad_sch) | Empty | TUSB1106 full-speed PHY, USB-A and switched VBUS |
-| [Debug controls](debug_controls.kicad_sch) | Empty | Reconfigure, reset, user buttons, LEDs and recovery headers |
-| [Expansion](expansion.kicad_sch) | Empty | Pmod, GPIO and shared switched 3.3 V |
+| Sheet under [roco_pcb](roco_pcb.kicad_sch) | Scope |
+| --- | --- |
+| [Power entry and rails](power.kicad_sch) | Source selection, protection, supervision and regulators |
+| [ECP5 FPGA](fpga.kicad_sch) | U1 bank wiring, configuration, JTAG and power |
+| [Boot and main memory](memory.kicad_sch) | 32 MiB x16 SDR SDRAM and 16 MiB SPI NOR |
+| [USB debug and programming](usb_debug.kicad_sch) | USB2512B hub, FT2232HL JTAG/UART and FT232HL FIFO |
+| [USB full-speed host](usb_host.kicad_sch) | TUSB1106 PHY, USB-A and switched VBUS |
+| [Debug and user controls](debug_controls.kicad_sch) | Reference clock, pushbuttons, LEDs and headers |
+| [Expansion](expansion.kicad_sch) | Pmod, GPIO and shared switched 3.3 V |
 
 The FPGA children are [power and ground](fpga_power.kicad_sch),
 [configuration and JTAG](fpga_configuration.kicad_sch), and banks
@@ -53,20 +53,23 @@ The FPGA children are [power and ground](fpga_power.kicad_sch),
 [3](fpga_bank3.kicad_sch), [6](fpga_bank6.kicad_sch), [7](fpga_bank7.kicad_sch)
 and [8](fpga_bank8.kicad_sch).
 
+## Power and debug connections
+
+- J1 can power the board when the Type-C source advertises 3 A at 5 V.
+  J2 is the priority external 5 V input. Host VBUS and expansion power also
+  require the external input and their respective FPGA enable signals.
+- Fit a shunt on J41 pins 3–4 to connect the onboard FTDI transmit signal to
+  the FPGA UART receive pin. Short J40 pins 11–12 before driving JTAG from an
+  external probe; those pins disable the onboard JTAG drivers.
+- The schematic brings the FIFO, USB host and expansion signals to the FPGA.
+  Those interfaces are [reserved in the current RTL](docs/README.md#fpga-interfaces).
+
 ## Before layout
 
-- Resolve the [input and core current margins](docs/power_budget.md).
-  Define which loads can start for each USB-C current advertisement and
-  how external power takes priority.
-- Review the [parts list](docs/parts_selection.md), USB hub straps, flash
-  pull-ups and [bank assignments](docs/README.md#fpga-interfaces).
-  Check each footprint against the exact order code.
-- J1 currently uses a 14-contact symbol. The `USB4105-GF-A` has **16**
-  contacts, including SBU1 and SBU2. Use the catalog entry when revising
-  the power sheet and check both CC pins and all shield tabs.
-- Compare the cached U1 units and eFuse with the libraries before updating them.
-  KiCad 10.0.8 reports symbol mismatches, unconnected pins and undriven
-  inputs and supplies. DRC reports a missing board outline.
+- Validate [core current, regulator headroom and source switchover](docs/power_budget.md).
+- Review upstream USB power-mode behavior and FTDI EEPROM programming.
+  Verify the [parts list](docs/parts_selection.md) and footprints against the
+  exact order codes before purchasing parts.
 - Agree on the fabricator's stackup, BGA escape limits, USB impedance and
   power copper requirements before setting routing rules. The KiCad defaults
   are not manufacturing specifications.

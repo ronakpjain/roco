@@ -1,6 +1,6 @@
 # Parts selection
 
-These are planning quantities for Rev B. Use the [CAD catalog](../libraries/parts.csv)
+These are planning quantities. Use the [CAD catalog](../libraries/parts.csv)
 to find symbols and land patterns. The external adapter, housing and crimp
 contacts are harness items. Rows without a part number still need selection.
 
@@ -9,17 +9,17 @@ contacts are harness items. Rows without a part number still need selection.
 | Part | Qty | Purpose / short justification |
 |---|---:|---|
 | GCT USB4105-GF-A | 1 | Combined USB-C power and USB 2.0 debug connector. |
-| TI TPS259470ARPWR | 2 | Input protection, current limiting and inrush control; one per input if external power is retained. USB programming values TBD. |
+| TI TPS259470ARPWR | 2 | Input protection and inrush control; nominal current limits of 2.63 A (USB-C) and 3.66 A (external 5 V). |
 | TI TPS2121RUXR | 1 | Selects USB or optional external 5 V without backfeeding the sources. |
 | TI TPS7A1601DGNR | 1 | Approximately 2.98 V always-on control supply. |
 | BAT54C | 1 | Diode-OR for the low-current control supply. |
-| TI TPS62130RGTR | 2 | Separate 1.1 V FPGA core and 2.5 V auxiliary bucks with soft start. Buck inductors/frequency TBD. |
+| TI TPS62130RGTR | 2 | Separate 1.1 V FPGA core and 2.5 V auxiliary bucks with soft start, set to 2.5 MHz. |
 | TI TPS63070RNMR | 2 | Regulated 3.3 V and 5.088 V despite input-path voltage drop. |
-| Bourns SRP4020TA-1R5M | 2 | 1.5 µH inductors for the buck-boost converters. |
-| TI TPS3808G01DBVR | TBD | Startup/reset supervision and source qualification. |
-| TI SN74LVC2G02DCUR / SN74LVC1G08DBVR / SN74LVC1G32DBVR | TBD | Hardware enable and source-qualification logic; final circuit TBD. |
-| TI TPD2E2U06DRLR | Candidate | CC ESD protection, subject to final sink circuit. |
-| TI TUSB320LAIRWBR | 1 | USB-C attach and current detection on the power sheet. Review sink mode, dead-battery behavior and load gating. |
+| Bourns SRP4020TA-1R5M | 4 | 1.5 µH inductors for the bucks and buck-boost converters. |
+| TI TPS3808G01DBVR | 2 | Startup and FPGA configuration reset supervision. |
+| TI SN74LVC2G02DCUR / SN74LVC1G08DBVR | 1 / 4 | USB-C current decode, source qualification and power-switch enables. |
+| TI TPD2E2U06DRLR | 1 | CC pin ESD protection. |
+| TI TUSB320LAIRWBR | 1 | USB-C sink attach and current detection. The USB power path enables at a 3 A advertisement. |
 | USB TVS and input bulk | TBD | Must suit the completed 5 V protection/inrush circuit. |
 | JST B2P-VH(LF)(SN) | 1 optional | Keyed external 5 V connector. |
 | VHR-2N + SVH-21T-P1.1 contacts | 1 housing + 2 contacts, optional | Matching external-power harness using 18 AWG wire. |
@@ -39,7 +39,7 @@ contacts are harness items. Rows without a part number still need selection.
 
 | Part | Qty | Purpose / short justification |
 |---|---:|---|
-| Microchip USB2512B-AEZG | 1 | Shares the upstream USB connection between both FTDI bridges; power-mode setup TBD. |
+| Microchip USB2512B-AEZG | 1 | Shares the upstream USB connection between two embedded FTDI bridges. Internal self-powered configuration with both ports strapped non-removable. |
 | FTDI FT2232HL | 1 | JTAG programming plus USB-UART. |
 | FTDI FT232HL | 1 | Dedicated synchronous FIFO link; uses regulated 5.088 V input. Keep local VCCD separate from board 3.3 V. |
 | Microchip 93LC56BT-I/SN | 2 | FTDI configuration EEPROMs; compatible with FT232H's required EEPROM family. |

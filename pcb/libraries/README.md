@@ -1,4 +1,4 @@
-# Rev B component libraries
+# Component libraries
 
 The [catalog](parts.csv) maps the [parts list](../docs/parts_selection.md)
 to KiCad. `part` is the search name, `symbol` is the source, `footprint`

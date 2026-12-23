@@ -236,7 +236,7 @@
 			)
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c53d816f-9644-4d5b-b7cf-5d86a82e22e2"
 					(page "20")
 				)
@@ -281,7 +281,7 @@
 			)
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c53d816f-9644-4d5b-b7cf-5d86a82e22e2"
 					(page "18")
 				)
@@ -326,7 +326,7 @@
 			)
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c53d816f-9644-4d5b-b7cf-5d86a82e22e2"
 					(page "19")
 				)
@@ -371,7 +371,7 @@
 			)
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c53d816f-9644-4d5b-b7cf-5d86a82e22e2"
 					(page "21")
 				)

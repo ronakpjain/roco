@@ -9008,7 +9008,7 @@
 			(uuid "9b25aeb1-20f4-4956-9e0b-8287e6875c9a")
 		)
 		(instances
-			(project "roco"
+			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/6d00d509-9522-4110-8350-8920a84af2cd"
 					(reference "U1")
 					(unit 4)

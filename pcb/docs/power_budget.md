@@ -4,7 +4,7 @@ Planning estimates, not measured consumption or guaranteed maximums. FPGA usage 
 
 | Component / load | Supply | Estimated current |
 |---|---:|---:|
-| FPGA core | 1.1 V | 3,000 mA |
+| FPGA core | 1.1 V | 3,000 mA (regulator sizing case; operating current TBD) |
 | FPGA auxiliary | 2.5 V | 100 mA |
 | FPGA I/O banks | 3.3 V | 250 mA |
 | SDRAM | 3.3 V | 180 mA |
@@ -42,12 +42,39 @@ current and add 0.010 A. Cable drop and startup transients are excluded.
 
 | Case | Regulated load | Connector current |
 | --- | ---: | ---: |
-| Full planned load | 10.822 W | 2.85 A |
-| 25% extra regulated load | 13.527 W | 3.68 A |
+| 0.5 A FPGA core | 8.072 W | 2.06 A |
+| 1.0 A FPGA core | 8.622 W | 2.21 A |
+| 1.5 A FPGA core | 9.172 W | 2.37 A |
+| 3.0 A FPGA core (regulator sizing case) | 10.822 W | 2.85 A |
+| 3.0 A FPGA core case with 25% extra regulated load | 13.527 W | 3.68 A |
 
 The margin case exceeds a 3 A USB-C advertisement. A nominal 4 A adapter
 could supply that current, but the harness, protection settings, mux losses
 and regulator temperatures still need checking. The 500 mA USB-A and
 250 mA expansion figures are load targets, not exact switch trip points.
 
-The 1.1 V core estimate grows from the previous 2.0 A single-core planning estimate to 3.0 A for the dual-core 85F at high utilization. Validate with the Lattice Power Calculator against the routed bitstream before finalizing the regulator margins; the TPS62130 1.1 V buck is rated 3 A.
+With the other loads held as listed, a 3 A source leaves room for about
+**1.41 A at the core with 25% regulated-load margin** under these assumptions.
+The current cases above are sensitivity checks; they do not predict FPGA draw.
+
+## FPGA core evidence
+
+- The [ECP5 datasheet](ECP5-ECP5-5G-Family-Data-Sheet-FPGA-DS-02012-v3.4.pdf),
+  §3.10, gives **212 mA typical static** for the LFE5U-85F at 85 °C junction
+  temperature, with a minimum-static-power bitstream, stopped clocks and
+  tri-stated outputs. It lists 26 mA typical auxiliary and 0.5 mA typical
+  per I/O bank under the same conditions. It does not specify 3 A for the core.
+- The December 13 local nextpnr report used 48,534 of 83,640 combinational
+  sites (58%), 13,716 registers (16%), 10 of 208 block RAMs, eight of 156 DSP
+  multipliers and one PLL. The clock constraints were 48 MHz core and 96 MHz
+  SDRAM. This reports resource use, without signal activity or rail current.
+- The [ULX3S](https://github.com/ulx3s/ulx3s) supports the same 85F part
+  with 1.5/2 A-class switching regulators. That is a board-design comparison;
+  it does not establish the current for this SoC.
+
+Keep the 3 A-class TPS62130 candidate for headroom. For a design-specific
+number, import the routed Diamond NCD and TRACE report into
+[Lattice Power Calculator](datasheets/ECP5-Power-Management.pdf), §5.
+Use idle, dual-hart compute and sustained SDRAM traffic to set activity;
+check worst-process, temperature and peak startup current separately.
+Then measure the 1.1 V rail during startup and the same workloads at bring-up.

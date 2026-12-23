@@ -10683,7 +10683,7 @@
 		(fields_autoplaced yes)
 		(uuid "18c937f7-a1f5-433a-a378-6ca9f6ded5ca")
 		(property "Reference" "U1"
-			(at 131.2000 38.1000 0)
+			(at 40.64 33.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10694,7 +10694,7 @@
 			)
 		)
 		(property "Value" "LFE5U-85F-6BG381C"
-			(at 131.2000 40.6400 0)
+			(at 40.64 35.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11906,7 +11906,7 @@
 		(fields_autoplaced yes)
 		(uuid "2d0ed7ca-58d3-4ffc-9c32-e72278c6c918")
 		(property "Reference" "U1"
-			(at 131.2000 170.1800 0)
+			(at 40.64 163.83 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11917,7 +11917,7 @@
 			)
 		)
 		(property "Value" "LFE5U-85F-6BG381C"
-			(at 131.2000 172.7200 0)
+			(at 40.64 166.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13126,7 +13126,7 @@
 		(fields_autoplaced yes)
 		(uuid "3dd2980a-9c01-4dae-85e3-92197f005ac4")
 		(property "Reference" "U1"
-			(at 248.0400 38.1000 0)
+			(at 157.48 33.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13137,7 +13137,7 @@
 			)
 		)
 		(property "Value" "LFE5U-85F-6BG381C"
-			(at 248.0400 40.6400 0)
+			(at 157.48 35.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14346,23 +14346,27 @@
 		(fields_autoplaced yes)
 		(uuid "48cdc723-ddbc-404a-ba8e-c3a5c2419d19")
 		(property "Reference" "U1"
-			(at 193.04 165.1 0)
+			(at 193.04 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+			
+				(justify left)
 			)
 		)
 		(property "Value" "LFE5U-85F-6BG381C"
-			(at 193.04 167.64 0)
+			(at 193.04 175.26 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+			
+				(justify left)
 			)
 		)
 		(property "Footprint" "roco:BGA381C80P20X20_1700X1700X176N"
@@ -15982,7 +15986,7 @@
 		(fields_autoplaced yes)
 		(uuid "d64d9dfb-878d-4abe-9f7b-48e464629bf6")
 		(property "Reference" "U1"
-			(at 364.8800 38.1000 0)
+			(at 274.32 33.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15993,7 +15997,7 @@
 			)
 		)
 		(property "Value" "LFE5U-85F-6BG381C"
-			(at 364.8800 40.6400 0)
+			(at 274.32 35.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

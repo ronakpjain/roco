@@ -2876,7 +2876,7 @@
 	)
 	(text "R2/R3 pull CC output flags up to AON_3V0."
 		(exclude_from_sim no)
-		(at 284.48 201.93 0)
+		(at 284.48 198.12 0)
 		(effects
 			(font
 				(size 1.016 1.016)
@@ -2922,7 +2922,7 @@
 	)
 	(text "U4 unit 2 unused (inputs grounded); U4 VCC = AON_3V0."
 		(exclude_from_sim no)
-		(at 284.48 196.85 0)
+		(at 284.48 193.04 0)
 		(effects
 			(font
 				(size 1.016 1.016)
@@ -6026,7 +6026,7 @@
 		(dnp no)
 		(uuid "3c9dc848-d284-4f16-aa13-1c532fcfe842")
 		(property "Reference" "U4"
-			(at 392.4300 148.5900 0)
+			(at 330.2 88.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6036,7 +6036,7 @@
 			)
 		)
 		(property "Value" "SN74LVC2G02DCUR"
-			(at 392.4300 151.1300 0)
+			(at 330.2 91.44 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6465,7 +6465,7 @@
 		(dnp no)
 		(uuid "c0135791-0232-4b71-b469-18ad7e50d999")
 		(property "Reference" "U4"
-			(at 392.4300 158.7500 0)
+			(at 379.73 147.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6476,7 +6476,7 @@
 			)
 		)
 		(property "Value" "SN74LVC2G02DCUR"
-			(at 392.4300 161.2900 0)
+			(at 379.73 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6656,7 +6656,7 @@
 		(dnp no)
 		(uuid "ca83e11d-51cd-452e-a9dc-3a53b59fddfe")
 		(property "Reference" "U4"
-			(at 392.4300 153.6700 0)
+			(at 325.12 139.7 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6666,7 +6666,7 @@
 			)
 		)
 		(property "Value" "SN74LVC2G02DCUR"
-			(at 392.4300 156.2100 0)
+			(at 325.12 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

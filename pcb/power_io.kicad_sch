@@ -2803,7 +2803,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 199.39 93.98 90)
+			(at 193.04 90.17 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2889,7 +2889,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -3047,7 +3047,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -3204,7 +3204,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -3427,7 +3427,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3585,7 +3585,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3779,7 +3779,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 195.58 101.6 90)
+		(at 195.58 101.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3801,14 +3801,13 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 199.39 101.6 90)
+			(at 195.58 106.68 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3902,7 +3901,7 @@
 			)
 		)
 		(property "Value" "+5V_HOST"
-			(at 394.97 93.98 90)
+			(at 386.3 90.17 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

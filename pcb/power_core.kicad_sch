@@ -3098,7 +3098,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3336,7 +3336,7 @@
 			)
 		)
 		(property "Value" "+1V1"
-			(at 199.39 88.9 90)
+			(at 196.85 93.98 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3471,7 +3471,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 195.58 96.52 90)
+		(at 195.58 96.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3493,14 +3493,13 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 199.39 96.52 90)
+			(at 195.58 101.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3852,7 +3851,7 @@
 			)
 		)
 		(property "Value" "+2V5_REG"
-			(at 394.97 88.9 90)
+			(at 386.3 84.46 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4066,7 +4065,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 391.16 96.52 90)
+		(at 391.16 96.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4088,14 +4087,13 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 394.97 96.52 90)
+			(at 391.16 101.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -4275,7 +4273,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -4681,25 +4679,25 @@
 		(dnp no)
 		(uuid "3986a081-78b6-4716-b7bd-221b38d32d67")
 		(property "Reference" "C64"
-			(at 384.81 91.44 0)
+			(at 391.16 91.44 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Value" "22u"
-			(at 384.81 93.98 0)
+			(at 391.16 93.98 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
@@ -5241,25 +5239,25 @@
 		(dnp no)
 		(uuid "854996ae-03dc-478f-8ab3-74ae21c41409")
 		(property "Reference" "C63"
-			(at 372.11 91.44 0)
+			(at 378.46 91.44 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Value" "22u"
-			(at 372.11 93.98 0)
+			(at 378.46 93.98 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
@@ -6396,7 +6394,7 @@
 		(dnp no)
 		(uuid "e486e61e-2627-48e9-98a0-4f044efbe539")
 		(property "Reference" "FB1"
-			(at 368.3 82.55 0)
+			(at 373.38 81.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6406,7 +6404,7 @@
 			)
 		)
 		(property "Value" "120R@100MHz"
-			(at 368.3 85.09 0)
+			(at 373.38 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6637,7 +6635,7 @@
 
 (symbol
 		(lib_id "power:PWR_FLAG")
-		(at 388.6200 83.8200 0)
+		(at 370.84 76.2 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6658,7 +6656,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 388.6200 78.7400 0)
+			(at 370.84 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6709,14 +6707,5 @@
 			)
 		)
 	)
-	(wire
-		(pts
-			(xy 388.62 83.82) (xy 388.62 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ee6c9fe0-0b45-42e5-a39c-91dbc8e290f9")
-	)
+	
 )

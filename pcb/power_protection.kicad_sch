@@ -1673,7 +1673,7 @@
 		(uuid "6339b44b-7b7e-5f6b-8b42-d04a0c3689e2")
 	)
 	(junction
-		(at 242.57 111.76)
+		(at 262.89 111.76)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "8e89157a-fa6d-5f5e-991f-fab19952970d")
@@ -1690,12 +1690,7 @@
 		(color 0 0 0 0)
 		(uuid "ab0e09c4-ef17-5f8d-a0d8-329cad1dbfd8")
 	)
-	(junction
-		(at 255.27 121.92)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "b265cc05-e5ef-51a2-9c9f-8dae44355b14")
-	)
+	
 	(junction
 		(at 116.84 101.6)
 		(diameter 0)
@@ -1766,7 +1761,7 @@
 	)
 	(wire
 		(pts
-			(xy 219.71 88.9) (xy 219.71 83.82)
+			(xy 224.79 88.9) (xy 224.79 83.82)
 		)
 		(stroke
 			(width 0)
@@ -1786,7 +1781,7 @@
 	)
 	(wire
 		(pts
-			(xy 246.38 96.52) (xy 246.38 106.68)
+			(xy 257.81 96.52) (xy 257.81 106.68)
 		)
 		(stroke
 			(width 0)
@@ -1796,7 +1791,7 @@
 	)
 	(wire
 		(pts
-			(xy 246.38 106.68) (xy 267.97 106.68)
+			(xy 257.81 106.68) (xy 267.97 106.68)
 		)
 		(stroke
 			(width 0)
@@ -1826,7 +1821,7 @@
 	)
 	(wire
 		(pts
-			(xy 232.41 62.23) (xy 227.33 62.23)
+			(xy 241.3 62.23) (xy 236.22 62.23)
 		)
 		(stroke
 			(width 0)
@@ -1874,16 +1869,7 @@
 		)
 		(uuid "7915ecb6-4518-52d5-a629-d28d9da91f09")
 	)
-	(wire
-		(pts
-			(xy 255.27 121.92) (xy 242.57 121.92)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "79779a5d-b97b-55ce-9287-93faf1d0b88b")
-	)
+	
 	(wire
 		(pts
 			(xy 238.76 96.52) (xy 238.76 91.44)
@@ -1906,7 +1892,7 @@
 	)
 	(wire
 		(pts
-			(xy 229.87 111.76) (xy 267.97 111.76)
+			(xy 240.03 111.76) (xy 267.97 111.76)
 		)
 		(stroke
 			(width 0)
@@ -1996,7 +1982,7 @@
 	)
 	(wire
 		(pts
-			(xy 219.71 96.52) (xy 246.38 96.52)
+			(xy 224.79 96.52) (xy 257.81 96.52)
 		)
 		(stroke
 			(width 0)
@@ -2016,7 +2002,7 @@
 	)
 	(wire
 		(pts
-			(xy 242.57 111.76) (xy 242.57 116.84)
+			(xy 262.89 111.76) (xy 262.89 116.84)
 		)
 		(stroke
 			(width 0)
@@ -2026,7 +2012,7 @@
 	)
 	(wire
 		(pts
-			(xy 232.41 64.77) (xy 227.33 64.77)
+			(xy 241.3 64.77) (xy 236.22 64.77)
 		)
 		(stroke
 			(width 0)
@@ -2126,7 +2112,7 @@
 	)
 	(wire
 		(pts
-			(xy 219.71 104.14) (xy 219.71 109.22)
+			(xy 224.79 104.14) (xy 224.79 109.22)
 		)
 		(stroke
 			(width 0)
@@ -2176,7 +2162,7 @@
 	)
 	(wire
 		(pts
-			(xy 255.27 129.54) (xy 255.27 134.62)
+			(xy 255.27 139.7) (xy 255.27 144.78)
 		)
 		(stroke
 			(width 0)
@@ -2186,7 +2172,7 @@
 	)
 	(wire
 		(pts
-			(xy 267.97 121.92) (xy 255.27 121.92)
+			(xy 267.97 121.92) (xy 267.97 132.08)
 		)
 		(stroke
 			(width 0)
@@ -2196,7 +2182,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 219.71 109.22 0)
+		(at 224.79 109.22 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2207,7 +2193,7 @@
 		(fields_autoplaced yes)
 		(uuid "b31eebfa-7be2-450b-9316-70e50ee5ae9f")
 		(property "Reference" "#PWR32"
-			(at 219.71 109.22 0)
+			(at 224.79 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2218,7 +2204,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 219.71 114.3 0)
+			(at 224.79 114.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2228,7 +2214,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 219.71 109.22 0)
+			(at 224.79 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2239,7 +2225,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 219.71 109.22 0)
+			(at 224.79 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2250,7 +2236,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 219.71 109.22 0)
+			(at 224.79 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2303,7 +2289,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -2587,7 +2573,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 227.33 64.77 270)
+		(at 236.22 64.77 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2598,7 +2584,7 @@
 		(fields_autoplaced yes)
 		(uuid "63ea0880-8c85-4be2-b21b-30d07355674d")
 		(property "Reference" "#PWR37"
-			(at 227.33 64.77 0)
+			(at 236.22 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2609,18 +2595,17 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 223.52 64.77 90)
+			(at 236.22 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
 		(property "Footprint" ""
-			(at 227.33 64.77 0)
+			(at 236.22 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2631,7 +2616,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 227.33 64.77 0)
+			(at 236.22 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2642,7 +2627,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 227.33 64.77 0)
+			(at 236.22 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2666,7 +2651,7 @@
 	)
 	(global_label "EXT_DVDT"
 		(shape passive)
-		(at 242.57 121.92 180)
+		(at 255.27 132.08 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2675,7 +2660,7 @@
 		)
 		(uuid "303ee19e-0fc1-5856-8ad9-6ffe2cf2ef6a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 242.57 121.92 0)
+			(at 255.27 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2717,7 +2702,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -3068,7 +3053,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 229.87 119.38 270)
+		(at 240.03 119.38 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3090,14 +3075,13 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 226.06 119.38 90)
+			(at 240.03 124.46 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -3176,7 +3160,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3326,7 +3310,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 255.27 134.62 0)
+		(at 255.27 144.78 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3348,7 +3332,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 255.27 139.7 0)
+			(at 255.27 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3404,7 +3388,7 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 229.87 104.14 90)
+		(at 240.03 104.14 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3426,14 +3410,13 @@
 			)
 		)
 		(property "Value" "EXT_5V_RAW"
-			(at 226.06 104.14 90)
+			(at 240.03 99.06 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -3483,7 +3466,7 @@
 	)
 	(global_label "EXT_OV"
 		(shape passive)
-		(at 242.57 116.84 270)
+		(at 262.89 116.84 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3492,7 +3475,7 @@
 		)
 		(uuid "8fb7d619-b50a-5ca0-b034-c5c2c0d9d7f2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 242.57 116.84 0)
+			(at 262.89 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3791,7 +3774,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -3919,7 +3902,7 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 219.71 83.82 0)
+		(at 224.79 83.82 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3930,7 +3913,7 @@
 		(fields_autoplaced yes)
 		(uuid "a1d072b0-b7bf-4592-87b7-df81d73a7efc")
 		(property "Reference" "#PWR52"
-			(at 219.71 83.82 0)
+			(at 224.79 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3941,7 +3924,7 @@
 			)
 		)
 		(property "Value" "EXT_5V_RAW"
-			(at 219.71 78.74 0)
+			(at 224.79 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3951,7 +3934,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 219.71 83.82 0)
+			(at 224.79 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3962,7 +3945,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 219.71 83.82 0)
+			(at 224.79 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3973,7 +3956,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"EXT_5V_RAW\""
-			(at 219.71 83.82 0)
+			(at 224.79 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4075,7 +4058,7 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 227.33 62.23 90)
+		(at 236.22 62.23 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4086,7 +4069,7 @@
 		(fields_autoplaced yes)
 		(uuid "d776b28b-dd52-4c5a-a0e1-8bd40a004541")
 		(property "Reference" "#PWR54"
-			(at 227.33 62.23 0)
+			(at 236.22 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4097,18 +4080,19 @@
 			)
 		)
 		(property "Value" "EXT_5V_RAW"
-			(at 223.52 62.23 90)
+			(at 234.95 62.23 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+			
 				(justify right)
 			)
 		)
 		(property "Footprint" ""
-			(at 227.33 62.23 0)
+			(at 236.22 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4119,7 +4103,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 227.33 62.23 0)
+			(at 236.22 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4130,7 +4114,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"EXT_5V_RAW\""
-			(at 227.33 62.23 0)
+			(at 236.22 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4627,25 +4611,25 @@
 		(dnp no)
 		(uuid "1d867226-036a-485c-83b8-1960863b3e26")
 		(property "Reference" "C7"
-			(at 53.34 111.76 0)
+			(at 48.26 96.52 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Value" "100n"
-			(at 53.34 114.3 0)
+			(at 48.26 99.06 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
@@ -4697,7 +4681,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 229.87 115.57 0)
+		(at 240.03 115.57 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4707,29 +4691,29 @@
 		(dnp no)
 		(uuid "205ff7c0-e2c2-41a6-ba85-50b2d859900c")
 		(property "Reference" "R13"
-			(at 227.33 114.3 0)
+			(at 242.57 114.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Value" "10k 1%"
-			(at 227.33 116.84 0)
+			(at 242.57 116.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 229.87 115.57 0)
+			(at 240.03 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4740,7 +4724,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 229.87 115.57 0)
+			(at 240.03 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4751,7 +4735,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 229.87 115.57 0)
+			(at 240.03 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4880,7 +4864,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:C_0603")
-		(at 255.27 125.73 0)
+		(at 255.27 135.89 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4890,7 +4874,7 @@
 		(dnp no)
 		(uuid "49ed3ce2-6662-4f4c-8dff-67da915a2f83")
 		(property "Reference" "C10"
-			(at 259.08 124.46 0)
+			(at 259.08 134.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4901,7 +4885,7 @@
 			)
 		)
 		(property "Value" "10n"
-			(at 259.08 127 0)
+			(at 259.08 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4912,7 +4896,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 255.27 125.73 0)
+			(at 255.27 135.89 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4923,7 +4907,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 255.27 125.73 0)
+			(at 255.27 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4933,7 +4917,7 @@
 			)
 		)
 		(property "Description" "C_0603 (Device:C)"
-			(at 255.27 125.73 0)
+			(at 255.27 135.89 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4960,7 +4944,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 219.71 100.33 0)
+		(at 224.79 100.33 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4977,7 +4961,7 @@
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Value" "10k 1%"
@@ -4988,11 +4972,11 @@
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 219.71 100.33 0)
+			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5003,7 +4987,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 219.71 100.33 0)
+			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5014,7 +4998,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 219.71 100.33 0)
+			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5202,7 +5186,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 229.87 107.95 0)
+		(at 240.03 107.95 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5212,29 +5196,29 @@
 		(dnp no)
 		(uuid "9832c1a4-328e-4d3f-80e1-e79f64e5b7f1")
 		(property "Reference" "R12"
-			(at 227.33 106.68 0)
+			(at 242.57 106.68 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Value" "37.4k 1%"
-			(at 227.33 109.22 0)
+			(at 242.57 109.22 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 229.87 107.95 0)
+			(at 240.03 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5245,7 +5229,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 229.87 107.95 0)
+			(at 240.03 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5256,7 +5240,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 229.87 107.95 0)
+			(at 240.03 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5710,7 +5694,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:B2P-VH(LF)(SN)")
-		(at 237.49 62.23 0)
+		(at 246.38 62.23 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5720,7 +5704,7 @@
 		(dnp no)
 		(uuid "b8d97057-0f32-4f8b-b7dd-300b5121b244")
 		(property "Reference" "J2"
-			(at 237.49 52.07 0)
+			(at 246.38 52.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5730,7 +5714,7 @@
 			)
 		)
 		(property "Value" "B2P-VH(LF)(SN)"
-			(at 237.49 54.61 0)
+			(at 246.38 54.61 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5740,7 +5724,7 @@
 			)
 		)
 		(property "Footprint" "roco:B2P-VH"
-			(at 237.49 62.23 0)
+			(at 246.38 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5751,7 +5735,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/JST-VH.pdf"
-			(at 237.49 62.23 0)
+			(at 246.38 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5762,7 +5746,7 @@
 			)
 		)
 		(property "Description" "B2P-VH(LF)(SN) (Connector_Generic:Conn_01x02)"
-			(at 237.49 62.23 0)
+			(at 246.38 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5773,7 +5757,7 @@
 			)
 		)
 		(property "MPN" "B2P-VH(LF)(SN)"
-			(at 237.49 62.23 0)
+			(at 246.38 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5960,7 +5944,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 219.71 92.71 0)
+		(at 224.79 92.71 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5977,7 +5961,7 @@
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Value" "26.1k 1%"
@@ -5988,11 +5972,11 @@
 				(font
 					(size 1.016 1.016)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 219.71 92.71 0)
+			(at 224.79 92.71 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6003,7 +5987,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 219.71 92.71 0)
+			(at 224.79 92.71 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6014,7 +5998,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 219.71 92.71 0)
+			(at 224.79 92.71 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6119,5 +6103,15 @@
 				)
 			)
 		)
+	)
+	(wire
+		(pts
+			(xy 267.97 132.08) (xy 255.27 132.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "56c6ff1d-efe6-493e-a159-9671a98612d8")
 	)
 )

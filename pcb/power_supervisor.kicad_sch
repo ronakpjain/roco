@@ -1468,7 +1468,7 @@
 	)
 	(wire
 		(pts
-			(xy 356.87 101.6) (xy 356.87 96.52)
+			(xy 356.87 91.44) (xy 356.87 86.36)
 		)
 		(stroke
 			(width 0)
@@ -1588,7 +1588,7 @@
 	)
 	(wire
 		(pts
-			(xy 356.87 109.22) (xy 356.87 114.3)
+			(xy 356.87 99.06) (xy 356.87 104.14)
 		)
 		(stroke
 			(width 0)
@@ -1982,7 +1982,7 @@
 	)
 	(global_label "FPGA_RAILS_OK"
 		(shape passive)
-		(at 356.87 114.3 270)
+		(at 356.87 104.14 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1991,7 +1991,7 @@
 		)
 		(uuid "2db57b51-638d-5882-9cb0-b916f340b5b4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 356.87 114.3 0)
+			(at 356.87 104.14 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2104,7 +2104,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 356.87 96.52 0)
+		(at 356.87 86.36 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2115,7 +2115,7 @@
 		(fields_autoplaced yes)
 		(uuid "3b33fa33-9c26-4f10-bf52-beb77ffbcade")
 		(property "Reference" "#PWR84"
-			(at 356.87 96.52 0)
+			(at 356.87 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2126,7 +2126,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 356.87 91.44 0)
+			(at 356.87 81.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2136,7 +2136,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 356.87 96.52 0)
+			(at 356.87 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2147,7 +2147,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 356.87 96.52 0)
+			(at 356.87 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2158,7 +2158,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 356.87 96.52 0)
+			(at 356.87 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2833,7 +2833,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3769,7 +3769,7 @@
 		(dnp no)
 		(uuid "4ef40074-0bf2-42ca-9c39-357292b4306a")
 		(property "Reference" "U52"
-			(at 321.31 66.04 0)
+			(at 321.31 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3780,7 +3780,7 @@
 			)
 		)
 		(property "Value" "TPS3808G01DBVR"
-			(at 321.31 68.58 0)
+			(at 321.31 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3873,7 +3873,7 @@
 		(dnp no)
 		(uuid "516ae418-732d-4689-b03f-ac16b0b91140")
 		(property "Reference" "U51"
-			(at 122 66.04 0)
+			(at 121.92 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3884,7 +3884,7 @@
 			)
 		)
 		(property "Value" "TPS3808G01DBVR"
-			(at 122 68.58 0)
+			(at 121.92 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4047,7 +4047,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 356.87 105.41 0)
+		(at 356.87 95.25 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4057,7 +4057,7 @@
 		(dnp no)
 		(uuid "642ce53f-0488-4630-a744-0ead8c79aee9")
 		(property "Reference" "R83"
-			(at 360.68 104.14 0)
+			(at 360.68 93.98 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4068,7 +4068,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 360.68 106.68 0)
+			(at 360.68 96.52 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4079,7 +4079,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 356.87 105.41 0)
+			(at 356.87 95.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4090,7 +4090,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 356.87 105.41 0)
+			(at 356.87 95.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4101,7 +4101,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 356.87 105.41 0)
+			(at 356.87 95.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

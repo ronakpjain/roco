@@ -760,12 +760,12 @@
 		(embedded_fonts no)
 	)
 )(rectangle (start 13.9700 20.3200) (end 207.0100 157.4800) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "3dbdeaa2-574d-45e1-b60d-d16720bfaadb"))
-(text "1.1 V core bypass" (at 17.7800 24.1300 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "8f3befca-3f84-4fff-96b8-553fdad987b7"))
+(text "1.1 V core bypass" (at 20.32 24.13 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "8f3befca-3f84-4fff-96b8-553fdad987b7"))
 (rectangle (start 215.9000 20.3200) (end 403.8600 68.5800) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "a0e7a8f8-3ac3-4c47-9604-8307c35b3573"))
 (text "2.5 V auxiliary bypass (after FB1)" (at 219.7100 24.1300 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "d79fed3c-588b-4ba5-9c26-800c1e1700bd"))
 (rectangle (start 215.9000 76.2000) (end 403.8600 215.9000) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "11b61b2b-aeb6-443d-a4ec-1d714b3993bd"))
 (text "3.3 V I/O bank bypass" (at 219.7100 80.0100 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "0dd77a08-4125-456b-a1f4-5a854fddfd0c"))
-(text "One 100 nF per VCC ball, plus three 10 uF bulk capacitors." (at 17.7800 31.7500 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "34f573a6-b24d-4e78-a1c9-9dde1f594860"))
+(text "One 100 nF per VCC ball, plus three 10 uF bulk capacitors." (at 20.32 31.75 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "34f573a6-b24d-4e78-a1c9-9dde1f594860"))
 (text "One 100 nF per VCCIO ball, plus one 10 uF per bank." (at 219.7100 87.6300 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "0fb521f0-d923-446e-9323-a437731b94c2"))
 (symbol (lib_id "roco_parts:C_0603") (at 36.8300 57.1500 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "a5f80a83-80e2-4ab6-9c23-7853ae713713")
 (property "Reference" "C400" (at 41.9100 55.8800 0) (effects (font (size 1.016 1.016)) ))
@@ -858,7 +858,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1134,7 +1134,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1371,7 +1371,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1569,7 +1569,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1756,7 +1756,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1972,7 +1972,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -2236,7 +2236,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -2495,7 +2495,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""

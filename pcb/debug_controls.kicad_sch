@@ -7325,8 +7325,10 @@
 			)
 		)
 	)
-(rectangle (start 12.7000 294.6400) (end 290.0000 311.1500) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "c032dc04-28ed-4067-9178-62f9fd67969a"))
-(text "Hardware boot options" (at 16.5100 298.4500 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "588f8f10-7d24-439a-a592-d095a07898ec"))
-(text "Hold user button 0 while releasing reset to boot over UART." (at 16.5100 302.2600 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7b177bc5-dd23-4c10-a65b-ff585f650b4d"))
-(text "Short J40 pins 11-12 for an external JTAG probe." (at 16.5100 306.7050 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "8ad6bc9b-b01a-4cc8-bee8-afadb21a4ec6"))
+(rectangle (start 12.7000 294.6400) (end 287.0 292.0) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "c032dc04-28ed-4067-9178-62f9fd67969a"))
+(text "Hardware boot options" (at 16.51 280.67 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "588f8f10-7d24-439a-a592-d095a07898ec"))
+(text "Hold user button 0 while releasing reset to boot over UART." (at 16.51 . 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7b177bc5-dd23-4c10-a65b-ff585f650b4d"))
+(text "Short J40 pins 11-12 for an external JTAG probe." (at 16.51 . 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "8ad6bc9b-b01a-4cc8-bee8-afadb21a4ec6"))
+
+
 )

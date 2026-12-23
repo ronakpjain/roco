@@ -4029,8 +4029,10 @@
 			)
 		)
 	)
-(rectangle (start 12.7000 176.5300) (end 290.0000 193.0400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "e2ba9132-701f-4f5a-acb6-5849bd67ca3a"))
+(rectangle (start 12.7000 176.5300) (end 275.0 194.31) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "e2ba9132-701f-4f5a-acb6-5849bd67ca3a"))
 (text "Expansion power policy" (at 16.5100 180.3400 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "8efffda2-7b87-4f06-b994-93a223da8cf9"))
 (text "EXP_3V3 is limited to 250 mA shared across J21 and J22." (at 16.5100 184.1500 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "2f0e9860-9cc8-4920-abe8-191139942c93"))
 (text "Available only when external 5 V, full_power_valid and the FPGA request agree." (at 16.5100 188.5950 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "07a0d84a-0536-4f97-82cd-699cfdcfc5fd"))
+
+
 )

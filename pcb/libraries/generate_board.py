@@ -42,12 +42,11 @@ BOARD_RADIUS = 3.5
 OVERHANG_REFS = {"J1", "J2", "J20", "J21", "J22"}
 EDGE_CLEARANCE = 0.30
 LAYER_ORDER = ("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu")
-SMALL_PITCH = (3.35, 1.85)
-SMALL_BASE = (2.2, 1.6)
-MEDIUM_PITCH = (3.78, 2.34)
-MEDIUM_BASE = (2.5, 1.8)
-LARGE_PITCH = (4.98, 3.58)
-LARGE_BASE = (3.5, 2.2)
+PASSIVE_GRID = 0.25
+PASSIVE_ORIGIN = (2.5, 1.5)
+SMALL_PITCH = (3.5, 2.0)
+MEDIUM_PITCH = (4.0, 2.5)
+LARGE_PITCH = (5.0, 3.5)
 
 # ---------------------------------------------------------------------------
 # Minimal S-expression parser preserving source spans, so footprint blocks can
@@ -445,12 +444,12 @@ def is_passive(ref):
 ANCHORS = {
     # --- Centre: FPGA, memory, isolation ---
     "U1": ((51, 33.2464), 0),
-    "U10": ((50.77, 7.31), 90),
+    "U10": ((51, 7.31), 90),
     "U11": ((32.03, 4.94), 0),
-    "U40": ((69.88, 17.48), 0),
+    "U40": ((69.02, 17.48), 0),
     "U36": ((69.02, 29.2), 0),
     "U37": ((69.02, 37.02), 0),
-    "Q30": ((72.55, 22.46), 0),
+    "Q30": ((72.2, 22.46), 0),
     # --- Left: power entry and protection ---
     "J1": ((8.2, 2.58), 180),
     "J2": ((18.41, 5.84), 0),
@@ -500,18 +499,18 @@ ANCHORS = {
     "D25": ((34.4, 46.25), 0),
     "D26": ((34.4, 52.55), 0),
     # --- Right/top: USB hub, crystals, expansion headers ---
-    "U30": ((69.44, 5.04), 0),
+    "U30": ((69.02, 5.04), 0),
     "Y2": ((82.76, 4.49), 0),
     "J21": ((97.97, 8.81), 0),
     "J22": ((97.97, 24.15), 0),
     "U24": ((75.16, 10.78), 0),
     "U25": ((82.32, 10.78), 0),
     # --- Right/middle: FT2232H, FT232H, EEPROMs, crystals ---
-    "U32": ((81.71, 25.61), 0),
-    "U34": ((90.37, 15.71), 0),
+    "U32": ((81.25, 25.61), 0),
+    "U34": ((90.55, 15.71), 0),
     "Y3": ((92.49, 33.57), 0),
-    "U33": ((80.71, 39.36), 0),
-    "U35": ((90.37, 39.09), 0),
+    "U33": ((81.25, 39.36), 0),
+    "U35": ((90.55, 39.09), 0),
     "Y4": ((98.22, 38.17), 0),
     # --- Right/bottom: USB full-speed host ---
     "U20": ((71.1, 60.2), 0),
@@ -927,10 +926,10 @@ def layout(comps, nets, node_net, positions):
 
     # Dense fallback offsets for when the coarse lattice has no free slot.
     dense_offsets = []
-    _n = int(22.0 / 0.25)
+    _n = int(22.0 / PASSIVE_GRID)
     for _i in range(-_n, _n + 1):
         for _j in range(-_n, _n + 1):
-            _dx, _dy = _i * 0.25, _j * 0.25
+            _dx, _dy = _i * PASSIVE_GRID, _j * PASSIVE_GRID
             _d2 = _dx * _dx + _dy * _dy
             if _d2 <= 22.0 * 22.0:
                 dense_offsets.append((_d2, _dx, _dy))
@@ -938,13 +937,14 @@ def layout(comps, nets, node_net, positions):
 
     def place_dense(ref, zone, near, min_gap=PLACE_GAP):
         """Fine-grid fallback: spiral out from the anchor, either orientation."""
+        nx, ny = (round(coord / PASSIVE_GRID) * PASSIVE_GRID for coord in near)
         for angle in (0, 90):
             fpdef = placement.fpdef(ref)
             box = rotate_bbox(fpdef.bbox, angle)
             hw = (box[2] - box[0]) / 2.0
             hh = (box[3] - box[1]) / 2.0
             for _d2, dx, dy in dense_offsets:
-                cx, cy = near[0] + dx, near[1] + dy
+                cx, cy = nx + dx, ny + dy
                 if cx - hw < zone[0] - 1e-6 or cy - hh < zone[1] - 1e-6 or \
                         cx + hw > zone[2] + 1e-6 or cy + hh > zone[3] + 1e-6:
                     continue
@@ -973,15 +973,15 @@ def layout(comps, nets, node_net, positions):
                 size_buckets["small"].append((anchor, ref))
 
     grids = {
-        "large": (LARGE_PITCH, LARGE_BASE),
-        "medium": (MEDIUM_PITCH, MEDIUM_BASE),
-        "small": (SMALL_PITCH, SMALL_BASE),
+        "large": LARGE_PITCH,
+        "medium": MEDIUM_PITCH,
+        "small": SMALL_PITCH,
     }
     for bucket in ("large", "medium", "small"):
         by_anchor = defaultdict(list)
         for anchor, ref in size_buckets[bucket]:
             by_anchor[anchor].append(ref)
-        pitch, base = grids[bucket]
+        pitch = grids[bucket]
         for anchor in sorted(by_anchor,
                              key=lambda a: (-len(by_anchor[a]), natural_key(a))):
             zone_name = ANCHOR_ZONE[anchor]
@@ -989,11 +989,15 @@ def layout(comps, nets, node_net, positions):
             ax, ay = anchor_center(anchor)
             if bucket == "small" and zone_name == "leftpower":
                 # Common rows above, between and below the two IC rows.
-                pts = [(2.5 + 3.35 * column, y) for column in range(11)
-                       for y in (20.35, 25.85, 27.55, 32.7)]
+                pts = [(2.5 + pitch[0] * column, y) for column in range(11)
+                       for y in (20.25, 25.75, 27.5, 32.75)]
             else:
-                pts = lattice_candidates(pitch, base, zone)
-            pts.sort(key=lambda p: ((p[0] - ax) ** 2 + (p[1] - ay) ** 2, p[0], p[1]))
+                pts = lattice_candidates(pitch, PASSIVE_ORIGIN, zone)
+            regular = set(lattice_points(pitch, PASSIVE_ORIGIN, zone))
+            # Favor the full-pitch rows over staggered half-pitch slots,
+            # without sending a component to a distant area just to align it.
+            pts.sort(key=lambda p: ((p[0] - ax) ** 2 + (p[1] - ay) ** 2
+                                    + (0 if p in regular else 5), p[1], p[0]))
             refs = sorted(
                 by_anchor[anchor],
                 key=lambda r: (
@@ -1280,18 +1284,18 @@ FRONT_LEGEND = {
     "U54": ("2V5 BUCK", 7.68, 49.5, 0),
     "U56": ("5V BUCK-BOOST", 21.78, 49.5, 0),
     "U11": ("BOOT FLASH", 32.03, 17.55, 0),
-    "U10": ("SDRAM", 50.77, 15.3, 0),
+    "U10": ("SDRAM", 51, 15.3, 0),
     "U1": ("ECP5 FPGA", 50.95, 22.95, 0),
     "U30": ("USB HUB", 76.7, 1.8, 0),
     "U24": ("EXP PWR", 83, 7.55, 0),
     "U40": ("JTAG BUF", 63.6, 14.3, 90),
     "U36": ("FIFO BUS", 69.02, 23.9, 0),
-    "U32": ("JTAG / UART", 81.7, 32.9, 0),
-    "U33": ("USB FIFO", 81, 45.5, 0),
+    "U32": ("JTAG / UART", 81.25, 32.9, 0),
+    "U33": ("USB FIFO", 81.25, 45.5, 0),
     "Y1": ("24M", 44.5, 56.65, 0),
 }
 FRAME_CAPTIONS = {
-    "input-frame": ("POWER INPUT", 13, 17.65, 0),
+    "input-frame": ("POWER INPUT", 16.5, 16.9, 0),
     "power-path-frame": ("POWER PATH", 15, 19.75, 0),
     "status-frame": ("STATUS", 33.4, 56.2, 0),
     "test-frame": ("RAIL TEST", 26.3, 63.4, 0),
@@ -1300,8 +1304,8 @@ ALIGNED_CAPTIONS = (
     "J1", "J21", "J22", "J40", "J41",
     "SW1", "SW2", "SW3", "SW4", "D20", "D21", "D22", "D23",
     "D24", "D25", "D26", "TP2", "TP3", "TP4", "TP5", "TP6",
-    "U53", "U54", "U55", "U56", "U10", "U11",
-    "power-path-frame",
+    "U53", "U54", "U55", "U56", "U10", "U11", "U32", "U33",
+    "input-frame", "power-path-frame",
 )
 CAPTION_SIZE = 0.8
 CAPTION_STROKE = 0.12

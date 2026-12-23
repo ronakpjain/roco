@@ -102653,6 +102653,37 @@
 		(uuid "b2741a6a-040b-553e-8e67-8ecfd2b4ef91")
 	)
 	(zone
+		(layers "F.Cu" "B.Cu" "In2.Cu")
+		(uuid "3639a013-a38d-4714-8281-d405fe7921ab")
+		(name "BGA_ESCAPE")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(keepout
+			(tracks allowed)
+			(vias allowed)
+			(pads allowed)
+			(copperpour allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(fill
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts
+				(xy 41.5 24.5) (xy 60.5 24.5) (xy 60.5 42) (xy 41.5 42)
+			)
+		)
+	)
+	(zone
 		(net "GND")
 		(layer "In1.Cu")
 		(uuid "f628936a-f2c3-5c34-b9f9-6a3c37c3b350")

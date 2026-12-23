@@ -87,8 +87,12 @@ converter switching nodes), USB_Diff (90 Ω target, 0.15/0.15 mm) and SDRAM
 branches may neck below that.
 `roco_pcb.kicad_dru` sets 0.30 mm spacing from high-speed tracks to
 other tracks and vias, 0.23 mm minimum track width for Power/Switch nets and
-0.19 mm for PowerControl. The 3W rule is unconditional, so differential
-partners follow it too and KiCad/Freerouting evaluate the same constraint.
+0.19 mm for PowerControl. The 3W rule is unconditional outside the named
+`BGA_ESCAPE` rule area, so differential partners follow it too and
+KiCad/Freerouting evaluate the same constraint. Inside the BGA escape area
+the normal 0.15 mm class clearance applies. Vias may be 0.30 mm with a
+0.15 mm drill and 0.075 mm annular ring for JLCPCB 6-layer via-in-pad
+(resin plugged, copper capped, ENIG).
 Silkscreen overlap and over-mask checks are enabled with 0.10 mm minimum
 clearance.
 

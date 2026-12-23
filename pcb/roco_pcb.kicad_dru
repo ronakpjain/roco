@@ -4,11 +4,11 @@
 # approximately 3W center spacing. Unconditional so KiCad and Freerouting agree.
 (rule "High-speed 3W track clearance"
   (constraint clearance (min 0.30mm))
-  (condition "A.Type == 'Track' && B.Type == 'Track' && (A.NetClass == 'USB_Diff' || B.NetClass == 'USB_Diff' || A.NetClass == 'SDRAM' || B.NetClass == 'SDRAM')"))
+  (condition "A.Type == 'Track' && B.Type == 'Track' && !(A.intersectsArea('BGA_ESCAPE') || B.intersectsArea('BGA_ESCAPE')) && (A.NetClass == 'USB_Diff' || B.NetClass == 'USB_Diff' || A.NetClass == 'SDRAM' || B.NetClass == 'SDRAM')"))
 
 (rule "High-speed 3W track-to-via clearance"
   (constraint clearance (min 0.30mm))
-  (condition "(A.Type == 'Track' && B.Type == 'Via' && (A.NetClass == 'USB_Diff' || A.NetClass == 'SDRAM')) || (B.Type == 'Track' && A.Type == 'Via' && (B.NetClass == 'USB_Diff' || B.NetClass == 'SDRAM'))"))
+  (condition "!(A.intersectsArea('BGA_ESCAPE') || B.intersectsArea('BGA_ESCAPE')) && ((A.Type == 'Track' && B.Type == 'Via' && (A.NetClass == 'USB_Diff' || A.NetClass == 'SDRAM')) || (B.Type == 'Track' && A.Type == 'Via' && (B.NetClass == 'USB_Diff' || B.NetClass == 'SDRAM'))"))
 
 (rule "Minimum power track width"
   (constraint track_width (min 0.23mm))

@@ -800,8 +800,9 @@ def lattice_candidates(pitch, base, bounds):
 def layout(comps, nets, node_net, positions):
     placement = Placement(comps, nets, node_net)
     caption_space = RectIndex()
+    captions = FRONT_LEGEND | FRAME_CAPTIONS
     for ref in ALIGNED_CAPTIONS:
-        caption_space.add(front_caption_box(*FRONT_LEGEND[ref]), 0.12)
+        caption_space.add(front_caption_box(*captions[ref]), 0.12)
     for start, end in circuit_lines():
         caption_space.add((*start, *end), 0.18)
     regulator_cells = RectIndex()
@@ -1280,12 +1281,27 @@ FRONT_LEGEND = {
     "U56": ("5V BUCK-BOOST", 21.78, 49.5, 0),
     "U11": ("BOOT FLASH", 32.03, 17.55, 0),
     "U10": ("SDRAM", 50.77, 15.3, 0),
+    "U1": ("ECP5 FPGA", 50.95, 22.95, 0),
+    "U30": ("USB HUB", 76.7, 1.8, 0),
+    "U24": ("EXP PWR", 83, 7.55, 0),
+    "U40": ("JTAG BUF", 63.6, 14.3, 90),
+    "U36": ("FIFO BUS", 69.02, 23.9, 0),
+    "U32": ("JTAG / UART", 81.7, 32.9, 0),
+    "U33": ("USB FIFO", 81, 45.5, 0),
+    "Y1": ("24M", 44.5, 56.65, 0),
+}
+FRAME_CAPTIONS = {
+    "input-frame": ("POWER INPUT", 13, 17.65, 0),
+    "power-path-frame": ("POWER PATH", 15, 19.75, 0),
+    "status-frame": ("STATUS", 33.4, 56.2, 0),
+    "test-frame": ("RAIL TEST", 26.3, 63.4, 0),
 }
 ALIGNED_CAPTIONS = (
     "J1", "J21", "J22", "J40", "J41",
     "SW1", "SW2", "SW3", "SW4", "D20", "D21", "D22", "D23",
     "D24", "D25", "D26", "TP2", "TP3", "TP4", "TP5", "TP6",
     "U53", "U54", "U55", "U56", "U10", "U11",
+    "power-path-frame",
 )
 CAPTION_SIZE = 0.8
 CAPTION_STROKE = 0.12
@@ -1302,6 +1318,32 @@ CIRCUIT_GRIDS = (
     ((0.8, 37.45), (18.9, 34.3)),
 )
 
+# These outlines follow the usable space around the dense groups. Clip
+# their strokes after placing parts and captions rather than moving parts
+# just to make a continuous outline.
+CLIPPED_FRAMES = {
+    "input": ((0.65, 0.65), (25.65, 0.65), (25.65, 18.4), (0.65, 18.4)),
+    "fpga": ((37.85, 16.2), (63.65, 16.2), (63.65, 24.4), (65.65, 24.4),
+             (65.65, 45.05), (63.65, 45.05), (63.65, 48.0), (37.85, 48.0)),
+    "hub": ((63.9, 0.7), (86.35, 0.7), (86.35, 7.7), (74.1, 7.7),
+            (74.1, 9.65), (63.9, 9.65)),
+    "exp-power": ((74.4, 8.1), (93.55, 8.1), (93.55, 12.65), (74.4, 12.65)),
+    "jtag-buffer": ((63.3, 10.7), (74.05, 10.7), (74.05, 22.65), (65.55, 22.65),
+                    (65.55, 17.45), (63.3, 17.45)),
+    "fifo-bus": ((65.95, 23.1), (74.35, 23.1), (74.35, 45.7), (65.95, 45.7)),
+    "usb-jtag": ((74.7, 13.1), (94.0, 13.1), (94.0, 30.85), (96.25, 30.85),
+                 (96.25, 35.9), (88.9, 35.9), (88.9, 33.25), (74.7, 33.25)),
+    "usb-fifo": ((74.7, 33.75), (88.5, 33.75), (88.5, 36.25), (101.35, 36.25),
+                 (101.35, 46.05), (74.7, 46.05)),
+    "pmod": ((93.65, 0.75), (101.45, 0.75), (101.45, 16.92), (93.65, 16.92)),
+    "gpio": ((93.65, 17.28), (101.45, 17.28), (101.45, 31.2), (93.65, 31.2)),
+    "usb-host": ((68.35, 46.55), (101.45, 46.55), (101.45, 65.35), (68.35, 65.35)),
+    "clock": ((37.65, 48.35), (46.85, 48.35), (46.85, 57.2), (37.65, 57.2)),
+    "jtag": ((37.0, 57.65), (54.1, 57.65), (54.1, 65.35), (37.0, 65.35)),
+    "uart": ((54.45, 59.5), (66.4, 59.5), (66.4, 65.35), (54.45, 65.35)),
+    "test": ((1.0, 62.28), (29.25, 62.28), (29.25, 65.55), (1.0, 65.55)),
+}
+
 
 def circuit_lines():
     for xs, ys in CIRCUIT_GRIDS:
@@ -1309,6 +1351,47 @@ def circuit_lines():
             yield (x, ys[0]), (x, ys[-1])
         for y in ys:
             yield (xs[0], y), (xs[-1], y)
+
+
+def frame_stroke(key, start, end):
+    ident = uuid.uuid5(uuid.NAMESPACE_URL, f"roco-pcb:silk:circuit-frame:{key}")
+    return (f'  (gr_line (start {fmt(start[0])} {fmt(start[1])}) '
+            f'(end {fmt(end[0])} {fmt(end[1])}) (stroke (width {FRAME_STROKE}) '
+            f'(type default)) (layer "F.SilkS") (uuid "{ident}"))')
+
+
+def visible_strokes(start, end, obstacles):
+    """Keep axis-aligned frame segments clear of pads, bodies, and text."""
+    axis = 0 if start[1] == end[1] else 1
+    cross = 1 - axis
+    lo, hi = sorted((start[axis], end[axis]))
+    fixed = start[cross]
+    margin = FRAME_STROKE / 2 + 0.14
+
+    def point(offset):
+        return (offset, fixed) if axis == 0 else (fixed, offset)
+
+    blocked = []
+    for rect, clearance in obstacles.items:
+        gap = clearance + margin
+        if rect[cross] - gap <= fixed <= rect[cross + 2] + gap:
+            blocked.append((rect[axis] - gap, rect[axis + 2] + gap))
+    def inside(offset):
+        x, y = point(offset)
+        return inside_rounded(x, y, x, y, BOARD_W, BOARD_H, BOARD_RADIUS, 0.35)
+
+    # Sample the rounded edge only; keep interior distances exact.
+    while lo < hi and not inside(lo):
+        lo += 0.05
+    while hi > lo and not inside(hi):
+        hi -= 0.05
+    blocked.append((hi, hi))
+    for first, last in sorted(blocked):
+        if first > hi:
+            break
+        if first - lo >= 0.8:
+            yield point(lo), point(first)
+        lo = max(lo, last)
 
 
 def front_caption_box(text, x, y, angle):
@@ -1364,30 +1447,42 @@ def plan_silkscreen(placement, comps):
     legend = []
     for index, (start, end) in enumerate(circuit_lines()):
         obstacles.add((*start, *end), FRAME_STROKE / 2 + 0.10)
-        ident = uuid.uuid5(uuid.NAMESPACE_URL, f"roco-pcb:silk:circuit-frame:{index}")
-        legend.append(
-            f'  (gr_line (start {fmt(start[0])} {fmt(start[1])}) '
-            f'(end {fmt(end[0])} {fmt(end[1])}) (stroke (width {FRAME_STROKE}) '
-            f'(type default)) (layer "F.SilkS") (uuid "{ident}"))')
+        legend.append(frame_stroke(index, start, end))
 
     # Give the operator-facing captions first choice of space.
     nearby = sorted((dx * dx + dy * dy, dx / 4, dy / 4)
                     for dx in range(-16, 17) for dy in range(-16, 17))
-    for ref in sorted(FRONT_LEGEND, key=lambda ref: ref not in ALIGNED_CAPTIONS):
-        text, x, y, angle = FRONT_LEGEND[ref]
-        offsets = [(0, 0, 0)] if ref in ALIGNED_CAPTIONS else nearby
-        for _, dx, dy in offsets:
+    captions = FRONT_LEGEND | FRAME_CAPTIONS
+    for ref in sorted(captions, key=lambda ref: ref not in ALIGNED_CAPTIONS):
+        text, x, y, angle = captions[ref]
+        offsets = [(0, 0, angle)] if ref in ALIGNED_CAPTIONS else [
+            (dx, dy, direction)
+            for _, dx, dy in nearby for direction in (angle, 90 - angle)
+        ]
+        for dx, dy, direction in offsets:
             tx, ty = x + dx, y + dy
-            rect = front_caption_box(text, tx, ty, angle)
+            rect = front_caption_box(text, tx, ty, direction)
             if not inside_rounded(*rect, BOARD_W, BOARD_H, BOARD_RADIUS, 0.30):
                 continue
             if obstacles.hits(rect) or placed_text.hits(rect):
                 continue
             placed_text.add(rect, text_clear)
-            legend.append(silk_text(ref, text, tx, ty, CAPTION_SIZE, CAPTION_STROKE, angle))
+            legend.append(silk_text(ref, text, tx, ty, CAPTION_SIZE, CAPTION_STROKE, direction))
             break
         else:
             raise ValueError(f"no silkscreen space for {ref} {text!r}")
+
+    for rect, clearance in placed_text.items:
+        obstacles.add(rect, clearance)
+    for name, corners in CLIPPED_FRAMES.items():
+        strokes = []
+        for start, end in zip(corners, (*corners[1:], corners[0])):
+            strokes.extend(visible_strokes(start, end, obstacles))
+        for index, (start, end) in enumerate(strokes):
+            legend.append(frame_stroke(f"{name}:{index}", start, end))
+            obstacles.add((min(start[0], end[0]), min(start[1], end[1]),
+                           max(start[0], end[0]), max(start[1], end[1])),
+                          FRAME_STROKE / 2 + 0.10)
 
     def hidden_reference(ref):
         if ref in FRONT_LEGEND:

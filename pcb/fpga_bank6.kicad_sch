@@ -7217,6 +7217,29 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "UART, full-speed PHY and switched-output control."
+		(exclude_from_sim no)
+		(at 19.05 26.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0e7084a5-6f65-44dd-9113-dcb7bd03a312")
+	)
+	(text "Bank 6: UART, USB and power control"
+		(exclude_from_sim no)
+		(at 19.05 21.59 0)
+		(effects
+			(font
+				(size 2.032 2.032)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "154d7f0a-f7ed-4cee-9004-c445ccbcd4ae")
+	)
 	(no_connect
 		(at 35.56 50.8)
 		(uuid "00692d40-811f-43cb-8770-111b4592841a")

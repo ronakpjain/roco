@@ -7217,6 +7217,29 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "Bank 2: FTDI FIFO"
+		(exclude_from_sim no)
+		(at 19.05 21.59 0)
+		(effects
+			(font
+				(size 2.032 2.032)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "095ea640-2dc2-4641-8453-ad0ae5c5039f")
+	)
+	(text "Eight data lanes, handshake and incoming 60 MHz clock."
+		(exclude_from_sim no)
+		(at 19.05 26.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "630c9ae7-cde1-4ac9-8b2e-d4665eb1d356")
+	)
 	(no_connect
 		(at 35.56 60.96)
 		(uuid "023eda6f-8dbd-4e19-9da9-24cb0b124eb7")

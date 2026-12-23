@@ -7217,6 +7217,29 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "16-bit data bus and two byte masks."
+		(exclude_from_sim no)
+		(at 19.05 26.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "17be274c-f074-4476-a307-3e2b04b6819b")
+	)
+	(text "Bank 0: SDRAM data and masks"
+		(exclude_from_sim no)
+		(at 19.05 21.59 0)
+		(effects
+			(font
+				(size 2.032 2.032)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "2bae7607-8997-42a7-92b1-c2bcd47b4199")
+	)
 	(no_connect
 		(at 35.56 58.42)
 		(uuid "137ddb75-2d62-4a56-902f-608f46eed01d")

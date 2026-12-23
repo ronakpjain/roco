@@ -7217,6 +7217,29 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "24 MHz reference, reset, pushbuttons and LEDs."
+		(exclude_from_sim no)
+		(at 19.05 26.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "31b0229d-9320-4340-86fb-bd10faa4aaf4")
+	)
+	(text "Bank 7: Clock and user controls"
+		(exclude_from_sim no)
+		(at 19.05 21.59 0)
+		(effects
+			(font
+				(size 2.032 2.032)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "71db3f11-8f66-41e7-85f6-871bbfc29553")
+	)
 	(no_connect
 		(at 35.56 101.6)
 		(uuid "0272ad68-4ce1-42e4-8adf-eeececd98f57")

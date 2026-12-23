@@ -7217,6 +7217,29 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "Bank 8: SPI flash"
+		(exclude_from_sim no)
+		(at 19.05 21.59 0)
+		(effects
+			(font
+				(size 2.032 2.032)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "3d87e0e9-3a78-4162-90ff-56a2143e878e")
+	)
+	(text "Bank I/O for the shared configuration and application flash."
+		(exclude_from_sim no)
+		(at 19.05 26.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e3089130-49a3-4bb1-9edd-1922183e702e")
+	)
 	(no_connect
 		(at 35.56 50.8)
 		(uuid "192a00ca-e39c-4589-8c67-0c6288533d39")

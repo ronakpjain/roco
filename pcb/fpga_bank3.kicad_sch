@@ -7217,6 +7217,29 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "Bank 3: Expansion I/O"
+		(exclude_from_sim no)
+		(at 19.05 21.59 0)
+		(effects
+			(font
+				(size 2.032 2.032)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "26295326-b921-442c-9e03-060e57e2b7b2")
+	)
+	(text "Eight Pmod and eight GPIO signals."
+		(exclude_from_sim no)
+		(at 19.05 26.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3739f58f-adec-4967-bccb-125c0ba136af")
+	)
 	(no_connect
 		(at 35.56 96.52)
 		(uuid "0323d33a-3b9f-4171-8656-cf5d9d72cbeb")

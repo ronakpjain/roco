@@ -6048,7 +6048,7 @@
 		(dnp no)
 		(uuid "fbc92f99-840e-405e-bf57-18f4b065d08e")
 		(property "Reference" "Y2"
-			(at 45.72 107.95 0)
+			(at 45.7200 107.9500 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6058,7 +6058,7 @@
 			)
 		)
 		(property "Value" "24MHz"
-			(at 45.72 110.49 0)
+			(at 45.7200 110.4900 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6165,4 +6165,5 @@
 		)
 		(uuid "0496a3f3-00ec-49ef-8e26-878a64e8e861")
 	)
+
 )

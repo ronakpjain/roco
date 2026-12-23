@@ -36,7 +36,7 @@
 		)
 		(uuid "66d37696-5680-4189-9ab9-ec55dfa2b913")
 		(property "Sheetname" "USB debug and programming"
-			(at 20.0000 83.7300 0)
+			(at 20.0 83.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -47,7 +47,7 @@
 			)
 		)
 		(property "Sheetfile" "usb_debug.kicad_sch"
-			(at 20 111.27 0)
+			(at 20.0 111.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -81,7 +81,7 @@
 		)
 		(uuid "670842ae-ee3a-4009-87f2-ce8dd8cede54")
 		(property "Sheetname" "Power entry and rails"
-			(at 20.0000 28.7300 0)
+			(at 20.0 28.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -92,7 +92,7 @@
 			)
 		)
 		(property "Sheetfile" "power.kicad_sch"
-			(at 20 56.269999999999996 0)
+			(at 20.0 56.269999999999996 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -126,7 +126,7 @@
 		)
 		(uuid "a5995ebe-a45b-4669-8658-9fe687307888")
 		(property "Sheetname" "Expansion"
-			(at 20.0000 138.7300 0)
+			(at 20.0 138.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -137,7 +137,7 @@
 			)
 		)
 		(property "Sheetfile" "expansion.kicad_sch"
-			(at 20 166.27 0)
+			(at 20.0 166.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -171,7 +171,7 @@
 		)
 		(uuid "c47ca17b-9c4d-49cf-b9e4-c2859e14e900")
 		(property "Sheetname" "Debug and user controls"
-			(at 200.0000 83.7300 0)
+			(at 200.0 83.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -182,7 +182,7 @@
 			)
 		)
 		(property "Sheetfile" "debug_controls.kicad_sch"
-			(at 200 111.27 0)
+			(at 200.0 111.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -216,7 +216,7 @@
 		)
 		(uuid "c6e5dea1-5f7f-48bc-bd9f-699d039314a4")
 		(property "Sheetname" "ECP5 FPGA"
-			(at 110.0000 28.7300 0)
+			(at 110.0 28.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -227,7 +227,7 @@
 			)
 		)
 		(property "Sheetfile" "fpga.kicad_sch"
-			(at 110 56.269999999999996 0)
+			(at 110.0 56.269999999999996 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -261,7 +261,7 @@
 		)
 		(uuid "cbe5e3e8-48b7-4ec4-b358-ffa8c7b5d778")
 		(property "Sheetname" "USB full-speed host"
-			(at 110.0000 83.7300 0)
+			(at 110.0 83.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -272,7 +272,7 @@
 			)
 		)
 		(property "Sheetfile" "usb_host.kicad_sch"
-			(at 110 111.27 0)
+			(at 110.0 111.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -306,7 +306,7 @@
 		)
 		(uuid "dcefd2ed-1bd2-43da-9ba3-7b5154670a0b")
 		(property "Sheetname" "Boot and main memory"
-			(at 200.0000 28.7300 0)
+			(at 200.0 28.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -317,7 +317,7 @@
 			)
 		)
 		(property "Sheetfile" "memory.kicad_sch"
-			(at 200 56.269999999999996 0)
+			(at 200.0 56.269999999999996 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -563,5 +563,6 @@
 (rectangle (start 226.0600 214.3500) (end 271.7800 229.5900) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "a234f58e-8ff4-4e9b-894f-8053928108ed"))
 (text "Loads" (at 245.7450 219.4300 0) (effects (font (size 1.27 1.27) (bold yes)) (justify left)) (uuid "5597a455-4da8-4496-8c56-8d0e7eb7f6df"))
 (text "board" (at 246.9200 224.5100 0) (effects (font (size 0.9 0.9)) (justify left)) (uuid "df81d7e2-78e9-402c-9d79-4fc1413216f7"))
+
 
 )

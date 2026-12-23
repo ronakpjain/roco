@@ -7833,7 +7833,7 @@
 		(fields_autoplaced yes)
 		(uuid "a56cf4b5-bd56-4d31-ace2-2595a57f14cd")
 		(property "Reference" "U1"
-			(at 76.2 81.2799 0)
+			(at 131.2000 38.1000 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7844,7 +7844,7 @@
 			)
 		)
 		(property "Value" "LFE5U-85F-6BG381C"
-			(at 76.2 83.8199 0)
+			(at 131.2000 40.6400 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9039,4 +9039,5 @@
 			)
 		)
 	)
+
 )

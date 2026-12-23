@@ -3368,7 +3368,7 @@
 		(dnp no)
 		(uuid "591cd0a2-fd74-42fe-9c7f-314f0fd14b6c")
 		(property "Reference" "U53"
-			(at 114.3 76.2 0)
+			(at 114.3000 76.2000 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3378,7 +3378,7 @@
 			)
 		)
 		(property "Value" "TPS62130RGTR"
-			(at 114.3 83.82 0)
+			(at 114.3000 78.7400 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4686,7 +4686,7 @@
 		(dnp no)
 		(uuid "d91fbbd4-eaf5-4428-9c62-b525a584d523")
 		(property "Reference" "U54"
-			(at 309.88 76.2 0)
+			(at 309.8800 76.2000 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4696,7 +4696,7 @@
 			)
 		)
 		(property "Value" "TPS62130RGTR"
-			(at 309.88 83.82 0)
+			(at 309.8800 78.7400 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5139,4 +5139,5 @@
 			)
 		)
 	)
+
 )

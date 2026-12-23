@@ -6490,7 +6490,7 @@
 		(dnp no)
 		(uuid "9341f6fa-4b35-45a1-8d3a-f6a7d523641f")
 		(property "Reference" "Y3"
-			(at 73.66 213.36 0)
+			(at 73.6600 213.3600 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6500,7 +6500,7 @@
 			)
 		)
 		(property "Value" "12MHz"
-			(at 73.66 215.9 0)
+			(at 73.6600 215.9000 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7184,4 +7184,5 @@
 		)
 		(uuid "b97bacfa-3bf0-4cbf-9282-45082068387d")
 	)
+
 )

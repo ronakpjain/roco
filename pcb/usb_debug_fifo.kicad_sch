@@ -6156,7 +6156,7 @@
 		(dnp no)
 		(uuid "856f7f96-2d29-46b5-805b-c174a3b66c97")
 		(property "Reference" "Y4"
-			(at 73.66 213.36 0)
+			(at 73.6600 213.3600 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6166,7 +6166,7 @@
 			)
 		)
 		(property "Value" "12MHz"
-			(at 73.66 215.9 0)
+			(at 73.6600 215.9000 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7315,4 +7315,5 @@
 		)
 		(uuid "e783e7e8-479b-41a4-ba02-65b85e9e5e25")
 	)
+
 )

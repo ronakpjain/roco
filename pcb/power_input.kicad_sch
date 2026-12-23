@@ -3957,7 +3957,7 @@
 		(dnp no)
 		(uuid "12af5445-d706-4e94-9057-67983536c6ef")
 		(property "Reference" "U3"
-			(at 231.14 78.74 0)
+			(at 231.1400 78.7400 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3968,7 +3968,7 @@
 			)
 		)
 		(property "Value" "TUSB320LAIRWBR"
-			(at 231.14 81.28 0)
+			(at 231.1400 81.2800 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4148,7 +4148,7 @@
 		(dnp no)
 		(uuid "27777bdd-ab81-4c5c-8213-a3d761e984b3")
 		(property "Reference" "J1"
-			(at 35.56 68.58 0)
+			(at 35.5600 68.5800 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4158,7 +4158,7 @@
 			)
 		)
 		(property "Value" "USB4105-GF-A"
-			(at 35.56 72.39 0)
+			(at 35.5600 71.1200 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4283,7 +4283,7 @@
 		(dnp no)
 		(uuid "3c9dc848-d284-4f16-aa13-1c532fcfe842")
 		(property "Reference" "U4"
-			(at 330.2 87.63 0)
+			(at 392.4300 148.5900 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4293,7 +4293,7 @@
 			)
 		)
 		(property "Value" "SN74LVC2G02DCUR"
-			(at 330.2 90.17 0)
+			(at 392.4300 151.1300 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4722,7 +4722,7 @@
 		(dnp no)
 		(uuid "c0135791-0232-4b71-b469-18ad7e50d999")
 		(property "Reference" "U4"
-			(at 392.43 148.59 0)
+			(at 392.4300 158.7500 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4733,7 +4733,7 @@
 			)
 		)
 		(property "Value" "SN74LVC2G02DCUR"
-			(at 392.43 151.13 0)
+			(at 392.4300 161.2900 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4913,7 +4913,7 @@
 		(dnp no)
 		(uuid "ca83e11d-51cd-452e-a9dc-3a53b59fddfe")
 		(property "Reference" "U4"
-			(at 325.12 137.16 0)
+			(at 392.4300 153.6700 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4923,7 +4923,7 @@
 			)
 		)
 		(property "Value" "SN74LVC2G02DCUR"
-			(at 325.12 139.7 0)
+			(at 392.4300 156.2100 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5262,4 +5262,6 @@
 			)
 		)
 	)
+
+
 )

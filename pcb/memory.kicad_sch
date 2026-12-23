@@ -5087,7 +5087,7 @@
 		(dnp no)
 		(uuid "6d838d30-dc28-4e5b-8b26-fb0820812ae3")
 		(property "Reference" "U10"
-			(at 110.49 16.51 0)
+			(at 91.4400 16.5100 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5097,7 +5097,7 @@
 			)
 		)
 		(property "Value" "IS42S16160J-7TLI"
-			(at 110.49 19.05 0)
+			(at 91.4400 19.0500 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5952,4 +5952,5 @@
 (text "W25Q128JVSIQ - 16 MiB SPI NOR" (at 156.2100 131.0600 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ef29a70c-201d-427b-9ee4-8d0d0a055721"))
 (text "Boot at 0x0000_0000; SoC image at 0x00F0_0000." (at 156.2100 140.9700 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "c4509ba8-91c0-4bc4-a436-0d0ffd225b46"))
 (text "CFG[2:0] = 010 selects Master SPI." (at 156.2100 150.8800 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "373433ea-9ae5-4eb4-9582-e917dd23f5c1"))
+
 )

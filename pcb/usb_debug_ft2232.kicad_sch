@@ -2662,6 +2662,18 @@
 		)
 		(uuid "c737fa59-0d30-5636-9f74-befe301c9cac")
 	)
+	(junction
+		(at 87.63 222.25)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "661c2047-f637-4441-8d08-0b753058aa11")
+	)
+	(junction
+		(at 59.69 222.25)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "88ad8e6d-5439-45d6-98fe-bbaeecdb2566")
+	)
 	(no_connect
 		(at 97.79 156.21)
 		(uuid "057e16f8-86e5-41f2-a105-89043439052a")
@@ -2914,7 +2926,7 @@
 	)
 	(wire
 		(pts
-			(xy 69.85 231.14) (xy 64.77 231.14)
+			(xy 69.85 222.25) (xy 64.77 222.25)
 		)
 		(stroke
 			(width 0)
@@ -2954,6 +2966,26 @@
 	)
 	(wire
 		(pts
+			(xy 87.63 222.25) (xy 91.44 222.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3d9cb58a-94f4-4efa-bc79-722df62b7a8c")
+	)
+	(wire
+		(pts
+			(xy 82.55 222.25) (xy 87.63 222.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "40ecc972-d8f6-4019-a29d-b067f8f283d0")
+	)
+	(wire
+		(pts
 			(xy 219.71 104.14) (xy 219.71 99.06)
 		)
 		(stroke
@@ -2971,6 +3003,16 @@
 			(type default)
 		)
 		(uuid "4515b445-39c7-4522-9050-11d5d8b24722")
+	)
+	(wire
+		(pts
+			(xy 59.69 222.25) (xy 59.69 229.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "45618fe1-37fc-4f76-a60a-864994f9f951")
 	)
 	(wire
 		(pts
@@ -3004,7 +3046,7 @@
 	)
 	(wire
 		(pts
-			(xy 100.33 224.79) (xy 100.33 219.71)
+			(xy 59.69 234.95) (xy 59.69 229.87)
 		)
 		(stroke
 			(width 0)
@@ -3034,7 +3076,7 @@
 	)
 	(wire
 		(pts
-			(xy 73.66 236.22) (xy 73.66 241.3)
+			(xy 73.66 227.33) (xy 73.66 232.41)
 		)
 		(stroke
 			(width 0)
@@ -3071,6 +3113,16 @@
 			(type default)
 		)
 		(uuid "62cbb05c-96ab-4f0f-b0c4-5ec23e734744")
+	)
+	(wire
+		(pts
+			(xy 64.77 222.25) (xy 59.69 222.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "63d93ee3-316c-457c-bea1-5be1066cb805")
 	)
 	(wire
 		(pts
@@ -3164,6 +3216,16 @@
 	)
 	(wire
 		(pts
+			(xy 59.69 222.25) (xy 55.88 222.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8f4cdc2a-28ca-4a08-bb21-5cec34aad172")
+	)
+	(wire
+		(pts
 			(xy 323.85 107.95) (xy 323.85 102.87)
 		)
 		(stroke
@@ -3214,7 +3276,7 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 231.14) (xy 82.55 231.14)
+			(xy 77.47 222.25) (xy 82.55 222.25)
 		)
 		(stroke
 			(width 0)
@@ -3254,7 +3316,7 @@
 	)
 	(wire
 		(pts
-			(xy 113.03 232.41) (xy 113.03 237.49)
+			(xy 87.63 242.57) (xy 87.63 247.65)
 		)
 		(stroke
 			(width 0)
@@ -3404,7 +3466,7 @@
 	)
 	(wire
 		(pts
-			(xy 113.03 224.79) (xy 113.03 219.71)
+			(xy 87.63 234.95) (xy 87.63 229.87)
 		)
 		(stroke
 			(width 0)
@@ -3514,7 +3576,17 @@
 	)
 	(wire
 		(pts
-			(xy 100.33 232.41) (xy 100.33 237.49)
+			(xy 87.63 222.25) (xy 87.63 229.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e1cf346a-dd1a-483c-9d23-054420aeeec7")
+	)
+	(wire
+		(pts
+			(xy 59.69 242.57) (xy 59.69 247.65)
 		)
 		(stroke
 			(width 0)
@@ -3700,18 +3772,18 @@
 			)
 		)
 	)
-	(global_label "UART_XI"
+	(global_label "GND"
 		(shape passive)
-		(at 100.33 219.71 90)
+		(at 87.63 247.65 270)
 		(effects
 			(font
 				(size 0.9 0.9)
 			)
-			(justify left)
+			(justify right)
 		)
-		(uuid "0a9a6857-3c54-45c3-be68-cbf4c40a0acb")
+		(uuid "0b18bd28-1aec-4d1f-8fdf-66ab097bc75c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 100.33 219.71 0)
+			(at 113.03 237.49 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3722,18 +3794,18 @@
 			)
 		)
 	)
-	(global_label "GND"
+	(global_label "UART_XI"
 		(shape passive)
-		(at 113.03 237.49 270)
+		(at 55.88 222.25 180)
 		(effects
 			(font
 				(size 0.9 0.9)
 			)
 			(justify right)
 		)
-		(uuid "0b18bd28-1aec-4d1f-8fdf-66ab097bc75c")
+		(uuid "0d50add6-2eda-4d54-99e9-1b4bf759e6e0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 113.03 237.49 0)
+			(at 55.88 222.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4010,7 +4082,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 73.66 241.3 270)
+		(at 73.66 232.41 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -4042,28 +4114,6 @@
 		(uuid "32a581f9-1855-49e0-81dc-835e94d95930")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 347.98 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_XO"
-		(shape passive)
-		(at 82.55 231.14 0)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "380c83c0-ecaf-4588-a02e-f825416895eb")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 82.55 231.14 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4228,28 +4278,6 @@
 			)
 		)
 	)
-	(global_label "UART_XI"
-		(shape passive)
-		(at 64.77 231.14 180)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify right)
-		)
-		(uuid "4e8f0e06-ac55-4f7d-8ba7-35b5d5829d68")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 64.77 231.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(global_label "GND"
 		(shape passive)
 		(at 323.85 120.65 270)
@@ -4384,7 +4412,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 100.33 237.49 270)
+		(at 59.69 247.65 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -4460,6 +4488,28 @@
 		(uuid "6ba2bd38-7286-49d1-827d-a8b609e9b1c0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 347.98 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "UART_XO"
+		(shape passive)
+		(at 91.44 222.25 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "6cb4115d-71d5-4853-ae2a-387d30aa3c52")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 91.44 222.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5098,28 +5148,6 @@
 		(uuid "cda27e47-0540-45aa-8c18-e67704fe2c90")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 217.17 220.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_XO"
-		(shape passive)
-		(at 113.03 219.71 90)
-		(effects
-			(font
-				(size 0.9 0.9)
-			)
-			(justify left)
-		)
-		(uuid "d493f2ff-dd32-423d-9f1b-b386299eb2b6")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 113.03 219.71 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6757,7 +6785,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:C_0603")
-		(at 100.33 228.6 0)
+		(at 59.69 238.76 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6767,7 +6795,7 @@
 		(dnp no)
 		(uuid "8cb9023a-f9e9-497b-ba4c-5b4046faf31a")
 		(property "Reference" "C320"
-			(at 100.965 226.06 0)
+			(at 60.325 236.22 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6777,7 +6805,7 @@
 			)
 		)
 		(property "Value" "16p"
-			(at 100.965 231.14 0)
+			(at 60.325 241.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6787,7 +6815,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 100.33 228.6 0)
+			(at 59.69 238.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6798,7 +6826,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 100.33 228.6 0)
+			(at 59.69 238.76 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6808,7 +6836,7 @@
 			)
 		)
 		(property "Description" "C_0603 (Device:C)"
-			(at 100.33 228.6 0)
+			(at 59.69 238.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6835,7 +6863,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:ABM3B-12.000MHZ-10-1-U-T")
-		(at 73.66 231.14 0)
+		(at 73.66 222.25 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6845,7 +6873,7 @@
 		(dnp no)
 		(uuid "9341f6fa-4b35-45a1-8d3a-f6a7d523641f")
 		(property "Reference" "Y3"
-			(at 73.66 212.09 0)
+			(at 73.66 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6855,7 +6883,7 @@
 			)
 		)
 		(property "Value" "12MHz"
-			(at 73.66 214.63 0)
+			(at 73.66 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6865,7 +6893,7 @@
 			)
 		)
 		(property "Footprint" "Crystal:Crystal_SMD_Abracon_ABM3B-4Pin_5.0x3.2mm"
-			(at 73.66 231.14 0)
+			(at 73.66 222.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6876,7 +6904,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/ABM3B.pdf"
-			(at 73.66 231.14 0)
+			(at 73.66 222.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6887,7 +6915,7 @@
 			)
 		)
 		(property "Description" "ABM3B-12.000MHZ-10-1-U-T (Device:Crystal_GND24)"
-			(at 73.66 231.14 0)
+			(at 73.66 222.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6898,7 +6926,7 @@
 			)
 		)
 		(property "private" "KLC_S3.3"
-			(at 73.66 243.84 0)
+			(at 73.66 234.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6909,7 +6937,7 @@
 			)
 		)
 		(property "private_1" "KLC_S4.1"
-			(at 73.66 246.38 0)
+			(at 73.66 237.49 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6920,7 +6948,7 @@
 			)
 		)
 		(property "MPN" "ABM3B-12.000MHZ-10-1-U-T"
-			(at 73.66 231.14 0)
+			(at 73.66 222.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7109,7 +7137,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:C_0603")
-		(at 113.03 228.6 0)
+		(at 87.63 238.76 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7119,7 +7147,7 @@
 		(dnp no)
 		(uuid "b034adca-be70-4464-8c4c-5d71d7144c38")
 		(property "Reference" "C321"
-			(at 113.665 226.06 0)
+			(at 88.265 236.22 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7129,7 +7157,7 @@
 			)
 		)
 		(property "Value" "16p"
-			(at 113.665 231.14 0)
+			(at 88.265 241.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7139,7 +7167,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 113.03 228.6 0)
+			(at 87.63 238.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7150,7 +7178,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 113.03 228.6 0)
+			(at 87.63 238.76 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7160,7 +7188,7 @@
 			)
 		)
 		(property "Description" "C_0603 (Device:C)"
-			(at 113.03 228.6 0)
+			(at 87.63 238.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

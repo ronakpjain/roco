@@ -5,7 +5,8 @@
 	(uuid "4f145421-0158-43a7-b58f-b53bbe95a52c")
 	(paper "A2")
 	(title_block
-		(title "FPGA Computer - System Overview")
+		(title "ROCO - Ronak's Computer")
+		(company "Ronak Jain")
 	)
 	(lib_symbols)
 

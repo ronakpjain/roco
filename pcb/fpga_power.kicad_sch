@@ -17153,4 +17153,16 @@
 			)
 		)
 	)
+(rectangle (start 65.0000 25.0000) (end 120.0000 150.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "1c66213b-c838-49b1-ba23-4cdd58ef10bc"))
+(text "Ground 1" (at 68.0000 28.0000 0) (effects (font (size 1.27 1.27) (bold yes)) (justify left)) (uuid "42e0c313-d16f-4345-8e3b-68d4dccd7e41"))
+(rectangle (start 182.0000 25.0000) (end 237.0000 150.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "263a1b30-4033-4dca-910e-c34ec0df2347"))
+(text "Ground 2" (at 185.0000 28.0000 0) (effects (font (size 1.27 1.27) (bold yes)) (justify left)) (uuid "ad7d0dd7-91b2-413f-8be0-a341a755b6b8"))
+(rectangle (start 299.0000 25.0000) (end 354.0000 150.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "510eef91-f6d8-422a-a559-c30d0e7f771f"))
+(text "Ground 3" (at 302.0000 28.0000 0) (effects (font (size 1.27 1.27) (bold yes)) (justify left)) (uuid "007a5e0d-34e1-4c1e-aac2-e0a1e4e84849"))
+(rectangle (start 20.0000 158.0000) (end 125.0000 245.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "475cef7d-9ddf-417b-b604-5f1f7a276f6d"))
+(text "Core and auxiliary power" (at 70.0 162.0 0) (effects (font (size 1.27 1.27) (bold yes)) (justify left)) (uuid "86712383-0174-4114-9568-9f77c94279a3"))
+(rectangle (start 140.0000 158.0000) (end 225.0000 245.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "8deff982-57e6-455a-89ed-a40c5c77a210"))
+(text "I/O bank power" (at 143.0 162.0 0) (effects (font (size 1.27 1.27) (bold yes)) (justify left)) (uuid "6c9861d8-f3a1-453d-a571-3c4297c364de"))
+
+
 )

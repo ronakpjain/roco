@@ -1092,17 +1092,6 @@
 		)
 		(uuid "617ce63f-09c1-5c43-96e4-13aa244e2299")
 	)
-	(text "U36 buffers the FIFO data bus; U37 buffers FIFO control. Q30 enables both when FPGA rails are valid."
-		(exclude_from_sim no)
-		(at 28 133.285 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "ad1d8f2a-3b91-584b-bf25-b757e96052cc")
-	)
 	(text "Supply bypass"
 		(exclude_from_sim no)
 		(at 194 37.6 0)
@@ -3340,5 +3329,194 @@
 				)
 			)
 		)
+	)
+	(text "U36 buffers the FIFO data bus; U37 buffers FIFO control. Q30 enables both when FPGA rails are valid."
+		(exclude_from_sim no)
+		(at 24 133.3 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5265e25c-b997-422a-a907-89d6f98a9f3e")
+	)
+	(rectangle
+		(start 20 146)
+		(end 166 188)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "1f0c7243-7e00-47eb-9e15-99f1b67c0359")
+	)
+	(text "FIFO isolation signal path"
+		(exclude_from_sim no)
+		(at 24 151.6 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "aec93e74-8087-4858-a088-cc3d0f741ce6")
+	)
+	(rectangle
+		(start 24 160)
+		(end 62 176)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "2e76f066-87ca-4fd0-b409-7d8530cb0ce4")
+	)
+	(text "FT232H U33"
+		(exclude_from_sim no)
+		(at 43 165.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(bold yes)
+			)
+		)
+		(uuid "322ba6a6-fda8-40a0-b1e4-f5fc1a3e3a64")
+	)
+	(text "FIFO data + control"
+		(exclude_from_sim no)
+		(at 43 170.2 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+		)
+		(uuid "aeecd96d-0fe3-40af-8cb0-01c8c72a1a65")
+	)
+	(polyline
+		(pts (xy 62 168) (xy 71 168))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "0143c5e2-392a-4751-9710-a2f5f35755b3")
+	)
+	(polyline
+		(pts (xy 68.46 166.73) (xy 71 168) (xy 68.46 169.27))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "7d57165e-8501-4a1e-8bde-cc6bce3fd4c1")
+	)
+	(rectangle
+		(start 71 160)
+		(end 113 176)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "37f720b4-706e-446c-9f3b-7484c7b878e8")
+	)
+	(text "U36 / U37"
+		(exclude_from_sim no)
+		(at 92 165.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(bold yes)
+			)
+		)
+		(uuid "d2b005bd-471d-49d4-9f06-e69be651cf23")
+	)
+	(text "data / control switches"
+		(exclude_from_sim no)
+		(at 92 170.2 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+		)
+		(uuid "00b835d9-3921-4854-bd4c-9937aa349b26")
+	)
+	(polyline
+		(pts (xy 113 168) (xy 122 168))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "02edb61c-577d-46fb-847a-2c1a236f7cd2")
+	)
+	(polyline
+		(pts (xy 119.46 166.73) (xy 122 168) (xy 119.46 169.27))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "04de8231-9ec1-44c6-8b5c-2b5c02c7ead8")
+	)
+	(rectangle
+		(start 122 160)
+		(end 162 176)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "4d7b47da-1304-45b7-861f-c3096114db2e")
+	)
+	(text "FPGA Bank 2"
+		(exclude_from_sim no)
+		(at 142 165.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(bold yes)
+			)
+		)
+		(uuid "b74216b6-ba84-4fef-8957-b52487e8f002")
+	)
+	(text "FIFO_ISO_EN handshake"
+		(exclude_from_sim no)
+		(at 142 170.2 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+		)
+		(uuid "bd9fb6b6-d2f2-46c3-ab15-e677b79b8433")
+	)
+	(text "U36 isolates the 8-bit FIFO data bus; U37 isolates FIFO control; Q30 gates both OE pins."
+		(exclude_from_sim no)
+		(at 24 182.5 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left)
+		)
+		(uuid "6f8ca4f9-7345-4954-aa63-5a9b73a4ab15")
 	)
 )

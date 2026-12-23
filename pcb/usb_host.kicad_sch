@@ -2008,18 +2008,6 @@
 		)
 		(uuid "8d0ecab7-3b7f-5a75-9579-1191c6ea6de4")
 	)
-	(text "Full-speed transceiver, data termination and USB-A connector"
-		(exclude_from_sim no)
-		(at 33.81 28.81 0)
-		(effects
-			(font
-				(size 1.524 1.524)
-				(bold yes)
-			)
-			(justify left)
-		)
-		(uuid "9a28947e-2c7b-4dbf-a259-3edbc7edba09")
-	)
 	(text "VBUS Enable Control"
 		(exclude_from_sim no)
 		(at 134 120.6 0)
@@ -2031,17 +2019,6 @@
 			(justify left)
 		)
 		(uuid "b51ad7ef-56de-5561-adaf-d7af6a8b9c7d")
-	)
-	(text "EN = host_vbus_req AND full_power_valid"
-		(exclude_from_sim no)
-		(at 138 178.415 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "ff0cfd24-9c5a-5c1c-8c95-f763198c9a7b")
 	)
 	(junction
 		(at 184.15 50.8)
@@ -5534,8 +5511,513 @@
 			)
 		)
 	)
-(rectangle (start 15.2400 210.8200) (end 290.0000 227.3300) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "fc1d5aaf-87c5-4345-a766-983a6daa38fc"))
-(text "Host data and power" (at 19.0500 214.6300 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "09cf4730-8253-4c49-9317-66edf09b1955"))
-(text "TUSB1106: full-speed 12 Mbit/s, 3.3 V bypass." (at 19.0500 218.4400 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f88c48d7-c80f-4098-bc48-2a63e356514e"))
-(text "VBUS is gated by external power and FPGA_RAILS_OK." (at 19.0500 222.8850 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "00369d0f-6b8f-4c4d-9cb6-5e2c3f66c789"))
+	(text "Full-speed transceiver, data termination and USB-A connector"
+		(exclude_from_sim no)
+		(at 34 30.6 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "26b6e718-7134-4470-8976-6bfd33aad54a")
+	)
+	(rectangle
+		(start 30 190)
+		(end 390 250)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "9f4594bc-1577-4e1c-ad0b-aee6f1f7e99e")
+	)
+	(text "USB host signal path"
+		(exclude_from_sim no)
+		(at 34 195.6 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "e14b8dab-3c1a-47b2-9b13-b0803b3c07bc")
+	)
+	(rectangle
+		(start 36 201)
+		(end 94 215)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "4193c4d5-32e0-4a83-8db3-7db48a63360c")
+	)
+	(text "ECP5 USB PHY"
+		(exclude_from_sim no)
+		(at 65 205.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(bold yes)
+			)
+		)
+		(uuid "98b4b3d6-023c-4431-957c-78a98f04d8ad")
+	)
+	(text "usb_vp · usb_vm · usb_oe_n"
+		(exclude_from_sim no)
+		(at 65 210.2 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+		)
+		(uuid "7ec91638-2240-40a8-9418-82f2c530511f")
+	)
+	(rectangle
+		(start 104 201)
+		(end 170 215)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "2bc242c0-87cc-44fa-8826-83adab85c1d6")
+	)
+	(text "TUSB1106 U20"
+		(exclude_from_sim no)
+		(at 137 205.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(bold yes)
+			)
+		)
+		(uuid "5e693b0b-5f51-4ae8-af28-5236da7f4de1")
+	)
+	(text "full-speed 12 Mbit/s transceiver"
+		(exclude_from_sim no)
+		(at 137 210.2 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+		)
+		(uuid "755084aa-fabc-4c75-aec1-802739f5099a")
+	)
+	(rectangle
+		(start 180 201)
+		(end 248 215)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "41a6e486-4bd0-4a37-b02d-8da547928b07")
+	)
+	(text "R200 / R201 33 Ω"
+		(exclude_from_sim no)
+		(at 214 205.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(bold yes)
+			)
+		)
+		(uuid "0e14e603-35a9-4e19-a7e9-752c74ae5a97")
+	)
+	(text "series termination D+ / D-"
+		(exclude_from_sim no)
+		(at 214 210.2 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+		)
+		(uuid "d8a3244b-1cef-4150-882a-1d4119fb62e2")
+	)
+	(rectangle
+		(start 258 201)
+		(end 312 215)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "c62221ab-747a-4c93-9ec6-ccb050583e15")
+	)
+	(text "ESD U21"
+		(exclude_from_sim no)
+		(at 285 205.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(bold yes)
+			)
+		)
+		(uuid "49605284-4acc-4330-86d3-3a834a45ab6d")
+	)
+	(text "TPD2EUSB30DRTR"
+		(exclude_from_sim no)
+		(at 285 210.2 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+		)
+		(uuid "02af503f-f53c-4cb6-b7f8-984adc07e1b0")
+	)
+	(rectangle
+		(start 322 201)
+		(end 384 215)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "07d215e0-c7d2-4a52-b015-082d85dac713")
+	)
+	(text "USB-A J20"
+		(exclude_from_sim no)
+		(at 353 205.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(bold yes)
+			)
+		)
+		(uuid "99457b3d-7c44-4c1e-9091-ce9bab08d2b8")
+	)
+	(text "292303-1 host port"
+		(exclude_from_sim no)
+		(at 353 210.2 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+		)
+		(uuid "b62a17ea-a021-4223-9196-fc9ac9a4b947")
+	)
+	(polyline
+		(pts (xy 94 208) (xy 104 208))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "90b434ea-11ce-451c-b6c4-36d861b91066")
+	)
+	(polyline
+		(pts (xy 101.46 206.73) (xy 104 208) (xy 101.46 209.27))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "ffba4438-b296-41c1-8d07-0f7c36a7da53")
+	)
+	(polyline
+		(pts (xy 170 208) (xy 180 208))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "a1e553f9-a6ba-4a00-be8b-dee5ac83c966")
+	)
+	(polyline
+		(pts (xy 177.46 206.73) (xy 180 208) (xy 177.46 209.27))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "d8f64d24-8c8b-46d1-a4e5-81a1da725e2b")
+	)
+	(polyline
+		(pts (xy 248 208) (xy 258 208))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "4bf9bce8-62d9-4b7c-8b21-72f92d76fdc7")
+	)
+	(polyline
+		(pts (xy 255.46 206.73) (xy 258 208) (xy 255.46 209.27))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "4653fe00-79a4-495b-970e-ab87bca95b5f")
+	)
+	(polyline
+		(pts (xy 312 208) (xy 322 208))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "40d7eee7-fba5-4134-81ca-f8f2e319c74e")
+	)
+	(polyline
+		(pts (xy 319.46 206.73) (xy 322 208) (xy 319.46 209.27))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "c7f08bab-f7ec-48a8-8bc5-299e59c5e6bc")
+	)
+	(rectangle
+		(start 36 220)
+		(end 108 234)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "39658a14-843d-4628-94e7-ab14fb6ecccd")
+	)
+	(text "USB_VBUS"
+		(exclude_from_sim no)
+		(at 72 224.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(bold yes)
+			)
+		)
+		(uuid "b48db056-cc84-4e3d-9b6b-91f67ee01fc2")
+	)
+	(text "protected 5 V input"
+		(exclude_from_sim no)
+		(at 72 229.2 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+		)
+		(uuid "2911e671-18f5-4ee4-bc17-8a6d86ba7889")
+	)
+	(rectangle
+		(start 118 220)
+		(end 202 234)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "83b5a966-43ee-4ce1-a7e4-c4bf29787933")
+	)
+	(text "TPS2553 U22"
+		(exclude_from_sim no)
+		(at 160 224.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(bold yes)
+			)
+		)
+		(uuid "4162a9a6-d9db-4824-8bf7-d8b98370425a")
+	)
+	(text "current-limited VBUS switch"
+		(exclude_from_sim no)
+		(at 160 229.2 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+		)
+		(uuid "43f60e48-07c6-4e5f-a012-cc67378c851d")
+	)
+	(rectangle
+		(start 212 220)
+		(end 296 234)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "6b431fc2-5e30-459b-affe-427f776ae360")
+	)
+	(text "HOST_VBUS"
+		(exclude_from_sim no)
+		(at 254 224.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(bold yes)
+			)
+		)
+		(uuid "ceb2db26-5b7c-47ea-bfcd-ee1d5daae244")
+	)
+	(text "switched port supply"
+		(exclude_from_sim no)
+		(at 254 229.2 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+		)
+		(uuid "45b414f1-f6b1-47c0-b719-2d4c4367eef9")
+	)
+	(rectangle
+		(start 306 220)
+		(end 384 234)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "894aad86-524a-497a-ac03-87d2b541ecd6")
+	)
+	(text "USB-A J20 VBUS"
+		(exclude_from_sim no)
+		(at 345 224.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(bold yes)
+			)
+		)
+		(uuid "8d4e0aed-1dff-46d2-9e86-7d8cd8c0663d")
+	)
+	(text "to host port pins 1, 2"
+		(exclude_from_sim no)
+		(at 345 229.2 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+		)
+		(uuid "dc299d07-bea0-4395-ab01-277c39d50ba4")
+	)
+	(polyline
+		(pts (xy 108 227) (xy 118 227))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "c078e617-fff4-4025-b03a-6ff790f1e8d3")
+	)
+	(polyline
+		(pts (xy 115.46 225.73) (xy 118 227) (xy 115.46 228.27))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "b40c37b4-5660-4a07-80ba-7931751c7277")
+	)
+	(polyline
+		(pts (xy 202 227) (xy 212 227))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "8e786a07-5de7-447d-84e2-5293343bff0a")
+	)
+	(polyline
+		(pts (xy 209.46 225.73) (xy 212 227) (xy 209.46 228.27))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "d3f81918-543d-4370-8236-7d31dea0b510")
+	)
+	(polyline
+		(pts (xy 296 227) (xy 306 227))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "ef05316b-c883-409b-941c-e12351e1d5a5")
+	)
+	(polyline
+		(pts (xy 303.46 225.73) (xy 306 227) (xy 303.46 228.27))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "8aee3096-36b0-4cbd-8903-a7d805e82427")
+	)
+	(text "HOST_VBUS_EN = host_vbus_req AND full_power_valid (U23). R220 / R221 set current limit and PGOOD; C202 holds 150 uF."
+		(exclude_from_sim no)
+		(at 36 243.5 0)
+		(effects
+			(font
+				(size 1.1 1.1)
+			)
+			(justify left)
+		)
+		(uuid "59480b06-895a-4878-9fa1-dd23025b63a8")
+	)
+	(text "EN = host_vbus_req AND full_power_valid"
+		(exclude_from_sim no)
+		(at 134 178.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9848b796-2b1e-492d-80eb-8f24e91d7d1f")
+	)
 )

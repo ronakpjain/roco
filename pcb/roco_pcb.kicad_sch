@@ -511,139 +511,256 @@
 
 
 
-(text "ROCO" (at 15.2400 15.2400 0) (effects (font (size 3.175 3.175) (bold yes)) (justify left)) (uuid "5e86cf0e-4c64-496f-96ab-99250fbf385c"))
-(text "Dual-hart RISC-V SoC on Lattice LFE5U-85F-6BG381C" (at 15.2400 21.5900 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "e03b68eb-a362-4fc6-a3ac-8e1dd817e9d4"))
-(rectangle (start 15.2400 166.0000) (end 578.2400 278.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "90a316a7-1270-4b17-b529-707f7e4196b6"))
-(text "Signal architecture" (at 19.0500 169.8100 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "459c9467-b60c-4b68-aefc-a49511581e33"))
-(rectangle (start 20.3200 177.8000) (end 82.5500 200.6600) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "f48548ca-78d0-4ca8-9b8d-20e359ac5b97"))
-(text "USB-C J1" (at 22.8600 180.3400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "30edcf7b-6f3c-4c11-aea8-96a79ab764b8"))
-(text "USB4105-GF-A" (at 22.8600 184.1500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "264990be-3dcf-4a37-8f1c-789bd6e4a09e"))
-(text "5 V / 3 A, USB 2.0" (at 22.8600 187.3250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "e46cd576-46e6-4a1d-8711-12ee47f3dd66"))
-(polyline (pts (xy 82.5500 189.2300) (xy 91.4400 189.2300)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "d7db3b92-5fdc-4dc0-a045-8bf20d51e33a"))
-(polyline (pts (xy 88.9000 187.9600) (xy 91.4400 189.2300) (xy 88.9000 190.5000)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "ed07b2e0-d4f7-4d69-82f3-2efb8ca3f206"))
-(rectangle (start 91.4400 177.8000) (end 167.6400 200.6600) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "d4e4835c-44f6-4afe-bf59-b0d755fdb164"))
-(text "ESD + Hub U30" (at 93.9800 180.3400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "68afc384-04c2-4b59-a4ae-c98aafbf9e4c"))
-(text "TPD2EUSB30, USB2512B" (at 93.9800 184.1500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "dc3523e9-dadb-4a81-b419-3d998726adc8"))
-(text "2 downstream ports" (at 93.9800 187.3250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "a7fdfb49-65d7-4bce-9b2b-9a87179d64b8"))
-(polyline (pts (xy 167.6400 189.2300) (xy 176.5300 189.2300)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "e3c7508b-1ff1-473c-930a-4d3a0440c61f"))
-(polyline (pts (xy 173.9900 187.9600) (xy 176.5300 189.2300) (xy 173.9900 190.5000)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "73dfb24f-3dc2-42c5-80ea-87053d4a3449"))
-(rectangle (start 176.5300 173.9900) (end 265.4300 198.1200) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "f502928b-12a1-40bf-9e50-66773416189c"))
-(text "FT2232HL U32" (at 179.0700 176.5300 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "7de6ccef-2b6b-47dd-bd4e-91eb590c0c2d"))
-(text "Port 1: MPSSE JTAG" (at 179.0700 180.3400 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "753185b1-062e-4b3b-843d-65ee6eff5eb4"))
-(text "Port 2: UART" (at 179.0700 183.5150 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "0317b02d-cc03-41bc-afdd-873d899dd08e"))
-(polyline (pts (xy 265.4300 186.0550) (xy 279.4000 186.0550)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "7c7aba25-6ce9-4c7c-bab8-d115ae40a9ba"))
-(polyline (pts (xy 276.8600 184.7850) (xy 279.4000 186.0550) (xy 276.8600 187.3250)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "ac5c4783-a090-411c-988c-045b42fa4753"))
-(rectangle (start 279.4000 173.9900) (end 365.7600 198.1200) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "9145f564-427b-48bd-aa7b-4746c4a1cf5e"))
-(text "Isolation + headers" (at 281.9400 176.5300 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "8b6a3ef4-f86d-42c1-8165-dea3ac8df082"))
-(text "J40 recovery JTAG, J41 UART" (at 281.9400 180.3400 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "5a377dd5-1aa2-4a52-982d-e0614ba6c3ce"))
-(text "SN74LVC125 buffers" (at 281.9400 183.5150 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "1bbb91a0-70bd-4719-9975-0f5e64667699"))
-(polyline (pts (xy 365.7600 186.0550) (xy 378.0000 186.0550)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "a6a04288-24a6-4c06-ac14-884ad458ca2e"))
-(polyline (pts (xy 375.4600 184.7850) (xy 378.0000 186.0550) (xy 375.4600 187.3250)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "76e0fa86-2b63-4fe1-9aa7-c9ab9814ae74"))
-(rectangle (start 176.5300 207.0100) (end 265.4300 231.1400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "11dbe418-96e8-499a-acac-f6626e0e3af8"))
-(text "FT232HL U33" (at 179.0700 209.5500 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "8b80d5f8-4d3e-4b35-ab15-dd607bb0ed16"))
-(text "Port 2: 245 FIFO" (at 179.0700 213.3600 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "688e87d8-8da5-4605-9db4-19eb98fd7946"))
-(text "93LC56B U35" (at 179.0700 216.5350 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "fb40d6b4-46b5-428f-ab92-da1019774416"))
-(polyline (pts (xy 265.4300 219.0750) (xy 279.4000 219.0750)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "c98705ec-8eb4-4bfb-ab58-996f1f114caf"))
-(polyline (pts (xy 276.8600 217.8050) (xy 279.4000 219.0750) (xy 276.8600 220.3450)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "f3b9d6fd-706e-4de2-836a-068eceea32e1"))
-(rectangle (start 279.4000 207.0100) (end 365.7600 231.1400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "c886062c-9c17-445e-a333-ff08ea224208"))
-(text "Bus isolation" (at 281.9400 209.5500 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "f7cbbbcc-fecb-4fa1-aa4a-9b5318897749"))
-(text "U36/U37 SN74CB3Q3245" (at 281.9400 213.3600 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "ffdcbda0-1384-4f4b-bcd9-fd1dfc3a641a"))
-(text "Q30 enabled by rails OK" (at 281.9400 216.5350 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "baaa100a-9e55-4e21-b76c-6e158bf92252"))
-(polyline (pts (xy 365.7600 219.0750) (xy 378.0000 219.0750)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "9ab20708-e0d3-4c2b-b5b9-83a5c30ef512"))
-(polyline (pts (xy 375.4600 217.8050) (xy 378.0000 219.0750) (xy 375.4600 220.3450)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "e4e940b6-31a7-4569-8008-08a4808ebea8"))
-(rectangle (start 378.0000 177.8000) (end 466.9000 233.6800) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "72bcda36-1abb-43f9-98fd-d25b6ae8bfa2"))
-(text "ECP5 U1" (at 380.5400 180.3400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "d3ea0724-17a7-40ce-b19a-85f2216cee37"))
-(text "LFE5U-85F-6BG381C" (at 380.5400 184.1500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "665ee461-0bb7-4cca-8d8e-a26b468f89cf"))
-(text "Dual-hart RISC-V SoC" (at 380.5400 187.3250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "a7c7f8b2-9e2d-426e-af2d-0d06a2f517c7"))
-(text "Banks 0-1 SDRAM, Bank 2 FIFO" (at 380.5400 190.5000 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "413da0bd-a9c5-4b27-b90a-fdb607090d82"))
-(text "Bank 3 Pmod/GPIO, Bank 6 PHY/UART" (at 380.5400 193.6750 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "ffbceb4f-74b1-472e-9e10-0334ece7fbec"))
-(text "Bank 7 clock/buttons, Bank 8 SPI" (at 380.5400 196.8500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "fc70de38-756b-4632-b6d5-5c298acc0eba"))
-(polyline (pts (xy 466.9000 189.2300) (xy 477.5200 189.2300)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "f735c1eb-23fc-4341-acf7-0d071c35553f"))
-(polyline (pts (xy 474.9800 187.9600) (xy 477.5200 189.2300) (xy 474.9800 190.5000)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "e771ac91-0a8c-4b49-aaac-4757182f6d66"))
-(polyline (pts (xy 466.9000 219.0750) (xy 477.5200 219.0750)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "c8d1434a-396c-43b9-b316-190a6e113591"))
-(polyline (pts (xy 474.9800 217.8050) (xy 477.5200 219.0750) (xy 474.9800 220.3450)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "0fe08219-64e2-4b77-910e-e3a22bf56140"))
-(rectangle (start 477.5200 173.9900) (end 574.0400 198.1200) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "b9017642-50c2-4e7d-a896-4fb04a966913"))
-(text "SDRAM + SPI NOR" (at 480.0600 176.5300 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "3c31ec89-ebed-46d3-8e68-1ba5c1a18031"))
-(text "IS42S16160J 32 MiB x16" (at 480.0600 180.3400 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "fba1028e-0d5e-4cfe-b9d7-5df03dffc556"))
-(text "W25Q128JVSIQ 16 MiB" (at 480.0600 183.5150 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "ca665dcf-4f9c-456b-822f-1f34f1b433bb"))
-(rectangle (start 477.5200 207.0100) (end 574.0400 231.1400) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "3363e3bb-305d-4679-ad5a-31fe0e25f0d5"))
-(text "USB host + expansion" (at 480.0600 209.5500 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "e4bf2e7d-b604-40ac-900f-4364d966e119"))
-(text "TUSB1106 U20 + USB-A J20" (at 480.0600 213.3600 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "9057b24f-39e1-430d-afc7-6ed026483e4f"))
-(text "Pmod J21 / GPIO J22, 3.3 V" (at 480.0600 216.5350 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "5be82a19-b574-494c-af9d-7fba6b9ef47c"))
-(polyline (pts (xy 422.4500 233.6800) (xy 422.4500 244.0000)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "5e4962a9-8b4d-4f7e-94f8-18727334df97"))
-(polyline (pts (xy 421.1800 241.4600) (xy 422.4500 244.0000) (xy 423.7200 241.4600)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "13598e00-93a6-438a-bbab-996aad8689ea"))
-(rectangle (start 330.2000 244.0000) (end 514.3500 269.4000) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "d8c50b6c-257b-42aa-bce5-1a03cbd02c5a"))
-(text "Clocks, controls and boot" (at 332.7400 246.5400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "3ba6481c-9b77-4b70-a1bd-fcc8338be739"))
-(text "24 MHz oscillator Y1, reset SW2, buttons SW3/SW4, 4 user LEDs" (at 332.7400 250.3500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "eda0e0a0-2160-4a60-8c87-ab5aa3a5a0b9"))
-(text "Hold user button 0 while releasing reset to bypass flash and boot over UART." (at 332.7400 253.5250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "cfac78de-1d3f-4966-a20d-d6a4d171296b"))
-(rectangle (start 15.2400 283.0000) (end 578.2400 388.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "320d6745-64c8-428d-b0be-9db987a1060b"))
-(text "Power architecture" (at 19.0500 286.8100 0) (effects (font (size 1.524 1.524) (bold yes)) (justify left)) (uuid "bfd1f375-ab18-44df-9803-0a29beedb7c7"))
-(rectangle (start 20.3200 294.0000) (end 88.9000 324.4800) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "ddd6db7e-1ee3-4c77-a4a5-be6997cdb86f"))
-(text "USB-C J1 (3 A gate)" (at 22.8600 296.5400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "bb7ebe96-d7a5-46b4-bc54-17a7bae97e34"))
-(text "TUSB320LAI U3 + U4 LVC2G02" (at 22.8600 300.3500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "699befad-6147-4045-ab3a-49fae14ec9f3"))
-(text "Main supply enabled at 3 A" (at 22.8600 303.5250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "06264984-a26d-4547-9b7d-f4fe2b2650aa"))
-(polyline (pts (xy 88.9000 309.2400) (xy 96.5200 309.2400)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "c5f5c77e-fbf8-49d6-a698-85b12acde706"))
-(polyline (pts (xy 93.9800 307.9700) (xy 96.5200 309.2400) (xy 93.9800 310.5100)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "3d037682-b5ad-4f9f-95b9-ab2c7b6da64b"))
-(rectangle (start 96.5200 294.0000) (end 165.1000 324.4800) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "4d7b1f01-8f2e-4303-bcc9-df84478beb81"))
-(text "USB eFuse U2" (at 99.0600 296.5400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "5f6fb30f-0e5e-4f83-9640-7d619105b556"))
-(text "TPS259470" (at 99.0600 300.3500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "c59087b8-9f7d-4c59-a47b-6c782c6e5016"))
-(text "2.63 A, TVS + dV/dt" (at 99.0600 303.5250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "05bcd52c-f7b0-442c-ad7e-a5d44732730e"))
-(rectangle (start 20.3200 334.0000) (end 88.9000 364.4800) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "b55ce6dc-af80-4b90-bf47-192c71d6e095"))
-(text "External J2 (priority)" (at 22.8600 336.5400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "dbb6db70-0ce5-4c70-9ea2-5c2063793555"))
-(text "B2P-VH 5 V adapter" (at 22.8600 340.3500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "ff6bba9d-d776-4f2d-b12c-c9fb21635025"))
-(text "TVS D4" (at 22.8600 343.5250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "699f28d3-1a76-440d-bb44-e09004930720"))
-(polyline (pts (xy 88.9000 349.2400) (xy 96.5200 349.2400)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "78bdf9b9-0d2e-41ac-bf2d-fe7bbfd8074a"))
-(polyline (pts (xy 93.9800 347.9700) (xy 96.5200 349.2400) (xy 93.9800 350.5100)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "566f0079-0cda-4139-b4c3-253affa809d8"))
-(rectangle (start 96.5200 334.0000) (end 165.1000 364.4800) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "40df1533-2245-41c9-b510-57a2ba60aeaa"))
-(text "External eFuse U6" (at 99.0600 336.5400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "89d686b4-125f-4672-a081-120c7370b592"))
-(text "TPS259470" (at 99.0600 340.3500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "b33a60b4-d898-4be5-a61c-76a390b7eb60"))
-(text "3.66 A, UVLO enable" (at 99.0600 343.5250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "c1f33af8-32e7-458a-85c8-db1326cdd28e"))
-(polyline (pts (xy 165.1000 309.2400) (xy 173.9900 309.2400)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "4c535cf2-c87d-4e11-8a18-b97534733967"))
-(polyline (pts (xy 171.4500 307.9700) (xy 173.9900 309.2400) (xy 171.4500 310.5100)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "d433c531-6084-4703-8fa8-e9d092805cf9"))
-(polyline (pts (xy 165.1000 349.2400) (xy 173.9900 349.2400)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "f24561a6-e058-47a5-8505-a99ec76c7c41"))
-(polyline (pts (xy 171.4500 347.9700) (xy 173.9900 349.2400) (xy 171.4500 350.5100)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "12dd6eaf-e868-4f1a-ae66-db03eaac8cbe"))
-(rectangle (start 173.9900 306.0000) (end 242.5700 343.0000) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "5e12947d-2c0c-4535-8cfe-b9ecebc7fb44"))
-(text "Source mux U7" (at 176.5300 308.5400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "e0e3844c-9ca8-4c95-8b88-c0acc750eaf0"))
-(text "TPS2121" (at 176.5300 312.3500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "fcb1cc66-0006-477d-9f75-c44cf4ec6cde"))
-(text "J2 priority, fast switchover" (at 176.5300 315.5250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "6bab1977-af88-4303-a5b1-53fc20bc328c"))
-(text "SYS_5V" (at 176.5300 318.7000 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "e889748f-1f0e-4c5c-8d70-fcd30a8ccb30"))
-(polyline (pts (xy 242.5700 324.5000) (xy 250.1900 324.5000)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "e4fa291d-f2d2-415e-9671-0db278af8f01"))
-(polyline (pts (xy 247.6500 323.2300) (xy 250.1900 324.5000) (xy 247.6500 325.7700)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "f45958af-e32c-4a27-b867-08119bcc6642"))
-(rectangle (start 250.1900 294.0000) (end 336.5500 324.4800) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "302b85b5-e641-405d-8975-44939e9987ca"))
-(text "Always-on control" (at 252.7300 296.5400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "1a49122e-8c5a-469a-beb2-d82c49b1d10d"))
-(text "BAT54C D2 OR + U5 TPS7A1601" (at 252.7300 300.3500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "8abe953c-d8af-44df-a675-3a5d63f250b3"))
-(text "AON_3V0 (~3.0 V)" (at 252.7300 303.5250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "448e2bad-e93c-442b-b0cd-5dc2b47b45d8"))
-(rectangle (start 250.1900 334.0000) (end 336.5500 364.4800) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "77ddd3a2-48e4-47a4-9a96-c28f88f0e52b"))
-(text "Supervision + gating" (at 252.7300 336.5400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "1a53d31b-57ab-43b0-8c30-ec9d7e783179"))
-(text "U51/U52 TPS3808" (at 252.7300 340.3500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "86d5758a-900d-49ca-925a-93656915bf7d"))
-(text "U8/U9 LVC1G08: REG_EN, PROGRAMN," (at 252.7300 343.5250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "4cd0efca-f43b-44a5-8640-ccd84cd1fefe"))
-(text "EXT_SELECTED_OK, FPGA_RAILS_OK" (at 252.7300 346.7000 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "ed90d8fb-2c4c-4848-85fb-6a9efcb5bb4e"))
-(polyline (pts (xy 293.2300 324.4800) (xy 293.2300 334.0000)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "5aaef455-976f-43c4-a8e7-40340c0b9f82"))
-(polyline (pts (xy 291.9600 331.4600) (xy 293.2300 334.0000) (xy 294.5000 331.4600)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "0ea53ebb-acbd-4ae2-8797-a3f513d08772"))
-(polyline (pts (xy 336.5500 324.5000) (xy 345.4400 324.5000)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "ac1eeb1f-6c61-45f4-96c2-a66bbf846924"))
-(polyline (pts (xy 342.9000 323.2300) (xy 345.4400 324.5000) (xy 342.9000 325.7700)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "80b6febe-126b-4981-8dfe-b6322cd8e833"))
-(rectangle (start 345.4400 288.0000) (end 447.0400 327.3700) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "58891847-847d-401e-b9ad-c0151129f8fe"))
-(text "Four regulated rails" (at 347.9800 290.5400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "fe941486-60c2-4498-abe4-ea33c6bb537d"))
-(text "U53 TPS62130 1.1 V / 3 A core" (at 347.9800 294.3500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "8f2172fe-feb4-4ec7-8bb3-c74043f068cb"))
-(text "U54 TPS62130 2.5 V + FB1 VCCAUX" (at 347.9800 297.5250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "a0cebec8-5467-470d-adcf-7b4d7fd5d7cd"))
-(text "U55 TPS63070 3.3 V, U56 5.088 V" (at 347.9800 300.7000 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "246e1a95-2b50-4a23-b2e3-b3d0bbdaeed0"))
-(polyline (pts (xy 447.0400 307.6850) (xy 455.0000 307.6850)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "813186a9-92c3-4fa5-a854-3a9e3bec655c"))
-(polyline (pts (xy 452.4600 306.4150) (xy 455.0000 307.6850) (xy 452.4600 308.9550)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "71e1817b-0510-4e78-87f0-00101d329243"))
-(rectangle (start 455.0000 288.0000) (end 573.1100 327.3700) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "6c0ea917-d79f-4ba5-8106-369c44721a36"))
-(text "FPGA / board loads" (at 457.5400 290.5400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "e87871b6-e7eb-411c-985a-8cd3ea88da58"))
-(text "Core, auxiliary, I/O banks, SDRAM, flash" (at 457.5400 294.3500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "ab0900d1-9274-4dbc-85d8-14840cf06107"))
-(text "USB hub, FTDI bridges, 24 MHz, LEDs" (at 457.5400 297.5250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "1ac89dd9-2f8e-483c-a04e-7c74d999f71d"))
-(rectangle (start 345.4400 336.0000) (end 447.0400 366.4800) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "40a3ca79-dce6-4651-9e1e-1a45bc673bc0"))
-(text "Switched outputs" (at 347.9800 338.5400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "45a2d684-1f5b-4cd1-a0c3-55f2b391cc98"))
-(text "U22 HOST_VBUS 500 mA" (at 347.9800 342.3500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "d2313f5f-13b0-473b-b138-332fadb24b73"))
-(text "U24 EXP_3V3 250 mA" (at 347.9800 345.5250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "5891fff5-9bfd-4b78-b8ba-5bcdf8339b63"))
-(polyline (pts (xy 336.5500 351.2400) (xy 345.4400 351.2400)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "d9090789-025d-4252-9019-fc03dbf4d1f3"))
-(polyline (pts (xy 342.9000 349.9700) (xy 345.4400 351.2400) (xy 342.9000 352.5100)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "fd48c1ec-4cf8-4b51-8296-f295286d96b3"))
-(polyline (pts (xy 447.0400 351.2400) (xy 455.0000 351.2400)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "836695fb-f268-4447-b681-e225770c32c7"))
-(polyline (pts (xy 452.4600 349.9700) (xy 455.0000 351.2400) (xy 452.4600 352.5100)) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "bdf79983-7648-4a67-97d3-888585aad353"))
-(rectangle (start 455.0000 336.0000) (end 573.1100 366.4800) (stroke (width 0.254) (type default)) (fill (type none)) (uuid "189f54bb-15aa-48ec-b875-faa331b31590"))
-(text "Qualified peripheral power" (at 457.5400 338.5400 0) (effects (font (size 1.016 1.016) (bold yes)) (justify left)) (uuid "8cd69a1f-c7dd-49f7-abed-89090790beea"))
-(text "External 5 V + full_power_valid" (at 457.5400 342.3500 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "efde7f06-86b0-448a-8a44-bb84cf3d0949"))
-(text "Gated by FPGA host/expansion requests" (at 457.5400 345.5250 0) (effects (font (size 0.762 0.762)) (justify left)) (uuid "ca0563d0-6a24-4fc1-88e1-55e819f5bb67"))
-(text "USB-C powers board loads at 3 A; USB-A VBUS and expansion power require external 5 V. Cross-sheet signals use global net labels." (at 20.3200 375.0000 0) (effects (font (size 0.9 0.9)) (justify left)) (uuid "136e9279-be2b-475d-a9ef-6206bcf7d0e3"))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(text "ROCO" (at 15.2400 15.2400 0) (effects (font (size 3.175 3.175) (color 0 51 160 255) (bold yes)) (justify left)) (uuid "5b98ef26-bbcf-425c-a407-6b5f1dc2ae75"))
+(text "Dual-hart RISC-V SoC on Lattice LFE5U-85F-6BG381C" (at 15.2400 21.5900 0) (effects (font (size 1.27 1.27) (color 70 90 110 255)) (justify left)) (uuid "cf95a89a-7058-4c4b-b337-7496efd6d6bf"))
+(rectangle (start 15.2400 160.0000) (end 578.2400 266.0000) (stroke (width 0.1524) (type dash) (color 70 90 110 255)) (fill (type none)) (uuid "d0df7684-a3b9-468b-8848-a98e0062e969"))
+(text "Signal architecture" (at 19.0500 163.8100 0) (effects (font (size 1.524 1.524) (color 70 90 110 255) (bold yes)) (justify left)) (uuid "3cbae7d5-36b3-42b5-bc10-511592c8bf2f"))
+(rectangle (start 20.3200 174.0000) (end 89.3200 230.0000) (stroke (width 0.1524) (type default) (color 0 153 170 255)) (fill (type none)) (uuid "9fd6a706-fb5f-4855-81d7-4d1c861040fc"))
+(text "USB-C J1" (at 22.8600 176.5400 0) (effects (font (size 1.016 1.016) (color 0 153 170 255) (bold yes)) (justify left)) (uuid "e4ca65aa-b6e4-482d-a3f2-54ac0709a12f"))
+(text "USB4105-GF-A, 16P" (at 22.8600 180.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "dff1f0a4-1943-48d7-86bd-302bd75d07ba"))
+(text "5 V / 3 A, USB 2.0" (at 22.8600 183.5250 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "02fe5dc4-1eb0-4b80-9be6-97c926dc5341"))
+(polyline (pts (xy 89.3200 186.0000) (xy 97.0000 186.0000)) (stroke (width 0.254) (type default) (color 0 153 170 255)) (fill (type none)) (uuid "d7d30ec2-3125-4c07-8cd3-9a61a90b7ee2"))
+(polyline (pts (xy 94.4600 184.7300) (xy 97.0000 186.0000) (xy 94.4600 187.2700)) (stroke (width 0.254) (type default) (color 0 153 170 255)) (fill (type none)) (uuid "3123899b-ccd4-4e67-aa76-93a1cc6a74b8"))
+(rectangle (start 97.0000 174.0000) (end 178.0000 230.0000) (stroke (width 0.1524) (type default) (color 0 153 170 255)) (fill (type none)) (uuid "585b16c4-eee1-4f35-a48e-6bccc05d9714"))
+(text "ESD + Hub U30" (at 99.5400 176.5400 0) (effects (font (size 1.016 1.016) (color 0 153 170 255) (bold yes)) (justify left)) (uuid "7d617046-4a5a-48e8-a4be-280aa3936c59"))
+(text "TPD2EUSB30, USB2512B" (at 99.5400 180.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "8c26f700-7b5e-4b53-8664-c981b31d8d49"))
+(text "2 downstream ports" (at 99.5400 183.5250 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "a4beb259-66fc-4ba5-9c1f-b972bb4d76a1"))
+(polyline (pts (xy 178.0000 186.0000) (xy 186.0000 186.0000)) (stroke (width 0.254) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "d01a63f1-dfd7-47aa-bb83-b3b87e14e055"))
+(polyline (pts (xy 183.4600 184.7300) (xy 186.0000 186.0000) (xy 183.4600 187.2700)) (stroke (width 0.254) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "7a1fdd72-9d98-44a5-b7cb-05b5be50b695"))
+(polyline (pts (xy 178.0000 218.0000) (xy 186.0000 218.0000)) (stroke (width 0.254) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "dd3cd13e-6c06-4130-a7be-20484ff288bd"))
+(polyline (pts (xy 183.4600 216.7300) (xy 186.0000 218.0000) (xy 183.4600 219.2700)) (stroke (width 0.254) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "b9f83144-5dda-4612-9205-a3b5fb5d92ab"))
+(rectangle (start 186.0000 174.0000) (end 276.0000 198.0000) (stroke (width 0.1524) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "c1eb5e68-a98c-4a1c-a1c5-8aa8535d3e54"))
+(text "FT2232HL U32" (at 188.5400 176.5400 0) (effects (font (size 1.016 1.016) (color 51 102 230 255) (bold yes)) (justify left)) (uuid "ecf22883-e238-4079-80b0-04610d0c5e3a"))
+(text "Port 1 MPSSE JTAG; Port 2 UART" (at 188.5400 180.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "64ba3dea-67bf-413b-917a-63f05a9da4f6"))
+(polyline (pts (xy 276.0000 186.0000) (xy 284.0000 186.0000)) (stroke (width 0.254) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "eab5e753-dba3-47c9-8e23-0a5fadcb3752"))
+(polyline (pts (xy 281.4600 184.7300) (xy 284.0000 186.0000) (xy 281.4600 187.2700)) (stroke (width 0.254) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "071f2f1c-0f9f-439e-9f42-28982077d9b4"))
+(rectangle (start 284.0000 174.0000) (end 374.0000 198.0000) (stroke (width 0.1524) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "60c98c0c-d424-47a8-980c-50e624f22180"))
+(text "JTAG / UART path" (at 286.5400 176.5400 0) (effects (font (size 1.016 1.016) (color 220 100 0 255) (bold yes)) (justify left)) (uuid "7f3d6399-1f07-4929-912a-4955bf5d45ad"))
+(text "J40 recovery; J41 UART; LVC125" (at 286.5400 180.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "4bad47ee-4366-4631-ab26-9a5213a1455c"))
+(polyline (pts (xy 374.0000 186.0000) (xy 382.0000 186.0000)) (stroke (width 0.254) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "73513794-3249-437f-9cac-ae0433a38fac"))
+(polyline (pts (xy 379.4600 184.7300) (xy 382.0000 186.0000) (xy 379.4600 187.2700)) (stroke (width 0.254) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "bbf31ef8-d0dd-4a06-8111-3afc72e9580a"))
+(rectangle (start 186.0000 206.0000) (end 276.0000 230.0000) (stroke (width 0.1524) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "759ba0eb-58fd-4a09-8526-a307c87e89a2"))
+(text "FT232HL U33" (at 188.5400 208.5400 0) (effects (font (size 1.016 1.016) (color 51 102 230 255) (bold yes)) (justify left)) (uuid "5cb6ef94-24a0-44e7-9f6e-80d7e1568fbc"))
+(text "245 FIFO; 93LC56B U35" (at 188.5400 212.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "94fbba4f-f40a-4ff1-9f3a-ec6d1c7876d2"))
+(polyline (pts (xy 276.0000 218.0000) (xy 284.0000 218.0000)) (stroke (width 0.254) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "ceea911a-73f1-447e-ac08-2f0b73f082c3"))
+(polyline (pts (xy 281.4600 216.7300) (xy 284.0000 218.0000) (xy 281.4600 219.2700)) (stroke (width 0.254) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "2a7196f5-43aa-4e84-a6be-82d3d2b6b58b"))
+(rectangle (start 284.0000 206.0000) (end 374.0000 230.0000) (stroke (width 0.1524) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "e8b61b66-ef97-4b21-8472-080551cb0698"))
+(text "FIFO isolation" (at 286.5400 208.5400 0) (effects (font (size 1.016 1.016) (color 51 102 230 255) (bold yes)) (justify left)) (uuid "ad306d9a-fe8b-4359-ab87-aec4cb20cb55"))
+(text "U36/U37 CB3Q3245; Q30 gate" (at 286.5400 212.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "cabb025d-9710-453c-b312-37744ff84255"))
+(polyline (pts (xy 374.0000 218.0000) (xy 382.0000 218.0000)) (stroke (width 0.254) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "67d31a45-1b88-4630-9eeb-8318ead95e87"))
+(polyline (pts (xy 379.4600 216.7300) (xy 382.0000 218.0000) (xy 379.4600 219.2700)) (stroke (width 0.254) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "c89ef1b8-1ada-4389-a68d-8401432835ea"))
+(rectangle (start 382.0000 174.0000) (end 472.0000 230.0000) (stroke (width 0.1524) (type default) (color 0 51 160 255)) (fill (type none)) (uuid "b4d3548d-1926-4181-9d6c-dbd7c58dae8f"))
+(text "ECP5 U1" (at 384.5400 176.5400 0) (effects (font (size 1.016 1.016) (color 0 51 160 255) (bold yes)) (justify left)) (uuid "39452bd0-bf0b-4219-b60c-e9d79e2ddc2e"))
+(text "LFE5U-85F-6BG381C" (at 384.5400 180.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "ccf68e15-b2da-4e78-90e4-b90f5368ba71"))
+(text "Dual-hart RISC-V SoC" (at 384.5400 183.5250 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "06f987df-e018-4091-9ef6-6285170bcf73"))
+(text "Banks 0-1 SDRAM; Bank 2 FIFO" (at 384.5400 186.7000 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "a8145201-f158-4eed-9fad-11bf9048a0c8"))
+(text "Bank 3 Pmod/GPIO; Bank 6 PHY" (at 384.5400 189.8750 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "15f8e97f-a9ca-40df-8972-9ff586703ef2"))
+(text "Bank 7 clock/buttons; Bank 8 SPI" (at 384.5400 193.0500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "b85adefa-ed08-402c-9a88-ced1726f365c"))
+(polyline (pts (xy 472.0000 186.0000) (xy 480.0000 186.0000)) (stroke (width 0.254) (type default) (color 145 40 160 255)) (fill (type none)) (uuid "481c24f9-cc05-4a38-a1a9-2fdd7f90697c"))
+(polyline (pts (xy 477.4600 184.7300) (xy 480.0000 186.0000) (xy 477.4600 187.2700)) (stroke (width 0.254) (type default) (color 145 40 160 255)) (fill (type none)) (uuid "2f978cde-7b31-40b5-977a-4889dca0d076"))
+(polyline (pts (xy 472.0000 218.0000) (xy 480.0000 218.0000)) (stroke (width 0.254) (type default) (color 0 153 170 255)) (fill (type none)) (uuid "75e02c04-4f24-4448-884e-e0925430212f"))
+(polyline (pts (xy 477.4600 216.7300) (xy 480.0000 218.0000) (xy 477.4600 219.2700)) (stroke (width 0.254) (type default) (color 0 153 170 255)) (fill (type none)) (uuid "87b17c64-ac4a-4aa7-8dc3-f621119d38b8"))
+(rectangle (start 480.0000 174.0000) (end 570.0000 198.0000) (stroke (width 0.1524) (type default) (color 145 40 160 255)) (fill (type none)) (uuid "849d5c05-adc3-4e2f-9790-26f6255a84fa"))
+(text "SDRAM + SPI NOR" (at 482.5400 176.5400 0) (effects (font (size 1.016 1.016) (color 145 40 160 255) (bold yes)) (justify left)) (uuid "23761e43-b53b-4369-b2cb-05821d784fac"))
+(text "IS42S16160J 32 MiB; W25Q128 16 MiB" (at 482.5400 180.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "055257ef-3657-4554-9f09-414a3e98d320"))
+(rectangle (start 480.0000 206.0000) (end 570.0000 230.0000) (stroke (width 0.1524) (type default) (color 0 153 170 255)) (fill (type none)) (uuid "b45e1823-3cef-4ad5-a689-8b38596adfc2"))
+(text "USB host + expansion" (at 482.5400 208.5400 0) (effects (font (size 1.016 1.016) (color 0 153 170 255) (bold yes)) (justify left)) (uuid "c515b91e-8e5a-493e-b37f-1ae4bf9f9500"))
+(text "TUSB1106/J20; Pmod J21, GPIO J22" (at 482.5400 212.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "e2fb88e8-8868-45fd-895d-3e43fb1f9ef1"))
+(polyline (pts (xy 427.0000 230.0000) (xy 427.0000 238.0000)) (stroke (width 0.254) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "1737b844-53ec-40e3-b486-5d1a7ab02999"))
+(polyline (pts (xy 425.7300 235.4600) (xy 427.0000 238.0000) (xy 428.2700 235.4600)) (stroke (width 0.254) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "5a8a577e-9240-40f6-814c-9c8e7b7782dc"))
+(rectangle (start 284.0000 238.0000) (end 570.0000 260.0000) (stroke (width 0.1524) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "bf035ecc-103a-44b6-b5fa-d550d9f25c47"))
+(text "Clocks, controls and boot" (at 286.5400 240.5400 0) (effects (font (size 1.016 1.016) (color 220 100 0 255) (bold yes)) (justify left)) (uuid "2a5ff99e-6b28-4e81-9bf7-2d5626acb745"))
+(text "24 MHz Y1, reset SW2, buttons SW3/SW4, 4 LEDs; hold user button 0 to boot over UART." (at 286.5400 244.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "b50aacbb-2b15-4c80-9c71-b65dedc6c780"))
+(rectangle (start 15.2400 272.0000) (end 578.2400 370.0000) (stroke (width 0.1524) (type dash) (color 0 150 55 255)) (fill (type none)) (uuid "d15221c8-804f-48d3-a27c-194d7450d0b7"))
+(text "Power architecture" (at 19.0500 275.8100 0) (effects (font (size 1.524 1.524) (color 0 150 55 255) (bold yes)) (justify left)) (uuid "9b724457-3cdd-4782-813f-fce1cdd34089"))
+(rectangle (start 20.3200 286.0000) (end 99.3200 308.0000) (stroke (width 0.1524) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "8f7729f6-b414-4dde-9c9b-ec9d626a76d4"))
+(text "USB-C J1 (3 A gate)" (at 22.8600 288.5400 0) (effects (font (size 1.016 1.016) (color 0 150 55 255) (bold yes)) (justify left)) (uuid "414c0f35-3102-4926-b72b-74011dcff8eb"))
+(text "TUSB320LAI U3 + U4 LVC2G02" (at 22.8600 292.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "f4bc5f43-0457-48ed-90e7-a1ec37e307b4"))
+(polyline (pts (xy 99.3200 297.0000) (xy 107.0000 297.0000)) (stroke (width 0.254) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "304061ce-9b21-459f-b7bb-aeba19454abb"))
+(polyline (pts (xy 104.4600 295.7300) (xy 107.0000 297.0000) (xy 104.4600 298.2700)) (stroke (width 0.254) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "3e7085e1-f4bd-49e0-ba6d-6f41799efd43"))
+(rectangle (start 107.0000 286.0000) (end 186.0000 308.0000) (stroke (width 0.1524) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "832f14eb-9847-4472-8e01-3b61dc5cfd34"))
+(text "USB eFuse U2" (at 109.5400 288.5400 0) (effects (font (size 1.016 1.016) (color 0 150 55 255) (bold yes)) (justify left)) (uuid "89333ef5-5fa4-4a3b-b11e-c930a48c9e9c"))
+(text "TPS259470, 2.63 A + TVS" (at 109.5400 292.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "974d0a1b-d930-4030-8f31-1591d0a270ac"))
+(polyline (pts (xy 186.0000 297.0000) (xy 194.0000 297.0000)) (stroke (width 0.254) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "79b87928-a7cd-4a42-b542-5082d5ef3cdf"))
+(polyline (pts (xy 191.4600 295.7300) (xy 194.0000 297.0000) (xy 191.4600 298.2700)) (stroke (width 0.254) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "7fdadb6e-a0ca-468b-8b57-9925e32a2f13"))
+(rectangle (start 20.3200 310.0000) (end 99.3200 332.0000) (stroke (width 0.1524) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "0999021f-6d85-480b-86a9-99a598c77995"))
+(text "External J2 (priority)" (at 22.8600 312.5400 0) (effects (font (size 1.016 1.016) (color 0 150 55 255) (bold yes)) (justify left)) (uuid "de16d2c2-b326-4000-8e68-6c49652dbefb"))
+(text "5 V adapter + TVS D4" (at 22.8600 316.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "03b0254b-6b16-449e-9302-54f7e994a268"))
+(polyline (pts (xy 99.3200 321.0000) (xy 107.0000 321.0000)) (stroke (width 0.254) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "1732c0dd-c7d0-4a6e-93f3-f2eb068f6eec"))
+(polyline (pts (xy 104.4600 319.7300) (xy 107.0000 321.0000) (xy 104.4600 322.2700)) (stroke (width 0.254) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "5eb38642-8802-49c9-963b-6cd83a4c1379"))
+(rectangle (start 107.0000 310.0000) (end 186.0000 332.0000) (stroke (width 0.1524) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "c65e58c7-9d59-4409-9084-1163d5733fa0"))
+(text "External eFuse U6" (at 109.5400 312.5400 0) (effects (font (size 1.016 1.016) (color 0 150 55 255) (bold yes)) (justify left)) (uuid "f5d8c8d6-b8c1-4add-8a10-fb90b8dcbca3"))
+(text "TPS259470, 3.66 A + UVLO" (at 109.5400 316.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "c01eef63-c660-4c3e-825c-4c33d36140b6"))
+(polyline (pts (xy 186.0000 321.0000) (xy 194.0000 321.0000)) (stroke (width 0.254) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "f96669bd-c5a4-4ad5-9093-bf37e8a438cc"))
+(polyline (pts (xy 191.4600 319.7300) (xy 194.0000 321.0000) (xy 191.4600 322.2700)) (stroke (width 0.254) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "4db05daa-1dca-48be-a32d-5b81f5f5ec14"))
+(rectangle (start 194.0000 286.0000) (end 273.0000 332.0000) (stroke (width 0.1524) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "8023d53e-45a1-4622-a5a4-8ad55e31eba1"))
+(text "Source mux U7" (at 196.5400 288.5400 0) (effects (font (size 1.016 1.016) (color 0 150 55 255) (bold yes)) (justify left)) (uuid "7ae4af3d-27dc-4ca9-9864-09563748c231"))
+(text "TPS2121, J2 priority" (at 196.5400 292.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "490edf02-038f-4ca8-871d-042335344d1d"))
+(text "SYS_5V" (at 196.5400 295.5250 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "36ef9dc4-128a-42c2-9e21-0c47f2a4854d"))
+(polyline (pts (xy 273.0000 297.0000) (xy 281.0000 297.0000)) (stroke (width 0.254) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "63e04a49-fc71-40e9-ad87-494d62dce272"))
+(polyline (pts (xy 278.4600 295.7300) (xy 281.0000 297.0000) (xy 278.4600 298.2700)) (stroke (width 0.254) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "c4b3a84c-e6bc-4f10-87d4-6da8458e3002"))
+(polyline (pts (xy 273.0000 321.0000) (xy 281.0000 321.0000)) (stroke (width 0.254) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "f9959910-ab73-4147-8774-8ab325a6488d"))
+(polyline (pts (xy 278.4600 319.7300) (xy 281.0000 321.0000) (xy 278.4600 322.2700)) (stroke (width 0.254) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "f1266ec7-3fad-46f7-a2da-22f7f01b04ca"))
+(rectangle (start 281.0000 286.0000) (end 370.0000 308.0000) (stroke (width 0.1524) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "6d598c8e-72b9-4fd3-8d0a-251f822d327f"))
+(text "Always-on control" (at 283.5400 288.5400 0) (effects (font (size 1.016 1.016) (color 220 100 0 255) (bold yes)) (justify left)) (uuid "03014114-2e56-40d5-b158-500843dd3813"))
+(text "BAT54C D2 + TPS7A1601 U5, 3.0 V" (at 283.5400 292.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "9e055cf9-df06-4707-bf54-a848910e2a6c"))
+(rectangle (start 281.0000 310.0000) (end 370.0000 332.0000) (stroke (width 0.1524) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "d06f3355-42ba-4738-b5a9-febc5072657e"))
+(text "Supervision + gating" (at 283.5400 312.5400 0) (effects (font (size 1.016 1.016) (color 220 100 0 255) (bold yes)) (justify left)) (uuid "55a6f121-e828-49e2-9797-2592d6a4b68d"))
+(text "TPS3808 U51/U52; LVC U8/U9" (at 283.5400 316.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "f4563237-4f2c-47ff-8acd-a98e83b0147c"))
+(polyline (pts (xy 370.0000 297.0000) (xy 378.0000 297.0000)) (stroke (width 0.254) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "4ab92f07-432c-4866-b74d-3f4a98bad0b3"))
+(polyline (pts (xy 375.4600 295.7300) (xy 378.0000 297.0000) (xy 375.4600 298.2700)) (stroke (width 0.254) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "eb6c6e40-fed2-4795-a5ca-7634242d4a8a"))
+(polyline (pts (xy 370.0000 321.0000) (xy 378.0000 321.0000)) (stroke (width 0.254) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "4449b61a-df45-4f22-b701-8985dc12bb3c"))
+(polyline (pts (xy 375.4600 319.7300) (xy 378.0000 321.0000) (xy 375.4600 322.2700)) (stroke (width 0.254) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "0f9b73e0-bb6c-4d79-8368-6a6e095a1e68"))
+(rectangle (start 378.0000 286.0000) (end 467.0000 308.0000) (stroke (width 0.1524) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "8cd10a6b-a547-44e9-88ad-f0d17835f89a"))
+(text "Four regulated rails" (at 380.5400 288.5400 0) (effects (font (size 1.016 1.016) (color 0 150 55 255) (bold yes)) (justify left)) (uuid "bc3925be-51dd-4a31-b29b-d687148ed4c2"))
+(text "1.1 V, 2.5 V, 3.3 V, 5.088 V" (at 380.5400 292.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "368cd74e-8e9c-477e-868d-2b4c9e84d210"))
+(rectangle (start 378.0000 310.0000) (end 467.0000 332.0000) (stroke (width 0.1524) (type default) (color 220 100 0 255)) (fill (type none)) (uuid "43831076-be28-485e-8de7-dd196d349184"))
+(text "Switched outputs" (at 380.5400 312.5400 0) (effects (font (size 1.016 1.016) (color 220 100 0 255) (bold yes)) (justify left)) (uuid "f56bb9e7-51d9-4c67-a6a0-e2959f9140fe"))
+(text "HOST_VBUS 500 mA; EXP_3V3 250 mA" (at 380.5400 316.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "7af359d0-0e13-4959-bdd2-1aae85d1284f"))
+(polyline (pts (xy 467.0000 297.0000) (xy 475.0000 297.0000)) (stroke (width 0.254) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "12c9aa0a-c96f-431d-88de-e6c66bb5c9b5"))
+(polyline (pts (xy 472.4600 295.7300) (xy 475.0000 297.0000) (xy 472.4600 298.2700)) (stroke (width 0.254) (type default) (color 0 150 55 255)) (fill (type none)) (uuid "2b64a8d5-7934-4305-8f2b-835f74eae9cf"))
+(polyline (pts (xy 467.0000 321.0000) (xy 475.0000 321.0000)) (stroke (width 0.254) (type default) (color 0 153 170 255)) (fill (type none)) (uuid "5b3c40d5-3fc9-4630-9e5f-124a56e28c06"))
+(polyline (pts (xy 472.4600 319.7300) (xy 475.0000 321.0000) (xy 472.4600 322.2700)) (stroke (width 0.254) (type default) (color 0 153 170 255)) (fill (type none)) (uuid "566711ea-0495-48ed-8bd7-93bb9ac54a3e"))
+(rectangle (start 475.0000 286.0000) (end 570.0000 308.0000) (stroke (width 0.1524) (type default) (color 0 51 160 255)) (fill (type none)) (uuid "79b2984e-b4c3-4ca7-9f45-8154435bcb40"))
+(text "FPGA / board loads" (at 477.5400 288.5400 0) (effects (font (size 1.016 1.016) (color 0 51 160 255) (bold yes)) (justify left)) (uuid "35d49197-b6d2-40eb-99a9-5eaabfc6475b"))
+(text "Core, I/O, SDRAM, flash, USB" (at 477.5400 292.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "bfd1de29-295b-4628-88f3-ea9551514171"))
+(rectangle (start 475.0000 310.0000) (end 570.0000 332.0000) (stroke (width 0.1524) (type default) (color 0 153 170 255)) (fill (type none)) (uuid "44db3b72-1d4a-40c9-baac-abb1a53fc8a4"))
+(text "Qualified peripherals" (at 477.5400 312.5400 0) (effects (font (size 1.016 1.016) (color 0 153 170 255) (bold yes)) (justify left)) (uuid "046a1c3d-0605-4275-be65-c8b9eb47e6d9"))
+(text "External 5 V + FPGA requests" (at 477.5400 316.3500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "2ba70427-8bba-470c-a3a6-461b7e6626da"))
+(text "USB-C powers board loads at 3 A; USB-A VBUS and expansion power require external 5 V. Cross-sheet signals use global net labels." (at 20.3200 353.0000 0) (effects (font (size 0.9 0.9) (color 70 90 110 255)) (justify left)) (uuid "87a5d725-ffca-4e38-87be-8d344a41de21"))
 )

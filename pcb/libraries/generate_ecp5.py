@@ -18,7 +18,13 @@ PARTS = [
 ]
 
 
+def active_balls():
+    with (ROOT.parent / 'docs/pin_plan.csv').open() as source:
+        return {row['ball'] for row in csv.DictReader(source)}
+
+
 def build_symbol(name, csv_path, doc_id, description):
+    active = active_balls()
     rows = list(csv.reader((ROOT / csv_path).open()))
     header = next(i for i, r in enumerate(rows) if r and r[0] == 'PAD')
     ball_col = [h.strip() for h in rows[header]].index('CABGA381')
@@ -76,8 +82,13 @@ def build_symbol(name, csv_path, doc_id, description):
             else:
                 kind = 'passive'  # Reserved: consult data sheet; never assume NC.
             y = -(index + 2) * 2.54
+            # Hide names on unused balls and repeated supply/ground pins;
+            # pin coordinates and numbers stay fixed so existing wires fit.
+            hide = ball not in active or label.startswith(('Ground', 'Power'))
+            name_effects = '(effects (font (size 1.016 1.016)) (hide yes))' if hide else \
+                           '(effects (font (size 1.016 1.016)))'
             output += [f'(pin {kind} line (at -40.64 {y:.2f} 0) (length 5.08)',
-                       f'(name {q(pin_name)} (effects (font (size 1.016 1.016))))',
+                       f'(name {q(pin_name)} {name_effects})',
                        f'(number {q(ball)} (effects (font (size 1.016 1.016)))))']
         output.append(')')
     output.append(')')

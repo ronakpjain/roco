@@ -121,13 +121,16 @@ def hide_pin_names(block, names):
 
 
 def functional_groups(block, name, groups):
-    """Label the pin groups in otherwise empty space inside a stock body."""
+    """Label the pin groups in otherwise empty space inside a symbol body."""
     graphics = []
     for label, x, y in groups:
         graphics.append(f'(text "{label}" (at {x:g} {y:g} 0) '
                         '(effects (font (size 1.016 1.016) (bold yes))))')
-    return block.replace(f'(symbol "{name}_0_1"',
-                         f'(symbol "{name}_0_1"\n' + "\n".join(graphics), 1)
+    for unit in ("0", "1"):
+        marker = f'(symbol "{name}_{unit}_1"'
+        if marker in block:
+            return block.replace(marker, marker + "\n" + "\n".join(graphics), 1)
+    return block
 
 
 def stock(source, name):
@@ -179,6 +182,17 @@ def stock(source, name):
         ]:
             block = block.replace(f'(name "{long_name}"', f'(name "{short_name}"')
         block = functional_groups(block, name, [("SPI NOR", 4.445, 3.81)])
+    if name == "IS42S16160J-7TLI":
+        block = hide_pin_names(block, ("VDD", "VDDQ", "VSS", "VSSQ"))
+        block = functional_groups(block, name, [("Control", 0, -12.7), ("Data", 0, 12.7)])
+    if name == "USB2512B-AEZG":
+        block = hide_pin_names(block, ("VDD33", "VDDA33", "VSS_EP"))
+    if name == "TPS62130RGTR":
+        block = hide_pin_names(block, ("SW", "PVIN", "PGND"))
+    if name == "TPS63070RNMR":
+        block = hide_pin_names(block, ("VIN", "VOUT", "PGND"))
+    if name == "TPS2121RUXR":
+        block = hide_pin_names(block, ("OUT",))
     if name == "ASV-24.000MHZ-LJ-T":
         block = block.replace('(name "Vdd"', '(name "VDD"')
         block = re.sub(r'\(pin_names\s+\(offset [^)]*\)\s*\)', '(pin_names hide)', block, count=1)

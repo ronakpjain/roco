@@ -8048,9 +8048,28 @@
 			(embedded_fonts no)
 		)
 	)
-
-
-
+	(text "Core, auxiliary and I/O rail decoupling"
+		(exclude_from_sim no)
+		(at 250.19 185.42 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "06ee893d-ddbe-4d62-8093-cdb7e7433ac5")
+	)
+	(text "ECP5 power and ground balls"
+		(exclude_from_sim no)
+		(at 20.32 21.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "70d61306-7c60-4aec-a2ea-cbac978988da")
+	)
 	(junction
 		(at 152.4 71.12)
 		(diameter 0)
@@ -8939,7 +8958,6 @@
 		(color 0 0 0 0)
 		(uuid "fc4b55b7-0d9d-48c9-afb4-11a55943f32a")
 	)
-
 	(wire
 		(pts
 			(xy 269.24 73.66) (xy 269.24 76.2)
@@ -8950,7 +8968,6 @@
 		)
 		(uuid "05195cfe-100b-459d-84df-ba613d05a28d")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 134.62) (xy 35.56 137.16)
@@ -8991,7 +9008,6 @@
 		)
 		(uuid "0c0e1f2f-a60f-4362-9736-1f4390ba05fc")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 256.54) (xy 35.56 259.08)
@@ -9012,7 +9028,6 @@
 		)
 		(uuid "0c733d02-f06d-4123-9aec-385ca4d851f7")
 	)
-
 	(wire
 		(pts
 			(xy 269.24 66.04) (xy 269.24 68.58)
@@ -9023,7 +9038,6 @@
 		)
 		(uuid "0e3cbf07-78a9-4444-971b-fd03c8227da0")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 109.22) (xy 152.4 111.76)
@@ -9034,8 +9048,6 @@
 		)
 		(uuid "0f8cad51-9090-4078-8a39-dbd08bebe124")
 	)
-
-
 	(wire
 		(pts
 			(xy 35.56 213.36) (xy 35.56 215.9)
@@ -9056,7 +9068,6 @@
 		)
 		(uuid "149f057e-035a-4f20-815f-4c919fa4011f")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 53.34) (xy 35.56 55.88)
@@ -9067,7 +9078,6 @@
 		)
 		(uuid "17005bd1-fed9-4d55-a307-bf398a173cf3")
 	)
-
 	(wire
 		(pts
 			(xy 269.24 55.88) (xy 269.24 58.42)
@@ -9098,8 +9108,6 @@
 		)
 		(uuid "1959b24b-6202-49a0-897e-7bd50973e352")
 	)
-
-
 	(wire
 		(pts
 			(xy 35.56 76.2) (xy 35.56 78.74)
@@ -9150,8 +9158,6 @@
 		)
 		(uuid "25903e83-4a10-4607-9489-25c92bc4bdc5")
 	)
-
-
 	(wire
 		(pts
 			(xy 35.56 259.08) (xy 35.56 261.62)
@@ -9202,7 +9208,6 @@
 		)
 		(uuid "2b236c5a-6cee-4396-a31b-efde779d66dd")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 119.38) (xy 152.4 121.92)
@@ -9213,8 +9218,6 @@
 		)
 		(uuid "334f4665-9800-4e3b-88f9-f59c66c8adb9")
 	)
-
-
 	(wire
 		(pts
 			(xy 152.4 73.66) (xy 152.4 76.2)
@@ -9225,7 +9228,6 @@
 		)
 		(uuid "3459e99c-30a8-4860-8906-6139c8f698ec")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 91.44) (xy 152.4 93.98)
@@ -9236,7 +9238,6 @@
 		)
 		(uuid "3591e6a4-f295-42af-bc34-c79a34901dc2")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 243.84) (xy 35.56 246.38)
@@ -9267,7 +9268,6 @@
 		)
 		(uuid "39027e38-70cf-4f31-ae90-de9c348d1f3e")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 269.24) (xy 35.56 271.78)
@@ -9288,10 +9288,6 @@
 		)
 		(uuid "3a1b768d-3f9c-4da1-8792-3aaf561dca6e")
 	)
-
-
-
-
 	(wire
 		(pts
 			(xy 269.24 48.26) (xy 269.24 50.8)
@@ -9322,7 +9318,6 @@
 		)
 		(uuid "44db022f-f28f-4780-8f0b-fc2251251a52")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 166.37) (xy 35.56 175.26)
@@ -9333,7 +9328,6 @@
 		)
 		(uuid "475371b1-5b6a-4bc2-ba15-752517d87637")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 116.84) (xy 152.4 119.38)
@@ -9344,7 +9338,6 @@
 		)
 		(uuid "495aade6-05b5-42f3-8ffa-b9e3f2ac0bfc")
 	)
-
 	(wire
 		(pts
 			(xy 269.24 119.38) (xy 269.24 121.92)
@@ -9355,7 +9348,6 @@
 		)
 		(uuid "4ba186eb-0933-40db-bc92-3254c5379b3e")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 220.98) (xy 35.56 223.52)
@@ -9396,7 +9388,6 @@
 		)
 		(uuid "5574a096-5f0f-4c1b-a637-61b5649f9d7d")
 	)
-
 	(wire
 		(pts
 			(xy 269.24 71.12) (xy 269.24 73.66)
@@ -9417,11 +9408,6 @@
 		)
 		(uuid "56c0c9ce-ca6b-4f96-879f-1fd81a496b40")
 	)
-
-
-
-
-
 	(wire
 		(pts
 			(xy 29.21 236.22) (xy 35.56 236.22)
@@ -9432,8 +9418,6 @@
 		)
 		(uuid "5c511d88-0f08-401e-ba0c-5495594dab1e")
 	)
-
-
 	(wire
 		(pts
 			(xy 35.56 48.26) (xy 35.56 50.8)
@@ -9464,7 +9448,6 @@
 		)
 		(uuid "631c5ac0-b647-48f6-9db0-3d8ac7166e86")
 	)
-
 	(wire
 		(pts
 			(xy 269.24 45.72) (xy 269.24 48.26)
@@ -9485,7 +9468,6 @@
 		)
 		(uuid "643cedcf-08e3-47b7-8e9b-f5cdf3a29f1d")
 	)
-
 	(wire
 		(pts
 			(xy 269.24 106.68) (xy 269.24 109.22)
@@ -9516,7 +9498,6 @@
 		)
 		(uuid "666d831d-0d53-422b-b19a-d80a4e7505f6")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 50.8) (xy 35.56 53.34)
@@ -9547,8 +9528,6 @@
 		)
 		(uuid "68b20da8-903f-40ae-9e17-f17cbc2b4791")
 	)
-
-
 	(wire
 		(pts
 			(xy 29.21 226.06) (xy 35.56 226.06)
@@ -9579,7 +9558,6 @@
 		)
 		(uuid "6cb3f0b9-7ef5-4b8c-b9e8-53819ba9d826")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 66.04) (xy 35.56 68.58)
@@ -9600,7 +9578,6 @@
 		)
 		(uuid "6f19d7e4-d86d-4c91-b2ee-4a56ebfe9b0d")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 93.98) (xy 152.4 96.52)
@@ -9651,7 +9628,6 @@
 		)
 		(uuid "7ac1bd50-5dac-4ccc-8341-3b13e971d4d4")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 132.08) (xy 152.4 134.62)
@@ -9682,7 +9658,6 @@
 		)
 		(uuid "7d7811eb-5040-409d-bb85-2d9751d654c4")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 43.18) (xy 152.4 45.72)
@@ -9693,7 +9668,6 @@
 		)
 		(uuid "7f2f5ea3-e842-4a42-95ea-b86b8dffbfb4")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 68.58) (xy 35.56 71.12)
@@ -9704,7 +9678,6 @@
 		)
 		(uuid "8097fba5-55fa-42dc-96d9-7d51ede4336f")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 111.76) (xy 35.56 114.3)
@@ -9715,9 +9688,6 @@
 		)
 		(uuid "83e4d5b9-1962-4abc-a0da-45f3d25953ee")
 	)
-
-
-
 	(wire
 		(pts
 			(xy 35.56 187.96) (xy 35.56 190.5)
@@ -9728,7 +9698,6 @@
 		)
 		(uuid "85561c25-e108-40fd-8271-e936a4be7964")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 137.16) (xy 152.4 139.7)
@@ -9739,7 +9708,6 @@
 		)
 		(uuid "8894a0f0-2312-45b4-af0e-41964c9b3080")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 139.7) (xy 152.4 142.24)
@@ -9750,8 +9718,6 @@
 		)
 		(uuid "8af851c2-b2d4-4009-8ea6-7ababb7df029")
 	)
-
-
 	(wire
 		(pts
 			(xy 35.56 215.9) (xy 35.56 218.44)
@@ -9782,7 +9748,6 @@
 		)
 		(uuid "9056f974-4bbb-48c2-a21c-31c0e10aa11a")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 114.3) (xy 35.56 116.84)
@@ -9853,9 +9818,6 @@
 		)
 		(uuid "99e54c4a-46b2-4647-8662-d74a3634f40a")
 	)
-
-
-
 	(wire
 		(pts
 			(xy 35.56 96.52) (xy 35.56 99.06)
@@ -9866,8 +9828,6 @@
 		)
 		(uuid "9d5bc245-fc7e-4075-a895-a639cb2faeb4")
 	)
-
-
 	(wire
 		(pts
 			(xy 269.24 68.58) (xy 269.24 71.12)
@@ -9888,7 +9848,6 @@
 		)
 		(uuid "9fe41ee5-463c-48b8-bf01-7cf06f30afb0")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 205.74) (xy 35.56 208.28)
@@ -9949,9 +9908,6 @@
 		)
 		(uuid "a59e8221-e7e0-4aee-8dea-370b1bad09a2")
 	)
-
-
-
 	(wire
 		(pts
 			(xy 35.56 254) (xy 35.56 256.54)
@@ -9962,7 +9918,6 @@
 		)
 		(uuid "a86c5480-a277-4569-89d5-f5f2f61ae578")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 134.62) (xy 152.4 137.16)
@@ -10013,8 +9968,6 @@
 		)
 		(uuid "af5a6d3c-4aac-4e26-90f0-059b8f60578c")
 	)
-
-
 	(wire
 		(pts
 			(xy 269.24 114.3) (xy 269.24 116.84)
@@ -10035,9 +9988,6 @@
 		)
 		(uuid "b4ea8459-d375-499d-b219-90e6eb28a355")
 	)
-
-
-
 	(wire
 		(pts
 			(xy 269.24 43.18) (xy 269.24 45.72)
@@ -10058,7 +10008,6 @@
 		)
 		(uuid "b9602227-8f44-481d-b22d-e2d525d5cb09")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 88.9) (xy 35.56 91.44)
@@ -10069,7 +10018,6 @@
 		)
 		(uuid "b9de6014-88b3-43ac-8d11-42ade5836324")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 55.88) (xy 35.56 58.42)
@@ -10140,14 +10088,6 @@
 		)
 		(uuid "c9da05e5-bbc1-4c39-bcff-13fb34cba010")
 	)
-
-
-
-
-
-
-
-
 	(wire
 		(pts
 			(xy 269.24 60.96) (xy 269.24 63.5)
@@ -10158,9 +10098,6 @@
 		)
 		(uuid "cfb157a8-cedb-404d-9f90-b9e9c1c2d6a6")
 	)
-
-
-
 	(wire
 		(pts
 			(xy 152.4 83.82) (xy 152.4 86.36)
@@ -10171,7 +10108,6 @@
 		)
 		(uuid "d1f4e71a-4a15-4444-ae3d-5ba68b2f2338")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 104.14) (xy 35.56 106.68)
@@ -10212,7 +10148,6 @@
 		)
 		(uuid "d395b917-d369-4f45-8f8e-2330353ca415")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 60.96) (xy 35.56 63.5)
@@ -10233,7 +10168,6 @@
 		)
 		(uuid "d8be3192-0a48-480c-ac48-1cd05f0d81c9")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 48.26) (xy 152.4 50.8)
@@ -10304,10 +10238,6 @@
 		)
 		(uuid "dd641678-65dd-4a14-97d8-d578289d2042")
 	)
-
-
-
-
 	(wire
 		(pts
 			(xy 152.4 78.74) (xy 152.4 81.28)
@@ -10318,7 +10248,6 @@
 		)
 		(uuid "e2454d17-246e-4c4d-9b9a-25e320de7b38")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 127) (xy 152.4 129.54)
@@ -10329,7 +10258,6 @@
 		)
 		(uuid "e4524a6f-2515-46ea-b2fe-d79e1aa35fbc")
 	)
-
 	(wire
 		(pts
 			(xy 269.24 53.34) (xy 269.24 55.88)
@@ -10360,8 +10288,6 @@
 		)
 		(uuid "e78c5777-08d3-40db-a7a7-585b7599602d")
 	)
-
-
 	(wire
 		(pts
 			(xy 152.4 88.9) (xy 152.4 91.44)
@@ -10372,9 +10298,6 @@
 		)
 		(uuid "eaddd932-864d-4481-b5a5-103e35aed14c")
 	)
-
-
-
 	(wire
 		(pts
 			(xy 35.56 106.68) (xy 35.56 109.22)
@@ -10385,8 +10308,6 @@
 		)
 		(uuid "ec036add-41ca-4267-a4d0-552c8fb871e7")
 	)
-
-
 	(wire
 		(pts
 			(xy 35.56 71.12) (xy 35.56 73.66)
@@ -10417,8 +10338,6 @@
 		)
 		(uuid "eda261cc-037c-4d50-89e5-ca72310b7f29")
 	)
-
-
 	(wire
 		(pts
 			(xy 269.24 78.74) (xy 269.24 81.28)
@@ -10439,7 +10358,6 @@
 		)
 		(uuid "eed27365-c790-4b47-bcfc-db1e155472da")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 241.3) (xy 35.56 243.84)
@@ -10450,8 +10368,6 @@
 		)
 		(uuid "efc01cfe-d856-4295-b81f-15a92656d9ce")
 	)
-
-
 	(wire
 		(pts
 			(xy 35.56 78.74) (xy 35.56 81.28)
@@ -10462,7 +10378,6 @@
 		)
 		(uuid "f3126731-9eb9-47a2-bb6e-87a0b6067250")
 	)
-
 	(wire
 		(pts
 			(xy 35.56 99.06) (xy 35.56 101.6)
@@ -10473,7 +10388,6 @@
 		)
 		(uuid "f7426693-7d49-476d-8023-21006832ed82")
 	)
-
 	(wire
 		(pts
 			(xy 152.4 111.76) (xy 152.4 114.3)
@@ -10554,122 +10468,6 @@
 		)
 		(uuid "fcfa443b-22f3-49fa-a5ac-b4f88eb6e89c")
 	)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	(symbol
 		(lib_id "roco:LFE5U-85F-6BG381C")
 		(at 76.2 38.1 0)
@@ -11889,10 +11687,6 @@
 			)
 		)
 	)
-
-
-
-
 	(symbol
 		(lib_id "roco:LFE5U-85F-6BG381C")
 		(at 76.2 170.18 0)
@@ -13112,7 +12906,6 @@
 			)
 		)
 	)
-
 	(symbol
 		(lib_id "roco:LFE5U-85F-6BG381C")
 		(at 193.04 38.1 0)
@@ -14332,7 +14125,6 @@
 			)
 		)
 	)
-
 	(symbol
 		(lib_id "roco:LFE5U-85F-6BG381C")
 		(at 193.04 170.18 0)
@@ -14353,7 +14145,6 @@
 				(font
 					(size 1.27 1.27)
 				)
-			
 				(justify left)
 			)
 		)
@@ -14365,7 +14156,6 @@
 				(font
 					(size 1.27 1.27)
 				)
-			
 				(justify left)
 			)
 		)
@@ -15632,11 +15422,6 @@
 			)
 		)
 	)
-
-
-
-
-
 	(symbol
 		(lib_id "power:+2V5")
 		(at 29.21 226.06 0)
@@ -15715,22 +15500,6 @@
 			)
 		)
 	)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	(symbol
 		(lib_id "power:+3V3")
 		(at 29.21 236.22 0)
@@ -15809,7 +15578,6 @@
 			)
 		)
 	)
-
 	(symbol
 		(lib_id "power:GND")
 		(at 35.56 142.24 0)
@@ -15888,12 +15656,6 @@
 			)
 		)
 	)
-
-
-
-
-
-
 	(symbol
 		(lib_id "power:GND")
 		(at 152.4 142.24 0)
@@ -15972,7 +15734,6 @@
 			)
 		)
 	)
-
 	(symbol
 		(lib_id "roco:LFE5U-85F-6BG381C")
 		(at 309.88 38.1 0)
@@ -17192,11 +16953,6 @@
 			)
 		)
 	)
-
-
-
-
-
 	(symbol
 		(lib_id "power:+1V1")
 		(at 35.56 166.37 0)
@@ -17274,9 +17030,6 @@
 			)
 		)
 	)
-
-
-
 	(symbol
 		(lib_id "power:GND")
 		(at 269.24 124.46 0)
@@ -17355,17 +17108,49 @@
 			)
 		)
 	)
-
-(sheet (at 246.38 172.72) (size 133.35 25.4)
-        (in_bom yes) (on_board yes) (dnp no)
-        (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0))
-        (uuid "08aac971-07bf-44ef-8371-47166236ddbd")
-        (property "Sheetname" "FPGA bypass capacitors" (at 246.38 171.45 0)
-          (effects (font (size 1.27 1.27)) (justify left bottom)))
-        (property "Sheetfile" "fpga_bypass.kicad_sch" (at 246.38 199.39 0)
-          (effects (font (size 1.27 1.27)) (justify left top)))
-        (instances (project "roco_pcb" (path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7" (page "21")))))
-(text "Core, auxiliary and I/O rail decoupling" (at 250.1900 185.4200 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "06ee893d-ddbe-4d62-8093-cdb7e7433ac5"))
-(text "ECP5 power and ground balls" (at 20.3200 21.5900 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "70d61306-7c60-4aec-a2ea-cbac978988da"))
-
+	(sheet
+		(at 246.38 172.72)
+		(size 133.35 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "08aac971-07bf-44ef-8371-47166236ddbd")
+		(property "Sheetname" "FPGA bypass capacitors"
+			(at 246.38 171.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "fpga_bypass.kicad_sch"
+			(at 246.38 199.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
+					(page "21")
+				)
+			)
+		)
+	)
 )

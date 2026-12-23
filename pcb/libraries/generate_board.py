@@ -39,7 +39,7 @@ BOARD_H = 62.0
 BOARD_MARGIN = 0.5
 PLACE_GAP = 0.32
 BOARD_RADIUS = 3.5
-OVERHANG_REFS = {"J1", "J2", "J20", "J21", "J22", "J40", "J41"}
+OVERHANG_REFS = {"J1", "J2", "J20", "J21", "J22"}
 EDGE_CLEARANCE = 0.30
 LAYER_ORDER = ("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu")
 SMALL_PITCH = (3.35, 1.85)
@@ -485,12 +485,12 @@ ANCHORS = {
     "TP6": ((21.06, 58.86), 0),
     # --- Bottom: clock, controls, headers ---
     "Y1": ((43.14, 51.49), 0),
-    "J40": ((45.81, 59.3), 90),
-    "J41": ((60, 60.47), 90),
-    "SW1": ((50.88, 49.91), 0),
-    "SW2": ((56.44, 49.94), 0),
-    "SW3": ((62.02, 49.95), 0),
-    "SW4": ((67.51, 48.7), 0),
+    "J40": ((45.81, 58.4), 90),
+    "J41": ((60, 59.675), 90),
+    "SW1": ((50.88, 49.95), 0),
+    "SW2": ((56.44, 49.95), 0),
+    "SW3": ((62.00, 49.95), 0),
+    "SW4": ((67.56, 49.95), 0),
     "D20": ((50.55, 52.74), 0),
     "D21": ((55.21, 52.74), 0),
     "D22": ((59.86, 52.74), 0),
@@ -514,10 +514,10 @@ ANCHORS = {
     "U35": ((90.37, 39.09), 0),
     "Y4": ((98.22, 38.17), 0),
     # --- Right/bottom: USB full-speed host ---
-    "U20": ((70.86, 53.52), 0),
-    "U21": ((76.05, 50.32), 0),
+    "U20": ((71.1, 54.8), 0),
+    "U21": ((85.4, 47.8), 0),
     "U22": ((79.43, 50.77), 0),
-    "U23": ((70.68, 58.41), 0),
+    "U23": ((74.9, 49.65), 0),
     "J20": ((91.5, 58), 0),
 }
 
@@ -560,7 +560,7 @@ SPECIAL_PASSIVES = {
     "C202": ((78.94, 58.02), 0),
     "R128": ((35.54, 42.23), 0),
     "R129": ((37.25, 49.21), 0),
-    "R130": ((36.49, 55.06), 0),
+    "R130": ((35.5, 55.06), 0),
 }
 
 
@@ -867,7 +867,7 @@ def layout(comps, nets, node_net, positions):
                 dense_offsets.append((_d2, _dx, _dy))
     dense_offsets.sort()
 
-    def place_dense(ref, zone, near):
+    def place_dense(ref, zone, near, min_gap=PLACE_GAP):
         """Fine-grid fallback: spiral out from the anchor, either orientation."""
         for angle in (0, 90):
             fpdef = placement.fpdef(ref)
@@ -879,7 +879,7 @@ def layout(comps, nets, node_net, positions):
                 if cx - hw < zone[0] - 1e-6 or cy - hh < zone[1] - 1e-6 or \
                         cx + hw > zone[2] + 1e-6 or cy + hh > zone[3] + 1e-6:
                     continue
-                result = placement.fits(ref, cx, cy, angle)
+                result = placement.fits(ref, cx, cy, angle, min_gap=min_gap)
                 if result is None:
                     continue
                 ox, oy, world = result
@@ -930,10 +930,11 @@ def layout(comps, nets, node_net, positions):
             for ref in refs:
                 if not place_on_lattice(ref, zone, pts) and \
                         not place_dense(ref, zone, (ax, ay)) and \
+                        not place_dense(ref, zone, (ax, ay), min_gap=0.20) and \
                         not place_dense(ref, (BOARD_MARGIN, BOARD_MARGIN,
                                               BOARD_W - BOARD_MARGIN,
                                               BOARD_H - BOARD_MARGIN),
-                                        (ax, ay)):
+                                        (ax, ay), min_gap=0.20):
                     raise SystemExit(f"no {bucket}-passive slot for {ref} near {anchor} in {zone}")
 
     if len(placement.placed) != len(comps):

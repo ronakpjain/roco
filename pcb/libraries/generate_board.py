@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the initial six-layer roco_pcb floorplan from the schematic netlist.
 
-The board is a floorplan only: all 310 footprints carry their exact reference,
+The board is a floorplan only: all 316 footprints carry their exact reference,
 value, footprint and pad net assignments, but no copper routing is added yet.
 Connectivity for placement comes from the schematic leaf-sheet membership and
 symbol coordinates, so passives start near the IC or connector they belong to.
@@ -34,9 +34,9 @@ STOCK = Path(os.getenv(
 if not STOCK.is_dir():
     STOCK = Path("/usr/share/kicad/footprints")
 
-BOARD_W = 114.0
-BOARD_H = 69.0
-BOARD_MARGIN = 1.0
+BOARD_W = 102.0
+BOARD_H = 62.0
+BOARD_MARGIN = 0.5
 PLACE_GAP = 0.32
 BOARD_RADIUS = 3.5
 OVERHANG_REFS = {"J1", "J2", "J20", "J21", "J22", "J40", "J41"}
@@ -231,10 +231,8 @@ class FootprintDef:
     def embedded(self, ref, value, x, y, angle, node_net, text_overrides=None):
         """Emit a board footprint with reference/value updates and pad nets."""
         text_overrides = text_overrides or {}
-        out = [f'  (footprint {json.dumps(self.lib + ":" + self.name)}',
-               '    (layer "F.Cu")',
-               f'    (uuid "{uuid.uuid5(uuid.NAMESPACE_URL, "roco-pcb:" + ref)}")',
-               f'    (at {fmt(x)} {fmt(y)}' + (f" {fmt(angle)}" if int(angle) % 360 else "") + ")"]
+        body = []
+        trimmed = False
         skip = {"version", "generator", "generator_version", "layer",
                 "at", "uuid", "tstamp", "tedit"}
         for child in self.root.children:
@@ -274,6 +272,16 @@ class FootprintDef:
                     code, name = net
                     assert raw.endswith(")")
                     raw = raw[:-1] + f' (net {code} {json.dumps(name)})' + ")"
+            elif kind == "fp_line" and shape_layer(child) == "F.SilkS":
+                # Edge connectors can push their shell outline past
+                # Edge.Cuts; trim the inside part so DRC stays clean.
+                clipped = clip_silk_line(raw, child, x, y, angle)
+                if clipped is None:
+                    trimmed = True
+                    continue
+                if clipped != raw:
+                    trimmed = True
+                raw = clipped
             if kind in ("property", "fp_text", "pad") and int(angle) % 360:
                 # KiCad stores text and pad angles as board-absolute values;
                 # rotate them with the footprint so the embedded copy matches
@@ -321,7 +329,15 @@ class FootprintDef:
                     if "(hide yes)" not in raw:
                         raw = raw.replace('(layer "F.SilkS")',
                                           '(layer "F.SilkS")\n\t\t(hide yes)', 1)
-            out.append("    " + raw.replace("\n", "\n    "))
+            body.append("    " + raw.replace("\n", "\n    "))
+        # A trimmed footprint no longer matches its library copy; drop the
+        # library link so the board stays self-consistent under DRC.
+        fp_id = self.name if trimmed else self.lib + ":" + self.name
+        out = [f'  (footprint {json.dumps(fp_id)}',
+               '    (layer "F.Cu")',
+               f'    (uuid "{uuid.uuid5(uuid.NAMESPACE_URL, "roco-pcb:" + ref)}")',
+               f'    (at {fmt(x)} {fmt(y)}' + (f" {fmt(angle)}" if int(angle) % 360 else "") + ")"]
+        out.extend(body)
         out.append("  )")
         return "\n".join(out)
 
@@ -428,96 +444,96 @@ def is_passive(ref):
 # isolation, expansion headers and USB host. Bottom: controls and headers.
 ANCHORS = {
     # --- Centre: FPGA, memory, isolation ---
-    "U1": ((57.0, 37.0), 0),
-    "U10": ((56.5, 8.0), 90),
-    "U11": ((35.8, 5.5), 0),
-    "U40": ((74.885, 25.0), 0),
-    "U36": ((74.9, 32.5), 0),
-    "U37": ((74.9, 41.2), 0),
-    "Q30": ((81.085, 25.0), 0),
+    "U1": ((51, 33.2464), 0),
+    "U10": ((50.77, 7.31), 90),
+    "U11": ((32.03, 4.94), 0),
+    "U40": ((69.88, 17.48), 0),
+    "U36": ((69.02, 29.2), 0),
+    "U37": ((69.02, 37.02), 0),
+    "Q30": ((72.55, 22.46), 0),
     # --- Left: power entry and protection ---
-    "J1": ((2.58, 8.5), 270),
-    "J2": ((17.5, 6.5), 0),
-    "D1": ((5.0, 15.5), 0),
-    "D3": ((12.5, 15.5), 0),
-    "D4": ((20.5, 15.5), 0),
-    "U2": ((6.5, 25.3), 0),
-    "U3": ((12.0, 25.3), 0),
-    "U4": ((19.0, 25.3), 0),
-    "U6": ((26.0, 25.3), 0),
-    "U51": ((32.5, 25.3), 0),
-    "U52": ((38.8, 25.3), 0),
-    "U5": ((7.0, 33.3), 0),
-    "D2": ((15.0, 33.3), 0),
-    "U7": ((21.5, 33.3), 0),
-    "U8": ((28.0, 33.3), 0),
-    "U9": ((34.5, 33.3), 0),
-    "TP1": ((40.5, 41.5), 0),
+    "J1": ((8.2, 2.58), 180),
+    "J2": ((18.41, 5.84), 0),
+    "D1": ((4.47, 13.93), 0),
+    "D3": ((11.18, 13.93), 0),
+    "D4": ((19.09, 13.93), 0),
+    "U2": ((5.82, 22.73), 0),
+    "U3": ((10.74, 22.73), 0),
+    "U4": ((17, 22.73), 0),
+    "U6": ((23.26, 22.73), 0),
+    "U51": ((29.08, 22.73), 0),
+    "U52": ((34.72, 22.73), 0),
+    "U5": ((6.26, 29.92), 0),
+    "D2": ((13.42, 29.92), 0),
+    "U7": ((19.24, 29.92), 0),
+    "U8": ((25.05, 29.92), 0),
+    "U9": ((30.87, 29.92), 0),
+    "TP1": ((35.03, 37.61), 0),
     # --- Left/bottom: regulators ---
-    "U53": ((4.8, 48.0), 0),
-    "L1": ((10.6, 48.0), 0),
-    "U55": ((16.8, 48.0), 0),
-    "L3": ((22.2, 48.0), 0),
-    "U54": ((4.8, 59.5), 0),
-    "L2": ((10.6, 59.5), 0),
-    "U56": ((16.8, 59.5), 0),
-    "L4": ((22.2, 59.5), 0),
-    "TP2": ((3.3, 65.5), 0),
-    "TP3": ((7.8, 65.5), 0),
-    "TP4": ((12.3, 65.5), 0),
-    "TP5": ((16.8, 65.5), 0),
-    "TP6": ((21.3, 65.5), 0),
+    "U53": ((4.17, 43.35), 0),
+    "L1": ((9.48, 43.13), 0),
+    "U55": ((14.82, 43.26), 0),
+    "L3": ((19.86, 43.13), 0),
+    "U54": ((4.17, 53.68), 0),
+    "L2": ((9.48, 53.46), 0),
+    "U56": ((14.82, 53.59), 0),
+    "L4": ((19.86, 53.46), 0),
+    "TP2": ((2.95, 58.86), 0),
+    "TP3": ((7.48, 58.86), 0),
+    "TP4": ((12.01, 58.86), 0),
+    "TP5": ((16.53, 58.86), 0),
+    "TP6": ((21.06, 58.86), 0),
     # --- Bottom: clock, controls, headers ---
-    "Y1": ((48.0, 56.5), 0),
-    "J40": ((51.2, 66.0), 90),
-    "J41": ((66.5, 67.3), 90),
-    "SW1": ((56.5, 54.2), 0),
-    "SW2": ((61.7, 54.2), 0),
-    "SW3": ((66.9, 54.2), 0),
-    "SW4": ((72.1, 54.2), 0),
-    "D20": ((56.5, 58.7), 0),
-    "D21": ((61.7, 58.7), 0),
-    "D22": ((66.9, 58.7), 0),
-    "D23": ((72.1, 58.7), 0),
-    "D24": ((38.4, 44.5), 0),
-    "D25": ((39.15, 51.5), 0),
-    "D26": ((38.3, 58.5), 0),
+    "Y1": ((43.14, 51.49), 0),
+    "J40": ((45.81, 59.3), 90),
+    "J41": ((60, 60.47), 90),
+    "SW1": ((50.88, 49.91), 0),
+    "SW2": ((56.44, 49.94), 0),
+    "SW3": ((62.02, 49.95), 0),
+    "SW4": ((67.51, 48.7), 0),
+    "D20": ((50.55, 52.74), 0),
+    "D21": ((55.21, 52.74), 0),
+    "D22": ((59.86, 52.74), 0),
+    "D23": ((64.51, 52.74), 0),
+    "D24": ((34.36, 39.99), 0),
+    "D25": ((35.03, 46.28), 0),
+    "D26": ((34.27, 52.57), 0),
     # --- Right/top: USB hub, crystals, ESD, expansion headers ---
-    "U31": ((85.5, 6.0), 0),
-    "U30": ((78.0, 6.0), 0),
-    "Y2": ((92.5, 5.0), 0),
-    "J21": ((109.5, 9.8), 0),
-    "J22": ((109.5, 25.8), 0),
-    "U24": ((84.0, 12.0), 0),
-    "U25": ((92.0, 12.0), 0),
+    "U31": ((76.5, 5.39), 0),
+    "U30": ((69.44, 5.04), 0),
+    "Y2": ((82.76, 4.49), 0),
+    "J21": ((97.97, 8.81), 0),
+    "J22": ((98.23, 24.15), 0),
+    "U24": ((75.16, 10.78), 0),
+    "U25": ((82.32, 10.78), 0),
     # --- Right/middle: FT2232H, FT232H, EEPROMs, crystals ---
-    "U32": ((90.2, 28.5), 0),
-    "U34": ((101.0, 27.5), 0),
-    "Y3": ((101.0, 35.0), 0),
-    "U33": ((90.2, 43.8), 0),
-    "U35": ((101.0, 43.5), 0),
-    "Y4": ((109.5, 42.0), 0),
+    "U32": ((81.71, 25.61), 0),
+    "U34": ((90.37, 15.71), 0),
+    "Y3": ((92.49, 33.57), 0),
+    "U33": ((80.71, 39.36), 0),
+    "U35": ((90.37, 39.09), 0),
+    "Y4": ((98.22, 38.17), 0),
     # --- Right/bottom: USB full-speed host ---
-    "U20": ((79.2, 56.5), 0),
-    "U21": ((85.0, 56.0), 0),
-    "U22": ((88.5, 56.5), 0),
-    "U23": ((79.0, 62.5), 0),
-    "J20": ((103.5, 63.0), 0),
+    "U20": ((70.86, 53.52), 0),
+    "U21": ((76.05, 50.32), 0),
+    "U22": ((79.43, 50.77), 0),
+    "U23": ((70.68, 58.41), 0),
+    "J20": ((91.5, 58), 0),
 }
 
 # Passive neighbourhood boxes (clusters of related parts share a zone).
 ZONES = {
-    "entry": (1.0, 1.0, 29.0, 19.3),
-    "u11": (29.2, 1.0, 43.2, 21.2),
-    "u10": (43.4, 1.0, 70.0, 21.8),
-    "leftpower": (1.0, 19.5, 43.4, 45.4),
-    "topright": (70.2, 1.0, 113.0, 21.5),
-    "isolation": (70.5, 21.5, 83.4, 51.5),
-    "ftdi": (83.4, 1.0, 113.0, 51.5),
-    "regs": (1.0, 43.0, 43.4, 68.9),
-    "controls": (43.6, 51.5, 75.0, 68.9),
-    "host": (75.2, 51.5, 95.0, 68.9),
-    "status": (36.0, 43.0, 44.6, 63.5),
+    "controls": (39.01, 46.28, 67.11, 61.91),
+    "entry": (0.8947, 0.8986, 25.95, 17.34),
+    "ftdi": (74.62, 0.8986, 101.1, 46.28),
+    "host": (67.28, 46.28, 85, 61.91),
+    "isolation": (63.08, 19.32, 74.62, 46.28),
+    "leftpower": (0.8947, 17.52, 38.83, 40.79),
+    "regs": (0.8947, 38.64, 38.83, 61.91),
+    "status": (32.21, 38.64, 39.91, 57.06),
+    "topright": (62.81, 0.8986, 101.1, 19.32),
+    "u10": (38.83, 0.8986, 62.63, 19.59),
+    "u11": (26.13, 0.8986, 38.65, 19.05),
 }
 
 ANCHOR_ZONE = {}
@@ -541,10 +557,10 @@ for _zone, _refs in {
         ANCHOR_ZONE[_ref] = _zone
 
 SPECIAL_PASSIVES = {
-    "C202": ((88.5, 64.5), 0),
-    "R128": ((42.8, 47.0), 0),
-    "R129": ((41.7, 54.5), 0),
-    "R130": ((41.2, 62.0), 0),
+    "C202": ((78.94, 58.02), 0),
+    "R128": ((35.54, 42.23), 0),
+    "R129": ((37.25, 49.21), 0),
+    "R130": ((36.49, 55.06), 0),
 }
 
 
@@ -590,7 +606,8 @@ class Placement:
                         f"{ref} ({fp}): netlist pin {pin!r} has no footprint pad "
                         f"(pad numbers include {sorted(pad_numbers)[:8]})")
 
-    def fits(self, ref, cx, cy, angle, ignore=(), min_gap=PLACE_GAP):
+    def fits(self, ref, cx, cy, angle, ignore=(), min_gap=None):
+        min_gap = PLACE_GAP if min_gap is None else min_gap
         fpdef = self.fpdef(ref)
         box = rotate_bbox(fpdef.bbox, angle)
         bx0, by0, bx1, by1 = box
@@ -618,7 +635,7 @@ class Placement:
                 return None
         return (ox, oy, world)
 
-    def place_at_center(self, ref, cx, cy, angle=0, ignore=(), min_gap=PLACE_GAP):
+    def place_at_center(self, ref, cx, cy, angle=0, ignore=(), min_gap=None):
         result = self.fits(ref, cx, cy, angle, ignore, min_gap)
         if result is None:
             raise RuntimeError(
@@ -744,13 +761,10 @@ def layout(comps, nets, node_net, positions):
     if missing or extra:
         raise SystemExit(f"anchor table mismatch: missing={sorted(missing)} extra={sorted(extra)}")
 
-    # 1. Every anchor (ICs, connectors, crystals, switches, LEDs, inductors,
-    #    test points) goes to its floorplan location first.
-    for ref in sorted(ANCHORS, key=natural_key):
-        (cx, cy), angle = ANCHORS[ref]
-        placement.place_at_center(ref, cx, cy, angle)
-
-    # 2. FPGA bypass capacitors in a neat ring around U1.
+    # 1. The FPGA goes down first, then its bypass ring claims the space
+    #    around it, and every other anchor is placed around that.
+    (cx, cy), angle = ANCHORS["U1"]
+    placement.place_at_center("U1", cx, cy, angle)
     sheet_of = {}
     for ref, entries in positions.items():
         sheets = {entry[0] for entry in entries}
@@ -770,6 +784,12 @@ def layout(comps, nets, node_net, positions):
         raise SystemExit(f"unexpected bypass mix: 0603={len(cs0603)} 0805={len(cs0805)}")
     u1_box = placement.placed["U1"][3]
     for ref, cx, cy, angle in bypass_ring_slots(u1_box, cs0603, cs0805):
+        placement.place_at_center(ref, cx, cy, angle)
+
+    # 2. Every other anchor (ICs, connectors, crystals, switches, LEDs,
+    #    inductors, test points) goes to its floorplan location.
+    for ref in sorted(set(ANCHORS) - {"U1"}, key=natural_key):
+        (cx, cy), angle = ANCHORS[ref]
         placement.place_at_center(ref, cx, cy, angle)
 
     # A few deliberately placed larger passives (the radial bulk capacitor).
@@ -836,6 +856,37 @@ def layout(comps, nets, node_net, positions):
             return True
         return False
 
+    # Dense fallback offsets for when the coarse lattice has no free slot.
+    dense_offsets = []
+    _n = int(22.0 / 0.25)
+    for _i in range(-_n, _n + 1):
+        for _j in range(-_n, _n + 1):
+            _dx, _dy = _i * 0.25, _j * 0.25
+            _d2 = _dx * _dx + _dy * _dy
+            if _d2 <= 22.0 * 22.0:
+                dense_offsets.append((_d2, _dx, _dy))
+    dense_offsets.sort()
+
+    def place_dense(ref, zone, near):
+        """Fine-grid fallback: spiral out from the anchor, either orientation."""
+        for angle in (0, 90):
+            fpdef = placement.fpdef(ref)
+            box = rotate_bbox(fpdef.bbox, angle)
+            hw = (box[2] - box[0]) / 2.0
+            hh = (box[3] - box[1]) / 2.0
+            for _d2, dx, dy in dense_offsets:
+                cx, cy = near[0] + dx, near[1] + dy
+                if cx - hw < zone[0] - 1e-6 or cy - hh < zone[1] - 1e-6 or \
+                        cx + hw > zone[2] + 1e-6 or cy + hh > zone[3] + 1e-6:
+                    continue
+                result = placement.fits(ref, cx, cy, angle)
+                if result is None:
+                    continue
+                ox, oy, world = result
+                placement.placed[ref] = (ox, oy, angle, world)
+                return True
+        return False
+
     # 4a. Bucket passives by courtyard size onto separate dense grids:
     #     small 0603, medium 0805 and large 1210/bulk parts.
     size_buckets = {"large": [], "medium": [], "small": []}
@@ -877,7 +928,12 @@ def layout(comps, nets, node_net, positions):
                        footprint_def(*comps[r][1].split(":", 1)).bbox[1])),
                     natural_key(r)))
             for ref in refs:
-                if not place_on_lattice(ref, zone, pts):
+                if not place_on_lattice(ref, zone, pts) and \
+                        not place_dense(ref, zone, (ax, ay)) and \
+                        not place_dense(ref, (BOARD_MARGIN, BOARD_MARGIN,
+                                              BOARD_W - BOARD_MARGIN,
+                                              BOARD_H - BOARD_MARGIN),
+                                        (ax, ay)):
                     raise SystemExit(f"no {bucket}-passive slot for {ref} near {anchor} in {zone}")
 
     if len(placement.placed) != len(comps):
@@ -1027,6 +1083,50 @@ def inside_rounded(x0, y0, x1, y1, width, height, radius, margin):
                     (y - (height - radius)) ** 2 > r * r:
                 return False
     return True
+
+
+def clip_silk_line(raw, child, ox, oy, angle, margin=0.12):
+    """Trim a footprint silk line to the board outline (local coords in/out)."""
+    if not (child.all("start") and child.all("end")):
+        return raw
+    start = child.one("start").args[1:3]
+    end = child.one("end").args[1:3]
+    p0 = rotate_xy(float(start[0]), float(start[1]), angle)
+    p1 = rotate_xy(float(end[0]), float(end[1]), angle)
+    p0 = (ox + p0[0], oy + p0[1])
+    p1 = (ox + p1[0], oy + p1[1])
+
+    def inside(point):
+        return inside_rounded(point[0], point[1], point[0], point[1],
+                              BOARD_W, BOARD_H, BOARD_RADIUS, margin)
+
+    if inside(p0) and inside(p1):
+        return raw
+    for a, b in ((p0, p1), (p1, p0)):
+        if not inside(a):
+            continue
+        lo, hi = 0.0, 1.0
+        for _ in range(30):
+            mid = (lo + hi) / 2.0
+            q = (a[0] + (b[0] - a[0]) * mid, a[1] + (b[1] - a[1]) * mid)
+            if inside(q):
+                lo = mid
+            else:
+                hi = mid
+        cut = (a[0] + (b[0] - a[0]) * lo, a[1] + (b[1] - a[1]) * lo)
+        if a == p0:
+            p1 = cut
+        else:
+            p0 = cut
+    if not inside(p0) and not inside(p1):
+        return None
+    l0 = rotate_xy(p0[0] - ox, p0[1] - oy, -angle)
+    l1 = rotate_xy(p1[0] - ox, p1[1] - oy, -angle)
+    raw = re.sub(r"\(start\s+[^)]*\)",
+                 f"(start {fmt(l0[0])} {fmt(l0[1])})", raw, count=1)
+    raw = re.sub(r"\(end\s+[^)]*\)",
+                 f"(end {fmt(l1[0])} {fmt(l1[1])})", raw, count=1)
+    return raw
 
 
 class RectIndex:

@@ -1175,7 +1175,7 @@ FRONT_LEGEND = {
     # Captions replace the silkscreen references; the refs remain in CAD.
     # Coordinates are the preferred text centres in board space.
     "J1": ("USB-C", 7.1, 8.15, 0),
-    "J2": ("EXT 5V", 19.7, 10.8, 0),
+    "J2": ("EXT 5V", 24.1, 5.8, 90),
     "J20": ("USB HOST", 100, 54.5, 90),
     "J21": ("PMOD", 94.2, 8.4, 90),
     "J22": ("GPIO", 94.2, 22, 90),

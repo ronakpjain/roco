@@ -7006,7 +7006,7 @@
 		)
 		(uuid "fde639e5-89d4-49c5-88d1-67f55e9a8b18")
 	)
-	(global_label "UART_USB_DP"
+	(global_label "UART_USB_D_P"
 		(shape passive)
 		(at 318.77 54.61 0)
 		(effects
@@ -7050,7 +7050,7 @@
 			)
 		)
 	)
-	(global_label "UART_USB_DM"
+	(global_label "UART_USB_D_N"
 		(shape passive)
 		(at 391.16 223.52 180)
 		(effects
@@ -7072,7 +7072,7 @@
 			)
 		)
 	)
-	(global_label "USB_UP_DM"
+	(global_label "USB_UP_D_N"
 		(shape passive)
 		(at 247.65 57.15 180)
 		(effects
@@ -7094,7 +7094,7 @@
 			)
 		)
 	)
-	(global_label "FIFO_USB_DM"
+	(global_label "FIFO_USB_D_N"
 		(shape passive)
 		(at 318.77 69.85 0)
 		(effects
@@ -7182,7 +7182,7 @@
 			)
 		)
 	)
-	(global_label "USB_UP_DM"
+	(global_label "USB_UP_D_N"
 		(shape passive)
 		(at 115.57 64.77 0)
 		(effects
@@ -7204,7 +7204,7 @@
 			)
 		)
 	)
-	(global_label "UART_USB_DP"
+	(global_label "UART_USB_D_P"
 		(shape passive)
 		(at 391.16 226.06 180)
 		(effects
@@ -7270,7 +7270,7 @@
 			)
 		)
 	)
-	(global_label "USB_UP_DP"
+	(global_label "USB_UP_D_P"
 		(shape passive)
 		(at 247.65 54.61 180)
 		(effects
@@ -7358,7 +7358,7 @@
 			)
 		)
 	)
-	(global_label "USB_UP_DP"
+	(global_label "USB_UP_D_P"
 		(shape passive)
 		(at 85.09 64.77 180)
 		(effects
@@ -7402,7 +7402,7 @@
 			)
 		)
 	)
-	(global_label "FIFO_USB_DP"
+	(global_label "FIFO_USB_D_P"
 		(shape passive)
 		(at 318.77 67.31 0)
 		(effects
@@ -7424,7 +7424,7 @@
 			)
 		)
 	)
-	(global_label "UART_USB_DM"
+	(global_label "UART_USB_D_N"
 		(shape passive)
 		(at 318.77 57.15 0)
 		(effects

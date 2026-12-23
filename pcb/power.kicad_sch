@@ -7984,7 +7984,7 @@
 			)
 		)
 	)
-	(global_label "USB_UP_DM"
+	(global_label "USB_UP_D_N"
 		(shape passive)
 		(at 76.2 106.68 0)
 		(effects
@@ -8204,7 +8204,7 @@
 			)
 		)
 	)
-	(global_label "USB_UP_DP"
+	(global_label "USB_UP_D_P"
 		(shape passive)
 		(at 76.2 114.3 0)
 		(effects
@@ -8226,7 +8226,7 @@
 			)
 		)
 	)
-	(global_label "USB_UP_DM"
+	(global_label "USB_UP_D_N"
 		(shape passive)
 		(at 76.2 109.22 0)
 		(effects
@@ -8314,7 +8314,7 @@
 			)
 		)
 	)
-	(global_label "USB_UP_DP"
+	(global_label "USB_UP_D_P"
 		(shape passive)
 		(at 76.2 111.76 0)
 		(effects

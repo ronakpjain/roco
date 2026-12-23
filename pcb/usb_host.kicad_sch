@@ -3254,7 +3254,27 @@
 		)
 		(uuid "33594f19-c227-4906-8789-64fd19f9ca51")
 	)
-	(label "HOST_DP"
+	(label "PHY_USB_D_P"
+		(at 132.08 53.34 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "ff0ac965-55c7-4641-8464-0bdf076d964b")
+	)
+	(label "PHY_USB_D_N"
+		(at 132.08 68.58 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "8d1c367d-c05b-460f-9919-b1f06a8b2b13")
+	)
+	(label "HOST_D_P"
 		(at 177.8 93.98 180)
 		(effects
 			(font
@@ -3264,7 +3284,7 @@
 		)
 		(uuid "3f93cf95-744f-4aa4-90c0-2adde022e15d")
 	)
-	(label "HOST_DM"
+	(label "HOST_D_N"
 		(at 248.92 85.09 90)
 		(effects
 			(font
@@ -3274,7 +3294,7 @@
 		)
 		(uuid "623bdcaf-532f-4d09-af9e-0640168e3a6f")
 	)
-	(label "HOST_DM"
+	(label "HOST_D_N"
 		(at 176.53 72.39 270)
 		(effects
 			(font
@@ -3294,7 +3314,7 @@
 		)
 		(uuid "8047918d-7f16-4439-a429-c79afb45efd1")
 	)
-	(label "HOST_DP"
+	(label "HOST_D_P"
 		(at 176.53 49.53 90)
 		(effects
 			(font
@@ -3324,7 +3344,7 @@
 		)
 		(uuid "cc5d3697-652f-40ff-a0e6-d12d449e4c88")
 	)
-	(label "HOST_DP"
+	(label "HOST_D_P"
 		(at 231.14 85.09 90)
 		(effects
 			(font
@@ -3334,7 +3354,7 @@
 		)
 		(uuid "d440046c-9b7f-4c0b-87a2-a8bfe9a1f75b")
 	)
-	(label "HOST_DM"
+	(label "HOST_D_N"
 		(at 208.28 93.98 0)
 		(effects
 			(font

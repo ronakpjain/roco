@@ -5781,7 +5781,7 @@
 			)
 		)
 	)
-	(global_label "FIFO_USB_DM"
+	(global_label "FIFO_USB_D_N"
 		(shape passive)
 		(at 130.81 87.63 180)
 		(effects
@@ -6243,7 +6243,7 @@
 			)
 		)
 	)
-	(global_label "FIFO_USB_DP"
+	(global_label "FIFO_USB_D_P"
 		(shape passive)
 		(at 130.81 90.17 180)
 		(effects

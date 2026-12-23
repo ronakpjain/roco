@@ -696,43 +696,43 @@
       },
       {
         "netclass": "USB_Diff",
-        "pattern": "*USB_UP_DM"
+        "pattern": "*USB_UP_D_N"
       },
       {
         "netclass": "USB_Diff",
-        "pattern": "*USB_UP_DP"
+        "pattern": "*USB_UP_D_P"
       },
       {
         "netclass": "USB_Diff",
-        "pattern": "*FIFO_USB_DM"
+        "pattern": "*FIFO_USB_D_N"
       },
       {
         "netclass": "USB_Diff",
-        "pattern": "*FIFO_USB_DP"
+        "pattern": "*FIFO_USB_D_P"
       },
       {
         "netclass": "USB_Diff",
-        "pattern": "*UART_USB_DM"
+        "pattern": "*UART_USB_D_N"
       },
       {
         "netclass": "USB_Diff",
-        "pattern": "*UART_USB_DP"
+        "pattern": "*UART_USB_D_P"
       },
       {
         "netclass": "USB_Diff",
-        "pattern": "*HOST_DM"
+        "pattern": "*HOST_D_N"
       },
       {
         "netclass": "USB_Diff",
-        "pattern": "*HOST_DP"
+        "pattern": "*HOST_D_P"
       },
       {
         "netclass": "USB_Diff",
-        "pattern": "Net-(U20-D+)"
+        "pattern": "*PHY_USB_D_P"
       },
       {
         "netclass": "USB_Diff",
-        "pattern": "Net-(U20-D-)"
+        "pattern": "*PHY_USB_D_N"
       },
       {
         "netclass": "SDRAM",

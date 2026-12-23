@@ -109,6 +109,17 @@ def symbols(library):
     return {b.split('"', 1)[0]: '(symbol "' + b for b in blocks}
 
 
+def hide_pin_names(block, names):
+    """Hide repeated supply/ground pin names on dense IC symbols."""
+    for label in names:
+        pattern = re.compile(
+            r'(\(name "' + re.escape(label) + r'"\s*\(effects)(\s*\([^)]*\)\s*\))',
+            re.S,
+        )
+        block = pattern.sub(r'\1(hide yes)\2', block)
+    return block
+
+
 def functional_groups(block, name, groups):
     """Label the pin groups in otherwise empty space inside a stock body."""
     graphics = []
@@ -153,11 +164,13 @@ def stock(source, name):
             ("USB PHY", -5.08, 19.05), ("Microwire", -5.08, -3.81),
             ("Data bus", 3.81, 24.13), ("Control bus", 3.81, -3.81),
         ])
+        block = hide_pin_names(block, ("GND", "AGND", "VCCIO"))
     if name == "FT2232HL":
         block = functional_groups(block, name, [
             ("USB PHY", -10.16, 24.13), ("Microwire", -10.16, -25.4),
             ("Channel A", 6.35, 38.1), ("Channel B", 6.35, -15.24),
         ])
+        block = hide_pin_names(block, ("GND", "AGND", "VCCIO", "VCORE"))
     if name == "W25Q128JVSIQ":
         # Short package pin names keep the vertical supply names clear.
         for long_name, short_name in [

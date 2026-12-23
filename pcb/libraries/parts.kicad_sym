@@ -3639,7 +3639,7 @@
 				(at -10.16 -55.88 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -3711,7 +3711,7 @@
 				(at -7.62 -55.88 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -3801,7 +3801,7 @@
 				(at -15.24 -55.88 90)
 				(length 3.81)
 				(name "AGND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -3819,7 +3819,7 @@
 				(at -5.08 -55.88 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -3837,7 +3837,7 @@
 				(at -5.08 55.88 270)
 				(length 3.81)
 				(name "VCORE"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -3891,7 +3891,7 @@
 				(at -2.54 -55.88 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -3981,7 +3981,7 @@
 				(at 5.08 55.88 270)
 				(length 3.81)
 				(name "VCCIO"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -4071,7 +4071,7 @@
 				(at 0 -55.88 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -4179,7 +4179,7 @@
 				(at 7.62 55.88 270)
 				(length 3.81)
 				(name "VCCIO"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -4251,7 +4251,7 @@
 				(at 2.54 -55.88 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -4287,7 +4287,7 @@
 				(at -2.54 55.88 270)
 				(length 3.81)
 				(name "VCORE"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -4377,7 +4377,7 @@
 				(at 10.16 55.88 270)
 				(length 3.81)
 				(name "VCCIO"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -4467,7 +4467,7 @@
 				(at 5.08 -55.88 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -4539,7 +4539,7 @@
 				(at 7.62 -55.88 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -4629,7 +4629,7 @@
 				(at 12.7 55.88 270)
 				(length 3.81)
 				(name "VCCIO"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -4773,7 +4773,7 @@
 				(at 0 55.88 270)
 				(length 3.81)
 				(name "VCORE"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -4909,7 +4909,7 @@
 				(at -10.16 -38.1 90)
 				(length 3.81)
 				(name "AGND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -4999,7 +4999,7 @@
 				(at -7.62 -38.1 90)
 				(length 3.81)
 				(name "AGND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -5017,7 +5017,7 @@
 				(at -2.54 -38.1 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -5035,7 +5035,7 @@
 				(at 0 -38.1 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -5053,7 +5053,7 @@
 				(at 0 38.1 270)
 				(length 3.81)
 				(name "VCCIO"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -5233,7 +5233,7 @@
 				(at 2.54 -38.1 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -5251,7 +5251,7 @@
 				(at 5.08 -38.1 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -5269,7 +5269,7 @@
 				(at 2.54 38.1 270)
 				(length 3.81)
 				(name "VCCIO"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -5467,7 +5467,7 @@
 				(at 7.62 -38.1 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -5485,7 +5485,7 @@
 				(at 10.16 -38.1 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -5575,7 +5575,7 @@
 				(at -5.08 -38.1 90)
 				(length 3.81)
 				(name "AGND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -5665,7 +5665,7 @@
 				(at 5.08 38.1 270)
 				(length 3.81)
 				(name "VCCIO"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -5683,7 +5683,7 @@
 				(at 12.7 -38.1 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)
@@ -5701,7 +5701,7 @@
 				(at 15.24 -38.1 90)
 				(length 3.81)
 				(name "GND"
-					(effects
+					(effects(hide yes)
 						(font
 							(size 1.27 1.27)
 						)

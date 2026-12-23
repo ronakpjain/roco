@@ -1291,11 +1291,11 @@ CAPTION_SIZE = 0.8
 CAPTION_STROKE = 0.12
 FRAME_STROKE = 0.15
 
-# Draw shared walls once. Dimensions are board-space mm; regulator
-# parts, control pairs, and status indicators keep their own labeled cells.
+# Draw shared walls once. Dimensions are board-space mm; regulators, buttons,
+# user LEDs, and status indicators have separate cells.
 CIRCUIT_GRIDS = (
     ((1.05, 14.3, 29.25), (35.35, 48.8, 61.96)),
-    ((47.13, 52.3, 57.5, 62.7, 67.95), (48.05, 57.4)),
+    ((47.13, 67.95), (48.05, 53.45, 57.4)),
     ((29.9, 36.85), (34.8, 55.35)),
     ((26.15, 38), (0.7, 18.4)),
     ((38.85, 62.7), (0.45, 14.5)),

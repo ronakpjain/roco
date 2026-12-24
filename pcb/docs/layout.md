@@ -70,6 +70,13 @@ through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
 - Connector overhangs and edge clearances are preserved: J1/J2 at the top edge,
   J20 USB-A overhanging the bottom edge, J21/J22 at the right edge, J40/J41 and
   rail test points along the bottom.
+- The outline has no dedicated mounting holes. An enclosure can retain it
+  with four insulating edge clips, one at each of the two x-spans
+  [30, 34] mm and [64, 68] mm on both the top and bottom edges. Keep
+  the clip jaws within 1.3 mm of the edge on both faces; those rectangles
+  clear the current front and back footprint bounds. Support the board
+  under the connectors during plug insertion and verify clip tolerances
+  and mating-plug clearance against the enclosure model.
 - In4 +1V1 pour extends under the U10 back-side bank so all bank +1V1 vias land
   on their rail pour. Two extensions at the north edge of the pour keep the
   B.Cu `sdram_clk`, `sdram_a[11]`, and `sdram_dq[12]` routes on the same

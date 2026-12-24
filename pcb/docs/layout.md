@@ -1,0 +1,77 @@
+# roco PCB layout
+
+The routed board is a **102 × 60 mm** six-layer design built around the Lattice
+ECP5 `LFE5U-85F-6BG381C` (U1, 381 balls on 0.8 mm pitch with 0.37 mm pads). It
+uses **four signal layers** with a solid GND reference on In1 and split
++1V1/+3V3 pours on In4, matching the usual six-layer ECP5 breakout stackup:
+
+| Layer | Use |
+| --- | --- |
+| F.Cu | front-side components, signal routing, dog-bone BGA fanout |
+| In1.Cu | solid GND reference |
+| In2.Cu | signal routing |
+| In3.Cu | signal routing |
+| In4.Cu | split +1V1 / +3V3 power pours |
+| B.Cu | back-side passives, signal routing |
+
+## Placement
+
+- **Front (F.Cu, 257 footprints):** connectors (`J1` USB-C, `J2` 5 V input,
+  `J20` USB-A host, `J21/J22` PMOD/GPIO, `J40/J41` debug headers, test points)
+  stay on the front and keep their edge/overhang access. The left column holds
+  power entry, power path, the four regulators and rail test points; the centre
+  holds U10 SDRAM directly above U1, the FPGA bypass ring, debug switches/LEDs,
+  Y1 and the JTAG/UART headers; the right holds the USB hub, FIFO/JTAG bridges,
+  EEPROMs, crystals and the USB host section.
+- **Back (B.Cu, 59 footprints):** small passives only, on aligned grids:
+  - 28-part SDRAM/FPGA decoupling bank under U10 (`C400–C419`, `C430`,
+    `C100–C104`, `R100`, `R144`) on a 7 × 4 grid with via-in-pad plane vias
+    for GND/+1V1/+3V3 pads.
+  - 16 regulator bias passives under the regulator blocks (two 4 × 2 banks).
+  - 10 USB-host passives in a 5 × 2 grid under the host section.
+  - 4 FIFO passives in a row under U33/U35.
+  - `FB1` near the 2V5 regulator bank.
+- **Back silkscreen:** `roco` wordmark and `by Ronak` credit, plus concise
+  bench references: J40 JTAG pinout/probe short note, J41 UART pinout/onboard
+  short note, USB-C/EXT 5V power reminder, and the rail-test order. No
+  RISC-V/part-number silkscreen on the back. Front and back silk are DRC-clean
+  with no overlaps or solder-mask clipping.
+
+The B.Cu passive grids avoid the U1 dog-bone via field and connector
+through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
+(41.5–60.5 mm × 15.6–33.1 mm) and includes In3.Cu for the 3W exemption.
+
+## Fab and assembly notes
+
+- Same JLCPCB 6-layer stackup as before. **No via-in-pad:** all vias are normal
+  0.30 mm diameter / 0.15 mm drill through vias, so no resin plug, copper cap
+  or POFV process is required.
+- U1 BGA fanout is via-in-pad-free dog-bone: every connected ball has a short
+  45° F.Cu stub to a through via on the adjacent interstitial grid site
+  (0.30 mm stub for power/GND balls, 0.15 mm for signals). Back-side decoupling
+  plane vias are offset from their pads with short B.Cu stubs. This leaves F.Cu
+  and the three inner/back signal layers available for routing.
+- Four signal layers are available: F.Cu, In2.Cu, In3.Cu and B.Cu. In1.Cu
+  remains a solid GND reference; In4.Cu carries the split +1V1 / +3V3 pours
+  (0.10 mm minimum pour thickness so the pours thread the BGA via field).
+- Double-sided SMT is required for the back-side 0603/0803 passives (the board
+  already needed back-side assembly for the decoupling bank). All back-side
+  parts are non-connector, non-fine-pitch passives.
+- Connector overhangs and edge clearances are preserved: J1/J2 at the top edge,
+  J20 USB-A overhanging the bottom edge, J21/J22 at the right edge, J40/J41 and
+  rail test points along the bottom.
+- In4 +1V1 pour extends under the U10 back-side bank so all bank +1V1 vias land
+  on their rail pour.
+
+## Verification commands
+
+```sh
+kicad-cli pcb drc --refill-zones --save-board --schematic-parity \
+  --severity-all --all-track-errors --format json \
+  -o pcb/build/drc.json pcb/roco_pcb.kicad_pcb
+make -C pcb renders    # pcb/build/roco-top.png, roco-angle.png, roco-bottom.png
+```
+
+Placement/preview renders are in `pcb/build/` (`layout-preview-top.png` and
+`layout-preview-bottom.png`); a back-side part index is written to
+`pcb/build/back-parts.csv`.

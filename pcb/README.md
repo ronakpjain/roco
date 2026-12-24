@@ -1,9 +1,11 @@
 # roco PCB · KiCad 10
 
 The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
-`LFE5U-85F-6BG381C` (CABGA381). The board is a 102 × 66 mm six-layer floorplan
-with 316 placed footprints and front/back silkscreen. Routing is in progress;
-hardware validation is pending.
+`LFE5U-85F-6BG381C` (CABGA381). The board is a routed 102 × 60 mm six-layer
+design with 316 placed footprints (59 small passives on the back), four signal
+layers and clean front/back silkscreen. See the [PCB layout notes](docs/layout.md)
+for the floorplan, BGA fanout, stackup and fabrication details; hardware
+validation is pending.
 
 ## Open and check the project
 
@@ -78,21 +80,24 @@ The FPGA power sheet includes a child for all
 ## Design rules
 
 `roco_pcb.kicad_pro` sets 0.10 mm minimum clearance and track width, 0.15 mm
-Default signal geometry and clearance, 0.45/0.20 mm vias with a 0.10 mm
-annular ring, 0.18 mm hole clearance, 0.20 mm hole-to-hole and 0.30 mm
-copper-to-edge. Netclasses add Power (1.0 mm tracks, 0.45/0.20 mm vias),
-PowerControl (0.25 mm feedback/soft-start/enable), Switch (0.65/0.55/0.25 mm
-converter switching nodes), USB_Diff (90 Ω target, 0.15/0.15 mm) and SDRAM
-(50 Ω target, 0.15 mm). Main power trunks were routed at 0.65–1.25 mm; local
+Default signal geometry and clearance, 0.18 mm hole clearance, 0.20 mm
+hole-to-hole and 0.30 mm copper-to-edge. Netclasses add Power (1.0 mm tracks),
+PowerControl (0.25 mm feedback/soft-start/enable), Switch (0.65 mm converter
+switching nodes), USB_Diff (90 Ω target, 0.15/0.15 mm) and SDRAM (50 Ω
+target, 0.15 mm). Main power trunks were routed at 0.65–1.25 mm; local
 branches may neck below that.
 `roco_pcb.kicad_dru` sets 0.30 mm spacing from high-speed tracks to
 other tracks and vias, 0.23 mm minimum track width for Power/Switch nets and
 0.19 mm for PowerControl. The 3W rule is unconditional outside the named
 `BGA_ESCAPE` rule area, so differential partners follow it too and
 KiCad/Freerouting evaluate the same constraint. Inside the BGA escape area
-the normal 0.15 mm class clearance applies. Vias may be 0.30 mm with a
-0.15 mm drill and 0.075 mm annular ring for JLCPCB 6-layer via-in-pad
-(resin plugged, copper capped, ENIG).
+the normal 0.15 mm class clearance applies. All vias are normal 0.30 mm /
+0.15 mm drill through vias (0.075 mm annular ring); there is **no via-in-pad**
+and therefore no POFV/resin-plug process. U1 uses 45° F.Cu dog-bone stubs to
+interstitial through-vias; the back decoupling plane vias are offset from pads
+with short B.Cu stubs.
+The stackup has four signal layers (F.Cu, In2.Cu, In3.Cu, B.Cu), a solid GND
+plane on In1.Cu and split +1V1/+3V3 pours on In4.Cu.
 Silkscreen overlap and over-mask checks are enabled with 0.10 mm minimum
 clearance.
 
@@ -118,12 +123,14 @@ clearance.
   routing signals. Validate [core current, regulator headroom and source
   switchover](docs/power_budget.md). The planning case with 25% full-load
   margin reaches 3.68 A near the external eFuse's nominal 3.66 A limit.
-- **Fabrication and mechanics:** In1.Cu and In3.Cu are filled ground
-  references. In4.Cu carries the 1.1 V core and 3.3 V distribution pours.
-  Confirm the fab stackup, BGA escape, impedance and power copper.
-  Check mating plugs, cable access and a
-  mounting strategy; the board has no dedicated mounting holes. Verify
-  [parts and footprints](docs/parts_selection.md) against exact order codes.
+- **Fabrication and mechanics:** In1.Cu is the solid ground reference; In3.Cu
+  is the third signal layer. In4.Cu carries the 1.1 V core and 3.3 V
+  distribution pours. No via-in-pad or POFV process is used: U1 and the back
+  decoupling bank use dog-bone/offset through-vias. Confirm the fab stackup,
+  BGA escape, 0.15 mm drill capability, impedance and power copper. Check
+  mating plugs, cable access and a mounting strategy; the board has no
+  dedicated mounting holes. Verify [parts and footprints](docs/parts_selection.md)
+  against exact order codes.
 
 See the [hardware reference index](docs/README.md) for source PDFs, pin
 ownership, boot behavior and library maintenance.

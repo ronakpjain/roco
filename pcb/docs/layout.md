@@ -43,9 +43,12 @@ through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
 
 ## Fab and assembly notes
 
-- The board uses 0.30 mm diameter / 0.15 mm drill and 0.45 mm diameter /
-  0.20 mm drill through-vias. Confirm the 0.15 mm drill and final six-layer
-  stackup with the fab. The offset vias do not require a via-in-pad process.
+- The design target is the [JLC06161H-3313 1.6 mm stackup](https://jlcpcb.com/impedance):
+  1 oz outer copper, 0.5 oz inner copper, and finished dielectric
+  separations of 0.0994 / 0.55 / 0.1088 / 0.55 / 0.0994 mm.
+  The board uses 0.30 mm diameter / 0.15 mm drill and 0.45 mm diameter /
+  0.20 mm drill through-vias. Confirm the 0.15 mm drill is available with
+  the selected stackup; the offset vias do not require a via-in-pad process.
 - U1 BGA fanout is via-in-pad-free dog-bone: every connected ball has a short
   45° F.Cu stub to a through via on the adjacent interstitial grid site
   (0.30 mm stub for power/GND balls, 0.15 mm for signals). Back-side decoupling

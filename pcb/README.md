@@ -88,12 +88,9 @@ target, 0.15 mm). Main power trunks were routed at 0.65–1.25 mm; local
 branches may neck below that.
 `roco_pcb.kicad_dru` sets 0.30 mm spacing from high-speed tracks to
 other tracks and vias, 0.23 mm minimum track width for Power/Switch nets and
-0.19 mm for PowerControl. The 3W rule is unconditional outside the named
-`BGA_ESCAPE` rule area, so differential partners follow it too and
-KiCad/Freerouting evaluate the same constraint. Inside the BGA escape area
-the normal 0.15 mm class clearance applies. All vias are normal 0.30 mm /
-0.15 mm drill through vias (0.075 mm annular ring); there is **no via-in-pad**
-and therefore no POFV/resin-plug process. U1 uses 45° F.Cu dog-bone stubs to
+0.19 mm for PowerControl. The 3W rule exempts differential partners and
+items in the `BGA_ESCAPE` rule area. The board uses 0.30 mm / 0.15 mm drill
+and 0.45 mm / 0.20 mm drill through-vias. U1 uses 45° F.Cu dog-bone stubs to
 interstitial through-vias; the back decoupling plane vias are offset from pads
 with short B.Cu stubs.
 The stackup has four signal layers (F.Cu, In2.Cu, In3.Cu, B.Cu), a solid GND

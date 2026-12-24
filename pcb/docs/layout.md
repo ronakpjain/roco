@@ -25,7 +25,7 @@ uses **four signal layers** with a solid GND reference on In1 and split
   EEPROMs, crystals and the USB host section.
 - **Back (B.Cu, 59 footprints):** small passives only, on aligned grids:
   - 28-part SDRAM/FPGA decoupling bank under U10 (`C400–C419`, `C430`,
-    `C100–C104`, `R100`, `R144`) on a 7 × 4 grid with via-in-pad plane vias
+    `C100–C104`, `R100`, `R144`) on a 7 × 4 grid with offset through-vias
     for GND/+1V1/+3V3 pads.
   - 16 regulator bias passives under the regulator blocks (two 4 × 2 banks).
   - 10 USB-host passives in a 5 × 2 grid under the host section.
@@ -43,9 +43,9 @@ through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
 
 ## Fab and assembly notes
 
-- Same JLCPCB 6-layer stackup as before. **No via-in-pad:** all vias are normal
-  0.30 mm diameter / 0.15 mm drill through vias, so no resin plug, copper cap
-  or POFV process is required.
+- The board uses 0.30 mm diameter / 0.15 mm drill and 0.45 mm diameter /
+  0.20 mm drill through-vias. Confirm the 0.15 mm drill and final six-layer
+  stackup with the fab. The offset vias do not require a via-in-pad process.
 - U1 BGA fanout is via-in-pad-free dog-bone: every connected ball has a short
   45° F.Cu stub to a through via on the adjacent interstitial grid site
   (0.30 mm stub for power/GND balls, 0.15 mm for signals). Back-side decoupling
@@ -61,13 +61,19 @@ through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
   J20 USB-A overhanging the bottom edge, J21/J22 at the right edge, J40/J41 and
   rail test points along the bottom.
 - In4 +1V1 pour extends under the U10 back-side bank so all bank +1V1 vias land
-  on their rail pour.
+  on their rail pour. Two extensions at the north edge of the pour keep the
+  B.Cu `sdram_clk`, `sdram_a[11]`, and `sdram_dq[12]` routes on the same
+  side of the +1V1/+3V3 split.
 
 ## Verification commands
 
+The board is fully connected, but the active routing rules report clearance and
+width violations. Resolve them before fabrication and verify USB impedance,
+SDRAM reference continuity, and core-rail voltage drop separately.
+
 ```sh
-kicad-cli pcb drc --refill-zones --save-board --schematic-parity \
-  --severity-all --all-track-errors --format json \
+kicad-cli pcb drc --refill-zones --schematic-parity \
+  --severity-all --all-track-errors --exit-code-violations --format json \
   -o pcb/build/drc.json pcb/roco_pcb.kicad_pcb
 make -C pcb renders    # pcb/build/roco-top.png, roco-angle.png, roco-bottom.png
 ```

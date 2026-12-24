@@ -64,6 +64,14 @@ With the other loads held as listed, a 3 A source leaves room for about
 **1.41 A at the core with 25% regulated-load margin** under these assumptions.
 The current cases above are sensitivity checks; they do not predict FPGA draw.
 
+The In4 +1V1 pour between x = 14 and 48 mm has at least 6.6 mm of total
+copper across each sampled slice (0.1 mm sampling on the filled board).
+Integrating the reciprocal slice width gives 4.46 squares, down from 7.14
+before widening the corridor. At 15.2 µm copper and 85 °C this gives a
+**19 mV lower bound at 3 A** for that section alone. The estimate excludes
+current crowding, feed and escape vias, and the rest of the rail; it is
+not a full regulator-to-ball voltage-drop calculation.
+
 ## FPGA core evidence
 
 - The [ECP5 datasheet](ECP5-ECP5-5G-Family-Data-Sheet-FPGA-DS-02012-v3.4.pdf),

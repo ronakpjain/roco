@@ -14008,6 +14008,17 @@
 			(layer "F.Paste")
 			(uuid "6f321bf5-20f9-430a-9849-2da87cce4a19")
 		)
+		(fp_rect
+			(start -1.45 -1.45)
+			(end 1.45 1.45)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "6dd430e6-b286-4598-85ca-671cce5b2d1c")
+		)
 		(fp_line
 			(start -1.05 -1.05)
 			(end 1.05 -1.05)
@@ -24582,6 +24593,17 @@
 			(fill yes)
 			(layer "F.Paste")
 			(uuid "695f74b8-0050-42da-bfcc-8f3d0f17d817")
+		)
+		(fp_rect
+			(start -1.45 -1.45)
+			(end 1.45 1.45)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "a7b6bd47-4e9f-4a24-96d7-145a0c8dc9ec")
 		)
 		(fp_line
 			(start -1.05 -1.05)

@@ -31,4 +31,6 @@ erc: | build
 	$(KICAD_CLI) sch erc --exit-code-violations -o build/erc.rpt roco_pcb.kicad_sch
 
 drc: | build
-	$(KICAD_CLI) pcb drc --schematic-parity --exit-code-violations -o build/drc.rpt roco_pcb.kicad_pcb
+	$(KICAD_CLI) pcb drc --refill-zones --schematic-parity \
+		--severity-all --all-track-errors --exit-code-violations \
+		-o build/drc.rpt roco_pcb.kicad_pcb

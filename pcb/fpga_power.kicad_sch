@@ -15444,7 +15444,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "49f6e167-b776-4723-a15d-30db41ac7629")
-		(property "Reference" "#PWR07"
+		(property "Reference" "#PWR80"
 			(at 152.4 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -15504,7 +15504,7 @@
 		(instances
 			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
-					(reference "#PWR07")
+					(reference "#PWR80")
 					(unit 1)
 				)
 			)
@@ -15522,7 +15522,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "6740c8d9-ca7b-4949-a71d-955800ad83b6")
-		(property "Reference" "#PWR05"
+		(property "Reference" "#PWR81"
 			(at 29.21 229.87 0)
 			(hide yes)
 			(show_name no)
@@ -15582,7 +15582,7 @@
 		(instances
 			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
-					(reference "#PWR05")
+					(reference "#PWR81")
 					(unit 1)
 				)
 			)
@@ -15600,7 +15600,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "a6c8cd26-579c-4c8a-94e8-6aebb28367df")
-		(property "Reference" "#PWR06"
+		(property "Reference" "#PWR82"
 			(at 29.21 240.03 0)
 			(hide yes)
 			(show_name no)
@@ -15660,7 +15660,7 @@
 		(instances
 			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
-					(reference "#PWR06")
+					(reference "#PWR82")
 					(unit 1)
 				)
 			)
@@ -15678,7 +15678,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "ad95106e-29b3-45ce-8126-b445479da3e6")
-		(property "Reference" "#PWR01"
+		(property "Reference" "#PWR83"
 			(at 35.56 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -15738,7 +15738,7 @@
 		(instances
 			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
-					(reference "#PWR01")
+					(reference "#PWR83")
 					(unit 1)
 				)
 			)
@@ -15756,7 +15756,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "cd95d113-a7fb-473b-95aa-8edd4b208166")
-		(property "Reference" "#PWR02"
+		(property "Reference" "#PWR84"
 			(at 152.4 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -15816,7 +15816,7 @@
 		(instances
 			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
-					(reference "#PWR02")
+					(reference "#PWR84")
 					(unit 1)
 				)
 			)
@@ -17074,7 +17074,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e94d9f47-d329-4953-b0f4-35f6207656d4")
-		(property "Reference" "#PWR04"
+		(property "Reference" "#PWR85"
 			(at 35.56 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -17134,7 +17134,7 @@
 		(instances
 			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
-					(reference "#PWR04")
+					(reference "#PWR85")
 					(unit 1)
 				)
 			)
@@ -17152,7 +17152,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "ff76b9bb-eff4-4e2c-86eb-95eaf5bf4e18")
-		(property "Reference" "#PWR03"
+		(property "Reference" "#PWR86"
 			(at 269.24 130.81 0)
 			(hide yes)
 			(show_name no)
@@ -17212,7 +17212,7 @@
 		(instances
 			(project "roco_pcb"
 				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4/cb72f760-8541-425f-8edf-099dfc1840e7"
-					(reference "#PWR03")
+					(reference "#PWR86")
 					(unit 1)
 				)
 			)

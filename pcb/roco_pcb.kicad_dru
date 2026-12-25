@@ -17,3 +17,37 @@
 (rule "Minimum power-control track width"
   (constraint track_width (min 0.19mm))
   (condition "A.Type == 'Track' && A.NetClass == 'PowerControl'"))
+
+# High-speed return paths against the solid GND planes in the JLC08161H-3313
+# eight-layer stackup. F.Cu/In2 reference In1.Cu; In5 references In6.Cu;
+# B.Cu references In6.Cu.
+(rule "High-speed F.Cu return path"
+  (layer "F.Cu")
+  (condition "A.NetClass == 'USB_Diff' || A.NetClass == 'SDRAM'")
+  (constraint return_path (layer "In1.Cu") (net "GND")))
+(rule "High-speed In2 return path"
+  (layer "In2.Cu")
+  (condition "A.NetClass == 'USB_Diff' || A.NetClass == 'SDRAM'")
+  (constraint return_path (layer "In1.Cu") (net "GND")))
+(rule "High-speed In5 return path"
+  (layer "In5.Cu")
+  (condition "A.NetClass == 'USB_Diff' || A.NetClass == 'SDRAM'")
+  (constraint return_path (layer "In6.Cu") (net "GND")))
+(rule "High-speed B.Cu return path"
+  (layer "B.Cu")
+  (condition "A.NetClass == 'USB_Diff' || A.NetClass == 'SDRAM'")
+  (constraint return_path (layer "In6.Cu") (net "GND")))
+
+# USB high-speed/FIFO/UART/host pair skew (tuned in layout; 0.5 mm max).
+(rule "USB intra-pair skew"
+  (condition "A.NetClass == 'USB_Diff'")
+  (constraint skew (within_diff_pairs) (max 0.5mm)))
+
+# SDR SDRAM length-matching envelopes. The 96 MHz SDR interface budget allows
+# sub-nanosecond board skew; these bounds keep the routed spread below 0.35 ns.
+(rule "SDRAM DQ skew"
+  (condition "A.NetClass == 'SDRAM' && (A.NetName == 'sdram_dq*' || A.NetName == 'sdram_dqm*')")
+  (constraint skew (max 52mm)))
+(rule "SDRAM address/control skew"
+  (condition "A.NetClass == 'SDRAM' && A.NetName == 'sdram_a*' || A.NetClass == 'SDRAM' && A.NetName == 'sdram_ba*' || A.NetClass == 'SDRAM' && (A.NetName == 'sdram_ras_n' || A.NetName == 'sdram_cas_n' || A.NetName == 'sdram_we_n' || A.NetName == 'sdram_cs_n' || A.NetName == 'sdram_cke')")
+  (constraint skew (max 31mm)))

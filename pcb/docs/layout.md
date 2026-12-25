@@ -92,7 +92,10 @@ through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
 ## Verification commands
 
 The board is fully connected and passes the active project DRC and
-schematic-parity checks. Before fabrication, verify USB impedance, SDRAM
+schematic-parity checks, including custom return-path, USB intra-pair skew
+(0.5 mm) and SDRAM length-matching rules. USB_Diff geometries are normalized
+to 0.1356 mm; the SDRAM 96 MHz timing budget limits routed group skew. Before
+fabrication, verify USB impedance against the production stackup, SDRAM
 reference continuity, and core-rail voltage drop separately.
 
 ```sh

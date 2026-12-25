@@ -14,13 +14,13 @@ contacts are harness items. Rows without a part number still need selection.
 | TI TPS7A1601AQDGNRQ1 | 1 | Approximately 2.98 V always-on control supply. |
 | BAT54C | 1 | Diode-OR for the low-current control supply. |
 | TI TPS62130RGTR | 2 | Separate 1.1 V FPGA core and 2.5 V auxiliary bucks with soft start, set to 2.5 MHz. |
-| TI TPS63070RNMR | 2 | Regulated 3.3 V and 5.088 V despite input-path voltage drop. |
+| TI TPS63070RNMR | 2 | Regulated 3.3 V and 4.98 V despite input-path voltage drop. |
 | Bourns SRP4020TA-1R5M | 4 | 1.5 µH inductors for the bucks and buck-boost converters. |
 | TI TPS3808G01DBVT | 2 | Startup and FPGA configuration reset supervision. |
 | TI SN74LVC2G02DCUR / SN74LVC1G08DBVR | 1 / 4 | USB-C current decode, source qualification and power-switch enables. |
 | TI TPD2E2U06DRLR | 1 | CC pin ESD protection. |
 | TI TUSB320LIRWBR | 1 | USB-C sink attach and current detection. The USB power path enables at a 3 A advertisement. |
-| USB TVS and input bulk | TBD | Must suit the completed 5 V protection/inrush circuit. |
+| Vishay SMBJ6.0CA-E3/52 | 2 | Bidirectional 600 W TVS clamps on USB-C VBUS (D3) and external 5 V input (D4); input bulk is covered by the 22 µF 1210 and 10 µF 0805 entries below. |
 | JST B2P-VH(LF)(SN) | 1 optional | Keyed external 5 V connector. |
 | VHR-2N + SVH-21T-P1.1 contacts | 1 housing + 2 contacts, optional | Matching external-power harness using 18 AWG wire. |
 | Mean Well GST25A05-P1J | 1 optional | External 5 V / 4 A adapter; requires a suitable harness. |
@@ -79,5 +79,19 @@ contacts are harness items. Rows without a part number still need selection.
 | Yageo CC0603JRNPO9BN160 | 6 | Initial 16 pF crystal load capacitors; tune on hardware. |
 | Vishay TNPW0603 series | As needed | Precision feedback/divider and current-programming resistors. |
 | Vishay CRCW0603 series | As needed | General pulls, LED resistors and series terminations. |
+
+## Sourcing and stock
+
+The canonical stock snapshot is [lcsc_stock_notes.csv](lcsc_stock_notes.csv)
+(LCSC lookup 2026-12-25). Two lines are constrained:
+
+- **U1 `LFE5U-85F-6BG381C` / `C1551697`** — LCSC stock **0**; no pin-compatible,
+  in-stock ECP5 45F/85F variant was found. Keep the exact part and source or
+  consign it separately.
+- **U20 `TUSB1106IPWRQ1` / `C2671848`** — LCSC stock **3** pieces; a five-board
+  order needs replenishment, consignment or fewer boards.
+
+Re-verify stock before ordering. [JLCPCB assembly](jlcpcb_assembly.md) covers
+the reproducible release package (`make -C pcb release`) and its order notes.
 
 Datasheets and provenance: [datasheet_sources.csv](datasheet_sources.csv). Exact footprints, values and quantities need checking against the completed schematic before ordering.

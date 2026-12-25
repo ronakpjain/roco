@@ -1,0 +1,85 @@
+# JLCPCB fabrication and assembly package
+
+The release package is generated reproducibly from the routed board with:
+
+```sh
+make -C pcb release
+```
+
+That target gates on `make -C pcb check` and `make -C pcb drc`, then runs
+[`scripts/gen_jlcpcb_release.py`](../scripts/gen_jlcpcb_release.py) under
+KiCad's Python (`pcbnew`). Outputs go to the ignored `pcb/build/jlcpcb/`
+directory; nothing in the generated package is used as an input to the design.
+
+## Package contents
+
+- `roco_pcb_jlcpcb_gerbers.zip` — flat Gerber/drill package for bare PCB
+  fabrication.
+- `roco_pcb_bom.csv` — grouped assembly BOM with `MPN` and `LCSC Part #`
+  populated for every designator.
+- `roco_pcb_cpl.csv` — assembly placement file with JLCPCB/EasyEDA footprint
+  rotation and origin corrections.
+- `roco_pcb_lcsc_stock_notes.csv` — a copy of the tracked
+  [LCSC stock notes](lcsc_stock_notes.csv).
+- `roco_pcb_through_hole.csv` — through-hole and mixed-technology footprints.
+- `roco_pcb_jlcpcb_assembly.zip` — the four assembly files above.
+- `roco_pcb_jlcpcb_order_notes.md`, `release-notes.md`,
+  `roco_pcb_jlcpcb_BUILD-INFO.txt`, `SHA256SUMS` — order checklist, source
+  provenance, tool versions and checksums.
+
+## Order settings
+
+- PCB: **8 layers**, **102 × 60 mm**, **1.6 mm**, minimum via
+  **0.15 mm drill / 0.30 mm pad**, minimum routed width **0.1356 mm**.
+- Stackup: **JLC08161H-3313** (1 oz outer / 0.5 oz inner copper):
+  F.Sig / In1 GND / In2 Sig / In3 Power / In4 GND / In5 Sig / In6 GND / B.Sig.
+- Select surface finish, solder-mask and silkscreen colors on the order page.
+- Assembly requires the **Standard PCBA** tier for the controlled-impedance
+  stackup, with double-sided placement (small passives on the back) and mixed
+  SMT/through-hole population. For SMT-only assembly, deselect the mixed
+  through-hole parts and hand-solder them.
+- The Gerber export runs with `--check-zones` to verify/refill the filled
+  copper pours. In1, In4 and In6 are solid GND references.
+
+## CPL generation
+
+The board's `LCSC Part #` fields determine placement corrections. The script
+compares each KiCad footprint's copper pads to the EasyEDA footprint pads in
+the tracked snapshot
+[`scripts/jlc_easyeda_pad_data.json`](../scripts/jlc_easyeda_pad_data.json)
+(LCSC parts captured through the EasyEDA component API on 2026-12-25,
+converted to millimetres relative to the footprint origin). It searches the
+0/90/180/270° rotations and origin shifts that align the pad sets, using two
+equivalent orientations for non-polar two-pad passives.
+
+- `U1` (`LFE5U-85F-6BG381C`, `C1551697`) has no public EasyEDA footprint; its
+  CPL row falls back to the KiCad position and rotation.
+- `R8` (`CRCW06031K24FKEAC`, `C4009693`) has no public EasyEDA entry; the
+  script uses the common `R0603` template from `C844918`.
+- `D3`/`D4` (`SMBJ6.0CA-E3/52`) match the generic SMB EasyEDA footprint with a
+  0.44 mm pad-centre difference and are flagged in `cpl_corrections.md`.
+- Always check the JLCPCB placement preview before payment; the order preview
+  is authoritative.
+
+## Sourcing and stock caveats
+
+The canonical stock snapshot is [lcsc_stock_notes.csv](lcsc_stock_notes.csv)
+(LCSC lookup 2026-12-25). The release script validates each noted designator's
+LCSC/MPN against the board before copying it into the package.
+
+- **`U1` `LFE5U-85F-6BG381C` / `C1551697`** — LCSC stock **0**; no in-stock
+  pin-compatible ECP5 45F/85F variant was found. Keep the exact part and source
+  or consign it separately.
+- **`U20` `TUSB1106IPWRQ1` / `C2671848`** — LCSC stock **3** pieces;
+  a five-board order needs replenishment, consignment or fewer boards.
+
+Re-run the stock lookup before ordering; the CSV is the tracked source of
+truth, and its exceptions should be updated whenever a part is substituted or
+stock returns.
+
+## Related notes
+
+- [Parts selection and quantities](parts_selection.md)
+- [Layout, stackup and impedance notes](layout.md)
+- [FTDI EEPROM provisioning](ftdi_eeprom.md)
+- [Power budget](power_budget.md)

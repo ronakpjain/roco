@@ -11,7 +11,7 @@ eeprom:
 release: check drc | build
 	$(KICAD_PYTHON) scripts/gen_jlcpcb_release.py
 
-check:
+check: erc | build
 	$(PYTHON) check.py
 
 build:

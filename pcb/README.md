@@ -19,16 +19,17 @@ validation is pending.
 3. From the repository root, run:
 
    ```sh
-   make -C pcb check     # Python 3: hierarchy, local assets, pins, PDF hashes
+   make -C pcb check     # Python checks + KiCad CLI ERC
    make -C pcb previews  # KiCad CLI: render library symbols and local footprints
    make -C pcb renders   # KiCad CLI: assembled top, angled and underside PNGs
    make -C pcb reports   # KiCad CLI: write build/erc.rpt and build/drc.rpt
    make -C pcb release   # check + DRC + JLCPCB Gerber/BOM/CPL/order package
    ```
 
-`reports` allows outstanding violations. Run `make -C pcb erc` and
-`make -C pcb drc` separately to fail on violations. `release` gates on
-`check` and `drc`. If `kicad-cli` is outside `PATH`, pass
+`reports` allows outstanding violations. `check` runs the Python checks
+followed by a failing ERC pass; run `make -C pcb erc` or `make -C pcb drc`
+directly as well. `release` gates on `check` and `drc`. If `kicad-cli` is
+outside `PATH`, pass
 `KICAD_CLI=/path/to/kicad-cli`. The project also directs schematic plots and
 BOM exports to `pcb/build/`. See
 [JLCPCB assembly](docs/jlcpcb_assembly.md) for the generated package and

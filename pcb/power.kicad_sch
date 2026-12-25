@@ -10124,7 +10124,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW06031K24FKEA"
+		(property "MPN" "CRCW06031K24FKEAC"
 			(at 557.53 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -10135,7 +10135,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "TBD"
+		(property "LCSC Part #" "C4009693"
 			(at 557.53 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -21521,7 +21521,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "TBD"
+		(property "LCSC Part #" "C844186"
 			(at 508 331.47 0)
 			(hide yes)
 			(show_name no)

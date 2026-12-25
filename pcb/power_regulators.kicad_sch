@@ -5821,7 +5821,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "TBD"
+		(property "LCSC Part #" "C185324"
 			(at 482.6 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -9210,7 +9210,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "TBD"
+		(property "LCSC Part #" "C273754"
 			(at 200.66 267.97 0)
 			(hide yes)
 			(show_name no)

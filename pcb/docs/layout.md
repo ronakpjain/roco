@@ -25,13 +25,17 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
   holds U10 SDRAM directly above U1, the FPGA bypass ring, debug switches/LEDs,
   Y1 and the JTAG/UART headers; the right holds the USB hub, FIFO/JTAG bridges,
   EEPROMs, crystals and the USB host section.
-- **Back (B.Cu, 59 footprints):** small passives only, on aligned grids:
+- **Back (B.Cu, 68 footprints):** passives on aligned grids plus the
+  reverse-polarity protection MOSFET `Q32` and its gate pulldown `R372` near
+  `J2`:
   - 28-part SDRAM/FPGA decoupling bank under U10 (`C400–C419`, `C430`,
     `C100–C104`, `R100`, `R144`) on a 7 × 4 grid with offset through-vias
     for GND/+1V1/+3V3 pads.
   - 16 regulator bias passives under the regulator blocks (two 4 × 2 banks).
   - 10 USB-host passives in a 5 × 2 grid under the host section.
   - 4 FIFO passives in a row under U33/U35.
+  - `Q32` (AO4407A SO-8) under `J2` with the wide `EXT_5V_IN` / `EXT_5V_RAW`
+    source and drain copper and `R372` gate pull-down beside it.
   - `FB1` near the 2V5 regulator bank.
 - **Back silkscreen:** `roco` wordmark and `by Ronak` credit, plus concise
   bench references: J40 JTAG pinout/probe short note, J41 UART pinout/onboard
@@ -71,9 +75,10 @@ through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
 - Four signal layers are available: F.Cu, In2.Cu, In5.Cu and B.Cu. In1.Cu,
   In4.Cu and In6.Cu are solid GND planes; In3.Cu carries the split +1V1 / +3V3
   pours (0.10 mm minimum pour thickness so the pours thread the BGA via field).
-- Double-sided SMT is required for the back-side 0603/0803 passives (the board
-  already needed back-side assembly for the decoupling bank). All back-side
-  parts are non-connector, non-fine-pitch passives.
+- Double-sided SMT is required for the back-side 0603/0803 passives and the
+  SO-8 reverse-polarity MOSFET `Q32` (the board already needed back-side
+  assembly for the decoupling bank). All back-side parts are non-connector,
+  non-fine-pitch components.
 - Connector overhangs and edge clearances are preserved: J1/J2 at the top edge,
   J20 USB-A overhanging the bottom edge, J21/J22 at the right edge, J40/J41 and
   rail test points along the bottom.

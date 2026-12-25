@@ -17,9 +17,9 @@ Planning estimates, not measured consumption or guaranteed maximums. FPGA usage 
 | LEDs | 3.3 V | 20 mA |
 | Isolation, supervisors, buffers and pullups | 3.3 V | 30 mA |
 | Expansion output, shared across headers | 3.3 V | 250 mA |
-| FT232HL FIFO bridge and its EEPROM/local rails | 5.088 V | 200 mA |
-| USB-A peripheral | 5.088 V | 500 mA |
-| USB-A discharge resistor | 5.088 V | 6 mA |
+| FT232HL FIFO bridge and its EEPROM/local rails | 4.98 V | 200 mA |
+| USB-A peripheral | 4.98 V | 500 mA |
+| USB-A discharge resistor | 4.98 V | 6 mA |
 | Always-on / input-control allowance | Raw 5 V input | 10 mA |
 
 ## Rail totals
@@ -29,29 +29,30 @@ Planning estimates, not measured consumption or guaranteed maximums. FPGA usage 
 | 1.1 V | 3,000 mA | 3.300 W | TPS62130 |
 | 2.5 V | 100 mA | 0.250 W | TPS62130 |
 | 3.3 V | 1,115 mA | 3.680 W | TPS63070 |
-| 5.088 V | 706 mA | 3.592 W | TPS63070 |
+| 4.98 V | 706 mA | 3.516 W | TPS63070 |
 | Raw 5 V control | 10 mA | 0.050 W | TPS7A1601 to ~2.98 V |
-| **Total load power** | — | **10.872 W** | |
+| **Total load power** | — | **10.795 W** | |
 
 ## Input current
 
-Assume 5 V **at the connector**, 0.18 Ω in the main input path, 85% combined
-converter efficiency and 10 mA drawn separately by the control circuit.
-For regulated load `P`, solve `I × (5 − 0.18 × I) = P / 0.85` for the lower
-current and add 0.010 A. Cable drop and startup transients are excluded.
+Assume 5 V **at the connector**, 0.20 Ω in the main input path (including the
+external-input reverse-polarity MOSFET), 85% combined converter efficiency and
+10 mA drawn separately by the control circuit. For regulated load `P`, solve
+`I × (5 − 0.20 × I) = P / 0.85` for the lower current and add 0.010 A. Cable
+drop and startup transients are excluded.
 
 | Case | Regulated load | Connector current |
 | --- | ---: | ---: |
-| 0.5 A FPGA core | 8.072 W | 2.06 A |
-| 1.0 A FPGA core | 8.622 W | 2.21 A |
-| 1.5 A FPGA core | 9.172 W | 2.37 A |
-| 3.0 A FPGA core (regulator sizing case) | 10.822 W | 2.85 A |
-| 3.0 A FPGA core case with 25% extra regulated load | 13.527 W | 3.68 A |
+| 0.5 A FPGA core | 7.996 W | 2.06 A |
+| 1.0 A FPGA core | 8.546 W | 2.22 A |
+| 1.5 A FPGA core | 9.096 W | 2.37 A |
+| 3.0 A FPGA core (regulator sizing case) | 10.746 W | 2.86 A |
+| 3.0 A FPGA core case with 25% extra regulated load | 13.433 W | 3.72 A |
 
 The schematic keeps USB-A VBUS and expansion power off on USB-C alone.
-Removing those loads and the VBUS discharge resistor leaves 7.42 W
+Removing those loads and the VBUS discharge resistor leaves 7.40 W
 of regulated load in the 3 A core sizing case, or about 1.88 A at the
-connector (2.41 A with 25% margin). The USB-C eFuse is programmed with
+connector (2.39 A with 25% margin). The USB-C eFuse is programmed with
 `R8 = 1.24 kΩ`, giving a nominal **2.68 A** threshold and a guaranteed
 minimum of about **2.41 A** at the TPS25947 −10% tolerance (maximum ~2.95 A,
 below the 3 A USB-C advertisement). Lower USB-C advertisements leave the USB
@@ -60,20 +61,27 @@ power path off.
 Both peripheral power switches require the priority external 5 V input.
 The external eFuse uses `R14 = 1.00 kΩ`, giving a nominal **3.33 A** limit and
 a guaranteed minimum of about **2.99 A** (maximum ~3.66 A). The 3 A core sizing
-case draws 2.85 A and fits inside the guaranteed minimum, but the former
-3.68 A "25% extra load" case does **not** fit this setting or the 4 A adapter;
+case draws 2.86 A and fits inside the guaranteed minimum, but the
+3.72 A "25% extra load" case does **not** fit this setting or the 4 A adapter;
 with the other loads held as listed, a 25% regulated-load margin on the
-external input is limited to roughly **1.3 A of core current**, or ~**1.4 A**
-on USB-C only. Raise the adapter/eFuse class if the full 3 A core plus 25%
-margin is required. The 500 mA USB-A and 250 mA expansion figures are load
+external input is limited to roughly **1.4 A of core current**. Raise the
+adapter/eFuse class if the full 3 A core plus 25% margin is required. The 500 mA USB-A and 250 mA expansion figures are load
 targets, not exact switch trip points.
 
 ### Protection, supervisor and regulator margins
 
+- **External input reverse protection:** `J2` pin 1 (`EXT_5V_IN`) feeds the
+  drain of P-channel MOSFET `Q32` (AO4407A, SO-8); its source feeds
+  `EXT_5V_RAW`, and `R372` (100 kΩ) pulls the gate to GND. In normal polarity
+  the body diode conducts first and then the channel turns on with
+  V_GS ≈ −5 V, dropping ≤ ~0.07 V at the 3.33 A limit (≤ ~0.3 W in the SO-8).
+  Reversed polarity reverse-biases the body diode, keeps Q32 off and protects
+  U6, D4, D2 and the source mux. The still-keyed JST VH harness should use
+  pin 1 = +5 V and pin 2 = GND.
 - **External supervisor:** `U51` uses a `78.7 kΩ / 10 kΩ` divider on `SYS_5V`
   (`R22`/`R23`), setting the 0.405 V TPS3808 threshold to **3.59 V**.
-  At the 5.00 V adapter nominal with the 0.18 Ω path at 3.33 A, `SYS_5V` is
-  ~4.40 V; a 5%-low adapter gives ~4.15 V, still ~0.55 V above the reset
+  At the 5.00 V adapter nominal with the 0.20 Ω path at 3.33 A, `SYS_5V` is
+  ~4.33 V; a 5%-low adapter gives ~4.08 V, still ~0.49 V above the reset
   threshold. Add harness/cable drop checks before finalizing.
 - **Buck-boost mode and setpoints:** `R72`/`R82` pull `PS/SYNC` to **GND**,
   selecting forced PWM (±1% feedback accuracy instead of PFM's −1%/+3%).
@@ -82,7 +90,7 @@ targets, not exact switch trip points.
   VCCIO 3.465 V maximum. `R80/R81 = 523 kΩ/100 kΩ` sets the 5 V host rail to
   **4.98 V** nominal (4.85–5.12 V), inside the USB-A 5 V window and the
   FT232H VREGIN rating. Verify ripple and load-step behavior on hardware.
-- **Input power copper:** `SYS_5V`, `VBUS`, `EXT_5V_RAW`/`PROT`,
+- **Input power copper:** `SYS_5V`, `VBUS`, `EXT_5V_IN`/`RAW`/`PROT`,
   `USB_5V_PROT`, `+5V_HOST` and the buck switching nodes are routed as
   multi-layer copper pours with added 0.45 mm/0.20 mm via arrays instead of
   narrow tracks. The DRC rules require any remaining track on these rails to

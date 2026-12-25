@@ -2,7 +2,7 @@
 
 The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
 `LFE5U-85F-6BG381C` (CABGA381). The board is a routed 102 × 60 mm eight-layer
-design with 323 placed footprints (66 small passives on the back), four signal
+design with 325 placed footprints (68 on the back), four signal
 layers with solid GND references and clean front/back silkscreen. See the [PCB layout notes](docs/layout.md)
 for the floorplan, BGA fanout, stackup and fabrication details; hardware
 validation is pending.
@@ -74,8 +74,11 @@ The FPGA power sheet includes a child for all
 ## Power and debug connections
 
 - J1 can power the board when the Type-C source advertises 3 A at 5 V.
-  J2 is the priority external 5 V input. Host VBUS and expansion power also
-  require the external input and their respective FPGA enable signals.
+  J2 is the priority external 5 V input, protected against reverse polarity
+  by P-channel MOSFET Q32 in series with pin 1 (`EXT_5V_IN` to
+  `EXT_5V_RAW`); the keyed JST VH harness must still use pin 1 = +5 V and
+  pin 2 = GND. Host VBUS and expansion power also require the external input
+  and their respective FPGA enable signals.
 - Fit a shunt on J41 pins 3–4 to connect the onboard FTDI transmit signal to
   the FPGA UART receive pin. Short J40 pins 11–12 before driving JTAG from an
   external probe; those pins disable the onboard JTAG drivers.

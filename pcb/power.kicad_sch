@@ -5167,6 +5167,24 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "roco_parts:AO4407A" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+		(property "Reference" "Q" (at 0 12.065 0) (effects (font (size 1.27 1.27)) ))
+		(property "Value" "AO4407A" (at 0 9.525 0) (effects (font (size 1.27 1.27)) ))
+		(property "Description" "P-channel reverse-polarity protection MOSFET, SO-8" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "Package_SO:SO-8_3.9x4.9mm_P1.27mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "MPN" "AO4407A" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/AO4407A.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(symbol "AO4407A_1_1"
+		(rectangle (start -12.7 7.62) (end 12.7 -7.62) (stroke (width 0.254) (type default)) (fill (type background)))
+		(pin input line (at -15.24 5.08 0) (length 2.54) (name "G" (effects (font (size 1.016 1.016)))) (number "4" (effects (font (size 1.016 1.016)))))
+		(pin passive line (at -15.24 0 0) (length 2.54) (name "S" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))
+		(pin passive line (at -15.24 -2.54 0) (length 2.54) (name "S" (effects (font (size 1.016 1.016)))) (number "2" (effects (font (size 1.016 1.016)))))
+		(pin passive line (at -15.24 -5.08 0) (length 2.54) (name "S" (effects (font (size 1.016 1.016)))) (number "3" (effects (font (size 1.016 1.016)))))
+		(pin passive line (at 15.24 5.08 180) (length 2.54) (name "D" (effects (font (size 1.016 1.016)))) (number "5" (effects (font (size 1.016 1.016)))))
+		(pin passive line (at 15.24 2.54 180) (length 2.54) (name "D" (effects (font (size 1.016 1.016)))) (number "6" (effects (font (size 1.016 1.016)))))
+		(pin passive line (at 15.24 0 180) (length 2.54) (name "D" (effects (font (size 1.016 1.016)))) (number "7" (effects (font (size 1.016 1.016)))))
+		(pin passive line (at 15.24 -2.54 180) (length 2.54) (name "D" (effects (font (size 1.016 1.016)))) (number "8" (effects (font (size 1.016 1.016)))))
+		))
 	)
 	(text "Power-Good Qualification Gates (U8, U9)"
 		(exclude_from_sim no)
@@ -19726,87 +19744,7 @@
 				)
 			)
 		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 666.75 76.2 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "d776b28b-dd52-4c5a-a0e1-8bd40a004541")
-		(property "Reference" "#PWR184"
-			(at 666.75 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "EXT_5V_RAW"
-			(at 665.48 76.2 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 666.75 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 666.75 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"EXT_5V_RAW\""
-			(at 666.75 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "cd47cd6b-0037-4641-933e-4fba09d4a923")
-		)
-		(instances
-			(project "roco_pcb"
-				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/670842ae-ee3a-4009-87f2-ce8dd8cede54"
-					(reference "#PWR184")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
+	)	(symbol
 		(lib_id "power:+3V3")
 		(at 707.39 322.58 0)
 		(unit 1)
@@ -22258,4 +22196,472 @@
 (rectangle (start 640.0000 283.0000) (end 810.0000 410.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "97ff8d00-1e4c-4c71-873c-ed3bdef351ab"))
 (rectangle (start 440.0000 415.0000) (end 625.0000 520.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "a9282377-ea62-4384-b692-07da0a742a90"))
 (rectangle (start 640.0000 415.0000) (end 810.0000 520.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "72845547-abda-4293-afa7-489495b189cb"))
+	(global_label "EXT_5V_IN"
+		(shape passive)
+		(at 666.75 76.2 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3836282f-0f28-4210-8b36-940ade931c83")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 666.75 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "EXT_5V_RAW"
+		(shape passive)
+		(at 558.8 76.2 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "aa7722d9-9b0f-4733-87e5-bd77dda16e69")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 558.8 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "EXT_5V_IN"
+		(shape passive)
+		(at 619.76 76.2 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "77ec7bc1-7b0d-4cb8-9c39-a27bbd5b992c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 619.76 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:AO4407A")
+		(at 590.55 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "59e6c073-7959-43d3-8de2-5b4ab85367a4")
+		(property "Reference" "Q32"
+			(at 590.55 66.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "AO4407A"
+			(at 590.55 68.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Package_SO:SO-8_3.9x4.9mm_P1.27mm"
+			(at 590.55 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/AO4407A.pdf"
+			(at 590.55 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "P-channel reverse-polarity protection MOSFET, SO-8"
+			(at 590.55 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "AO4407A"
+			(at 590.55 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "LCSC Part #" "C16072"
+			(at 590.55 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f4b8522c-6666-40f6-90d0-4e16a7e07a1e")
+		)
+		(pin "2"
+			(uuid "effc1c8c-59bf-4147-910f-b5c01234057d")
+		)
+		(pin "3"
+			(uuid "61ecb013-17ad-4d52-85d9-a1e6b25107c6")
+		)
+		(pin "4"
+			(uuid "ea0208de-77cb-49dd-af12-271fb7f8cb42")
+		)
+		(pin "5"
+			(uuid "400dea5d-1bae-4769-9158-a6ac743c332b")
+		)
+		(pin "6"
+			(uuid "985c66bc-1108-411a-a660-1eb0572c2045")
+		)
+		(pin "7"
+			(uuid "c3c74502-e3dc-4186-9583-b984cbe723ce")
+		)
+		(pin "8"
+			(uuid "b99b94ab-9c78-486f-a968-70efc4ae5c40")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/670842ae-ee3a-4009-87f2-ce8dd8cede54"
+					(reference "Q32")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 575.31 63.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "42790a4b-9972-4ef1-8b96-9144a2cb3b8a")
+		(property "Reference" "R372"
+			(at 577.85 62.23 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100k 1%"
+			(at 577.85 64.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 575.31 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 575.31 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "100 kOhm 1% 0603 resistor"
+			(at 575.31 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "CRCW0603100KFKEA"
+			(at 575.31 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "LCSC Part #" "C844916"
+			(at 575.31 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "484f7f43-f24d-4fd2-9e0e-89d8d02ed00c")
+		)
+		(pin "2"
+			(uuid "b5485128-f32e-46c4-9598-e1e70f3f517c")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/670842ae-ee3a-4009-87f2-ce8dd8cede54"
+					(reference "R372")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 575.31 57.15 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3f9a9054-c28e-4db6-9f2f-78b3ea20273f")
+		(property "Reference" "#PWR917"
+			(at 575.31 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 575.31 62.23 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 575.31 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 575.31 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 575.31 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9ddc795b-d7b7-4197-b905-428bef7a9628")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/670842ae-ee3a-4009-87f2-ce8dd8cede54"
+					(reference "#PWR917")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 575.31 71.12) (xy 575.31 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8c7e61fd-b785-471a-b76f-0a8d22fa6e47")
+	)
+	(wire
+		(pts
+			(xy 575.31 59.69) (xy 575.31 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "131dd84d-ea89-4f80-80e0-716bdcdbd1f3")
+	)
+	(wire
+		(pts
+			(xy 575.31 76.2) (xy 575.31 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "731226d3-4168-4fb6-9aad-338a10e6db1a")
+	)
+	(wire
+		(pts
+			(xy 575.31 78.74) (xy 575.31 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6e019f2e-183c-446b-b54d-2d6c93cee0ff")
+	)
+	(wire
+		(pts
+			(xy 575.31 76.2) (xy 558.8 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "49ff55b7-bff8-418d-853b-9c9ef67575b7")
+	)
+	(wire
+		(pts
+			(xy 605.79 71.12) (xy 605.79 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c5c0d7e2-9e0e-4748-af57-61579526c6e4")
+	)
+	(wire
+		(pts
+			(xy 605.79 73.66) (xy 605.79 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7109003c-5d47-4741-8958-da8524f41e00")
+	)
+	(wire
+		(pts
+			(xy 605.79 76.2) (xy 605.79 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d3a24b8c-ad18-4373-ad02-6c8240537679")
+	)
+	(wire
+		(pts
+			(xy 605.79 76.2) (xy 619.76 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3b8a7610-e6fb-4f3a-9594-3ed7493470bd")
+	)
+	(junction
+		(at 575.31 76.2)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "3aa21ae9-8a62-470f-822b-903f41bd8ecc")
+	)
+	(junction
+		(at 605.79 76.2)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e93f76db-e197-4779-a18a-055a862fd16c")
+	)
 )

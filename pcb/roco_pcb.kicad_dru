@@ -64,6 +64,9 @@
 (rule "Minimum EXT_5V_RAW track width"
   (condition "A.NetName == 'EXT_5V_RAW'")
   (constraint track_width (min 1.2mm)))
+(rule "Minimum EXT_5V_IN track width"
+  (condition "A.NetName == 'EXT_5V_IN'")
+  (constraint track_width (min 1.2mm)))
 (rule "Minimum EXT_5V_PROT track width"
   (condition "A.NetName == 'EXT_5V_PROT'")
   (constraint track_width (min 1.0mm)))

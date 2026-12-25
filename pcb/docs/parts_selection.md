@@ -21,8 +21,9 @@ contacts are harness items. Rows without a part number still need selection.
 | TI TPD2E2U06DRLR | 1 | CC pin ESD protection. |
 | TI TUSB320LIRWBR | 1 | USB-C sink attach and current detection. The USB power path enables at a 3 A advertisement. |
 | Vishay SMBJ6.0CA-E3/52 | 2 | Bidirectional 600 W TVS clamps on USB-C VBUS (D3) and external 5 V input (D4); input bulk is covered by the 22 µF 1210 and 10 µF 0805 entries below. |
-| JST B2P-VH(LF)(SN) | 1 optional | Keyed external 5 V connector. |
-| VHR-2N + SVH-21T-P1.1 contacts | 1 housing + 2 contacts, optional | Matching external-power harness using 18 AWG wire. |
+| Alpha & Omega Semiconductor AO4407A | 1 | P-channel reverse-polarity protection MOSFET in series with J2 (13–17 mΩ RDS(on), SO-8; Q32, gate pulldown R372 100 kΩ). |
+| JST B2P-VH(LF)(SN) | 1 optional | Keyed external 5 V connector; pin 1 is `EXT_5V_IN` (+5 V) and pin 2 is GND. |
+| VHR-2N + SVH-21T-P1.1 contacts | 1 housing + 2 contacts, optional | Matching external-power harness using 18 AWG wire; pin 1 to +5 V, pin 2 to GND. |
 | Mean Well GST25A05-P1J | 1 optional | External 5 V / 4 A adapter; requires a suitable harness. |
 
 ## FPGA and memory
@@ -41,7 +42,7 @@ contacts are harness items. Rows without a part number still need selection.
 |---|---:|---|
 | Microchip USB2512B-AEZG-TR | 1 | Shares the upstream USB connection between two embedded FTDI bridges. Internal self-powered configuration with both ports strapped non-removable. |
 | FTDI FT2232HL | 1 | JTAG programming plus USB-UART. |
-| FTDI FT232HL | 1 | Dedicated synchronous FIFO link; uses regulated 5.088 V input. Keep local VCCD separate from board 3.3 V. |
+| FTDI FT232HL | 1 | Dedicated synchronous FIFO link; uses regulated 4.98 V input. Keep local VCCD separate from board 3.3 V. |
 | Microchip 93LC56BT-I/SN | 2 | FTDI configuration EEPROMs; compatible with FT232H's required EEPROM family. |
 | TI SN74CB3Q3245PWR | 2 | FIFO signal isolation when either domain is unpowered. |
 | JYJE 5TJ412000JYGBC | 2 | FTDI reference crystals. |

@@ -30,6 +30,9 @@ DEVICES = {
     "TPS2553DBVR": (
         "Active-high current-limited power switch, DBV", 4,
         "1vIN 3iEN - 2vGND", "6wOUT 4d~{FAULT} - 5pILIM"),
+    "AO4407A": (
+        "P-channel reverse-polarity protection MOSFET, SO-8", 5,
+        "4iG - 1pS 2pS 3pS", "5pD 6pD 7pD 8pD"),
     "93LC56BT-I_SN": (
         "128 x 16 Microwire EEPROM, standard SOIC", 4,
         "1iCS 2iCLK 3iDI 4oDO", "8vVCC 7nNC 6nNC 5vVSS"),
@@ -85,8 +88,9 @@ def custom(name):
     sides = [left.split(), right.split()]
     height = max(map(len, sides)) // 2 + 1
     x, y = width * 2.54, height * 2.54
+    prefix = "Q" if name == "AO4407A" else "U"
     lines = [f'(symbol "{name}" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)',
-             field("Reference", "U", y+4.445, False), field("Value", name, y+1.905, False),
+             field("Reference", prefix, y+4.445, False), field("Value", name, y+1.905, False),
              field("Description", description), f'(symbol "{name}_1_1"',
              f'(rectangle (start {-x:g} {y:g}) (end {x:g} {-y:g}) '
              '(stroke (width 0.254) (type default)) (fill (type background)))']

@@ -1,5 +1,5 @@
 (kicad_symbol_lib (version 20251024) (generator "roco_parts")
-(symbol "USB4105-GF-A"
+(symbol "TYPE-C16PIN"
 		(pin_names
 			(offset 1.016)
 		)
@@ -18,7 +18,7 @@
 				)
 			)
 		)
-		(property "Value" "USB4105-GF-A"
+		(property "Value" "TYPE-C16PIN"
 			(at 0 19.685 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40,10 +40,10 @@
 			)
 		)
 (property "Footprint" "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "USB4105-GF-A" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/USB4105.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "USB4105-GF-A (Connector:USB_C_Receptacle_USB2.0_16P)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "USB4105-GF-A_0_0"
+(property "MPN" "TYPE-C16PIN" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TYPE-C16PIN.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "TYPE-C16PIN (Connector:USB_C_Receptacle_USB2.0_16P)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "TYPE-C16PIN_0_0"
 			(rectangle
 				(start -0.254 -17.78)
 				(end 0.254 -16.764)
@@ -155,7 +155,7 @@
 				)
 			)
 		)
-		(symbol "USB4105-GF-A_0_1"
+		(symbol "TYPE-C16PIN_0_1"
 			(rectangle
 				(start -10.16 17.78)
 				(end 10.16 -17.78)
@@ -356,7 +356,7 @@
 				)
 			)
 		)
-		(symbol "USB4105-GF-A_1_1"
+		(symbol "TYPE-C16PIN_1_1"
 			(pin passive line
 				(at 0 -22.86 90)
 				(length 5.08)
@@ -1306,7 +1306,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "TPS3808G01DBVR"
+(symbol "TPS3808G01DBVT"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1323,7 +1323,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TPS3808G01DBVR"
+		(property "Value" "TPS3808G01DBVT"
 			(at 2.54 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1346,10 +1346,10 @@
 			)
 		)
 (property "Footprint" "Package_TO_SOT_SMD:SOT-23-6" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "TPS3808G01DBVR" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "MPN" "TPS3808G01DBVT" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPS3808.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "TPS3808G01DBVR (Power_Supervisor:TPS3808DBV)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "TPS3808G01DBVR_0_1"
+(property "Description" "TPS3808G01DBVT (Power_Supervisor:TPS3808DBV)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "TPS3808G01DBVT_0_1"
 			(rectangle
 				(start -7.62 5.08)
 				(end 7.62 -5.08)
@@ -1362,7 +1362,7 @@
 				)
 			)
 		)
-		(symbol "TPS3808G01DBVR_1_1"
+		(symbol "TPS3808G01DBVT_1_1"
 			(pin output line
 				(at 10.16 0 180)
 				(length 2.54)
@@ -2731,7 +2731,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "W25Q128JVSIQ"
+(symbol "W25Q128JVSIM"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -2747,7 +2747,7 @@
 				)
 			)
 		)
-		(property "Value" "W25Q128JVSIQ"
+		(property "Value" "W25Q128JVSIM"
 			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2769,10 +2769,10 @@
 			)
 		)
 (property "Footprint" "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "W25Q128JVSIQ" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "MPN" "W25Q128JVSIM" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/W25Q128JV.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "W25Q128JVSIQ (Memory_Flash:W25Q128JVS)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "W25Q128JVSIQ_0_1"
+(property "Description" "W25Q128JVSIM (Memory_Flash:W25Q128JVS)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "W25Q128JVSIM_0_1"
 (text "SPI NOR" (at 4.445 3.81 0) (effects (font (size 1.016 1.016) (bold yes))))
 			(rectangle
 				(start -7.62 10.16)
@@ -2786,7 +2786,7 @@
 				)
 			)
 		)
-		(symbol "W25Q128JVSIQ_1_1"
+		(symbol "W25Q128JVSIM_1_1"
 			(pin input line
 				(at -10.16 7.62 0)
 				(length 2.54)
@@ -2934,14 +2934,14 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "IS42S16160J-7TLI" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+(symbol "W9825G6KH-6I" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
 (property "Reference" "U" (at 0 47.625 0) (effects (font (size 1.27 1.27)) ))
-(property "Value" "IS42S16160J-7TLI" (at 0 45.085 0) (effects (font (size 1.27 1.27)) ))
+(property "Value" "W9825G6KH-6I" (at 0 45.085 0) (effects (font (size 1.27 1.27)) ))
 (property "Description" "256 Mbit x16 SDR SDRAM, TSOP-II" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Footprint" "Package_SO:TSOP-II-54_22.2x10.16mm_P0.8mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "IS42S16160J-7TLI" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/IS42S16160J.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "IS42S16160J-7TLI_1_1"
+(property "MPN" "W9825G6KH-6I" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/W9825G6KH.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "W9825G6KH-6I_1_1"
 (text "Control" (at 0 -12.7 0) (effects (font (size 1.016 1.016) (bold yes))))
 (text "Data" (at 0 12.7 0) (effects (font (size 1.016 1.016) (bold yes))))
 (rectangle (start -12.7 43.18) (end 12.7 -43.18) (stroke (width 0.254) (type default)) (fill (type background)))
@@ -3000,7 +3000,7 @@
 (pin power_in line (at 15.24 -38.1 180) (length 2.54) (name "VSSQ" (effects(hide yes) (font (size 1.016 1.016)))) (number "46" (effects (font (size 1.016 1.016)))))
 (pin power_in line (at 15.24 -40.64 180) (length 2.54) (name "VSSQ" (effects(hide yes) (font (size 1.016 1.016)))) (number "52" (effects (font (size 1.016 1.016)))))
 ))
-(symbol "ASV-24.000MHZ-LJ-T"
+(symbol "SX7M24.000M20F30TNN"
 		(pin_names hide)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3040,11 +3040,11 @@
 				)
 			)
 		)
-(property "Footprint" "Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "ASV-24.000MHZ-LJ-T" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/ASV.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "ASV-24.000MHZ-LJ-T (Oscillator:ASV-xxxMHz)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "ASV-24.000MHZ-LJ-T_0_1"
+(property "Footprint" "roco:SCTF_SX7M" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "MPN" "SX7M24.000M20F30TNN" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/SCTF-7CM.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "SX7M24.000M20F30TNN (Oscillator:ASV-xxxMHz)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "SX7M24.000M20F30TNN_0_1"
 (text "EN" (at -3.56 0 0) (effects (font (size 1.016 1.016) (bold yes))))
 (text "OUT" (at 3.3 0 0) (effects (font (size 1.016 1.016) (bold yes))))
 (text "VDD" (at 0 3.3 0) (effects (font (size 1.016 1.016) (bold yes))))
@@ -3074,7 +3074,7 @@
 				)
 			)
 		)
-		(symbol "ASV-24.000MHZ-LJ-T_1_1"
+		(symbol "SX7M24.000M20F30TNN_1_1"
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)
@@ -3529,14 +3529,14 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "USB2512B-AEZG" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+(symbol "USB2512B-AEZG-TR" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
 (property "Reference" "U" (at 0 34.925 0) (effects (font (size 1.27 1.27)) ))
-(property "Value" "USB2512B-AEZG" (at 0 32.385 0) (effects (font (size 1.27 1.27)) ))
+(property "Value" "USB2512B-AEZG-TR" (at 0 32.385 0) (effects (font (size 1.27 1.27)) ))
 (property "Description" "Two-port USB 2.0 hub, 36-QFN with exposed ground pad" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Footprint" "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "USB2512B-AEZG" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "MPN" "USB2512B-AEZG-TR" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/USB251xB.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "USB2512B-AEZG_1_1"
+(symbol "USB2512B-AEZG-TR_1_1"
 (rectangle (start -27.94 30.48) (end 27.94 -30.48) (stroke (width 0.254) (type default)) (fill (type background)))
 (pin bidirectional line (at -30.48 27.94 0) (length 2.54) (name "USBDP_UP" (effects (font (size 1.016 1.016)))) (number "31" (effects (font (size 1.016 1.016)))))
 (pin bidirectional line (at -30.48 25.4 0) (length 2.54) (name "USBDM_UP" (effects (font (size 1.016 1.016)))) (number "30" (effects (font (size 1.016 1.016)))))
@@ -5768,7 +5768,7 @@
 (pin bidirectional line (at 12.7 -10.16 180) (length 2.54) (name "B7" (effects (font (size 1.016 1.016)))) (number "12" (effects (font (size 1.016 1.016)))))
 (pin bidirectional line (at 12.7 -12.7 180) (length 2.54) (name "B8" (effects (font (size 1.016 1.016)))) (number "11" (effects (font (size 1.016 1.016)))))
 ))
-(symbol "ABM3B-12.000MHZ-10-1-U-T"
+(symbol "5TJ412000JYGBC"
 		(pin_names
 			(offset 1.016)
 			(hide yes)
@@ -5833,11 +5833,11 @@
 				)
 			)
 		)
-(property "Footprint" "Crystal:Crystal_SMD_Abracon_ABM3B-4Pin_5.0x3.2mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "ABM3B-12.000MHZ-10-1-U-T" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/ABM3B.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "ABM3B-12.000MHZ-10-1-U-T (Device:Crystal_GND24)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "ABM3B-12.000MHZ-10-1-U-T_0_1"
+(property "Footprint" "roco:JYJE_5TJ4" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "MPN" "5TJ412000JYGBC" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/JYJE-5TJ4.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "5TJ412000JYGBC (Device:Crystal_GND24)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "5TJ412000JYGBC_0_1"
 			(polyline
 				(pts
 					(xy -2.54 2.286) (xy -2.54 3.556) (xy 2.54 3.556) (xy 2.54 2.286)
@@ -5934,7 +5934,7 @@
 				)
 			)
 		)
-		(symbol "ABM3B-12.000MHZ-10-1-U-T_1_1"
+		(symbol "5TJ412000JYGBC_1_1"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 1.27)
@@ -6011,7 +6011,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "ABM3B-24.000MHZ-10-1-U-T"
+(symbol "0153M4-24.000F10DTLLL"
 		(pin_names
 			(offset 1.016)
 			(hide yes)
@@ -6076,11 +6076,11 @@
 				)
 			)
 		)
-(property "Footprint" "Crystal:Crystal_SMD_Abracon_ABM3B-4Pin_5.0x3.2mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "ABM3B-24.000MHZ-10-1-U-T" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/ABM3B.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "ABM3B-24.000MHZ-10-1-U-T (Device:Crystal_GND24)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "ABM3B-24.000MHZ-10-1-U-T_0_1"
+(property "Footprint" "roco:HCI_0153M4" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "MPN" "0153M4-24.000F10DTLLL" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/HCI-0153M4.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "0153M4-24.000F10DTLLL (Device:Crystal_GND24)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "0153M4-24.000F10DTLLL_0_1"
 			(polyline
 				(pts
 					(xy -2.54 2.286) (xy -2.54 3.556) (xy 2.54 3.556) (xy 2.54 2.286)
@@ -6177,7 +6177,7 @@
 				)
 			)
 		)
-		(symbol "ABM3B-24.000MHZ-10-1-U-T_1_1"
+		(symbol "0153M4-24.000F10DTLLL_1_1"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 1.27)
@@ -6294,9 +6294,9 @@
 				)
 			)
 		)
-(property "Footprint" "Package_TO_SOT_SMD:Texas_DRT-3" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Footprint" "roco:SOT-9X3" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "MPN" "TPD2EUSB30DRTR" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPD2EUSB30.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TechPublic-TPD2EUSB30.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Description" "TPD2EUSB30DRTR (Power_Protection:TPD2EUSB30)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "TPD2EUSB30DRTR_0_1"
 			(rectangle
@@ -6580,14 +6580,14 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "TUSB1106PWR" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+(symbol "TUSB1106IPWRQ1" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
 (property "Reference" "U" (at 0 22.225 0) (effects (font (size 1.27 1.27)) ))
-(property "Value" "TUSB1106PWR" (at 0 19.685 0) (effects (font (size 1.27 1.27)) ))
+(property "Value" "TUSB1106IPWRQ1" (at 0 19.685 0) (effects (font (size 1.27 1.27)) ))
 (property "Description" "USB full-speed transceiver, PW" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Footprint" "Package_SO:TSSOP-16_4.4x5mm_P0.65mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "TUSB1106PWR" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "MPN" "TUSB1106IPWRQ1" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TUSB1106.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "TUSB1106PWR_1_1"
+(symbol "TUSB1106IPWRQ1_1_1"
 (rectangle (start -15.24 17.78) (end 15.24 -17.78) (stroke (width 0.254) (type default)) (fill (type background)))
 (pin power_in line (at -17.78 15.24 0) (length 2.54) (name "VCC(IO)" (effects (font (size 1.016 1.016)))) (number "9" (effects (font (size 1.016 1.016)))))
 (pin input line (at -17.78 10.16 0) (length 2.54) (name "VPO" (effects (font (size 1.016 1.016)))) (number "13" (effects (font (size 1.016 1.016)))))
@@ -6922,7 +6922,7 @@
 (pin open_collector line (at 12.7 2.54 180) (length 2.54) (name "~{FAULT}" (effects (font (size 1.016 1.016)))) (number "4" (effects (font (size 1.016 1.016)))))
 (pin passive line (at 12.7 -2.54 180) (length 2.54) (name "ILIM" (effects (font (size 1.016 1.016)))) (number "5" (effects (font (size 1.016 1.016)))))
 ))
-(symbol "35ZLH150MEFC6.3X11"
+(symbol "RV151M350E080R1Z00ZZ"
 		(pin_numbers
 			(hide yes)
 		)
@@ -6968,10 +6968,10 @@
 			)
 		)
 (property "Footprint" "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "35ZLH150MEFC6.3X11" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Rubycon-ZLH.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "35ZLH150MEFC6.3X11 (Device:C_Polarized)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "35ZLH150MEFC6.3X11_0_1"
+(property "MPN" "RV151M350E080R1Z00ZZ" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/RV151M350E080R1Z00ZZ.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "RV151M350E080R1Z00ZZ (Device:C_Polarized)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "RV151M350E080R1Z00ZZ_0_1"
 			(rectangle
 				(start -2.286 0.508)
 				(end 2.286 1.016)
@@ -7019,7 +7019,7 @@
 				)
 			)
 		)
-		(symbol "35ZLH150MEFC6.3X11_1_1"
+		(symbol "RV151M350E080R1Z00ZZ_1_1"
 			(pin passive line
 				(at 0 3.81 270)
 				(length 2.794)
@@ -7555,7 +7555,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "TSW-106-07-G-D"
+(symbol "PZ254V-12-12P"
 		(pin_names
 			(offset 1.016)
 			(hide yes)
@@ -7575,7 +7575,7 @@
 				)
 			)
 		)
-		(property "Value" "TSW-106-07-G-D"
+		(property "Value" "PZ254V-12-12P"
 			(at 1.27 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7597,10 +7597,10 @@
 			)
 		)
 (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "TSW-106-07-G-D" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Samtec-TSW.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "TSW-106-07-G-D (Connector_Generic:Conn_02x06_Odd_Even)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "TSW-106-07-G-D_1_1"
+(property "MPN" "PZ254V-12-12P" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/XFCN-PZ254V.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "PZ254V-12-12P (Connector_Generic:Conn_02x06_Odd_Even)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "PZ254V-12-12P_1_1"
 			(rectangle
 				(start -1.27 6.35)
 				(end 3.81 -8.89)
@@ -8489,7 +8489,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "5015"
+(symbol "5019"
 		(pin_numbers
 			(hide yes)
 		)
@@ -8512,7 +8512,7 @@
 				)
 			)
 		)
-		(property "Value" "5015"
+		(property "Value" "5019"
 			(at 0 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8533,11 +8533,11 @@
 				)
 			)
 		)
-(property "Footprint" "roco:Keystone_5015" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "5015" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Keystone-5015.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "5015 (Connector:TestPoint)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "5015_0_1"
+(property "Footprint" "roco:Keystone_5019" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "MPN" "5019" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Keystone-5019.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "5019 (Connector:TestPoint)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "5019_0_1"
 			(circle
 				(center 0 3.302)
 				(radius 0.762)
@@ -8550,7 +8550,7 @@
 				)
 			)
 		)
-		(symbol "5015_1_1"
+		(symbol "5019_1_1"
 			(pin passive line
 				(at 0 0 90)
 				(length 2.54)
@@ -9151,7 +9151,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "GRM32ER71C226KE18L"
+(symbol "CL32A226KOJNNNE"
 		(pin_numbers
 			(hide yes)
 		)
@@ -9197,9 +9197,9 @@
 			)
 		)
 (property "Footprint" "Capacitor_SMD:C_1210_3225Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "GRM32ER71C226KE18L" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "GRM32ER71C226KE18L (Device:C)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "GRM32ER71C226KE18L_0_1"
+(property "MPN" "CL32A226KOJNNNE" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "CL32A226KOJNNNE (Device:C)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "CL32A226KOJNNNE_0_1"
 			(polyline
 				(pts
 					(xy -2.032 0.762) (xy 2.032 0.762)
@@ -9225,7 +9225,7 @@
 				)
 			)
 		)
-		(symbol "GRM32ER71C226KE18L_1_1"
+		(symbol "CL32A226KOJNNNE_1_1"
 			(pin passive line
 				(at 0 3.81 270)
 				(length 2.794)
@@ -9265,7 +9265,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "GRM1885C1H160JA01D"
+(symbol "CC0603JRNPO9BN160"
 		(pin_numbers
 			(hide yes)
 		)
@@ -9311,9 +9311,9 @@
 			)
 		)
 (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "MPN" "GRM1885C1H160JA01D" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "GRM1885C1H160JA01D (Device:C)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "GRM1885C1H160JA01D_0_1"
+(property "MPN" "CC0603JRNPO9BN160" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "CC0603JRNPO9BN160 (Device:C)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "CC0603JRNPO9BN160_0_1"
 			(polyline
 				(pts
 					(xy -2.032 0.762) (xy 2.032 0.762)
@@ -9339,7 +9339,7 @@
 				)
 			)
 		)
-		(symbol "GRM1885C1H160JA01D_1_1"
+		(symbol "CC0603JRNPO9BN160_1_1"
 			(pin passive line
 				(at 0 3.81 270)
 				(length 2.794)

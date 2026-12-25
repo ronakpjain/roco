@@ -1,6 +1,6 @@
 (footprint "RWB0012A_TEX" (version 20211014) (generator pcbnew)
   (layer "F.Cu")
-  (tags "TUSB320LAIRWBR ")
+  (tags "TUSB320LIRWBR ")
   (attr smd)
   (fp_text reference "REF**" (at 0 0 unlocked) (layer F.SilkS)
     (effects (font (size 1 1) (thickness 0.15)))
@@ -50,7 +50,7 @@
   (pad "10" smd roundrect (at 0.2 -0.750001 90) (size 0.508 0.2032) (layers "F.Cu" "F.Paste" "F.Mask"))
   (pad "11" smd roundrect (at -0.2 -0.750001 90) (size 0.508 0.2032) (layers "F.Cu" "F.Paste" "F.Mask"))
   (pad "12" smd roundrect (at -0.599999 -0.750001 90) (size 0.508 0.2032) (layers "F.Cu" "F.Paste" "F.Mask"))
-  (model "${KIPRJMOD}/libraries/3dmodels/TUSB320LAIRWBR.step"
+  (model "${KIPRJMOD}/libraries/3dmodels/TUSB320LIRWBR.step"
     (offset (xyz 0 0 0))
     (scale (xyz 1 1 1))
     (rotate (xyz 0 0 0))

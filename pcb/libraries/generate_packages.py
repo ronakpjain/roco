@@ -132,13 +132,69 @@ def passives():
                    (2.32, sign*2.15), (2.32, sign*1.5)], "SilkS", False)
     p.save()
 
-    p = Package("Keystone_5015", "Keystone micro miniature SMT loop", (-2, -1.2, 2, 1.2))
-    p.smd(1, 0, 0, 3.4, 1.8)
-    p.outline([(-1.35, -.5), (1.35, -.5), (1.35, .5), (-1.35, .5)])
-    loop = (cq.Workplane("XZ").polyline([(-1.35, 0), (1.35, 0), (.5, 1.5), (-.5, 1.5)])
-            .close().polyline([(-.92, .25), (.92, .25), (.35, 1.25), (-.35, 1.25)])
-            .close().extrude(.5, both=True))
+    p = Package("Keystone_5019", "Keystone 5019 compact SMT test point, 3.81 x 2.03 mm land",
+                (-2.205, -1.315, 2.205, 1.315))
+    p.smd(1, 0, 0, 3.81, 2.03)
+    p.outline([(-1.905, -.7), (1.905, -.7), (1.905, .7), (-1.905, .7)])
+    loop = (cq.Workplane("XZ").polyline([(-1.905, 0), (1.905, 0), (1.905, 1.25),
+                                         (1.2, 2.29), (-1.2, 2.29), (-1.905, 1.25)])
+            .close().polyline([(-1.5, .35), (1.5, .35), (1.5, 1.2),
+                               (.95, 1.9), (-.95, 1.9), (-1.5, 1.2)])
+            .close().extrude(.51, both=True))
     p.model.add(loop, name="loop", color=METAL)
+    p.save()
+
+
+def timing():
+    # HCI 0153M4 5.0 x 3.2 mm 4-pad crystal; datasheet land pattern 1.6 x 1.3,
+    # 2.2 mm horizontal gap and 1.0 mm vertical gap.
+    p = Package("HCI_0153M4", "HCI 0153M4 SMD 5032-4P crystal, 5.0 x 3.2 mm",
+                (-2.75, -1.9, 2.75, 1.9))
+    p.outline([(-2.5, -1.6), (2.5, -1.6), (2.5, 1.6), (-2.5, 1.6)])
+    for n, (x, y) in ((1, (-1.9, 1.15)), (2, (1.9, 1.15)),
+                      (3, (1.9, -1.15)), (4, (-1.9, -1.15))):
+        p.smd(n, x, y, 1.6, 1.3)
+    p.box(0, 0, 0, 5.0, 3.2, 0.65, BLACK, 0.12)
+    p.box(0, 0, 0.65, 4.2, 2.5, 0.12, METAL, 0.04)
+    p.save()
+
+    # JYJE 5TJ4 SMD 5032-4P; datasheet suggested layout 2.0 x 1.2 pads,
+    # 1.7 mm horizontal gap and 1.0 mm vertical gap.
+    p = Package("JYJE_5TJ4", "JYJE 5TJ4 SMD 5032-4P crystal, 5.0 x 3.2 mm",
+                (-2.95, -1.8, 2.95, 1.8))
+    p.outline([(-2.5, -1.6), (2.5, -1.6), (2.5, 1.6), (-2.5, 1.6)])
+    for n, (x, y) in ((1, (-1.85, 1.1)), (2, (1.85, 1.1)),
+                      (3, (1.85, -1.1)), (4, (-1.85, -1.1))):
+        p.smd(n, x, y, 2.0, 1.2)
+    p.box(0, 0, 0, 5.0, 3.2, 0.8, BLACK, 0.12)
+    p.box(0, 0, 0.8, 4.2, 2.5, 0.12, METAL, 0.04)
+    p.save()
+
+    # SCTF 7CM (SX7M) 7.0 x 5.0 mm oscillator; datasheet solder pad layout
+    # 2.0 x 1.8, 5.08 mm horizontal and 4.2 mm vertical centre spacing.
+    p = Package("SCTF_SX7M", "SCTF 7CM series SMD 7050-4P oscillator, 7.0 x 5.0 mm",
+                (-3.8, -2.8, 3.8, 2.8))
+    p.outline([(-3.5, -2.5), (3.5, -2.5), (3.5, 2.5), (-3.5, 2.5)])
+    for n, (x, y) in ((1, (-2.54, 2.1)), (2, (2.54, 2.1)),
+                      (3, (2.54, -2.1)), (4, (-2.54, -2.1))):
+        p.smd(n, x, y, 2.0, 1.8)
+    p.box(0, 0, 0, 7.0, 5.0, 0.95, BLACK, 0.18)
+    p.box(0, 0, 0.95, 5.7, 3.7, 0.25, METAL, 0.06)
+    p.save()
+
+
+def protection():
+    # SOT-9X3 (0.8 mm pitch, 1.15 mm lead span), datasheet top view:
+    # pin 1 D+ bottom-left, pin 2 D- bottom-right, pin 3 GND top-centre.
+    p = Package("SOT-9X3", "SOT-9X3 0.8 mm pitch 3-lead ESD protection package",
+                (-0.85, -0.9, 0.85, 0.9))
+    p.outline([(-0.4, -0.6), (0.4, -0.6), (0.4, 0.6), (-0.4, 0.6)])
+    p.smd(1, -0.4, 0.575, 0.4, 0.45)
+    p.smd(2, 0.4, 0.575, 0.4, 0.45)
+    p.smd(3, 0.0, -0.575, 0.4, 0.45)
+    for x, y in ((-0.4, 0.575), (0.4, 0.575), (0.0, -0.575)):
+        p.box(x, y, 0, 0.34, 0.38, 0.05)
+    p.box(0, 0, 0.05, 0.8, 1.2, 0.42, BLACK, 0.04)
     p.save()
 
 
@@ -181,4 +237,6 @@ def connectors():
 if __name__ == "__main__":
     regulators()
     passives()
+    timing()
+    protection()
     connectors()

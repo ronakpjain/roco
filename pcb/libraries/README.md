@@ -8,14 +8,14 @@ is the assigned library ID and `datasheet` is the PDF stem under
 | Choose from | Entries |
 | --- | --- |
 | [roco](roco.kicad_sym) | `LFE5U-85F-6BG381C`, 13 units with all 381 balls exposed |
-| [roco_power](power.kicad_sym) | `TPS259470ARPWR`, `TUSB320LAIRWBR`, `TPS7A1601DGNR` |
+| [roco_power](power.kicad_sym) | `TPS259470ARPWR`, `TUSB320LIRWBR`, `TPS7A1601AQDGNRQ1` |
 | [roco_parts](parts.kicad_sym) | All other catalog rows, including the `custom` symbols |
 
 The EEPROM search name is `93LC56BT-I_SN`; the MPN field preserves
 `93LC56BT-I/SN`. Capacitors, resistors, inductors and crystals display
 electrical values. `C_0603`, `CRCW0603` and `TNPW0603` are templates with
-no MPN. Set the value, tolerance, rating and order code before generating a
-BOM. The 10 nF capacitor on the power sheet still needs an order code.
+no MPN. Set the value, tolerance, rating and order code per schematic
+instance before generating a BOM.
 
 ## Footprints and models
 
@@ -34,7 +34,16 @@ check mating, panel and cable clearances against the actual connector.
 | [SRP4020TA](../docs/datasheets/SRP4020TA.pdf) | Bourns recommended pattern, 5.2 mm overall span and 2.2 mm gap. |
 | [TE 292303-1](../docs/datasheets/TE-292303.pdf) | Drawing E12 sheet 1, through-hole. Sheet 2 covers the surface-mount variant. Confirm finished hole tolerances and board thickness. |
 | [B2P-VH](../docs/datasheets/JST-VH.pdf) | Top-entry locking header, 3.96 mm pitch. The matching housing and crimps are off-board. |
-| [Keystone 5015](../docs/datasheets/Keystone-5015.pdf) | Catalog page 55, 3.4 × 1.8 mm land. |
+| [Keystone 5019](../docs/datasheets/Keystone-5019.pdf) | Compact SMT test point; 3.81 × 2.03 mm land, 2.29 mm loop height. |
+| [HCI 0153M4](../docs/datasheets/HCI-0153M4.pdf) | 5.0 × 3.2 mm 4-pad crystal; datasheet land pattern 1.6 × 1.3 mm pads with 2.2/1.0 mm gaps. |
+| [JYJE 5TJ4](../docs/datasheets/JYJE-5TJ4.pdf) | 5.0 × 3.2 mm 4-pad crystal; suggested layout 2.0 × 1.2 mm pads with 1.7/1.0 mm gaps. |
+| [SCTF 7CM](../docs/datasheets/SCTF-7CM.pdf) | 7.0 × 5.0 mm 4-pad oscillator; 2.0 × 1.8 mm pads on 5.08 × 4.2 mm centres. |
+| [SOT-9X3](../docs/datasheets/TechPublic-TPD2EUSB30.pdf) | 0.8 mm pitch 3-lead ESD package; pin 1 D+ bottom-left, pin 2 D− bottom-right, pin 3 GND top-centre. |
+
+`TYPE-C16PIN` uses the KiCad `USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal`
+land pattern and STEP model. The SHOU HAN `TYPE-C16PIN` EasyEDA footprint matches
+all 16 signal pads and the four shell slots within 0.031 mm, so the footprint and
+routing are intentionally shared.
 
 ## Maintenance
 
@@ -57,8 +66,8 @@ uv run --no-project --python 3.12 --with cadquery python pcb/libraries/generate_
 `KICAD10_SYMBOL_DIR` outside the default macOS installation. It assigns
 footprints, MPNs, values and local datasheets, adjusts field placement and
 builds the custom ICs from their package pin tables. `generate_packages.py`
-rewrites seven footprints and their STEP assemblies. Review generated diffs
-before updating any cached schematic symbols.
+rewrites eleven local footprints and their STEP assemblies. Review generated
+diffs before updating any cached schematic symbols.
 
 The stock-derived symbols are adapted from the
 [KiCad Libraries team](https://gitlab.com/kicad/libraries/kicad-symbols)

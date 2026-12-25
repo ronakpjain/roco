@@ -690,7 +690,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "roco_parts:IS42S16160J-7TLI"
+		(symbol "roco_parts:W9825G6KH-6I"
 			(pin_names
 				(offset 1.016)
 			)
@@ -709,7 +709,7 @@
 					)
 				)
 			)
-			(property "Value" "IS42S16160J-7TLI"
+			(property "Value" "W9825G6KH-6I"
 				(at 0 45.085 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -730,7 +730,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/IS42S16160J.pdf"
+			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/W9825G6KH.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -752,7 +752,7 @@
 					)
 				)
 			)
-			(property "MPN" "IS42S16160J-7TLI"
+			(property "MPN" "W9825G6KH-6I"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -763,7 +763,7 @@
 					)
 				)
 			)
-			(symbol "IS42S16160J-7TLI_1_1"
+			(symbol "W9825G6KH-6I_1_1"
 				(rectangle
 					(start -12.7 43.18)
 					(end 12.7 -43.18)
@@ -1768,7 +1768,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "roco_parts:W25Q128JVSIQ"
+		(symbol "roco_parts:W25Q128JVSIM"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -1784,7 +1784,7 @@
 					)
 				)
 			)
-			(property "Value" "W25Q128JVSIQ"
+			(property "Value" "W25Q128JVSIM"
 				(at 7.62 11.43 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1816,7 +1816,7 @@
 					)
 				)
 			)
-			(property "Description" "W25Q128JVSIQ (Memory_Flash:W25Q128JVS)"
+			(property "Description" "W25Q128JVSIM (Memory_Flash:W25Q128JVS)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1827,7 +1827,7 @@
 					)
 				)
 			)
-			(property "MPN" "W25Q128JVSIQ"
+			(property "MPN" "W25Q128JVSIM"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1849,7 +1849,7 @@
 					)
 				)
 			)
-			(symbol "W25Q128JVSIQ_0_1"
+			(symbol "W25Q128JVSIM_0_1"
 				(rectangle
 					(start -7.62 10.16)
 					(end 10.16 -10.16)
@@ -1871,7 +1871,7 @@
 					)
 				)
 			)
-			(symbol "W25Q128JVSIQ_1_1"
+			(symbol "W25Q128JVSIM_1_1"
 				(pin input line
 					(at -10.16 7.62 0)
 					(length 2.54)
@@ -2172,7 +2172,7 @@
 		)
 		(uuid "c4509ba8-91c0-4bc4-a436-0d0ffd225b46")
 	)
-	(text "W25Q128JVSIQ - 16 MiB SPI NOR"
+	(text "W25Q128JVSIM - 16 MiB SPI NOR"
 		(exclude_from_sim no)
 		(at 170.18 157.48 0)
 		(effects
@@ -4981,7 +4981,7 @@
 		)
 	)
 	(symbol
-		(lib_id "roco_parts:W25Q128JVSIQ")
+		(lib_id "roco_parts:W25Q128JVSIM")
 		(at 304.8 71.12 0)
 		(unit 1)
 		(body_style 1)
@@ -5001,7 +5001,7 @@
 				)
 			)
 		)
-		(property "Value" "W25Q128JVSIQ"
+		(property "Value" "W25Q128JVSIM"
 			(at 312.42 59.69 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5033,7 +5033,7 @@
 				)
 			)
 		)
-		(property "Description" "W25Q128JVSIQ (Memory_Flash:W25Q128JVS)"
+		(property "Description" "W25Q128JVSIM (Memory_Flash:W25Q128JVS)"
 			(at 304.8 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -5044,7 +5044,7 @@
 				)
 			)
 		)
-		(property "MPN" "W25Q128JVSIQ"
+		(property "MPN" "W25Q128JVSIM"
 			(at 304.8 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -5055,7 +5055,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C97521"
+		(property "LCSC Part #" "C2613930"
 			(at 304.8 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -5657,7 +5657,7 @@
 		)
 	)
 	(symbol
-		(lib_id "roco_parts:IS42S16160J-7TLI")
+		(lib_id "roco_parts:W9825G6KH-6I")
 		(at 87.63 72.39 0)
 		(unit 1)
 		(body_style 1)
@@ -5677,7 +5677,7 @@
 				)
 			)
 		)
-		(property "Value" "IS42S16160J-7TLI"
+		(property "Value" "W9825G6KH-6I"
 			(at 87.63 26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5698,7 +5698,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/IS42S16160J.pdf"
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/W9825G6KH.pdf"
 			(at 87.63 72.39 0)
 			(hide yes)
 			(show_name no)
@@ -5720,7 +5720,7 @@
 				)
 			)
 		)
-		(property "MPN" "IS42S16160J-7TLI"
+		(property "MPN" "W9825G6KH-6I"
 			(at 87.63 72.39 0)
 			(hide yes)
 			(show_name no)
@@ -5731,7 +5731,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C412833"
+		(property "LCSC Part #" "C97572"
 			(at 87.63 72.39 0)
 			(hide yes)
 			(show_name no)

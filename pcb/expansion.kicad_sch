@@ -1477,7 +1477,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "roco_parts:TSW-106-07-G-D"
+		(symbol "roco_parts:PZ254V-12-12P"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -1497,7 +1497,7 @@
 					)
 				)
 			)
-			(property "Value" "TSW-106-07-G-D"
+			(property "Value" "PZ254V-12-12P"
 				(at 1.27 -10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1518,7 +1518,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Samtec-TSW.pdf"
+			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/XFCN-PZ254V.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1529,7 +1529,7 @@
 					)
 				)
 			)
-			(property "Description" "TSW-106-07-G-D (Connector_Generic:Conn_02x06_Odd_Even)"
+			(property "Description" "PZ254V-12-12P (Connector_Generic:Conn_02x06_Odd_Even)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1540,7 +1540,7 @@
 					)
 				)
 			)
-			(property "MPN" "TSW-106-07-G-D"
+			(property "MPN" "PZ254V-12-12P"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1562,7 +1562,7 @@
 					)
 				)
 			)
-			(symbol "TSW-106-07-G-D_1_1"
+			(symbol "PZ254V-12-12P_1_1"
 				(rectangle
 					(start -1.27 6.35)
 					(end 3.81 -8.89)
@@ -4182,7 +4182,7 @@
 		)
 	)
 	(symbol
-		(lib_id "roco_parts:TSW-106-07-G-D")
+		(lib_id "roco_parts:PZ254V-12-12P")
 		(at 96.52 49.53 0)
 		(unit 1)
 		(body_style 1)
@@ -4202,7 +4202,7 @@
 				)
 			)
 		)
-		(property "Value" "TSW-106-07-G-D"
+		(property "Value" "PZ254V-12-12P"
 			(at 96.52 39.37 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4223,7 +4223,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Samtec-TSW.pdf"
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/XFCN-PZ254V.pdf"
 			(at 96.52 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -4234,7 +4234,7 @@
 				)
 			)
 		)
-		(property "Description" "TSW-106-07-G-D (Connector_Generic:Conn_02x06_Odd_Even)"
+		(property "Description" "PZ254V-12-12P (Connector_Generic:Conn_02x06_Odd_Even)"
 			(at 96.52 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -4245,7 +4245,7 @@
 				)
 			)
 		)
-		(property "MPN" "TSW-106-07-G-D"
+		(property "MPN" "PZ254V-12-12P"
 			(at 96.52 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -4256,7 +4256,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C3337759"
+		(property "LCSC Part #" "C492423"
 			(at 96.52 49.53 0)
 			(hide yes)
 			(show_name no)

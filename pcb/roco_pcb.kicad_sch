@@ -1128,7 +1128,7 @@
 (text "6 PHY/UART; 7 clock; 8 SPI" (at 408.1400 186.0800 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "f953d287-ae11-4f57-b246-4bee3f98ba92"))
 (rectangle (start 518.0000 169.5000) (end 570.0000 180.5000) (stroke (width 0.1524) (type default) (color 145 40 160 255)) (fill (type none)) (uuid "a9d26608-fbe3-47d7-985a-b3f60176cbac"))
 (text "SDRAM + NOR" (at 520.5400 172.0400 0) (effects (font (size 1.016 1.016) (color 145 40 160 255) (bold yes)) (justify left)) (uuid "c586ee96-abc3-4240-9ad6-d4f0f9ab3a69"))
-(text "IS42S16160J; W25Q128" (at 520.5400 175.8500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "99b29c56-3c69-4106-863b-badcaa1590e8"))
+(text "W9825G6KH; W25Q128" (at 520.5400 175.8500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "99b29c56-3c69-4106-863b-badcaa1590e8"))
 (rectangle (start 216.8000 183.5000) (end 258.8000 194.5000) (stroke (width 0.1524) (type default) (color 51 102 230 255)) (fill (type none)) (uuid "7324e16a-5791-4983-a883-29f587c25169"))
 (text "FT232HL U33" (at 219.3400 186.0400 0) (effects (font (size 1.016 1.016) (color 51 102 230 255) (bold yes)) (justify left)) (uuid "fb27aeb2-aedd-43a9-bf5b-886418324bcb"))
 (text "245 FIFO; 93LC56B" (at 219.3400 189.8500 0) (effects (font (size 0.762 0.762) (color 70 90 110 255)) (justify left)) (uuid "fe7c5331-33b0-4658-8c70-06d788322474"))

@@ -37,12 +37,12 @@ DEVICES = {
         "Eight-channel bus switch, PW", 4,
         "20vVCC 19i~{OE} - " + " ".join(f"{i+1}bA{i}" for i in range(1, 9)),
         "1nNC 10vGND - " + " ".join(f"{19-i}bB{i}" for i in range(1, 9))),
-    "TUSB1106PWR": (
+    "TUSB1106IPWRQ1": (
         "USB full-speed transceiver, PW", 6,
         "9vVCC(IO) - 13iVPO 14iVMO 3i~{OE} - 4oRCV 5oVP 6oVM - 7iSUSPND 10iSPEED",
         "16vVCC(5V) 15pVREG(3V3) 1oVPU(3V3) 2iSOFTCON - 12bD+ 11bD- - 8vGND"
     ),
-    "IS42S16160J-7TLI": (
+    "W9825G6KH-6I": (
         "256 Mbit x16 SDR SDRAM, TSOP-II", 5,
         "38iCLK 37iCKE - 19i~{CS} 18i~{RAS} 17i~{CAS} 16i~{WE} - "
         "20iBA0 21iBA1 - " + " ".join(f"{n}iA{i}" for i, n in enumerate(
@@ -51,7 +51,7 @@ DEVICES = {
         "15iDQML 39iDQMH - " + " ".join(f"{n}bDQ{i}" for i, n in enumerate(
             [2, 4, 5, 7, 8, 10, 11, 13, 42, 44, 45, 47, 48, 50, 51, 53])) +
         " - 40nNC - - - - 28vVSS 41vVSS 54vVSS - 6vVSSQ 12vVSSQ 46vVSSQ 52vVSSQ"),
-    "USB2512B-AEZG": (
+    "USB2512B-AEZG-TR": (
         "Two-port USB 2.0 hub, 36-QFN with exposed ground pad", 11,
         "31bUSBDP_UP 30bUSBDM_UP 27iVBUS_DET - 33iXTALIN/CLKIN 32oXTALOUT "
         "35pRBIAS 34pPLLFILT 14pCRFILT - 26i~{RESET} 11iTEST "
@@ -65,12 +65,12 @@ DEVICES = {
 
 VALUES = {
     "GRM188R71C104KA01D": "100n", "GRM188R61A105KA61D": "1u",
-    "GRM21BR61A106KE19L": "10u", "GRM32ER71C226KE18L": "22u",
-    "GRM1885C1H160JA01D": "16p", "35ZLH150MEFC6.3X11": "150u 35V",
+    "GRM21BR61A106KE19L": "10u", "CL32A226KOJNNNE": "22u",
+    "CC0603JRNPO9BN160": "16p", "RV151M350E080R1Z00ZZ": "150u 35V",
     "CRCW06031K00FKEA": "1k", "CRCW060315K0FKEA": "15k",
     "BLM18PG121SN1D": "120R@100MHz", "SRP4020TA-1R5M": "1.5uH",
-    "ABM3B-12.000MHZ-10-1-U-T": "12MHz", "ABM3B-24.000MHZ-10-1-U-T": "24MHz",
-    "ASV-24.000MHZ-LJ-T": "24MHz", "TNPW0603": "R", "CRCW0603": "R", "C_0603": "C",
+    "5TJ412000JYGBC": "12MHz", "0153M4-24.000F10DTLLL": "24MHz",
+    "SX7M24.000M20F30TNN": "24MHz", "TNPW0603": "R", "CRCW0603": "R", "C_0603": "C",
 }
 
 
@@ -150,7 +150,7 @@ def stock(source, name):
         block = block.replace("(at 7.62 -7.62 0)", "(at 11.43 -7.62 0)", 1)
     if name == "TPD2E2U06DRLR":
         block = block.replace("(at 0.508 -6.35 0)", "(at 2.54 -6.35 0)", 1)
-    if name == "TPS3808G01DBVR":
+    if name == "TPS3808G01DBVT":
         block = block.replace("(at 0 8.89 0)", "(at 2.54 8.89 0)", 1)
         block = block.replace("(at 0 6.35 0)", "(at 2.54 6.35 0)", 1)
     if name == "FT232HL":
@@ -174,7 +174,7 @@ def stock(source, name):
             ("Channel A", 6.35, 38.1), ("Channel B", 6.35, -15.24),
         ])
         block = hide_pin_names(block, ("GND", "AGND", "VCCIO", "VCORE"))
-    if name == "W25Q128JVSIQ":
+    if name == "W25Q128JVSIM":
         # Short package pin names keep the vertical supply names clear.
         for long_name, short_name in [
             ("DI/IO_{0}", "IO0"), ("DO/IO_{1}", "IO1"), ("~{WP}/IO_{2}", "IO2 / ~{WP}"),
@@ -182,10 +182,10 @@ def stock(source, name):
         ]:
             block = block.replace(f'(name "{long_name}"', f'(name "{short_name}"')
         block = functional_groups(block, name, [("SPI NOR", 4.445, 3.81)])
-    if name == "IS42S16160J-7TLI":
+    if name == "W9825G6KH-6I":
         block = hide_pin_names(block, ("VDD", "VDDQ", "VSS", "VSSQ"))
         block = functional_groups(block, name, [("Control", 0, -12.7), ("Data", 0, 12.7)])
-    if name == "USB2512B-AEZG":
+    if name == "USB2512B-AEZG-TR":
         block = hide_pin_names(block, ("VDD33", "VDDA33", "VSS_EP"))
     if name == "TPS62130RGTR":
         block = hide_pin_names(block, ("SW", "PVIN", "PGND"))
@@ -193,7 +193,7 @@ def stock(source, name):
         block = hide_pin_names(block, ("VIN", "VOUT", "PGND"))
     if name == "TPS2121RUXR":
         block = hide_pin_names(block, ("OUT",))
-    if name == "ASV-24.000MHZ-LJ-T":
+    if name == "SX7M24.000M20F30TNN":
         block = block.replace('(name "Vdd"', '(name "VDD"')
         block = re.sub(r'\(pin_names\s+\(offset [^)]*\)\s*\)', '(pin_names hide)', block, count=1)
         block = functional_groups(block, name, [
@@ -212,10 +212,10 @@ def generate():
                 continue
             if symbol == "custom":
                 block = custom(name)
-                if name == "IS42S16160J-7TLI":
+                if name == "W9825G6KH-6I":
                     block = hide_pin_names(block, ("VDD", "VDDQ", "VSS", "VSSQ"))
                     block = functional_groups(block, name, [("Control", 0, -12.7), ("Data", 0, 12.7)])
-                elif name == "USB2512B-AEZG":
+                elif name == "USB2512B-AEZG-TR":
                     block = hide_pin_names(block, ("VDD33", "VDDA33", "VSS_EP"))
                 elif name == "TPS62130RGTR":
                     block = hide_pin_names(block, ("SW", "PVIN", "PGND"))

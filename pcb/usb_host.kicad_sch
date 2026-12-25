@@ -741,7 +741,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "roco_parts:35ZLH150MEFC6.3X11"
+		(symbol "roco_parts:RV151M350E080R1Z00ZZ"
 			(pin_numbers
 				(hide yes)
 			)
@@ -786,7 +786,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Rubycon-ZLH.pdf"
+			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/RV151M350E080R1Z00ZZ.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -797,7 +797,7 @@
 					)
 				)
 			)
-			(property "Description" "35ZLH150MEFC6.3X11 (Device:C_Polarized)"
+			(property "Description" "RV151M350E080R1Z00ZZ (Device:C_Polarized)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -808,7 +808,7 @@
 					)
 				)
 			)
-			(property "MPN" "35ZLH150MEFC6.3X11"
+			(property "MPN" "RV151M350E080R1Z00ZZ"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -830,7 +830,7 @@
 					)
 				)
 			)
-			(symbol "35ZLH150MEFC6.3X11_0_1"
+			(symbol "RV151M350E080R1Z00ZZ_0_1"
 				(rectangle
 					(start -2.286 0.508)
 					(end 2.286 1.016)
@@ -878,7 +878,7 @@
 					)
 				)
 			)
-			(symbol "35ZLH150MEFC6.3X11_1_1"
+			(symbol "RV151M350E080R1Z00ZZ_1_1"
 				(pin passive line
 					(at 0 3.81 270)
 					(length 2.794)
@@ -1954,7 +1954,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "roco_parts:TUSB1106PWR"
+		(symbol "roco_parts:TUSB1106IPWRQ1"
 			(pin_names
 				(offset 1.016)
 			)
@@ -1973,7 +1973,7 @@
 					)
 				)
 			)
-			(property "Value" "TUSB1106PWR"
+			(property "Value" "TUSB1106IPWRQ1"
 				(at 0 19.685 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2016,7 +2016,7 @@
 					)
 				)
 			)
-			(property "MPN" "TUSB1106PWR"
+			(property "MPN" "TUSB1106IPWRQ1"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2027,7 +2027,7 @@
 					)
 				)
 			)
-			(symbol "TUSB1106PWR_1_1"
+			(symbol "TUSB1106IPWRQ1_1_1"
 				(rectangle
 					(start -15.24 17.78)
 					(end 15.24 -17.78)
@@ -6643,7 +6643,7 @@
 		)
 	)
 	(symbol
-		(lib_id "roco_parts:TUSB1106PWR")
+		(lib_id "roco_parts:TUSB1106IPWRQ1")
 		(at 62.23 60.96 0)
 		(unit 1)
 		(body_style 1)
@@ -6663,7 +6663,7 @@
 				)
 			)
 		)
-		(property "Value" "TUSB1106PWR"
+		(property "Value" "TUSB1106IPWRQ1"
 			(at 62.23 41.275 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6706,7 +6706,7 @@
 				)
 			)
 		)
-		(property "MPN" "TUSB1106PWR"
+		(property "MPN" "TUSB1106IPWRQ1"
 			(at 62.23 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -6717,7 +6717,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C2877032"
+		(property "LCSC Part #" "C2671848"
 			(at 62.23 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -7146,7 +7146,7 @@
 		)
 	)
 	(symbol
-		(lib_id "roco_parts:35ZLH150MEFC6.3X11")
+		(lib_id "roco_parts:RV151M350E080R1Z00ZZ")
 		(at 356.87 96.52 0)
 		(unit 1)
 		(body_style 1)
@@ -7187,7 +7187,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/Rubycon-ZLH.pdf"
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/RV151M350E080R1Z00ZZ.pdf"
 			(at 356.87 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -7198,7 +7198,7 @@
 				)
 			)
 		)
-		(property "Description" "35ZLH150MEFC6.3X11 (Device:C_Polarized)"
+		(property "Description" "RV151M350E080R1Z00ZZ (Device:C_Polarized)"
 			(at 356.87 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -7535,7 +7535,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:Texas_DRT-3"
+		(property "Footprint" "roco:SOT-9X3"
 			(at 193.04 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -7546,7 +7546,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TPD2EUSB30.pdf"
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TechPublic-TPD2EUSB30.pdf"
 			(at 193.04 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -7579,7 +7579,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C97502"
+		(property "LCSC Part #" "C5182099"
 			(at 193.04 93.98 0)
 			(hide yes)
 			(show_name no)

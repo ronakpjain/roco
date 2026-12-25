@@ -322,7 +322,7 @@
 		(zone_connect 2)
 	)
 	(embedded_fonts no)
-  (model "${KIPRJMOD}/libraries/3dmodels/TPS7A1601DGNR.step"
+  (model "${KIPRJMOD}/libraries/3dmodels/TPS7A1601AQDGNRQ1.step"
     (offset (xyz 0 0 0))
     (scale (xyz 1 1 1))
     (rotate (xyz 0 0 0))

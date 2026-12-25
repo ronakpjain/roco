@@ -26,7 +26,7 @@ dual function, not electrical compatibility or timing.
 
 | Bank | Board connection | Review point |
 | --- | --- | --- |
-| 0, 1 | IS42S16160J data, address and control | 96 MHz SDRAM clock and timing relative to the 48 MHz core |
+| 0, 1 | W9825G6KH data, address and control | 96 MHz SDRAM clock and timing relative to the 48 MHz core |
 | 2 | FT232HL synchronous FIFO | Separate 60 MHz clock domain; account for bus-switch delay and unpowered states |
 | 3 | Pmod and GPIO | 3.3 V only; keep pins high impedance while expansion power is off |
 | 6 | UART, USB PHY and power requests/status | FT2232HL channel B; qualify host and expansion enables in hardware |
@@ -57,8 +57,8 @@ and the manufacturer's current package drawing for footprint review.
 | Topic | Local references |
 | --- | --- |
 | FPGA | [Family data sheet v3.4](ECP5-ECP5-5G-Family-Data-Sheet-FPGA-DS-02012-v3.4.pdf), [hardware checklist](datasheets/ECP5-Hardware-Checklist.pdf), [power](datasheets/ECP5-Power-Management.pdf), [sysCONFIG](datasheets/ECP5-sysCONFIG.pdf), [sysCLOCK](datasheets/ECP5-sysCLOCK.pdf) |
-| Memory | [SDRAM](datasheets/IS42S16160J.pdf), [flash](datasheets/W25Q128JV.pdf) |
+| Memory | [SDRAM](datasheets/W9825G6KH.pdf), [flash](datasheets/W25Q128JV.pdf) |
 | Input | [CC controller](datasheets/TUSB320LAI.pdf), [eFuse](datasheets/TPS25947.pdf), [source mux](datasheets/TPS2121.pdf) |
 | Rails | [Buck](datasheets/TPS62130.pdf), [buck-boost](datasheets/TPS63070.pdf), [control LDO](datasheets/TPS7A16.pdf), [output switches](datasheets/TPS2553.pdf) |
 | USB | [Hub](datasheets/USB251xB.pdf), [JTAG/UART](datasheets/FT2232H.pdf), [FIFO](datasheets/FT232H.pdf), [host PHY](datasheets/TUSB1106.pdf) |
-| Connectors | [USB-C](datasheets/USB4105.pdf), [USB-A](datasheets/TE-292303.pdf), [external power](datasheets/JST-VH.pdf), [headers](datasheets/Samtec-TSW.pdf) |
+| Connectors | [USB-C](datasheets/TYPE-C16PIN.pdf), [USB-A](datasheets/TE-292303.pdf), [external power](datasheets/JST-VH.pdf), [headers](datasheets/Samtec-TSW.pdf), [2×6 header](datasheets/XFCN-PZ254V.pdf) |

@@ -924,7 +924,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "roco_parts:ABM3B-12.000MHZ-10-1-U-T"
+		(symbol "roco_parts:5TJ412000JYGBC"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -956,7 +956,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Crystal:Crystal_SMD_Abracon_ABM3B-4Pin_5.0x3.2mm"
+			(property "Footprint" "roco:JYJE_5TJ4"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -967,7 +967,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/ABM3B.pdf"
+			(property "Datasheet" "${KIPRJMOD}/docs/datasheets/JYJE-5TJ4.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -978,7 +978,7 @@
 					)
 				)
 			)
-			(property "Description" "ABM3B-12.000MHZ-10-1-U-T (Device:Crystal_GND24)"
+			(property "Description" "5TJ412000JYGBC (Device:Crystal_GND24)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1011,7 +1011,7 @@
 					)
 				)
 			)
-			(property "MPN" "ABM3B-12.000MHZ-10-1-U-T"
+			(property "MPN" "5TJ412000JYGBC"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1033,7 +1033,7 @@
 					)
 				)
 			)
-			(symbol "ABM3B-12.000MHZ-10-1-U-T_0_1"
+			(symbol "5TJ412000JYGBC_0_1"
 				(polyline
 					(pts
 						(xy -2.54 2.286) (xy -2.54 3.556) (xy 2.54 3.556) (xy 2.54 2.286)
@@ -1130,7 +1130,7 @@
 					)
 				)
 			)
-			(symbol "ABM3B-12.000MHZ-10-1-U-T_1_1"
+			(symbol "5TJ412000JYGBC_1_1"
 				(pin passive line
 					(at -3.81 0 0)
 					(length 1.27)
@@ -10325,7 +10325,7 @@
 		)
 	)
 	(symbol
-		(lib_id "roco_parts:ABM3B-12.000MHZ-10-1-U-T")
+		(lib_id "roco_parts:5TJ412000JYGBC")
 		(at 381 205.74 0)
 		(unit 1)
 		(body_style 1)
@@ -10355,7 +10355,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Crystal:Crystal_SMD_Abracon_ABM3B-4Pin_5.0x3.2mm"
+		(property "Footprint" "roco:JYJE_5TJ4"
 			(at 381 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -10366,7 +10366,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/ABM3B.pdf"
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/JYJE-5TJ4.pdf"
 			(at 381 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -10377,7 +10377,7 @@
 				)
 			)
 		)
-		(property "Description" "ABM3B-12.000MHZ-10-1-U-T (Device:Crystal_GND24)"
+		(property "Description" "5TJ412000JYGBC (Device:Crystal_GND24)"
 			(at 381 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -10410,7 +10410,7 @@
 				)
 			)
 		)
-		(property "MPN" "ABM3B-12.000MHZ-10-1-U-T"
+		(property "MPN" "5TJ412000JYGBC"
 			(at 381 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -10421,7 +10421,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C1985505"
+		(property "LCSC Part #" "C2149261"
 			(at 381 205.74 0)
 			(hide yes)
 			(show_name no)

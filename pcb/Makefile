@@ -1,7 +1,10 @@
 KICAD_CLI ?= kicad-cli
 PYTHON ?= python3
 
-.PHONY: check previews renders reports erc drc
+.PHONY: check previews renders reports erc drc eeprom
+
+eeprom:
+	$(PYTHON) scripts/gen_ftdi_eeprom.py
 
 check:
 	$(PYTHON) check.py

@@ -2,7 +2,7 @@
 
 [KiCad project](../README.md) · [Parts and quantities](parts_selection.md) ·
 [Power calculations](power_budget.md) · [Pin plan](pin_plan.csv) ·
-[PDF inventory](datasheet_sources.csv)
+[FTDI EEPROM images](ftdi_eeprom.md) · [PDF inventory](datasheet_sources.csv)
 
 ## FPGA interfaces
 
@@ -39,6 +39,19 @@ The FPGA configuration starts at the beginning of the W25Q128. The
 `0x00f0_0000`. The LPF disables the master SPI port after configuration;
 fabric access to the dedicated CCLK pin uses `USRMCLK`. Hold user button 0
 while releasing application reset to bypass flash and boot over UART.
+
+### Flash part revision and QE bit
+
+The selected W25Q128JVSIM (`M` suffix) has **QE = 0 programmable** from
+the factory and a different device ID than the earlier `JVSIQ` (`Q` suffix,
+QE = 1 fixed). The board keeps `WP#` and `HOLD#` pulled high and the current
+bitstream flow uses single-SPI fast-read (`ecppack --spimode fast-read`), so
+the part boots without changing the status register. If the bitstream or
+boot software is changed to Dual/Quad SPI, first write status-register
+QE (bit 1 of the second status byte) and verify the JEDEC ID (`0xEF`,
+capacity code `0x18`, plus the suffix-specific ID bytes), then re-test
+configuration. See [W25Q128JV](datasheets/W25Q128JV.pdf), ordering
+information and status-register description.
 
 ## CAD libraries
 

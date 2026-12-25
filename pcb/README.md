@@ -110,7 +110,8 @@ clearance.
   on upstream VBUS. `CFG_SEL[1:0]` is strapped to `00`, which selects
   self-powered mode per the [USB2512B datasheet](docs/datasheets/USB251xB.pdf),
   Table 5-1. Resolve the descriptor and power behavior when USB-C is the only
-  source; also verify reset timing and both FTDI EEPROM images. J1 and J20
+  source; also verify reset timing and program the versioned
+  [FTDI EEPROM images](docs/ftdi_eeprom.md). J1 and J20
   have nearby ESD clamps (U31 and U21); route connector
   → clamp → receiver with short ground returns. J1 and U30 are about 61 mm
   apart by footprint origin, so plan a continuous ground reference across

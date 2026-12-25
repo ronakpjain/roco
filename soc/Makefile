@@ -610,7 +610,7 @@ $(BUILD_DIR)/roco.config: $(BUILD_DIR)/roco.json constraints/roco.lpf Makefile $
 	mv $@.tmp $@
 
 $(BUILD_DIR)/roco.bit: $(BUILD_DIR)/roco.config
-	$(ECPPACK) --svf $(BUILD_DIR)/roco.svf $< $@
+	$(ECPPACK) --spimode fast-read --svf $(BUILD_DIR)/roco.svf $< $@
 
 # Lattice Diamond batch flow on Hercules (proprietary A/B vs nextpnr).
 # One-time Hercules setup first: installer tarball + license.dat (see

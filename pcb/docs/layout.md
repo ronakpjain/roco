@@ -1,18 +1,20 @@
 # roco PCB layout
 
-The routed board is a **102 × 60 mm** six-layer design built around the Lattice
+The routed board is a **102 × 60 mm** eight-layer design built around the Lattice
 ECP5 `LFE5U-85F-6BG381C` (U1, 381 balls on 0.8 mm pitch with 0.37 mm pads). It
-uses **four signal layers** with a solid GND reference on In1 and split
-+1V1/+3V3 pours on In4, matching the usual six-layer ECP5 breakout stackup:
+uses **four signal layers**, each adjacent to a solid GND plane, with the
++1V1/+3V3 power pours isolated on In3.Cu:
 
 | Layer | Use |
 | --- | --- |
-| F.Cu | front-side components, signal routing, dog-bone BGA fanout |
+| F.Cu | front-side components, signal routing, dog-bone BGA fanout (ref In1 GND, 0.0994 mm) |
 | In1.Cu | solid GND reference |
-| In2.Cu | signal routing |
-| In3.Cu | signal routing |
-| In4.Cu | split +1V1 / +3V3 power pours |
-| B.Cu | back-side passives, signal routing |
+| In2.Cu | signal routing (ref In1 GND, 0.100 mm core) |
+| In3.Cu | split +1V1 / +3V3 power pours |
+| In4.Cu | solid GND reference |
+| In5.Cu | signal routing (ref In6 GND, 0.100 mm core; bounded by In4 GND, 0.3568 mm) |
+| In6.Cu | solid GND reference |
+| B.Cu | back-side passives, signal routing (ref In6 GND, 0.0994 mm) |
 
 ## Placement
 
@@ -39,18 +41,23 @@ uses **four signal layers** with a solid GND reference on In1 and split
 
 The B.Cu passive grids avoid the U1 dog-bone via field and connector
 through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
-(41.5–60.5 mm × 15.6–33.1 mm) and includes In3.Cu for the 3W exemption.
+(41.5–60.5 mm × 15.6–33.1 mm) and includes In5.Cu for the 3W exemption.
 
 ## Fab and assembly notes
 
-- The design target is the [JLC06161H-3313 stackup](https://jlcpcb.com/impedance)
-  in the nominal 1.6 mm option (the calculator lists 1.54 mm finished, ±10%):
-  1 oz outer copper, 0.5 oz inner copper, and finished dielectric
-  separations of 0.0994 / 0.55 / 0.1088 / 0.55 / 0.0994 mm.
+- The design target is the [JLC08161H-3313 stackup](https://jlcpcb.com/impedance)
+  in the nominal 1.6 mm option (1.5736 mm calculated, ±10%): 1 oz outer
+  copper, 0.5 oz inner copper, and finished dielectric separations of
+  0.0994 / 0.100 / 0.3568 / 0.300 / 0.3568 / 0.100 / 0.0994 mm. The two
+  outer signal layers use 3313 prepreg over solid GND. In2.Cu and In5.Cu sit
+  on 0.100 mm cores against solid GND planes; In4.Cu and In6.Cu are solid GND
+  planes added around the In5.Cu signal layer and the In3.Cu power pours.
   For a non-coplanar 90 Ω pair on L1 over L2, the
   [JLCPCB calculator](https://jlcpcb.com/pcb-impedance-calculator) returns
-  5.34 mil (0.1356 mm) trace width at 6.00 mil (0.1524 mm) edge spacing.
-  This geometry applies to that layer and reference only.
+  5.34 mil (0.1356 mm) trace width at 6.00 mil (0.1524 mm) edge spacing;
+  inner-layer pairs use the 0.15 mm default geometry against the adjacent
+  0.100 mm GND-referenced core. Re-run the field solver for the exact
+  production stackup.
   The board uses 0.30 mm diameter / 0.15 mm drill and 0.45 mm diameter /
   0.20 mm drill through-vias. [JLCPCB's multilayer capabilities](https://jlcpcb.com/capabilities/pcb-capabilities)
   list a 0.15 mm minimum via hole and 0.25 mm minimum via diameter, with a
@@ -61,9 +68,9 @@ through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
   (0.30 mm stub for power/GND balls, 0.15 mm for signals). Back-side decoupling
   plane vias are offset from their pads with short B.Cu stubs. This leaves F.Cu
   and the three inner/back signal layers available for routing.
-- Four signal layers are available: F.Cu, In2.Cu, In3.Cu and B.Cu. In1.Cu
-  remains a solid GND reference; In4.Cu carries the split +1V1 / +3V3 pours
-  (0.10 mm minimum pour thickness so the pours thread the BGA via field).
+- Four signal layers are available: F.Cu, In2.Cu, In5.Cu and B.Cu. In1.Cu,
+  In4.Cu and In6.Cu are solid GND planes; In3.Cu carries the split +1V1 / +3V3
+  pours (0.10 mm minimum pour thickness so the pours thread the BGA via field).
 - Double-sided SMT is required for the back-side 0603/0803 passives (the board
   already needed back-side assembly for the decoupling bank). All back-side
   parts are non-connector, non-fine-pitch passives.
@@ -77,7 +84,7 @@ through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
   clear the current front and back footprint bounds. Support the board
   under the connectors during plug insertion and verify clip tolerances
   and mating-plug clearance against the enclosure model.
-- In4 +1V1 pour extends under the U10 back-side bank so all bank +1V1 vias land
+- In3 +1V1 pour extends under the U10 back-side bank so all bank +1V1 vias land
   on their rail pour. Two extensions at the north edge of the pour keep the
   B.Cu `sdram_clk`, `sdram_a[11]`, and `sdram_dq[12]` routes on the same
   side of the +1V1/+3V3 split.

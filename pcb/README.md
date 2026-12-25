@@ -1,9 +1,9 @@
 # roco PCB · KiCad 10
 
 The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
-`LFE5U-85F-6BG381C` (CABGA381). The board is a routed 102 × 60 mm six-layer
-design with 316 placed footprints (59 small passives on the back), four signal
-layers and clean front/back silkscreen. See the [PCB layout notes](docs/layout.md)
+`LFE5U-85F-6BG381C` (CABGA381). The board is a routed 102 × 60 mm eight-layer
+design with 323 placed footprints (66 small passives on the back), four signal
+layers with solid GND references and clean front/back silkscreen. See the [PCB layout notes](docs/layout.md)
 for the floorplan, BGA fanout, stackup and fabrication details; hardware
 validation is pending.
 
@@ -93,8 +93,8 @@ items in the `BGA_ESCAPE` rule area. The board uses 0.30 mm / 0.15 mm drill
 and 0.45 mm / 0.20 mm drill through-vias. U1 uses 45° F.Cu dog-bone stubs to
 interstitial through-vias; the back decoupling plane vias are offset from pads
 with short B.Cu stubs.
-The stackup has four signal layers (F.Cu, In2.Cu, In3.Cu, B.Cu), a solid GND
-plane on In1.Cu and split +1V1/+3V3 pours on In4.Cu.
+The stackup has four signal layers (F.Cu, In2.Cu, In5.Cu, B.Cu), solid GND
+planes on In1.Cu, In4.Cu and In6.Cu, and split +1V1/+3V3 pours on In3.Cu.
 Silkscreen overlap and over-mask checks are enabled with 0.10 mm minimum
 clearance.
 
@@ -120,11 +120,11 @@ clearance.
   routing signals. Validate [core current, regulator headroom and source
   switchover](docs/power_budget.md). The planning case with 25% full-load
   margin reaches 3.68 A near the external eFuse's nominal 3.66 A limit.
-- **Fabrication and mechanics:** In1.Cu is the solid ground reference; In3.Cu
-  is the third signal layer. In4.Cu carries the 1.1 V core and 3.3 V
-  distribution pours. No via-in-pad or POFV process is used: U1 and the back
-  decoupling bank use dog-bone/offset through-vias. Confirm the fab stackup,
-  BGA escape, 0.15 mm drill capability, impedance and power copper. Check
+- **Fabrication and mechanics:** In1.Cu, In4.Cu and In6.Cu are solid ground
+  references around the four signal layers. In3.Cu carries the 1.1 V core and
+  3.3 V distribution pours. No via-in-pad or POFV process is used: U1 and the
+  back decoupling bank use dog-bone/offset through-vias. Confirm the fab
+  stackup, BGA escape, 0.15 mm drill capability, impedance and power copper. Check
   mating plugs, cable access and a mounting strategy; the board has no
   dedicated mounting holes. Verify [parts and footprints](docs/parts_selection.md)
   against exact order codes.

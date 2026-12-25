@@ -51,18 +51,43 @@ current and add 0.010 A. Cable drop and startup transients are excluded.
 The schematic keeps USB-A VBUS and expansion power off on USB-C alone.
 Removing those loads and the VBUS discharge resistor leaves 7.42 W
 of regulated load in the 3 A core sizing case, or about 1.88 A at the
-connector (2.41 A with 25% margin). The USB eFuse is programmed for a nominal
-2.63 A limit. Lower USB-C advertisements leave the USB power path off.
+connector (2.41 A with 25% margin). The USB-C eFuse is programmed with
+`R8 = 1.24 kΩ`, giving a nominal **2.68 A** threshold and a guaranteed
+minimum of about **2.41 A** at the TPS25947 −10% tolerance (maximum ~2.95 A,
+below the 3 A USB-C advertisement). Lower USB-C advertisements leave the USB
+power path off.
 
 Both peripheral power switches require the priority external 5 V input.
-The full-load margin case reaches about 3.68 A, near the external eFuse's
-nominal 3.66 A limit; validate the regulator temperatures, protection
-tolerances, mux losses and harness voltage drop. The 500 mA USB-A and
-250 mA expansion figures are load targets, not exact switch trip points.
+The external eFuse uses `R14 = 1.00 kΩ`, giving a nominal **3.33 A** limit and
+a guaranteed minimum of about **2.99 A** (maximum ~3.66 A). The 3 A core sizing
+case draws 2.85 A and fits inside the guaranteed minimum, but the former
+3.68 A "25% extra load" case does **not** fit this setting or the 4 A adapter;
+with the other loads held as listed, a 25% regulated-load margin on the
+external input is limited to roughly **1.3 A of core current**, or ~**1.4 A**
+on USB-C only. Raise the adapter/eFuse class if the full 3 A core plus 25%
+margin is required. The 500 mA USB-A and 250 mA expansion figures are load
+targets, not exact switch trip points.
 
-With the other loads held as listed, a 3 A source leaves room for about
-**1.41 A at the core with 25% regulated-load margin** under these assumptions.
-The current cases above are sensitivity checks; they do not predict FPGA draw.
+### Protection, supervisor and regulator margins
+
+- **External supervisor:** `U51` uses a `78.7 kΩ / 10 kΩ` divider on `SYS_5V`
+  (`R22`/`R23`), setting the 0.405 V TPS3808 threshold to **3.59 V**.
+  At the 5.00 V adapter nominal with the 0.18 Ω path at 3.33 A, `SYS_5V` is
+  ~4.40 V; a 5%-low adapter gives ~4.15 V, still ~0.55 V above the reset
+  threshold. Add harness/cable drop checks before finalizing.
+- **Buck-boost mode and setpoints:** `R72`/`R82` pull `PS/SYNC` to **GND**,
+  selecting forced PWM (±1% feedback accuracy instead of PFM's −1%/+3%).
+  `R70/R71 = 309 kΩ/100 kΩ` sets the 3.3 V rail to **3.27 V** nominal
+  (3.19–3.36 V including ±1% feedback and ±1% resistors), below the ECP5
+  VCCIO 3.465 V maximum. `R80/R81 = 523 kΩ/100 kΩ` sets the 5 V host rail to
+  **4.98 V** nominal (4.85–5.12 V), inside the USB-A 5 V window and the
+  FT232H VREGIN rating. Verify ripple and load-step behavior on hardware.
+- **Input power copper:** `SYS_5V`, `VBUS`, `EXT_5V_RAW`/`PROT`,
+  `USB_5V_PROT`, `+5V_HOST` and the buck switching nodes are routed as
+  multi-layer copper pours with added 0.45 mm/0.20 mm via arrays instead of
+  narrow tracks. The DRC rules require any remaining track on these rails to
+  be at least 0.8–1.2 mm wide; validate DC drop and thermal rise on the
+  fabricated board.
 
 The In4 +1V1 pour between x = 14 and 48 mm has at least 6.6 mm of total
 copper across each sampled slice (0.1 mm sampling on the filled board).

@@ -51,3 +51,28 @@
 (rule "SDRAM address/control skew"
   (condition "A.NetClass == 'SDRAM' && A.NetName == 'sdram_a*' || A.NetClass == 'SDRAM' && A.NetName == 'sdram_ba*' || A.NetClass == 'SDRAM' && (A.NetName == 'sdram_ras_n' || A.NetName == 'sdram_cas_n' || A.NetName == 'sdram_we_n' || A.NetName == 'sdram_cs_n' || A.NetName == 'sdram_cke')")
   (constraint skew (max 31mm)))
+
+# High-current 5 V rails are routed as multi-layer copper pours, not narrow
+# tracks. If any track is added to these nets it must stay wide enough for the
+# rail's current budget (see docs/power_budget.md).
+(rule "Minimum SYS_5V track width"
+  (condition "A.NetName == 'SYS_5V'")
+  (constraint track_width (min 1.2mm)))
+(rule "Minimum VBUS track width"
+  (condition "A.NetName == 'VBUS'")
+  (constraint track_width (min 1.2mm)))
+(rule "Minimum EXT_5V_RAW track width"
+  (condition "A.NetName == 'EXT_5V_RAW'")
+  (constraint track_width (min 1.2mm)))
+(rule "Minimum EXT_5V_PROT track width"
+  (condition "A.NetName == 'EXT_5V_PROT'")
+  (constraint track_width (min 1.0mm)))
+(rule "Minimum USB_5V_PROT track width"
+  (condition "A.NetName == 'USB_5V_PROT'")
+  (constraint track_width (min 0.8mm)))
+(rule "Minimum +5V_HOST track width"
+  (condition "A.NetName == '+5V_HOST'")
+  (constraint track_width (min 1.0mm)))
+(rule "Minimum buck switching-node track width"
+  (condition "A.NetName == 'BUCK0_SW' || A.NetName == 'BUCK1_SW'")
+  (constraint track_width (min 0.8mm)))

@@ -84,15 +84,16 @@ Default signal geometry and clearance, 0.18 mm hole clearance, 0.20 mm
 hole-to-hole and 0.30 mm copper-to-edge. Netclasses add Power (1.0 mm tracks),
 PowerControl (0.25 mm feedback/soft-start/enable), Switch (0.65 mm converter
 switching nodes), USB_Diff (90 Ω target, 0.15/0.15 mm) and SDRAM (50 Ω
-target, 0.15 mm). Main power trunks were routed at 0.65–1.25 mm; local
-branches may neck below that.
+target, 0.15 mm). High-current 5 V rails and buck switching nodes are routed
+as multi-layer copper pours with added via arrays; DRC rules require any
+track on those rails to be at least 0.8–1.2 mm wide.
 `roco_pcb.kicad_dru` sets 0.30 mm spacing from high-speed tracks to
 other tracks and vias, 0.23 mm minimum track width for Power/Switch nets and
-0.19 mm for PowerControl, solid-GND return-path checks for every high-speed
-layer, 0.5 mm USB intra-pair skew and SDRAM length-matching envelopes. The 3W
-rule exempts differential partners and items in the `BGA_ESCAPE` rule area.
-The board uses 0.30 mm / 0.15 mm drill and 0.45 mm / 0.20 mm drill
-through-vias. U1 uses 45° F.Cu dog-bone stubs to
+0.19 mm for PowerControl, per-rail 5 V width rules, solid-GND return-path
+checks for every high-speed layer, 0.5 mm USB intra-pair skew and SDRAM
+length-matching envelopes. The 3W rule exempts differential partners and
+items in the `BGA_ESCAPE` rule area. The board uses 0.30 mm / 0.15 mm drill
+and 0.45 mm / 0.20 mm drill through-vias. U1 uses 45° F.Cu dog-bone stubs to
 interstitial through-vias; the back decoupling plane vias are offset from pads
 with short B.Cu stubs.
 The stackup has four signal layers (F.Cu, In2.Cu, In5.Cu, B.Cu), solid GND

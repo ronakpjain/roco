@@ -8019,12 +8019,7 @@
 	(no_connect
 		(at 44.45 280.67)
 		(uuid "60bd503a-e9f5-42b0-945a-da4b62fe911d")
-	)
-	(no_connect
-		(at 234.95 298.45)
-		(uuid "640f8d02-2943-4d9e-be07-54b5cd41a4ea")
-	)
-	(no_connect
+	)	(no_connect
 		(at 494.03 132.08)
 		(uuid "67cd2b7b-4e22-48ee-9de2-993e6a89219a")
 	)
@@ -13366,7 +13361,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "470R 1%"
 			(at 438.15 273.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13409,7 +13404,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW06031K00FKEA"
+		(property "MPN" "CRCW0603470RFKEA"
 			(at 431.8 271.78 0)
 			(hide yes)
 			(show_name no)
@@ -13420,7 +13415,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C844920"
+		(property "LCSC Part #" "TBD"
 			(at 431.8 271.78 0)
 			(hide yes)
 			(show_name no)
@@ -13545,7 +13540,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "4.7k"
 			(at 488.95 273.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13588,7 +13583,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW06031K00FKEA"
+		(property "MPN" "CRCW06034K70FKEA"
 			(at 482.6 271.78 0)
 			(hide yes)
 			(show_name no)
@@ -13599,7 +13594,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C844920"
+		(property "LCSC Part #" "C844931"
 			(at 482.6 271.78 0)
 			(hide yes)
 			(show_name no)
@@ -20154,7 +20149,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "470R 1%"
 			(at 539.75 273.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20197,7 +20192,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW06031K00FKEA"
+		(property "MPN" "CRCW0603470RFKEA"
 			(at 533.4 271.78 0)
 			(hide yes)
 			(show_name no)
@@ -20208,7 +20203,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C844920"
+		(property "LCSC Part #" "TBD"
 			(at 533.4 271.78 0)
 			(hide yes)
 			(show_name no)
@@ -23004,5 +22999,1344 @@
 (rectangle (start 210.0000 241.0000) (end 285.0000 360.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "9d6ce32e-c7a2-48ef-af0b-25069973dd0f"))
 (rectangle (start 315.0000 241.0000) (end 375.0000 360.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "42b8754a-eb95-4950-9ee9-0f670a57c049"))
 (rectangle (start 395.0000 241.0000) (end 560.0000 295.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "f748fd9c-8881-4999-84e7-117288e48f3a"))
-(rectangle (start 395.0000 299.0000) (end 560.0000 355.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "41acf13c-7853-481b-afa7-3075c2a9c2f7"))
+(rectangle (start 395.0000 299.0000) (end 560.0000 355.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "41acf13c-7853-481b-afa7-3075c2a9c2f7"))	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 406.4 374.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ff8138e0-2d7e-4f64-aa6e-73065e435e5c")
+		(property "Reference" "R150"
+			(at 412.75 373.38 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "4.7k"
+			(at 412.75 375.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 406.4 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 406.4 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 406.4 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "CRCW06034K70FKEA"
+			(at 406.4 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "LCSC Part #" "C844931"
+			(at 406.4 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "da467bd4-f4d8-4857-bb4a-19c582de588f")
+		)
+		(pin "2"
+			(uuid "c1c8cf9e-6c14-42ce-8399-256fec1cbb11")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4"
+					(reference "R150")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 406.4 365.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "f395cdb9-40d9-4c91-8c17-87b436e24367")
+		(property "Reference" "#PWR910"
+			(at 406.4 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 406.4 360.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 406.4 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 406.4 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 406.4 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "492e6252-3435-4ec4-8169-1a25b4717331")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4"
+					(reference "#PWR910")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 406.4 370.84) (xy 406.4 365.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4c78a0eb-af3c-49ca-a575-fbb449253151")
+	)
+	(wire
+		(pts
+			(xy 406.4 378.46) (xy 406.4 383.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5a2d0b52-bd22-4805-8a08-13e5a3e253bc")
+	)
+	(global_label "TDI"
+		(shape passive)
+		(at 406.4 383.54 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "6626440f-96df-4998-a1db-5faf1581816e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 406.4 383.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 431.8 374.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fa07bb2f-f4f5-4aae-ac9d-48a23d409ae0")
+		(property "Reference" "R151"
+			(at 438.15 373.38 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "4.7k"
+			(at 438.15 375.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 431.8 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 431.8 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 431.8 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "CRCW06034K70FKEA"
+			(at 431.8 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "LCSC Part #" "C844931"
+			(at 431.8 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bfa3ae03-5c70-45ac-8085-fd25db55892e")
+		)
+		(pin "2"
+			(uuid "33556f6a-de28-4ba3-98a5-c4ee3efd9d17")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4"
+					(reference "R151")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 431.8 365.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "13d5031a-fe47-4c02-adf5-d01ada3f8bf9")
+		(property "Reference" "#PWR911"
+			(at 431.8 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 431.8 360.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 431.8 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 431.8 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 431.8 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "af25c021-ac79-47cb-a9db-074cc7d37244")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4"
+					(reference "#PWR911")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 431.8 370.84) (xy 431.8 365.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "05bbdef9-ef80-41c6-9844-0f514a103495")
+	)
+	(wire
+		(pts
+			(xy 431.8 378.46) (xy 431.8 383.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b37216d5-8a4e-4910-96e9-fee1fb218c4a")
+	)
+	(global_label "TMS"
+		(shape passive)
+		(at 431.8 383.54 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "a5a35bbb-5c11-4ff5-a161-450e060fdbb0")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 431.8 383.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 457.2 374.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3ec7ce69-03f1-4bb7-8180-618f192e5b87")
+		(property "Reference" "R152"
+			(at 463.55 373.38 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "4.7k"
+			(at 463.55 375.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 457.2 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 457.2 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 457.2 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "CRCW06034K70FKEA"
+			(at 457.2 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "LCSC Part #" "C844931"
+			(at 457.2 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fff4b1a9-7e93-43e3-8184-9920584070fd")
+		)
+		(pin "2"
+			(uuid "7526cbfd-c335-4ac2-8968-e626a39a7467")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4"
+					(reference "R152")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 457.2 365.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "100723a2-5b9c-416c-9403-e23612eb81d0")
+		(property "Reference" "#PWR912"
+			(at 457.2 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 457.2 360.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 457.2 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 457.2 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 457.2 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1e0e81de-e516-43dc-a04b-7c07b93f022a")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4"
+					(reference "#PWR912")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 457.2 370.84) (xy 457.2 365.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e9687049-b84a-4a49-8863-5d332cab40ea")
+	)
+	(wire
+		(pts
+			(xy 457.2 378.46) (xy 457.2 383.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "79f9bf4e-1d5e-49a2-9bf6-470e7fac5252")
+	)
+	(global_label "TDO"
+		(shape passive)
+		(at 457.2 383.54 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "9751f80c-3882-4a12-92c1-04af6944127a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 457.2 383.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 508 374.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "193bd65f-063d-491e-ae3f-074903fe5278")
+		(property "Reference" "R154"
+			(at 514.35 373.38 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 514.35 375.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 508 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 508 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 508 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "CRCW06031K00FKEA"
+			(at 508 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "LCSC Part #" "C844920"
+			(at 508 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f4f30e53-dabb-4034-979c-864fec652380")
+		)
+		(pin "2"
+			(uuid "e7055336-c095-4e4c-b741-cd587729ba94")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4"
+					(reference "R154")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 508 365.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "d6d7f4cf-74dc-4514-b0a0-50a5ee552d4c")
+		(property "Reference" "#PWR914"
+			(at 508 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 508 360.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 508 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 508 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 508 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a0ff19e5-850f-4291-8fdc-285b692a6a1a")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4"
+					(reference "#PWR914")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 508 370.84) (xy 508 365.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "581c5940-8398-4bc0-b2b9-e72243596d8f")
+	)
+	(wire
+		(pts
+			(xy 508 378.46) (xy 508 383.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c26320c7-2849-4ca0-a3c0-bef3c75750e7")
+	)
+	(global_label "CCLK"
+		(shape passive)
+		(at 508 383.54 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "f9d5bf5d-5e49-43d6-9e01-7d3bd5b4df71")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 508 383.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 533.4 374.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bbe6c666-32c2-4aec-81a2-e0e38f729a48")
+		(property "Reference" "R155"
+			(at 539.75 373.38 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 539.75 375.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 533.4 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 533.4 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 533.4 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "CRCW060310K0FKEA"
+			(at 533.4 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "LCSC Part #" "C844918"
+			(at 533.4 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d663a4e8-de22-48c8-be48-67626b7b4624")
+		)
+		(pin "2"
+			(uuid "ced67f26-aad8-4c3b-9696-7678fd3e0e0f")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4"
+					(reference "R155")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 533.4 365.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "114a1c96-d962-4f4c-80b9-6fba62693898")
+		(property "Reference" "#PWR915"
+			(at 533.4 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 533.4 360.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 533.4 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 533.4 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 533.4 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8880f2ca-4a3f-41c0-a07b-9fdb22bcefaa")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4"
+					(reference "#PWR915")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 533.4 370.84) (xy 533.4 365.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a9830c16-fdba-4cbd-a7d8-f69722cfc720")
+	)
+	(wire
+		(pts
+			(xy 533.4 378.46) (xy 533.4 383.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cdaa1f98-0417-4d1b-aa40-023a2b3b7680")
+	)
+	(global_label "flash_mosi"
+		(shape passive)
+		(at 533.4 383.54 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "c2e2293f-674d-4d93-94eb-dffb374abeca")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 533.4 383.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:CRCW0603")
+		(at 558.8 374.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5b8b55b9-5ac5-4baf-b246-50701c093c38")
+		(property "Reference" "R156"
+			(at 565.15 373.38 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 565.15 375.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 558.8 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+			(at 558.8 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Description" "CRCW0603 (Device:R)"
+			(at 558.8 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "MPN" "CRCW060310K0FKEA"
+			(at 558.8 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "LCSC Part #" "C844918"
+			(at 558.8 374.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b0cc2567-cce9-4ffb-91e6-7a8f84436fcf")
+		)
+		(pin "2"
+			(uuid "e9f08341-4b8d-4611-a0c6-38c606d183da")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4"
+					(reference "R156")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 558.8 365.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "dd1eedd6-92dd-46a9-aa8c-8b703c1e26bb")
+		(property "Reference" "#PWR916"
+			(at 558.8 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 558.8 360.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 558.8 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 558.8 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 558.8 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "27c20e3d-e08d-473c-81a6-5809ec45797e")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c6e5dea1-5f7f-48bc-bd9f-699d039314a4"
+					(reference "#PWR916")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 558.8 370.84) (xy 558.8 365.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "98ff9eca-647f-4427-a390-83589cb75977")
+	)
+	(wire
+		(pts
+			(xy 558.8 378.46) (xy 558.8 383.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4772758d-078d-48a1-9a9f-99b273315163")
+	)
+	(global_label "flash_miso"
+		(shape passive)
+		(at 558.8 383.54 270)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "452253ef-c033-403f-ab90-d902b373a502")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 558.8 383.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(text "JTAG, configuration and MSPI terminations"
+		(exclude_from_sim no)
+		(at 406.4 355.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "a24e4dbc-18ba-48c5-9258-5f6d947daaba")
+	)
+	(no_connect
+		(at 234.95 298.45)
+		(uuid "77fb6cac-e514-4309-a8cc-75bcf4f5ccdc")
+	)
 )

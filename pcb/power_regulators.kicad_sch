@@ -2741,14 +2741,7 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "0defbabc-99b8-5b88-9590-f199c4083164")
-	)
-	(junction
-		(at 124.46 264.16)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "0fa0483a-cd04-56bf-b492-b84bf209c820")
-	)
-	(junction
+	)	(junction
 		(at 414.02 102.87)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2855,14 +2848,7 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "5877e78f-50b6-5207-aef6-c6ce74924955")
-	)
-	(junction
-		(at 406.4 264.16)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "589d2c87-54bb-5844-8a49-a26ed77ae376")
-	)
-	(junction
+	)	(junction
 		(at 191.77 90.17)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3207,18 +3193,7 @@
 			(type default)
 		)
 		(uuid "05269fd2-07f5-4805-b879-f2ab445d6ae2")
-	)
-	(wire
-		(pts
-			(xy 406.4 264.16) (xy 406.4 266.7)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "05934197-875a-55bc-8889-56d9f37e8b73")
-	)
-	(wire
+	)	(wire
 		(pts
 			(xy 486.41 110.49) (xy 486.41 113.03)
 		)
@@ -3497,18 +3472,7 @@
 			(type default)
 		)
 		(uuid "3afc0fea-e358-50db-9feb-2b557e1a549b")
-	)
-	(wire
-		(pts
-			(xy 124.46 264.16) (xy 124.46 266.7)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3b26e60b-5ec8-5600-95ee-74c4444cc06b")
-	)
-	(wire
+	)	(wire
 		(pts
 			(xy 175.26 279.4) (xy 187.96 279.4)
 		)
@@ -5802,7 +5766,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "536k 1%"
+		(property "Value" "523k 1%"
 			(at 485.14 269.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5846,7 +5810,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-07536KL"
+		(property "MPN" "RC0603FR-07523KL"
 			(at 482.6 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -5857,7 +5821,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C137701"
+		(property "LCSC Part #" "TBD"
 			(at 482.6 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -9191,7 +9155,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "312k 1%"
+		(property "Value" "309k 1%"
 			(at 203.2 269.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9235,7 +9199,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD07312KL"
+		(property "MPN" "RC0603FR-07309KL"
 			(at 200.66 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -9246,7 +9210,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C861315"
+		(property "LCSC Part #" "TBD"
 			(at 200.66 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -12861,4 +12825,180 @@
 (rectangle (start 335.0000 32.0000) (end 545.0000 140.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "9f943f23-454e-4757-9d24-9e89aff1266d"))
 (rectangle (start 55.0000 200.0000) (end 265.0000 325.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "5a2ecb93-fcbc-4210-bbdf-1c4155243cdd"))
 (rectangle (start 335.0000 200.0000) (end 545.0000 325.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "b53a515e-3187-4323-8579-527eae68d350"))
+	(wire
+		(pts
+			(xy 124.46 266.7) (xy 127 266.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c3a3c923-b61b-46f6-a4c8-08588167ee74")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 127 266.7 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a77c6fee-31b4-4849-abbb-a84900d1f62c")
+		(property "Reference" "#PWR901"
+			(at 127 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 127 271.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 127 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 127 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 127 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "20c1aa8f-66cb-4e00-a90f-38d2a0bb4816")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/670842ae-ee3a-4009-87f2-ce8dd8cede54/e56c4a27-cda8-4883-8e77-d93615106902"
+					(reference "#PWR901")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 406.4 266.7) (xy 408.94 266.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e3fcc7b4-c768-4cbd-9a32-7bab83d5d322")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 408.94 266.7 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "54ab7a33-e1df-427d-9179-3256e62d5cc1")
+		(property "Reference" "#PWR902"
+			(at 408.94 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 408.94 271.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 408.94 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 408.94 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 408.94 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "37f8beb4-0f2d-4c63-85a5-ffebd2b3fdb5")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/670842ae-ee3a-4009-87f2-ce8dd8cede54/e56c4a27-cda8-4883-8e77-d93615106902"
+					(reference "#PWR902")
+					(unit 1)
+				)
+			)
+		)
+	)
 )

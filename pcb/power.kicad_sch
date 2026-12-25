@@ -10080,7 +10080,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1.27k 1%"
+		(property "Value" "1.24k 1%"
 			(at 560.07 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10124,7 +10124,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW06031K27FKEA"
+		(property "MPN" "CRCW06031K24FKEA"
 			(at 557.53 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -10135,7 +10135,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C2094754"
+		(property "LCSC Part #" "TBD"
 			(at 557.53 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -11915,7 +11915,7 @@
 				)
 			)
 		)
-		(property "Value" "+3V3"
+		(property "Value" "AON_3V0"
 			(at 787.4 339.09 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16425,7 +16425,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "910R 1%"
+		(property "Value" "1.00k 1%"
 			(at 760.73 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16469,7 +16469,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW0603910RFKEA"
+		(property "MPN" "CRCW06031K00FKEA"
 			(at 756.92 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -16480,7 +16480,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C843971"
+		(property "LCSC Part #" "C844920"
 			(at 756.92 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -21466,7 +21466,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "90.9k 1%"
+		(property "Value" "78.7k 1%"
 			(at 505.46 332.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21510,7 +21510,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW060390K9FKEA"
+		(property "MPN" "CRCW060378K7FKEA"
 			(at 508 331.47 0)
 			(hide yes)
 			(show_name no)
@@ -21521,7 +21521,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C844190"
+		(property "LCSC Part #" "TBD"
 			(at 508 331.47 0)
 			(hide yes)
 			(show_name no)

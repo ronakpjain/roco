@@ -84,9 +84,9 @@ through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
 
 ## Verification commands
 
-The board is fully connected, but the active routing rules report clearance and
-width violations. Resolve them before fabrication and verify USB impedance,
-SDRAM reference continuity, and core-rail voltage drop separately.
+The board is fully connected and passes the active project DRC and
+schematic-parity checks. Before fabrication, verify USB impedance, SDRAM
+reference continuity, and core-rail voltage drop separately.
 
 ```sh
 kicad-cli pcb drc --refill-zones --schematic-parity \

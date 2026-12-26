@@ -83,6 +83,16 @@ targets, not exact switch trip points.
   At the 5.00 V adapter nominal with the 0.20 Ω path at 3.33 A, `SYS_5V` is
   ~4.33 V; a 5%-low adapter gives ~4.08 V, still ~0.49 V above the reset
   threshold. Add harness/cable drop checks before finalizing.
+- **Supervisor timing and domain:** `U51`/`U52` leave `CT` open, selecting the
+  TPS3808 fixed **20 ms** reset delay; `MR` has an internal 90 kΩ pull-up to
+  `VDD`. `U52`'s `FPGA_RAILS_OK`/`MR` node is pulled up by `R83` (10 kΩ) to
+  **`AON_3V0`**, the same always-on domain as `U52`/`U9`, with `R371` (100 kΩ)
+  as the gate pulldown; `R25` (66.5 kΩ to `+3V3`) is the `SUP_SENSE1` divider
+  top, not `MR`. Thus `MR` stays within the `AON_3V0` input range. At cold
+  start, low `SENSE`/`MR` holds `REG_EN` and `PROGRAMN` asserted; a brownout
+  below the threshold asserts the open-drain outputs immediately and holds
+  them for 20 ms after recovery. Verify reset timing, release sequencing and
+  brownout recovery on first hardware.
 - **Buck-boost mode and setpoints:** `R72`/`R82` pull `PS/SYNC` to **GND**,
   selecting forced PWM (±1% feedback accuracy instead of PFM's −1%/+3%).
   `R70/R71 = 309 kΩ/100 kΩ` sets the 3.3 V rail to **3.27 V** nominal

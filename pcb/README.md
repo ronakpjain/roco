@@ -130,9 +130,16 @@ clearance.
   `build/floorplan.kicad_pcb` separately from the routed project board.
 - **USB:** The USB2512B `VBUS_DET` uses the datasheet's two 100 kΩ resistors
   on upstream VBUS. `CFG_SEL[1:0]` is strapped to `00`, which selects
-  self-powered mode per the [USB2512B datasheet](docs/datasheets/USB251xB.pdf),
-  Table 5-1. Resolve the descriptor and power behavior when USB-C is the only
-  source; also verify reset timing and program the versioned
+  self-powered, individual port-power switching mode per the
+  [USB2512B datasheet](docs/datasheets/USB251xB.pdf), Table 5-1.
+  `PRTPWR1`/`PRTPWR2` drive the active-low FTDI bridge resets
+  (`UART_BRIDGE_RESET_N`/`FIFO_BRIDGE_RESET_N`) with `R307`/`R308` pulldowns;
+  the datasheet specifies that `PRTPWR` is negated by `RESET_N` and USB bus
+  reset and asserted after hardware configuration when the host enables port
+  power. The bridges are downstream devices on those ports, so they stay in
+  reset until the hub and ports are configured and reset with a hub bus reset;
+  verify enumeration and reset timing on hardware. Resolve the descriptor and
+  power behavior when USB-C is the only source; program the versioned
   [FTDI EEPROM images](docs/ftdi_eeprom.md). J1 and J20
   have nearby ESD clamps (U31 and U21); route connector
   → clamp → receiver with short ground returns. J1 and U30 are about 61 mm
@@ -142,6 +149,11 @@ clearance.
   committing the remaining passive locations. The FPGA bypass ring is a
   placement start; reassign positions based on each rail's balls and verify
   loop inductance and nearby ground vias, especially for the core rail.
+  ECP5 JTAG/configuration terminations and CFG straps are corrected in the
+  schematic; `WRITEN` (T3) has no external pull-up because that BGA ball is
+  boxed in by existing escape routing and the ECP5 provides an internal weak
+  pull-up during configuration. Verify deterministic SPI reset behavior on
+  hardware if the boot flow depends on it.
 - **Power:** Prioritize input and output capacitor loops on U53–U56 before
   routing signals. Validate [core current, regulator headroom and source
   switchover](docs/power_budget.md). The planning case with 25% full-load

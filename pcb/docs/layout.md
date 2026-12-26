@@ -18,7 +18,7 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
 
 ## Placement
 
-- **Front (F.Cu, 257 component footprints plus 3 fiducials and 2 tooling
+- **Front (F.Cu, 244 component footprints plus 3 fiducials and 2 tooling
   holes):** connectors (`J1` USB-C, `J2` 5 V input, `J20` USB-A host,
   `J21/J22` PMOD/GPIO, `J40/J41` debug headers, test points) stay on the front
   and keep their edge/overhang access. The left column holds
@@ -26,13 +26,16 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
   holds U10 SDRAM directly above U1, the FPGA bypass ring, debug switches/LEDs,
   Y1 and the JTAG/UART headers; the right holds the USB hub, FIFO/JTAG bridges,
   EEPROMs, crystals and the USB host section.
-- **Back (B.Cu, 81 component footprints plus 3 fiducials):** passives on
+- **Back (B.Cu, 94 component footprints plus 3 fiducials):** passives on
   aligned grids plus the reverse-polarity protection MOSFET `Q32` and its gate
   pulldown `R372` near `J2`, and thirteen `TPD2EUSB30DRTR` SOT-9X3 ESD arrays
   (`U57–U69`) beside the J21/J22 Pmod/GPIO and J40/J41 JTAG/UART header pins:
-  - `C400–C403` under U1 share its +1V1 and GND fanout vias directly
-    through their lands. The other 24 parts (`C404–C419`,
-    `C430`, `C100–C104`, `R100`, `R144`) remain under U10.
+  - 26 × 100 nF under U1 use the existing supply and ground vias in both
+    lands: 12 on +1V1, four on +2V5 and ten on +3V3. The remaining eight
+    0603 core capacitors stay under U10 with `C100–C104`, `R100`, `R144`.
+    The local 0402 footprint uses 0.50 × 0.54 mm pads on 0.84 mm centers
+    matching the C1525 assembly land pattern. Confirm the 0.8 mm row pitch
+    and filled, capped vias with the assembler before production.
   - 16 regulator bias passives under the regulator blocks (two 4 × 2 banks).
   - 10 USB-host passives in a 5 × 2 grid under the host section.
   - 4 FIFO passives in a row under U33/U35.
@@ -80,7 +83,7 @@ through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
 - Four signal layers are available: F.Cu, In2.Cu, In5.Cu and B.Cu. In1.Cu,
   In4.Cu and In6.Cu are solid GND planes; In3.Cu carries the split +1V1 / +3V3
   pours (0.10 mm minimum pour thickness so the pours thread the BGA via field).
-- Double-sided SMT is required for the back-side 0603/0803 passives and the
+- Double-sided SMT is required for the back-side passives including 0402s and the
   SO-8 reverse-polarity MOSFET `Q32` (the board already needed back-side
   assembly for the decoupling bank). All back-side parts are non-connector,
   non-fine-pitch components.

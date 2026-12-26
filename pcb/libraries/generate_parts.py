@@ -73,7 +73,7 @@ VALUES = {
     "CRCW06031K00FKEA": "1k", "CRCW060315K0FKEA": "15k",
     "BLM18PG121SN1D": "120R@100MHz", "SRP4020TA-1R5M": "1.5uH",
     "5TJ412000JYGBC": "12MHz", "0153M4-24.000F10DTLLL": "24MHz",
-    "SX7M24.000M20F30TNN": "24MHz", "TNPW0603": "R", "CRCW0603": "R", "C_0603": "C",
+    "SX7M24.000M20F30TNN": "24MHz", "TNPW0603": "R", "CRCW0603": "R", "C_0603": "C", "C_0402": "C",
 }
 
 
@@ -246,7 +246,7 @@ def generate():
                 block = stock(symbol, name)
             mpn = name.replace("-I_SN", "-I/SN")
             fields = [field("Footprint", footprint)]
-            if name not in ("C_0603", "TNPW0603", "CRCW0603"):
+            if name not in ("C_0402", "C_0603", "TNPW0603", "CRCW0603"):
                 fields.append(field("MPN", mpn))
             if pdf:
                 fields.append(field("Datasheet", "${KIPRJMOD}/docs/datasheets/" + pdf + ".pdf"))

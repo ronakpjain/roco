@@ -3,7 +3,7 @@
 The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
 `LFE5U-85F-6BG381C` (CABGA381). The board is a routed 102 × 60 mm eight-layer
 design with 338 component footprints plus six fiducials and two tooling holes
-(346 total, 84 on the back), four signal layers with solid GND references and
+(346 total, 97 on the back), four signal layers with solid GND references and
 clean front/back silkscreen. See the [PCB layout notes](docs/layout.md)
 for the floorplan, BGA fanout, stackup and fabrication details; hardware
 validation is pending.

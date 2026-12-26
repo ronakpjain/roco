@@ -134,6 +134,16 @@ before widening the corridor. At 15.2 µm copper and 85 °C this gives a
 current crowding, feed and escape vias, and the rest of the rail; it is
 not a full regulator-to-ball voltage-drop calculation.
 
+A preliminary 0.04 mm grid DC model of the saved +1V1 copper estimates
+55 mV from L1 to the worst U1 ball, down from 90 mV before the front
+pour and six feed vias. **Relative to R50's feedback tap**, the estimated
+drop is still 52 mV (previously 58 mV). The nominal 1.1 V rail has only
+55 mV of low-side tolerance. Assumptions: 3 A shared equally by 20 balls,
+35/15.2 µm outer/inner copper, 21.6 nΩ·m resistivity, and idealized
+0.1 mΩ via sections between modeled layers. Ground drop, regulator error,
+transients and pad geometry approximations could consume the remaining
+margin. Do not qualify 3 A operation from this estimate.
+
 ## FPGA core evidence
 
 - The [ECP5 datasheet](ECP5-ECP5-5G-Family-Data-Sheet-FPGA-DS-02012-v3.4.pdf),

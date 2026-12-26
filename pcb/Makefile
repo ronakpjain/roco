@@ -2,7 +2,7 @@ KICAD_CLI ?= kicad-cli
 PYTHON ?= python3
 KICAD_PYTHON ?= $(shell test -x /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 && echo /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 || echo python3)
 
-.PHONY: check previews renders reports erc drc eeprom release
+.PHONY: check previews renders reports erc drc eeprom release routing
 
 eeprom:
 	$(PYTHON) scripts/gen_ftdi_eeprom.py
@@ -11,8 +11,11 @@ eeprom:
 release: check drc | build
 	$(KICAD_PYTHON) scripts/gen_jlcpcb_release.py
 
-check: erc | build
+check: erc routing | build
 	$(PYTHON) check.py
+
+routing:
+	$(KICAD_PYTHON) scripts/check_routing.py
 
 build:
 	mkdir -p $@

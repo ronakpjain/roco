@@ -16,6 +16,22 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
 | In6.Cu | solid GND reference |
 | B.Cu | back-side passives, signal routing (ref In6 GND, 0.0994 mm) |
 
+## Routing checks
+
+Run `make -C pcb routing` with KiCad 10 Python after refilling and saving
+zones. Both `check` and `release` include this step. Run `drc` as well for
+clearance, layer-specific width and connectivity checks. The Python check
+counts track centerlines including branches, excluding via barrels. Its
+length and via limits preserve routing improvements; they do not establish
+impedance or timing. Reduce the interim HUB_CRFILT, HUB_PLLFILT and FIFO_REF
+limits when those passives move closer.
+
+Use filled, capped vias in U30's only ground pad (USB251xB Table 3-2,
+VSS) and both TPS62130 thermal pads. Keep six 0.20 mm drilled vias between
+the L1 output pour and the In3 core plane. Verify the voltage at U1 at
+load: 1.045–1.155 V including ripple and transients. A preliminary 3 A
+resistive estimate leaves little margin; see the power budget.
+
 ## Placement
 
 - **Front (F.Cu, 234 SMT placements, 10 through-hole parts, 3 fiducials and 2 tooling

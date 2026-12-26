@@ -43,6 +43,10 @@
   (condition "A.Type == 'Track' && (A.Layer == 'In2.Cu' || A.Layer == 'In5.Cu') && (A.NetName == 'UART_USB_D_*' || A.NetName == 'USB_UP_D_*')")
   (constraint track_width (min 0.115mm) (opt 0.115mm) (max 0.115mm)))
 
+(rule "USB outer hub pairs"
+  (condition "A.Type == 'Track' && (A.Layer == 'F.Cu' || A.Layer == 'B.Cu') && (A.NetName == 'UART_USB_D_*' || A.NetName == 'FIFO_USB_D_*' || A.NetName == 'USB_UP_D_*')")
+  (constraint track_width (min 0.1356mm) (opt 0.1356mm) (max 0.1356mm)))
+
 # USB high-speed/FIFO/UART/host pair skew (tuned in layout; 0.5 mm max).
 (rule "USB intra-pair skew"
   (condition "A.NetClass == 'USB_Diff'")

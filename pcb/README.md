@@ -116,8 +116,7 @@ checks for every high-speed layer, 0.5 mm USB intra-pair skew and SDRAM
 length-matching envelopes. The 3W rule exempts differential partners and
 items in the `BGA_ESCAPE` rule area. The board uses 0.30 mm / 0.15 mm drill
 and 0.45 mm / 0.20 mm drill through-vias. U1 uses 45° F.Cu dog-bone stubs to
-interstitial through-vias; the back decoupling plane vias are offset from pads
-with short B.Cu stubs.
+interstitial through-vias. Ground returns include via-in-pad connections.
 The stackup has four signal layers (F.Cu, In2.Cu, In5.Cu, B.Cu), solid GND
 planes on In1.Cu, In4.Cu and In6.Cu, and split +1V1/+3V3 pours on In3.Cu.
 Silkscreen overlap and over-mask checks are enabled with 0.10 mm minimum
@@ -161,8 +160,9 @@ clearance.
   fault and cycle J2 power.
 - **Fabrication and mechanics:** In1.Cu, In4.Cu and In6.Cu are solid ground
   references around the four signal layers. In3.Cu carries the 1.1 V core and
-  3.3 V distribution pours. No via-in-pad or POFV process is used: U1 and the
-  back decoupling bank use dog-bone/offset through-vias. Six 1 mm/2 mm
+  3.3 V distribution pours. **Require resin-filled, planarized and copper-capped
+  vias (POFV, IPC-4761 Type VII) in SMT lands on both sides.** Tenting alone
+  is insufficient. Confirm both drill sizes with CAM before ordering. Six 1 mm/2 mm
   fiducials (`FID1–FID3` top, `FID4–FID6` bottom) and two 1.152 mm NPTH
   tooling holes (`TH1`, `TH2`) are board-only features excluded from the
   BOM/CPL. Standard PCBA requires 5 mm process rails/panelization because the

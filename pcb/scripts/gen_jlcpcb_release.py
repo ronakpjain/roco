@@ -494,6 +494,8 @@ Validation:
 
 - `make -C pcb check` and `make -C pcb drc` are prerequisites of `make -C pcb release`; the latest DRC run reported 0 violations, 0 unconnected items, 0 schematic-parity mismatches and 0 ignored checks.
 - Zones are refilled/checked by the export; In1, In4 and In6 are solid GND references.
+- REQUIRED: via-in-pad on both sides. Specify POFV (IPC-4761 Type VII resin fill,
+  planarization and copper caps). Confirm drill sizes with CAM; do not tent only.
 
 ## Assembly files
 
@@ -542,6 +544,7 @@ Assembly details:
    - MPN and LCSC Part # populated for every line
 3. **Assembly CPL:** `roco_pcb_cpl.csv`
    - {len(cpl_rows)} placements: {top} top, {bottom} bottom
+   - Require POFV (IPC-4761 Type VII filled and copper-capped via-in-pad) on both faces.
    - Rotations and placement offsets computed from the tracked EasyEDA pad snapshot
 
 Use Standard PCBA for the special stackup and double-sided placement. Check the JLCPCB placement preview for pin-1 orientation.

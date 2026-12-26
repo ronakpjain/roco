@@ -72,12 +72,11 @@ through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
   0.20 mm drill through-vias. [JLCPCB's multilayer capabilities](https://jlcpcb.com/capabilities/pcb-capabilities)
   list a 0.15 mm minimum via hole and 0.25 mm minimum via diameter, with a
   surcharge for 0.15 mm holes. Confirm the combination with the selected
-  stackup; the offset vias do not require a via-in-pad process.
+  stackup. Specify resin fill, planarization and copper caps (IPC-4761 Type VII,
+  POFV) for vias in SMT lands on either face, including ground returns.
 - U1 BGA fanout is via-in-pad-free dog-bone: every connected ball has a short
   45° F.Cu stub to a through via on the adjacent interstitial grid site
-  (0.30 mm stub for power/GND balls, 0.15 mm for signals). Back-side decoupling
-  plane vias are offset from their pads with short B.Cu stubs. This leaves F.Cu
-  and the three inner/back signal layers available for routing.
+  (0.30 mm stub for power/GND balls, 0.15 mm for signals).
 - Four signal layers are available: F.Cu, In2.Cu, In5.Cu and B.Cu. In1.Cu,
   In4.Cu and In6.Cu are solid GND planes; In3.Cu carries the split +1V1 / +3V3
   pours (0.10 mm minimum pour thickness so the pours thread the BGA via field).

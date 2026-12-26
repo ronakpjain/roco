@@ -38,7 +38,7 @@ directory; nothing in the generated package is used as an input to the design.
   F.Sig / In1 GND / In2 Sig / In3 Power / In4 GND / In5 Sig / In6 GND / B.Sig.
 - Select surface finish, solder-mask and silkscreen colors on the order page.
 - Assembly requires the **Standard PCBA** tier for the controlled-impedance
-  stackup, with double-sided placement (small passives and the thirteen
+  stackup, with double-sided placement (small passives and fourteen
   SOT-9X3 `TPD2EUSB30DRTR` ESD arrays on the back) and mixed SMT/through-hole
   population. For SMT-only assembly, deselect the mixed through-hole parts and
   hand-solder them.

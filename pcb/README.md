@@ -140,11 +140,10 @@ clearance.
   reset until the hub and ports are configured and reset with a hub bus reset;
   verify enumeration and reset timing on hardware. Resolve the descriptor and
   power behavior when USB-C is the only source; program the versioned
-  [FTDI EEPROM images](docs/ftdi_eeprom.md). J1 and J20
-  have nearby ESD clamps (U31 and U21); the links are routed connector
-  → clamp → receiver with short ground returns. J1 and U30 are about 61 mm
-  apart by footprint origin; the upstream pair stays on In5.Cu across the
-  top over continuous GND (0.33 mm skew). The hub-to-UART/FIFO links are
+  [FTDI EEPROM images](docs/ftdi_eeprom.md). U31 sits beneath J1 and shares
+  both USB data vias with the connector. U21 protects J20. J1 and U30 are
+  about 61 mm apart by footprint origin; the upstream pair runs on In5.Cu
+  with 0.12 mm length difference from the shared vias to U30. The hub-to-UART/FIFO links are
   coupled single-layer routes on In2.Cu and B.Cu with one via per net at
   each end (0.16/0.19 mm skew); FIFO_VCCD bridges the new B.Cu corridor on
   a short In5/In2 detour.

@@ -18,7 +18,7 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
 
 ## Placement
 
-- **Front (F.Cu, 244 component footprints plus 3 fiducials and 2 tooling
+- **Front (F.Cu, 234 SMT placements, 10 through-hole parts, 3 fiducials and 2 tooling
   holes):** connectors (`J1` USB-C, `J2` 5 V input, `J20` USB-A host,
   `J21/J22` PMOD/GPIO, `J40/J41` debug headers, test points) stay on the front
   and keep their edge/overhang access. The left column holds
@@ -26,7 +26,7 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
   holds U10 SDRAM directly above U1, the FPGA bypass ring, debug switches/LEDs,
   Y1 and the JTAG/UART headers; the right holds the USB hub, FIFO/JTAG bridges,
   EEPROMs, crystals and the USB host section.
-- **Back (B.Cu, 94 component footprints plus 3 fiducials):** passives on
+- **Back (B.Cu, 104 SMT placements plus 3 fiducials):** U31 under J1, passives on
   aligned grids plus the three oscillator crystals and their load capacitors
   placed beneath their ICs (Y2/C300/C301 under U30, Y3/C320/C321 under U32,
   Y4/C350/C351 under U33), the reverse-polarity protection MOSFET `Q32` and its gate
@@ -69,14 +69,22 @@ In5.Cu for the 3W exemption.
   U30 pads 3/4 and U33 pads 6/7, threading the 0.80 mm C300–C301 gap at
   x ≈ 66.1 mm and carrying an outward tuning bump on FIFO_USB_D_N (0.19 mm
   routed skew). FIFO pads 3/4 escape on F.Cu to paired vias at x ≈ 65.2 mm
-  left of U30. The upstream J1-to-U30 pair stays on In5.Cu across the top
-  (0.33 mm skew). Rerouted around the new USB corridors: `HUB_RBIAS` on
+  left of U30. The upstream J1-to-U30 pair runs on In5.Cu. From the shared
+  J1/U31 vias to U30 the tracks measure 64.27 mm (D+) and 64.38 mm (D−),
+  excluding the equal via traversals and the reversible connector bridges.
+  Rerouted around the new USB corridors: `HUB_RBIAS` on
   In2.Cu, `FIFO_ISO_OE_N` moved from B.Cu to In2.Cu, and `FIFO_VCCD`
   crossed on a short In5/In2 detour with two vias; the removed GND stitch
   via is replaced near (69.05, 19.05) mm. On the full-speed host, the
   `PHY_USB_D_N/P` traces from U20 to R201/R200 each measure 9.18 mm in
   the copper layers. Both traverse the stack once from front to back;
   the positive trace also changes from In2.Cu to In5.Cu.
+
+- **USB-C protection:** U31 pads 1 and 2 share filled, capped vias with
+  J1 A6 and B7 respectively. Pad 3 connects to GND through its own via.
+  The B.Cu VBUS pour connects both sides of the connector in parallel with
+  In5.Cu. Include the two additional J1 VBUS vias in the via-in-pad process.
+  Confirm both faces of the shared data vias are planar before assembly.
 
 - **Boot flash:** R154 (CCLK), R155 (MOSI) and R156 (MISO) sit on B.Cu
   beneath U11. Each signal via lands in pad 2 of its pull-up, eliminating

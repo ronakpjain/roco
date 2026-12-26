@@ -38,6 +38,11 @@
   (condition "A.NetClass == 'USB_Diff' || A.NetClass == 'SDRAM'")
   (constraint return_path (layer "In6.Cu") (net "GND")))
 
+# Preserve the inner pair geometry when editing with the generic USB netclass.
+(rule "USB inner hub pairs"
+  (condition "A.Type == 'Track' && (A.Layer == 'In2.Cu' || A.Layer == 'In5.Cu') && (A.NetName == 'UART_USB_D_*' || A.NetName == 'USB_UP_D_*')")
+  (constraint track_width (min 0.115mm) (opt 0.115mm) (max 0.115mm)))
+
 # USB high-speed/FIFO/UART/host pair skew (tuned in layout; 0.5 mm max).
 (rule "USB intra-pair skew"
   (condition "A.NetClass == 'USB_Diff'")

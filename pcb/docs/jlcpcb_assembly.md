@@ -32,7 +32,8 @@ directory; nothing in the generated package is used as an input to the design.
 ## Order settings
 
 - PCB: **8 layers**, **102 × 60 mm**, **1.6 mm**, minimum via
-  **0.15 mm drill / 0.30 mm pad**, minimum routed width **0.1356 mm**.
+  **0.15 mm drill / 0.30 mm pad**, minimum routed width **0.115 mm**.
+  Confirm the [USB cross-sections](layout.md) with CAM before fabrication.
 - Stackup: **JLC08161H-3313** (1 oz outer / 0.5 oz inner copper):
   F.Sig / In1 GND / In2 Sig / In3 Power / In4 GND / In5 Sig / In6 GND / B.Sig.
 - Select surface finish, solder-mask and silkscreen colors on the order page.

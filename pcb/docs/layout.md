@@ -95,9 +95,18 @@ In5.Cu for the 3W exemption.
   For a non-coplanar 90 Ω pair on L1 over L2, the
   [JLCPCB calculator](https://jlcpcb.com/pcb-impedance-calculator) returns
   5.34 mil (0.1356 mm) trace width at 6.00 mil (0.1524 mm) edge spacing;
-  inner-layer pairs use the 0.15 mm default geometry against the adjacent
-  0.100 mm GND-referenced core. Re-run the field solver for the exact
-  production stackup.
+  the FIFO pair uses this geometry on B.Cu. The inner UART and upstream
+  traces use **0.115 mm** copper width. On the long parallel runs, UART
+  on In2.Cu has 0.288 mm center spacing (0.173 mm gap); upstream on
+  In5.Cu has 0.300 mm center spacing (0.185 mm gap).
+
+  A 2D electrostatic estimate gives 89.7 Ω and 90.6 Ω respectively. It uses
+  rectangular 15.2 µm copper, 100 µm of core (Dk 4.6) and 356.8 µm of
+  prepreg (Dk 4.16) to ideal reference planes. The estimate uses odd-mode
+  capacitance with and without dielectric, `Zdiff = 2/(c sqrt(C C_air))`.
+  It excludes etch taper, nearby copper, vias, plane gaps and breakouts. Obtain
+  separate 90 Ω differential calculations for L1/L8, L3 and L6 from the
+  fabricator before ordering, including the actual gaps and finished copper.
   The board uses 0.30 mm diameter / 0.15 mm drill and 0.45 mm diameter /
   0.20 mm drill through-vias. [JLCPCB's multilayer capabilities](https://jlcpcb.com/capabilities/pcb-capabilities)
   list a 0.15 mm minimum via hole and 0.25 mm minimum via diameter, with a
@@ -199,12 +208,31 @@ In5.Cu for the 3W exemption.
    tooling holes (or equivalent JLCPCB rail features for the required 5 mm
    process rails).
 
+## SDRAM timing checks
+
+U10 is the [W9825G6KH-6I](datasheets/W9825G6KH.pdf). Section 7.1 requires
+200 µs with CKE and DQM high, precharge-all and eight auto-refresh commands.
+`make -C soc test_sdram` checks the controller's startup masks, refresh count
+and mode load. Check the pin levels separately during FPGA configuration,
+before the controller drives them.
+
+At 96 MHz, CL3, the controller samples each read beat one cycle after
+the SDRAM launches it. From §9.5, `tAC` is at most 5 ns. The clock route
+through R100 is about 23 mm including vias; DQ10 is about 43 mm. At an
+assumed 7 ps/mm that leaves `10.417 − 5 − 0.462 ≈ 4.95 ns` for FPGA clock
+output delay, input routing, setup, jitter and other uncertainty. This is a
+budget, not measured slack. Check the placed design at both timing corners,
+including the 1.5 ns write setup and 0.8 ns data hold requirements.
+
+The controller schedules one refresh every 738 cycles at 96 MHz, or
+62.976 ms for 8192 commands against the 64 ms requirement. A stalled AXI
+write can still delay service. Verify worst-case stalls with the full system.
+
 ## Verification commands
 
 The board is fully connected and passes the active project DRC and
 schematic-parity checks, including custom return-path, USB intra-pair skew
-(0.5 mm) and SDRAM length-matching rules. USB_Diff geometries are normalized
-to 0.1356 mm; the SDRAM 96 MHz timing budget limits routed group skew. Before
+(0.5 mm) and SDRAM length-matching rules. Before
 fabrication, verify USB impedance against the production stackup, SDRAM
 reference continuity, and core-rail voltage drop separately.
 

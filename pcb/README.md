@@ -105,7 +105,8 @@ The FPGA power sheet includes a child for all
 Default signal geometry and clearance, 0.18 mm hole clearance, 0.20 mm
 hole-to-hole and 0.30 mm copper-to-edge. Netclasses add Power (1.0 mm tracks),
 PowerControl (0.25 mm feedback/soft-start/enable), Switch (0.65 mm converter
-switching nodes), USB_Diff (90 Ω target, 0.15/0.15 mm) and SDRAM (50 Ω
+switching nodes), USB_Diff (90 Ω target, [layer-specific widths](docs/layout.md))
+and SDRAM (50 Ω
 target, 0.15 mm). High-current 5 V rails and buck switching nodes are routed
 as multi-layer copper pours with added via arrays; DRC rules require any
 track on those rails to be at least 0.8–1.2 mm wide.

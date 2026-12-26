@@ -27,7 +27,9 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
   Y1 and the JTAG/UART headers; the right holds the USB hub, FIFO/JTAG bridges,
   EEPROMs, crystals and the USB host section.
 - **Back (B.Cu, 94 component footprints plus 3 fiducials):** passives on
-  aligned grids plus the reverse-polarity protection MOSFET `Q32` and its gate
+  aligned grids plus the three oscillator crystals and their load capacitors
+  placed beneath their ICs (Y2/C300/C301 under U30, Y3/C320/C321 under U32,
+  Y4/C350/C351 under U33), the reverse-polarity protection MOSFET `Q32` and its gate
   pulldown `R372` near `J2`, and thirteen `TPD2EUSB30DRTR` SOT-9X3 ESD arrays
   (`U57–U69`) beside the J21/J22 Pmod/GPIO and J40/J41 JTAG/UART header pins:
   - 26 × 100 nF under U1 use the existing supply and ground vias in both
@@ -53,7 +55,9 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
   with no overlaps or solder-mask clipping.
 
 The B.Cu passive grids avoid the U1 dog-bone via field and connector
-through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
+through-holes. The four decorative back-side legend texts near U32/U33 were
+moved to B.Fab to clear the new pads; reference designators are compacted and
+hidden on the moved crystal/load-capacitor footprints. The `BGA_ESCAPE` rule area tracks U1's new position
 (41.5–60.5 mm × 15.6–33.1 mm) and includes In5.Cu for the 3W exemption.
 
 ## Fab and assembly notes

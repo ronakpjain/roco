@@ -30,19 +30,23 @@ The placement is deliberately front-light and back-dense for routing access:
 - **Back (194 footprints):** all 169 small passives, `U34`/`U35` EEPROMs,
   `U24`/`U25` output switches, `U21`/`U22`, the 13 header ESD arrays (plus
   U31/U21), crystals `Y3`/`Y4`, and regulator/FPGA local decoupling are on the
-  back. Decoupling for the front ICs sits directly behind or beside the
-  corresponding pins; U32/U33 local capacitors can occupy the area underneath
-  the front footprints. This leaves front routing channels free.
+  back. The 98 relocated back passives share one horizontal grid at
+  x = 2.4 + 3.65·i mm, y = 1.75 + 2.2·j mm, all at 0° orientation, forming
+  aligned rows and columns around their ICs. The eight J21/J22 ESD arrays sit
+  in one aligned row at y = 67.48 mm. Decoupling for the front ICs sits directly
+  behind or beside the corresponding pins. This leaves front routing channels
+  free.
 - **Connector access:** J1 and J2 overhang the top edge as before. J20
   overhangs the bottom-right edge. J21/J22 are horizontal at the bottom-left,
   with PMOD/GPIO frames. J40/J41 and the rail test points keep their original
   lower-centre positions and access.
-- **Kept silkscreen:** the original functional frames and labels remain around
-  power, boot flash, SDRAM, FPGA, debug controls, headers and regulators. The
-  right column uses USB HUB, JTAG BUF/FIFO BUS and USB HOST frames; the new
-  lower band has PMOD, GPIO, JTAG/UART, USB FIFO and USB HOST frames. The back
-  keeps the J40/J41/rail-test legend and frames plus a clear silk patch at
-  x 62.5–74.5, y 39–48 mm carrying the `roco` wordmark and `EXP PWR` label.
+- **Silkscreen:** retained functional frames and labels cover power, boot
+  flash, SDRAM, FPGA, debug controls, headers and regulators. The right column
+  has USB HUB, JTAG BUF/FIFO BUS and USB HOST frames; the lower band has PMOD,
+  GPIO, JTAG/UART, USB FIFO and USB HOST frames. The back has a clean legend
+  panel at x 7.3–35.8, y 15.3–36.2 mm (J40/J41 pinouts, shunt notes and rail
+  test order), a wordmark panel at x 62.8–74.2, y 39.3–47.7 mm (`roco` and
+  `by Ronak`), and the `EXP PWR` label between the back-side U24/U25 switches.
 
 ## Routing targets
 

@@ -114,9 +114,13 @@ zones exist on the current board.
   FPGA stay central; U30 hub and U40/U36/U37 buffers stay right. U32/U33 sit
   in the lower front band, while their local decoupling and EEPROMs are on the
   back. Front/back courtyard, edge, hole and silkscreen DRC is clean.
-- **Silkscreen:** existing section frames and labels are retained on the front
-  and back, with new right-column and lower-band frames and a reserved back
-  patch (x 62.5–74.5, y 39–48 mm) for `roco` and `EXP PWR`.
+- **Silkscreen:** clean functional frames and labels are redrawn on the front
+  and back. The back legend panel (x 7.3–35.8, y 15.3–36.2 mm) carries the
+  J40/J41 and rail-test notes; a wordmark panel (x 62.8–74.2, y 39.3–47.7 mm)
+  carries `roco` and `by Ronak`; `EXP PWR` labels the back-side U24/U25 column.
+- **Passive alignment:** the 98 relocated back passives share one horizontal
+  grid (center pitch 3.65 × 2.2 mm) and 0° orientation; the J21/J22 ESD arrays
+  form an aligned row on the back.
 - **Expected placement DRC result:** 0 spacing/hole/edge/silkscreen errors,
   0 schematic parity issues, and 499 unconnected-pad items because routing is
   absent.

@@ -45,6 +45,7 @@ TSW-104-07-G-S,Connector_Generic:Conn_01x04,Connector_PinHeader_2.54mm:PinHeader
 BLM18PG121SN1D,Device:FerriteBead,Inductor_SMD:L_0603_1608Metric,
 GRM188R71C104KA01D,Device:C,Capacitor_SMD:C_0603_1608Metric,
 C_0603,Device:C,Capacitor_SMD:C_0603_1608Metric,
+C_0402,Device:C,roco:C_0402_1005Metric,
 GRM188R61A105KA61D,Device:C,Capacitor_SMD:C_0603_1608Metric,
 GRM21BR61A106KE19L,Device:C,Capacitor_SMD:C_0805_2012Metric,
 CL32A226KOJNNNE,Device:C,Capacitor_SMD:C_1210_3225Metric,

@@ -78,6 +78,12 @@ In5.Cu for the 3W exemption.
   the copper layers. Both traverse the stack once from front to back;
   the positive trace also changes from In2.Cu to In5.Cu.
 
+- **Boot flash:** R154 (CCLK), R155 (MOSI) and R156 (MISO) sit on B.Cu
+  beneath U11. Each signal via lands in pad 2 of its pull-up, eliminating
+  the separate B.Cu branches. Include these three pads in the filled,
+  capped via process. Eight GND vias provide nearby returns for flash
+  signals changing layers.
+
 - **SDRAM clock:** The 22 Ω series resistor R100 sits under U1. A 0.57 mm
   F.Cu escape connects U1 C13 to a through-via in R100 pad 1. Use the
   same filled, capped via process as the bypass capacitors. From pad 2,

@@ -137,7 +137,22 @@ def functional_groups(block, name, groups):
     return block
 
 
+def compact_tpd2e():
+    """Keep the large stock TVS graphic from crowding the schematic sheets."""
+    return '''(symbol "TPD2EUSB30DRTR" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+(property "Reference" "U" (at 0 5.715 0) (effects (font (size 1.27 1.27)) ))
+(property "Value" "TPD2EUSB30DRTR" (at 0 -6.35 0) (effects (font (size 1.27 1.27)) ))
+(symbol "TPD2EUSB30DRTR_1_1"
+(rectangle (start -2.54 3.81) (end 2.54 -3.81) (stroke (width 0.254) (type default)) (fill (type background)))
+(pin passive line (at -5.08 0 0) (length 2.54) (name "D+" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))
+(pin passive line (at 5.08 0 180) (length 2.54) (name "D-" (effects (font (size 1.016 1.016)))) (number "2" (effects (font (size 1.016 1.016)))))
+(pin passive line (at 0 -5.08 90) (length 1.27) (name "GND" (effects (font (size 1.016 1.016)))) (number "3" (effects (font (size 1.016 1.016)))))
+))'''
+
+
 def stock(source, name):
+    if name == "TPD2EUSB30DRTR":
+        return compact_tpd2e()
     lib, base = source.split(":")
     block = symbols(lib)[base]
     parent = re.search(r'\(extends "([^"]+)"', block)

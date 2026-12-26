@@ -25,9 +25,10 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
   holds U10 SDRAM directly above U1, the FPGA bypass ring, debug switches/LEDs,
   Y1 and the JTAG/UART headers; the right holds the USB hub, FIFO/JTAG bridges,
   EEPROMs, crystals and the USB host section.
-- **Back (B.Cu, 68 footprints):** passives on aligned grids plus the
+- **Back (B.Cu, 81 footprints):** passives on aligned grids plus the
   reverse-polarity protection MOSFET `Q32` and its gate pulldown `R372` near
-  `J2`:
+  `J2`, and thirteen `TPD2EUSB30DRTR` SOT-9X3 ESD arrays (`U57–U69`) beside the
+  J21/J22 Pmod/GPIO and J40/J41 JTAG/UART header pins:
   - 28-part SDRAM/FPGA decoupling bank under U10 (`C400–C419`, `C430`,
     `C100–C104`, `R100`, `R144`) on a 7 × 4 grid with offset through-vias
     for GND/+1V1/+3V3 pads.
@@ -36,6 +37,10 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
   - 4 FIFO passives in a row under U33/U35.
   - `Q32` (AO4407A SO-8) under `J2` with the wide `EXT_5V_IN` / `EXT_5V_RAW`
     source and drain copper and `R372` gate pull-down beside it.
+  - Thirteen `TPD2EUSB30DRTR` ESD arrays beside the right-edge `J21/J22` pins
+    and the bottom-edge `J40/J41` pins, each tied to GND through a local via.
+    `pmod[2]` and `pmod[6]` upstream branches were moved to `In2.Cu`/`In5.Cu`
+    to keep the B.Cu header escape clear for these arrays and their stubs.
   - `FB1` near the 2V5 regulator bank.
 - **Back silkscreen:** `roco` wordmark and `by Ronak` credit, plus concise
   bench references: J40 JTAG pinout/probe short note, J41 UART pinout/onboard

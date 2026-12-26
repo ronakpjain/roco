@@ -2484,7 +2484,20 @@
 			)
 			(embedded_fonts no)
 		)
-	)
+		(symbol "roco_parts:TPD2EUSB30DRTR" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+		(property "Reference" "U" (at 0 5.715 0) (effects (font (size 1.27 1.27)) ))
+		(property "Value" "TPD2EUSB30DRTR" (at 0 -6.35 0) (effects (font (size 1.27 1.27)) ))
+		(property "Footprint" "roco:SOT-9X3" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "MPN" "TPD2EUSB30DRTR" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TechPublic-TPD2EUSB30.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "TPD2EUSB30DRTR (Power_Protection:TPD2EUSB30)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(symbol "TPD2EUSB30DRTR_1_1"
+		(rectangle (start -2.54 3.81) (end 2.54 -3.81) (stroke (width 0.254) (type default)) (fill (type background)))
+		(pin passive line (at -5.08 0 0) (length 2.54) (name "D+" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))
+		(pin passive line (at 5.08 0 180) (length 2.54) (name "D-" (effects (font (size 1.016 1.016)))) (number "2" (effects (font (size 1.016 1.016)))))
+		(pin passive line (at 0 -5.08 90) (length 1.27) (name "GND" (effects (font (size 1.016 1.016)))) (number "3" (effects (font (size 1.016 1.016)))))
+		))
+)
 	(rectangle
 		(start 12.7 13.97)
 		(end 282 96.52)
@@ -10710,5 +10723,1163 @@
 				)
 			)
 		)
+	)
+	(symbol
+		(lib_id "roco_parts:TPD2EUSB30DRTR")
+		(at 34.29 327.66 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f3abbb11-0c80-4b93-b605-f300004b1d1a")
+		(property "Reference" "U65"
+			(at 34.29 321.945 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Value" "TPD2EUSB30DRTR"
+			(at 34.29 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Footprint" "roco:SOT-9X3"
+			(at 34.29 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TechPublic-TPD2EUSB30.pdf"
+			(at 34.29 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Description" "TPD2EUSB30DRTR (Power_Protection:TPD2EUSB30)"
+			(at 34.29 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "MPN" "TPD2EUSB30DRTR"
+			(at 34.29 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "LCSC Part #" "C5182099"
+			(at 34.29 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "573d8482-3817-454d-9f46-958946c351f3")
+		)
+		(pin "2"
+			(uuid "00cb05cc-c9bc-4378-be8d-19c9e53ed454")
+		)
+		(pin "3"
+			(uuid "fb45ba82-f093-4c6d-9675-adc27bbff5fd")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "U65")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "TCK"
+		(shape passive)
+		(at 29.21 327.66 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "29848fa2-7d38-4289-bf08-34414570f196")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 29.21 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "TMS"
+		(shape passive)
+		(at 39.37 327.66 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "0acb54e2-473f-423d-b24a-befae1045f29")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 39.37 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 34.29 332.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "872cbbd4-c866-49d1-986f-c7cf6c0dbb03")
+		(property "Reference" "#PWR926"
+			(at 34.29 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 34.29 337.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 34.29 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 34.29 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\""
+			(at 34.29 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c184627c-63d2-47ab-881c-cafd6a19702b")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "#PWR926")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:TPD2EUSB30DRTR")
+		(at 63.5 327.66 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d41b7da0-19b0-4937-b79d-3b332da87bd6")
+		(property "Reference" "U66"
+			(at 63.5 321.945 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Value" "TPD2EUSB30DRTR"
+			(at 63.5 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Footprint" "roco:SOT-9X3"
+			(at 63.5 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TechPublic-TPD2EUSB30.pdf"
+			(at 63.5 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Description" "TPD2EUSB30DRTR (Power_Protection:TPD2EUSB30)"
+			(at 63.5 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "MPN" "TPD2EUSB30DRTR"
+			(at 63.5 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "LCSC Part #" "C5182099"
+			(at 63.5 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "dfd24a2f-e4b9-436a-ad24-d83ee31cb445")
+		)
+		(pin "2"
+			(uuid "04e3c039-a26c-409e-940a-01988f92f38c")
+		)
+		(pin "3"
+			(uuid "5d485985-6fa3-4243-949a-83fc6a56049f")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "U66")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "TDI"
+		(shape passive)
+		(at 58.42 327.66 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "208bc766-f6b3-41cc-b2c7-b515b200fb66")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 58.42 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "TDO"
+		(shape passive)
+		(at 68.58 327.66 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "7389e3bf-1a5d-41ec-adaf-c46627ba73a3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 68.58 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 63.5 332.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "998fb62e-df87-44a6-a9b5-3f1e4537b879")
+		(property "Reference" "#PWR927"
+			(at 63.5 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 63.5 337.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 63.5 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 63.5 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\""
+			(at 63.5 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "07405d52-964b-405c-9346-88d9a929c41f")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "#PWR927")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:TPD2EUSB30DRTR")
+		(at 95.25 327.66 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0df06b8b-3c20-4e1b-acdb-a7c46fa28eb0")
+		(property "Reference" "U67"
+			(at 95.25 321.945 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Value" "TPD2EUSB30DRTR"
+			(at 95.25 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Footprint" "roco:SOT-9X3"
+			(at 95.25 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TechPublic-TPD2EUSB30.pdf"
+			(at 95.25 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Description" "TPD2EUSB30DRTR (Power_Protection:TPD2EUSB30)"
+			(at 95.25 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "MPN" "TPD2EUSB30DRTR"
+			(at 95.25 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "LCSC Part #" "C5182099"
+			(at 95.25 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0ed16f8b-cc98-4df9-bf37-9dfc0de702e2")
+		)
+		(pin "2"
+			(uuid "a91a40a9-e822-4592-a650-514ccb591eb4")
+		)
+		(pin "3"
+			(uuid "0f2b0dac-4326-4df4-8d3f-97db21aa51a6")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "U67")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "INITN"
+		(shape passive)
+		(at 90.17 327.66 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "5ddeea1d-6b6d-4d18-85b4-e8b66ee065e1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 90.17 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "PROGRAMN"
+		(shape passive)
+		(at 100.33 327.66 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "7bdf9423-53f7-4b2d-8936-30273abbccdc")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 100.33 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 95.25 332.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "1ab357e2-8afd-43ca-9f0c-9ef1d6feccde")
+		(property "Reference" "#PWR928"
+			(at 95.25 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 95.25 337.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 95.25 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 95.25 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\""
+			(at 95.25 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cc8b9db9-4280-4793-a5ac-e7b2f7c350c3")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "#PWR928")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:TPD2EUSB30DRTR")
+		(at 54.61 359.41 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1e878e53-305b-4511-a779-478cb44c45d7")
+		(property "Reference" "U68"
+			(at 54.61 353.695 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Value" "TPD2EUSB30DRTR"
+			(at 54.61 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Footprint" "roco:SOT-9X3"
+			(at 54.61 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TechPublic-TPD2EUSB30.pdf"
+			(at 54.61 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Description" "TPD2EUSB30DRTR (Power_Protection:TPD2EUSB30)"
+			(at 54.61 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "MPN" "TPD2EUSB30DRTR"
+			(at 54.61 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "LCSC Part #" "C5182099"
+			(at 54.61 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d2d61849-5430-420d-bfa2-7bb265981bf1")
+		)
+		(pin "2"
+			(uuid "403b2414-9d14-40fe-acde-95218bcbb218")
+		)
+		(pin "3"
+			(uuid "3a861190-f0ba-4762-8f3b-efbafff15bae")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "U68")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "JTAG_BRIDGE_OE_N"
+		(at 49.53 359.41 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right bottom)
+		)
+		(uuid "14c65ef3-ee50-4d9e-ba46-0df434ada187")
+	)
+	(global_label "uart_tx"
+		(shape passive)
+		(at 59.69 359.41 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "d91fc84d-6236-4eca-9509-a4a61ecba6b0")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 59.69 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 54.61 364.49 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "10743dec-1fee-4c71-8901-356ddeccca89")
+		(property "Reference" "#PWR929"
+			(at 54.61 364.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 54.61 369.57 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 54.61 364.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 54.61 364.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\""
+			(at 54.61 364.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1d87933f-e5ad-4efc-83d3-56a6300dd47c")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "#PWR929")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "roco_parts:TPD2EUSB30DRTR")
+		(at 104.14 359.41 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0dc05f2a-246d-43d9-9a57-7fb99312bc10")
+		(property "Reference" "U69"
+			(at 104.14 353.695 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Value" "TPD2EUSB30DRTR"
+			(at 104.14 365.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Footprint" "roco:SOT-9X3"
+			(at 104.14 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TechPublic-TPD2EUSB30.pdf"
+			(at 104.14 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "Description" "TPD2EUSB30DRTR (Power_Protection:TPD2EUSB30)"
+			(at 104.14 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "MPN" "TPD2EUSB30DRTR"
+			(at 104.14 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(property "LCSC Part #" "C5182099"
+			(at 104.14 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.9 0.9)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8cd91b2e-ea73-4b70-ae2f-aa5e417881ad")
+		)
+		(pin "2"
+			(uuid "437f420b-dc91-4f80-a9b2-d336dd1cb61f")
+		)
+		(pin "3"
+			(uuid "d3d3884b-af1c-4360-a78e-3f4692786e1b")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "U69")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "uart_rx"
+		(shape passive)
+		(at 99.06 359.41 180)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify right)
+		)
+		(uuid "2342ca3f-f74f-4dff-bff5-3defe8685a2e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 99.06 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "FT_UART_TX"
+		(shape passive)
+		(at 109.22 359.41 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "fa2c4865-f8d2-42b9-a4b1-523dd6dc86d2")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 109.22 359.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 104.14 364.49 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e81cea9c-72ee-4bd1-8980-23441ac95529")
+		(property "Reference" "#PWR930"
+			(at 104.14 364.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 104.14 369.57 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 104.14 364.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 104.14 364.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\""
+			(at 104.14 364.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7d3f5777-eb88-4651-99f2-b0326a4cf75e")
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c/c47ca17b-9c4d-49cf-b9e4-c2859e14e900"
+					(reference "#PWR930")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(rectangle
+		(start 12.7 292.1)
+		(end 160 385)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "b9dc0abc-fd56-4cde-a4ba-e90e7d53555e")
+	)
+	(text "Header ESD protection"
+		(exclude_from_sim no)
+		(at 16.51 299.72 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "86448e12-7a83-405f-91c9-bc4e47115cfc")
+	)
+	(text "TPD2EUSB30DRTR arrays clamp the JTAG/UART header signals to GND at J40 and J41."
+		(exclude_from_sim no)
+		(at 16.51 305.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "623e24fa-b790-4fb9-ac2a-557b1e784fa4")
 	)
 )

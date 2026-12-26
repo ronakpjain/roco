@@ -71,6 +71,7 @@ contacts are harness items. Rows without a part number still need selection.
 | Samtec TSW-105-07-G-D | 1 | GPIO header. |
 | Samtec TSW-104-07-G-S | 1 | UART header. |
 | TI TPS2553DBVR | 1 | Shared expansion power limiting; 88.7 kΩ programming resistor for a 250 mA useful load. |
+| TECH PUBLIC TPD2EUSB30DRTR | 13 | Low-capacitance two-channel ESD clamps on J21/J22 Pmod/GPIO and J40/J41 JTAG/UART header signals (`U57–U69`, one pair of pins per array). |
 | Keystone 5019 | As needed | Rail and ground test points. |
 | Murata BLM18PG121SN1D | 1 | FPGA auxiliary supply filtering. |
 | Murata GRM188R71C104KA01D | As needed | 100 nF bypass and buck soft-start capacitors. |

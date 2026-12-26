@@ -2,7 +2,7 @@
 
 The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
 `LFE5U-85F-6BG381C` (CABGA381). The board is a routed 102 × 60 mm eight-layer
-design with 325 placed footprints (68 on the back), four signal
+design with 338 placed footprints (81 on the back), four signal
 layers with solid GND references and clean front/back silkscreen. See the [PCB layout notes](docs/layout.md)
 for the floorplan, BGA fanout, stackup and fabrication details; hardware
 validation is pending.
@@ -53,8 +53,8 @@ STEP model locations and how to regenerate the assets.
 | [Boot and main memory](memory.kicad_sch) | 32 MiB x16 SDR SDRAM and 16 MiB SPI NOR |
 | [USB debug and programming](usb_debug.kicad_sch) | USB2512B hub, FT2232HL JTAG/UART and FT232HL FIFO |
 | [USB full-speed host](usb_host.kicad_sch) | TUSB1106 PHY, USB-A and switched VBUS |
-| [Debug and user controls](debug_controls.kicad_sch) | Reference clock, pushbuttons, LEDs and headers |
-| [Expansion](expansion.kicad_sch) | Pmod, GPIO and shared switched 3.3 V |
+| [Debug and user controls](debug_controls.kicad_sch) | Reference clock, pushbuttons, LEDs, JTAG/UART headers and header ESD |
+| [Expansion](expansion.kicad_sch) | Pmod, GPIO, header ESD and shared switched 3.3 V |
 
 The [FPGA sheet](fpga.kicad_sch) contains configuration, JTAG and banks
 0, 1, 2, 3, 6, 7 and 8. Its [power and ground](fpga_power.kicad_sch) child
@@ -82,6 +82,19 @@ The FPGA power sheet includes a child for all
 - Fit a shunt on J41 pins 3–4 to connect the onboard FTDI transmit signal to
   the FPGA UART receive pin. Short J40 pins 11–12 before driving JTAG from an
   external probe; those pins disable the onboard JTAG drivers.
+- Thirteen `TPD2EUSB30DRTR` two-channel low-capacitance ESD arrays (`U57–U69`,
+  SOT-9X3 on the back) clamp every J21/J22 Pmod/GPIO signal and every J40/J41
+  JTAG/UART signal to GND, one pair of header pins per array. They are placed
+  beside the connector pins and protect against cable and handling ESD. They
+  do **not** provide galvanic isolation or block back-powering.
+- **Header power-off requirement:** J21/J22 are 3.3 V-only expansion headers
+  powered from `EXP_3V3`, which is off on USB-C alone. External modules and
+  cables must be unpowered, high-impedance, or otherwise prevented from
+  driving any header signal while `EXP_3V3` is off; the FPGA firmware must hold
+  bank 3 Pmod/GPIO pins high-impedance while `EXP_3V3` is disabled. Do not
+  attach a self-powered module that drives header I/O without adding external
+  isolation. J40/J41 are likewise not hot-plug isolated: connect a common-ground
+  3.3 V probe and avoid driving JTAG/UART pins into an unpowered board.
 - The schematic brings the FIFO, USB host and expansion signals to the FPGA.
   Those interfaces are [reserved in the current RTL](docs/README.md#fpga-interfaces).
 

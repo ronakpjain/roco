@@ -23001,7 +23001,7 @@
 (rectangle (start 395.0000 241.0000) (end 560.0000 295.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "f748fd9c-8881-4999-84e7-117288e48f3a"))
 (rectangle (start 395.0000 299.0000) (end 560.0000 355.0000) (stroke (width 0.1524) (type dash)) (fill (type none)) (uuid "41acf13c-7853-481b-afa7-3075c2a9c2f7"))	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 406.4 374.65 0)
+		(at 406.4 214.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -23011,7 +23011,7 @@
 		(dnp no)
 		(uuid "ff8138e0-2d7e-4f64-aa6e-73065e435e5c")
 		(property "Reference" "R150"
-			(at 412.75 373.38 0)
+			(at 412.75 213.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23021,7 +23021,7 @@
 			)
 		)
 		(property "Value" "4.7k"
-			(at 412.75 375.92 0)
+			(at 412.75 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23031,7 +23031,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 406.4 374.65 0)
+			(at 406.4 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23042,7 +23042,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 406.4 374.65 0)
+			(at 406.4 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23053,7 +23053,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 406.4 374.65 0)
+			(at 406.4 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23064,7 +23064,7 @@
 			)
 		)
 		(property "MPN" "CRCW06034K70FKEA"
-			(at 406.4 374.65 0)
+			(at 406.4 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23075,7 +23075,7 @@
 			)
 		)
 		(property "LCSC Part #" "C844931"
-			(at 406.4 374.65 0)
+			(at 406.4 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23102,7 +23102,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 406.4 365.76 0)
+		(at 406.4 205.74 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -23113,7 +23113,7 @@
 		(fields_autoplaced yes)
 		(uuid "f395cdb9-40d9-4c91-8c17-87b436e24367")
 		(property "Reference" "#PWR910"
-			(at 406.4 365.76 0)
+			(at 406.4 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23124,7 +23124,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 406.4 360.68 0)
+			(at 406.4 200.66 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23134,7 +23134,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 406.4 365.76 0)
+			(at 406.4 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23145,7 +23145,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 406.4 365.76 0)
+			(at 406.4 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23156,7 +23156,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 406.4 365.76 0)
+			(at 406.4 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23180,7 +23180,7 @@
 	)
 	(wire
 		(pts
-			(xy 406.4 370.84) (xy 406.4 365.76)
+			(xy 406.4 210.82) (xy 406.4 205.74)
 		)
 		(stroke
 			(width 0)
@@ -23190,7 +23190,7 @@
 	)
 	(wire
 		(pts
-			(xy 406.4 378.46) (xy 406.4 383.54)
+			(xy 406.4 218.44) (xy 406.4 223.52)
 		)
 		(stroke
 			(width 0)
@@ -23200,7 +23200,7 @@
 	)
 	(global_label "TDI"
 		(shape passive)
-		(at 406.4 383.54 270)
+		(at 406.4 223.52 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -23209,7 +23209,7 @@
 		)
 		(uuid "6626440f-96df-4998-a1db-5faf1581816e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 406.4 383.54 0)
+			(at 406.4 223.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23222,7 +23222,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 431.8 374.65 0)
+		(at 431.8 214.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -23232,7 +23232,7 @@
 		(dnp no)
 		(uuid "fa07bb2f-f4f5-4aae-ac9d-48a23d409ae0")
 		(property "Reference" "R151"
-			(at 438.15 373.38 0)
+			(at 438.15 213.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23242,7 +23242,7 @@
 			)
 		)
 		(property "Value" "4.7k"
-			(at 438.15 375.92 0)
+			(at 438.15 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23252,7 +23252,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 431.8 374.65 0)
+			(at 431.8 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23263,7 +23263,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 431.8 374.65 0)
+			(at 431.8 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23274,7 +23274,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 431.8 374.65 0)
+			(at 431.8 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23285,7 +23285,7 @@
 			)
 		)
 		(property "MPN" "CRCW06034K70FKEA"
-			(at 431.8 374.65 0)
+			(at 431.8 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23296,7 +23296,7 @@
 			)
 		)
 		(property "LCSC Part #" "C844931"
-			(at 431.8 374.65 0)
+			(at 431.8 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23323,7 +23323,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 431.8 365.76 0)
+		(at 431.8 205.74 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -23334,7 +23334,7 @@
 		(fields_autoplaced yes)
 		(uuid "13d5031a-fe47-4c02-adf5-d01ada3f8bf9")
 		(property "Reference" "#PWR911"
-			(at 431.8 365.76 0)
+			(at 431.8 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23345,7 +23345,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 431.8 360.68 0)
+			(at 431.8 200.66 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23355,7 +23355,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 431.8 365.76 0)
+			(at 431.8 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23366,7 +23366,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 431.8 365.76 0)
+			(at 431.8 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23377,7 +23377,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 431.8 365.76 0)
+			(at 431.8 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23401,7 +23401,7 @@
 	)
 	(wire
 		(pts
-			(xy 431.8 370.84) (xy 431.8 365.76)
+			(xy 431.8 210.82) (xy 431.8 205.74)
 		)
 		(stroke
 			(width 0)
@@ -23411,7 +23411,7 @@
 	)
 	(wire
 		(pts
-			(xy 431.8 378.46) (xy 431.8 383.54)
+			(xy 431.8 218.44) (xy 431.8 223.52)
 		)
 		(stroke
 			(width 0)
@@ -23421,7 +23421,7 @@
 	)
 	(global_label "TMS"
 		(shape passive)
-		(at 431.8 383.54 270)
+		(at 431.8 223.52 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -23430,7 +23430,7 @@
 		)
 		(uuid "a5a35bbb-5c11-4ff5-a161-450e060fdbb0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 431.8 383.54 0)
+			(at 431.8 223.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23443,7 +23443,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 457.2 374.65 0)
+		(at 457.2 214.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -23453,7 +23453,7 @@
 		(dnp no)
 		(uuid "3ec7ce69-03f1-4bb7-8180-618f192e5b87")
 		(property "Reference" "R152"
-			(at 463.55 373.38 0)
+			(at 463.55 213.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23463,7 +23463,7 @@
 			)
 		)
 		(property "Value" "4.7k"
-			(at 463.55 375.92 0)
+			(at 463.55 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23473,7 +23473,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 457.2 374.65 0)
+			(at 457.2 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23484,7 +23484,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 457.2 374.65 0)
+			(at 457.2 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23495,7 +23495,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 457.2 374.65 0)
+			(at 457.2 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23506,7 +23506,7 @@
 			)
 		)
 		(property "MPN" "CRCW06034K70FKEA"
-			(at 457.2 374.65 0)
+			(at 457.2 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23517,7 +23517,7 @@
 			)
 		)
 		(property "LCSC Part #" "C844931"
-			(at 457.2 374.65 0)
+			(at 457.2 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23544,7 +23544,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 457.2 365.76 0)
+		(at 457.2 205.74 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -23555,7 +23555,7 @@
 		(fields_autoplaced yes)
 		(uuid "100723a2-5b9c-416c-9403-e23612eb81d0")
 		(property "Reference" "#PWR912"
-			(at 457.2 365.76 0)
+			(at 457.2 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23566,7 +23566,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 457.2 360.68 0)
+			(at 457.2 200.66 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23576,7 +23576,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 457.2 365.76 0)
+			(at 457.2 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23587,7 +23587,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 457.2 365.76 0)
+			(at 457.2 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23598,7 +23598,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 457.2 365.76 0)
+			(at 457.2 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23622,7 +23622,7 @@
 	)
 	(wire
 		(pts
-			(xy 457.2 370.84) (xy 457.2 365.76)
+			(xy 457.2 210.82) (xy 457.2 205.74)
 		)
 		(stroke
 			(width 0)
@@ -23632,7 +23632,7 @@
 	)
 	(wire
 		(pts
-			(xy 457.2 378.46) (xy 457.2 383.54)
+			(xy 457.2 218.44) (xy 457.2 223.52)
 		)
 		(stroke
 			(width 0)
@@ -23642,7 +23642,7 @@
 	)
 	(global_label "TDO"
 		(shape passive)
-		(at 457.2 383.54 270)
+		(at 457.2 223.52 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -23651,7 +23651,7 @@
 		)
 		(uuid "9751f80c-3882-4a12-92c1-04af6944127a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 457.2 383.54 0)
+			(at 457.2 223.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23663,7 +23663,7 @@
 		)
 	)	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 508 374.65 0)
+		(at 508 214.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -23673,7 +23673,7 @@
 		(dnp no)
 		(uuid "193bd65f-063d-491e-ae3f-074903fe5278")
 		(property "Reference" "R154"
-			(at 514.35 373.38 0)
+			(at 514.35 213.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23683,7 +23683,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 514.35 375.92 0)
+			(at 514.35 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23693,7 +23693,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 508 374.65 0)
+			(at 508 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23704,7 +23704,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 508 374.65 0)
+			(at 508 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23715,7 +23715,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 508 374.65 0)
+			(at 508 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23726,7 +23726,7 @@
 			)
 		)
 		(property "MPN" "CRCW06031K00FKEA"
-			(at 508 374.65 0)
+			(at 508 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23737,7 +23737,7 @@
 			)
 		)
 		(property "LCSC Part #" "C844920"
-			(at 508 374.65 0)
+			(at 508 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23764,7 +23764,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 508 365.76 0)
+		(at 508 205.74 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -23775,7 +23775,7 @@
 		(fields_autoplaced yes)
 		(uuid "d6d7f4cf-74dc-4514-b0a0-50a5ee552d4c")
 		(property "Reference" "#PWR914"
-			(at 508 365.76 0)
+			(at 508 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23786,7 +23786,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 508 360.68 0)
+			(at 508 200.66 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23796,7 +23796,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 508 365.76 0)
+			(at 508 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23807,7 +23807,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 508 365.76 0)
+			(at 508 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23818,7 +23818,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 508 365.76 0)
+			(at 508 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23842,7 +23842,7 @@
 	)
 	(wire
 		(pts
-			(xy 508 370.84) (xy 508 365.76)
+			(xy 508 210.82) (xy 508 205.74)
 		)
 		(stroke
 			(width 0)
@@ -23852,7 +23852,7 @@
 	)
 	(wire
 		(pts
-			(xy 508 378.46) (xy 508 383.54)
+			(xy 508 218.44) (xy 508 223.52)
 		)
 		(stroke
 			(width 0)
@@ -23862,7 +23862,7 @@
 	)
 	(global_label "CCLK"
 		(shape passive)
-		(at 508 383.54 270)
+		(at 508 223.52 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -23871,7 +23871,7 @@
 		)
 		(uuid "f9d5bf5d-5e49-43d6-9e01-7d3bd5b4df71")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 508 383.54 0)
+			(at 508 223.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23884,7 +23884,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 533.4 374.65 0)
+		(at 533.4 214.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -23894,7 +23894,7 @@
 		(dnp no)
 		(uuid "bbe6c666-32c2-4aec-81a2-e0e38f729a48")
 		(property "Reference" "R155"
-			(at 539.75 373.38 0)
+			(at 539.75 213.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23904,7 +23904,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 539.75 375.92 0)
+			(at 539.75 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23914,7 +23914,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 533.4 374.65 0)
+			(at 533.4 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23925,7 +23925,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 533.4 374.65 0)
+			(at 533.4 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23936,7 +23936,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 533.4 374.65 0)
+			(at 533.4 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23947,7 +23947,7 @@
 			)
 		)
 		(property "MPN" "CRCW060310K0FKEA"
-			(at 533.4 374.65 0)
+			(at 533.4 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23958,7 +23958,7 @@
 			)
 		)
 		(property "LCSC Part #" "C844918"
-			(at 533.4 374.65 0)
+			(at 533.4 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23985,7 +23985,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 533.4 365.76 0)
+		(at 533.4 205.74 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -23996,7 +23996,7 @@
 		(fields_autoplaced yes)
 		(uuid "114a1c96-d962-4f4c-80b9-6fba62693898")
 		(property "Reference" "#PWR915"
-			(at 533.4 365.76 0)
+			(at 533.4 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24007,7 +24007,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 533.4 360.68 0)
+			(at 533.4 200.66 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24017,7 +24017,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 533.4 365.76 0)
+			(at 533.4 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24028,7 +24028,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 533.4 365.76 0)
+			(at 533.4 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24039,7 +24039,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 533.4 365.76 0)
+			(at 533.4 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24063,7 +24063,7 @@
 	)
 	(wire
 		(pts
-			(xy 533.4 370.84) (xy 533.4 365.76)
+			(xy 533.4 210.82) (xy 533.4 205.74)
 		)
 		(stroke
 			(width 0)
@@ -24073,7 +24073,7 @@
 	)
 	(wire
 		(pts
-			(xy 533.4 378.46) (xy 533.4 383.54)
+			(xy 533.4 218.44) (xy 533.4 223.52)
 		)
 		(stroke
 			(width 0)
@@ -24083,7 +24083,7 @@
 	)
 	(global_label "flash_mosi"
 		(shape passive)
-		(at 533.4 383.54 270)
+		(at 533.4 223.52 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -24092,7 +24092,7 @@
 		)
 		(uuid "c2e2293f-674d-4d93-94eb-dffb374abeca")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 533.4 383.54 0)
+			(at 533.4 223.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24105,7 +24105,7 @@
 	)
 	(symbol
 		(lib_id "roco_parts:CRCW0603")
-		(at 558.8 374.65 0)
+		(at 558.8 214.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -24115,7 +24115,7 @@
 		(dnp no)
 		(uuid "5b8b55b9-5ac5-4baf-b246-50701c093c38")
 		(property "Reference" "R156"
-			(at 565.15 373.38 0)
+			(at 565.15 213.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24125,7 +24125,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 565.15 375.92 0)
+			(at 565.15 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24135,7 +24135,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 558.8 374.65 0)
+			(at 558.8 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24146,7 +24146,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
-			(at 558.8 374.65 0)
+			(at 558.8 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24157,7 +24157,7 @@
 			)
 		)
 		(property "Description" "CRCW0603 (Device:R)"
-			(at 558.8 374.65 0)
+			(at 558.8 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24168,7 +24168,7 @@
 			)
 		)
 		(property "MPN" "CRCW060310K0FKEA"
-			(at 558.8 374.65 0)
+			(at 558.8 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24179,7 +24179,7 @@
 			)
 		)
 		(property "LCSC Part #" "C844918"
-			(at 558.8 374.65 0)
+			(at 558.8 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24206,7 +24206,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 558.8 365.76 0)
+		(at 558.8 205.74 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -24217,7 +24217,7 @@
 		(fields_autoplaced yes)
 		(uuid "dd1eedd6-92dd-46a9-aa8c-8b703c1e26bb")
 		(property "Reference" "#PWR916"
-			(at 558.8 365.76 0)
+			(at 558.8 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24228,7 +24228,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 558.8 360.68 0)
+			(at 558.8 200.66 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24238,7 +24238,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 558.8 365.76 0)
+			(at 558.8 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24249,7 +24249,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 558.8 365.76 0)
+			(at 558.8 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24260,7 +24260,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 558.8 365.76 0)
+			(at 558.8 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24284,7 +24284,7 @@
 	)
 	(wire
 		(pts
-			(xy 558.8 370.84) (xy 558.8 365.76)
+			(xy 558.8 210.82) (xy 558.8 205.74)
 		)
 		(stroke
 			(width 0)
@@ -24294,7 +24294,7 @@
 	)
 	(wire
 		(pts
-			(xy 558.8 378.46) (xy 558.8 383.54)
+			(xy 558.8 218.44) (xy 558.8 223.52)
 		)
 		(stroke
 			(width 0)
@@ -24304,7 +24304,7 @@
 	)
 	(global_label "flash_miso"
 		(shape passive)
-		(at 558.8 383.54 270)
+		(at 558.8 223.52 270)
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -24313,7 +24313,7 @@
 		)
 		(uuid "452253ef-c033-403f-ab90-d902b373a502")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 558.8 383.54 0)
+			(at 558.8 223.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24326,7 +24326,7 @@
 	)
 	(text "JTAG, configuration and MSPI terminations"
 		(exclude_from_sim no)
-		(at 406.4 355.6 0)
+		(at 406.4 191.4 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -24338,5 +24338,17 @@
 	(no_connect
 		(at 234.95 298.45)
 		(uuid "77fb6cac-e514-4309-a8cc-75bcf4f5ccdc")
+	)
+	(rectangle
+		(start 395 186)
+		(end 578 238)
+		(stroke
+			(width 0.1524)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "8f2a42f4-6a91-4b9e-8a95-2b6a3f41d1a1")
 	)
 )

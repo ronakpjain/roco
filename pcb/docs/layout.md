@@ -30,9 +30,9 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
   aligned grids plus the reverse-polarity protection MOSFET `Q32` and its gate
   pulldown `R372` near `J2`, and thirteen `TPD2EUSB30DRTR` SOT-9X3 ESD arrays
   (`U57–U69`) beside the J21/J22 Pmod/GPIO and J40/J41 JTAG/UART header pins:
-  - 28-part SDRAM/FPGA decoupling bank under U10 (`C400–C419`, `C430`,
-    `C100–C104`, `R100`, `R144`) on a 7 × 4 grid with offset through-vias
-    for GND/+1V1/+3V3 pads.
+  - `C401` and `C403` under U1 share its +1V1 and GND fanout vias directly
+    through their lands. The other 26 parts (`C400`, `C402`, `C404–C419`,
+    `C430`, `C100–C104`, `R100`, `R144`) remain under U10.
   - 16 regulator bias passives under the regulator blocks (two 4 × 2 banks).
   - 10 USB-host passives in a 5 × 2 grid under the host section.
   - 4 FIFO passives in a row under U33/U35.

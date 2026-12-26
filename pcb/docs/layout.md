@@ -18,17 +18,18 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
 
 ## Placement
 
-- **Front (F.Cu, 257 footprints):** connectors (`J1` USB-C, `J2` 5 V input,
-  `J20` USB-A host, `J21/J22` PMOD/GPIO, `J40/J41` debug headers, test points)
-  stay on the front and keep their edge/overhang access. The left column holds
+- **Front (F.Cu, 257 component footprints plus 3 fiducials and 2 tooling
+  holes):** connectors (`J1` USB-C, `J2` 5 V input, `J20` USB-A host,
+  `J21/J22` PMOD/GPIO, `J40/J41` debug headers, test points) stay on the front
+  and keep their edge/overhang access. The left column holds
   power entry, power path, the four regulators and rail test points; the centre
   holds U10 SDRAM directly above U1, the FPGA bypass ring, debug switches/LEDs,
   Y1 and the JTAG/UART headers; the right holds the USB hub, FIFO/JTAG bridges,
   EEPROMs, crystals and the USB host section.
-- **Back (B.Cu, 81 footprints):** passives on aligned grids plus the
-  reverse-polarity protection MOSFET `Q32` and its gate pulldown `R372` near
-  `J2`, and thirteen `TPD2EUSB30DRTR` SOT-9X3 ESD arrays (`U57–U69`) beside the
-  J21/J22 Pmod/GPIO and J40/J41 JTAG/UART header pins:
+- **Back (B.Cu, 81 component footprints plus 3 fiducials):** passives on
+  aligned grids plus the reverse-polarity protection MOSFET `Q32` and its gate
+  pulldown `R372` near `J2`, and thirteen `TPD2EUSB30DRTR` SOT-9X3 ESD arrays
+  (`U57–U69`) beside the J21/J22 Pmod/GPIO and J40/J41 JTAG/UART header pins:
   - 28-part SDRAM/FPGA decoupling bank under U10 (`C400–C419`, `C430`,
     `C100–C104`, `R100`, `R144`) on a 7 × 4 grid with offset through-vias
     for GND/+1V1/+3V3 pads.
@@ -87,17 +88,89 @@ through-holes. The `BGA_ESCAPE` rule area tracks U1's new position
 - Connector overhangs and edge clearances are preserved: J1/J2 at the top edge,
   J20 USB-A overhanging the bottom edge, J21/J22 at the right edge, J40/J41 and
   rail test points along the bottom.
-- The outline has no dedicated mounting holes. An enclosure can retain it
-  with four insulating edge clips, one at each of the two x-spans
-  [30, 34] mm and [64, 68] mm on both the top and bottom edges. Keep
-  the clip jaws within 1.3 mm of the edge on both faces; those rectangles
-  clear the current front and back footprint bounds. Support the board
-  under the connectors during plug insertion and verify clip tolerances
-  and mating-plug clearance against the enclosure model.
 - In3 +1V1 pour extends under the U10 back-side bank so all bank +1V1 vias land
   on their rail pour. Two extensions at the north edge of the pour keep the
   B.Cu `sdram_clk`, `sdram_a[11]`, and `sdram_dq[12]` routes on the same
   side of the +1V1/+3V3 split.
+
+## Mechanical and connector verification
+
+### Fiducials, tooling holes and assembly rails
+
+- **Global fiducials (`Fiducial_1mm_Mask2mm`):** 1 mm bare copper with a 2 mm
+  solder-mask opening, at least 3.5 mm from the board edge (JLCPCB recommends
+  ≥3.35 mm). Top: `FID1` (38.1, 4.9), `FID2` (13.9, 42.9), `FID3`
+  (64.1, 46.4). Bottom: `FID4` (7.1, 3.6), `FID5` (98.4, 39.6), `FID6`
+  (3.6, 53.6). Coordinates are mm from the board top-left origin. Board-only
+  footprints are excluded from the BOM and CPL. Five existing front-silkscreen
+  divider lines were split with 2.4 mm gaps around `FID1–FID3` and `TH1` so
+  no silkscreen clips their mask openings; DRC is clean.
+- **Tooling holes (`ToolingHole_1.152mm`):** two 1.152 mm non-plated holes with
+  0.074 mm solder-mask margin at `TH1` (25.4, 11.1) and `TH2` (64.9, 49.9),
+  in opposite quadrants roughly 56 mm apart. Their all-layer copper/footprint
+  keepout circles are clear and zone fills are regenerated around them.
+- **Standard PCBA rails:** the 102 × 60 mm board is below JLCPCB's 70 × 70 mm
+  single-board minimum for double-sided Standard PCBA, so 5 mm process rails
+  on two sides (or a panel) are required. Use the rails for panel handling and
+  confirm any additional JLCPCB-added rail fiducials/tooling holes in the
+  order preview; the on-board `FID1–FID6` and `TH1`/`TH2` remain the design
+  references. Re-check the assembly preview after any panelization change.
+
+### Mounting support and edge retention
+
+- This revision has **no dedicated screw-down mounting holes**: the 102 × 60 mm
+  outline is fully occupied by connectors on all four edges and dense component
+  banks inboard, so no clear 5 mm+ standoff footprint exists without a board
+  layout change. If screw mounting is required, add board ears/corner holes in
+  a future revision rather than placing a hole through routing or a connector
+  keepout.
+- The current enclosure retention is designed around four insulating edge
+  clips at the x-spans **[30, 34] mm** and **[64, 68] mm** on both the top and
+  bottom edges, with clip jaws within 1.3 mm of the edge on both faces. DRC
+  footprint bounds confirm these four rectangles remain clear of front and
+  back components. Verify clip grip, board thickness and edge clearance on the
+  physical assembly.
+- Support the board from below during plug insertion/removal. Provide
+  insulating enclosure bosses under the connector bodies rather than relying
+  on the connector solder joints:
+  - **J1 (USB-C):** body/overhang spans x 2.85–13.54 mm, y −1.92–7.08 mm,
+    overhanging the top edge by 1.92 mm. The back side under J1 is free of SMT
+    parts except `FID4` at (7.1, 3.6); keep any support boss clear of that
+    fiducial and of the shell slots.
+  - **J2 (5 V JST VH):** body spans x 13.88–22.93 mm, y 1.04–10.64 mm with the
+    keyed cable plug entering from the top. `Q32`/`R372` sit on the back near
+    this area; place a support boss on the clear strip near the top edge and
+    provide cable/plug overmold clearance.
+  - **J20 (USB-A):** body spans x 82.83–100.17 mm, y 48.02–63.98 mm and
+    overhangs the bottom edge by 3.98 mm. The back side under J20 has no SMT
+    parts; use two insulating bosses under the body, clear of the through-hole
+    shell tabs, and leave clearance below the board for the plug overmold.
+- **J21/J22 headers:** J21 is a 2×06 vertical male header wired to the
+  Digilent Pmod pinout (pins 1–4/7–10 signals, 5/11 GND, 6/12 `EXP_3V3`);
+  J22 is a custom 2×05 vertical header (pins 1–8 `gpio[0..7]`, pin 9 GND,
+  pin 10 `EXP_3V3`). Both sit inside the right edge (x ≤ 101.04 mm) and mate
+  vertically from the top. They are **not** right-angle female Pmod
+  receptacles: use a cable/ribbon harness or a vertical mating connector, and
+  verify cable housing clearance above the board. Do not direct-mate a
+  right-angle Pmod module without checking mechanical interference.
+- **J40/J41 headers:** vertical 2×06/1×04 headers at the bottom edge (y ≤
+  58.67 mm); mating access is from the top. Silkscreen labels the pinout and
+  the 11–12 / 3–4 shunt positions; verify probe/harness clearance above the
+  board.
+
+### Required physical fit checks (before production)
+
+1. Verify J1 and J20 plug insertion/removal clearances and overmold envelopes
+   against the enclosure front panel and support bosses; confirm no flex loads
+   the connector solder joints.
+2. Verify all four edge-clip jaw positions, retention force and clearance to
+   front/back components at the physical board thickness.
+3. Verify vertical mating clearance and pin orientation for J21/J22 and
+   J40/J41 using the actual cable/harness; confirm J21 is used as a Pmod-pinout
+   cable header, not a direct right-angle Pmod mate.
+4. Confirm the assembly preview shows the six on-board fiducials and two
+   tooling holes (or equivalent JLCPCB rail features for the required 5 mm
+   process rails).
 
 ## Verification commands
 

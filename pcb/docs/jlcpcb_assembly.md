@@ -39,6 +39,14 @@ directory; nothing in the generated package is used as an input to the design.
   SOT-9X3 `TPD2EUSB30DRTR` ESD arrays on the back) and mixed SMT/through-hole
   population. For SMT-only assembly, deselect the mixed through-hole parts and
   hand-solder them.
+- Because the board is 102 × 60 mm, add **5 mm process rails** (or a panel) to
+  meet the 70 × 70 mm Standard PCBA minimum for double-sided assembly. Six
+  1 mm/2 mm fiducials (`FID1–FID3` top, `FID4–FID6` bottom) and two 1.152 mm
+  NPTH tooling holes (`TH1`, `TH2`) are included on the board. These board-only
+  mechanical footprints are excluded from the BOM and CPL; confirm the order
+  preview and any JLCPCB-added rail fiducials/tooling holes. JLCPCB recommends
+  three or four fiducials along the board edges and two or three tooling holes
+  in opposite corners; the onboard set plus rails meets that intent.
 - The Gerber export runs with `--check-zones` to verify/refill the filled
   copper pours. In1, In4 and In6 are solid GND references.
 
@@ -53,6 +61,9 @@ converted to millimetres relative to the footprint origin). It searches the
 0/90/180/270° rotations and origin shifts that align the pad sets, using two
 equivalent orientations for non-polar two-pad passives.
 
+- Board-only fiducials and tooling holes (`FID1–FID6`, `TH1`, `TH2`) are
+  excluded from the BOM and CPL and appear only in the fabrication/placement
+  notes.
 - `U1` (`LFE5U-85F-6BG381C`, `C1551697`) has no public EasyEDA footprint; its
   CPL row falls back to the KiCad position and rotation.
 - `R8` (`CRCW06031K24FKEAC`, `C4009693`) has no public EasyEDA entry; the
@@ -82,5 +93,6 @@ stock returns.
 
 - [Parts selection and quantities](parts_selection.md)
 - [Layout, stackup and impedance notes](layout.md)
+- [Mechanical and connector verification](layout.md#mechanical-and-connector-verification)
 - [FTDI EEPROM provisioning](ftdi_eeprom.md)
 - [Power budget](power_budget.md)

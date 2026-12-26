@@ -2,8 +2,9 @@
 
 The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
 `LFE5U-85F-6BG381C` (CABGA381). The board is a routed 102 × 60 mm eight-layer
-design with 338 placed footprints (81 on the back), four signal
-layers with solid GND references and clean front/back silkscreen. See the [PCB layout notes](docs/layout.md)
+design with 338 component footprints plus six fiducials and two tooling holes
+(346 total, 84 on the back), four signal layers with solid GND references and
+clean front/back silkscreen. See the [PCB layout notes](docs/layout.md)
 for the floorplan, BGA fanout, stackup and fabrication details; hardware
 validation is pending.
 
@@ -148,11 +149,16 @@ clearance.
 - **Fabrication and mechanics:** In1.Cu, In4.Cu and In6.Cu are solid ground
   references around the four signal layers. In3.Cu carries the 1.1 V core and
   3.3 V distribution pours. No via-in-pad or POFV process is used: U1 and the
-  back decoupling bank use dog-bone/offset through-vias. Confirm the fab
-  stackup, BGA escape, 0.15 mm drill capability, impedance and power copper. Check
-  mating plugs, cable access and a mounting strategy; the board has no
-  dedicated mounting holes. Verify [parts and footprints](docs/parts_selection.md)
-  against exact order codes.
+  back decoupling bank use dog-bone/offset through-vias. Six 1 mm/2 mm
+  fiducials (`FID1–FID3` top, `FID4–FID6` bottom) and two 1.152 mm NPTH
+  tooling holes (`TH1`, `TH2`) are board-only features excluded from the
+  BOM/CPL. Standard PCBA requires 5 mm process rails/panelization because the
+  60 mm board width is below the 70 mm single-board minimum. The dense
+  102 × 60 mm outline has no screw-down mounting holes; enclosure retention
+  uses the verified four-edge-clip zones plus insulating connector support
+  bosses under J1/J2/J20. Verify [parts and footprints](docs/parts_selection.md)
+  against exact order codes and complete the physical connector/plug fit check
+  in [layout notes](docs/layout.md#mechanical-and-connector-verification).
 
 See the [hardware reference index](docs/README.md) for source PDFs, pin
 ownership, boot behavior and library maintenance.

@@ -34,7 +34,7 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
   (`U57–U69`) beside the J21/J22 Pmod/GPIO and J40/J41 JTAG/UART header pins:
   - 26 × 100 nF under U1 use the existing supply and ground vias in both
     lands: 12 on +1V1, four on +2V5 and ten on +3V3. The remaining eight
-    0603 core capacitors stay under U10 with `C100–C104`, `R100`, `R144`.
+    0603 core capacitors stay under U10 with `C100–C104` and `R144`.
     The local 0402 footprint uses 0.50 × 0.54 mm pads on 0.84 mm centers
     matching the C1525 assembly land pattern. Confirm the 0.8 mm row pitch
     and filled, capped vias with the assembler before production.
@@ -73,7 +73,15 @@ In5.Cu for the 3W exemption.
   (0.33 mm skew). Rerouted around the new USB corridors: `HUB_RBIAS` on
   In2.Cu, `FIFO_ISO_OE_N` moved from B.Cu to In2.Cu, and `FIFO_VCCD`
   crossed on a short In5/In2 detour with two vias; the removed GND stitch
-  via is replaced near (69.05, 19.05) mm.
+  via is replaced near (69.05, 19.05) mm. On the full-speed host, the
+  `PHY_USB_D_N/P` traces from U20 to R201/R200 each measure 9.18 mm in
+  the copper layers. Both traverse the stack once from front to back;
+  the positive trace also changes from In2.Cu to In5.Cu.
+
+- **SDRAM clock:** The 22 Ω series resistor R100 sits under U1. A 0.57 mm
+  F.Cu escape connects U1 C13 to a through-via in R100 pad 1. Use the
+  same filled, capped via process as the bypass capacitors. From pad 2,
+  the clock runs on B.Cu and crosses to F.Cu once on its way to U10 pin 38.
 
 ## Fab and assembly notes
 
@@ -110,9 +118,7 @@ In5.Cu for the 3W exemption.
   J20 USB-A overhanging the bottom edge, J21/J22 at the right edge, J40/J41 and
   rail test points along the bottom.
 - In3 +1V1 pour extends under the U10 back-side bank so all bank +1V1 vias land
-  on their rail pour. Two extensions at the north edge of the pour keep the
-  B.Cu `sdram_clk`, `sdram_a[11]`, and `sdram_dq[12]` routes on the same
-  side of the +1V1/+3V3 split.
+  on their rail pour.
 
 ## Mechanical and connector verification
 

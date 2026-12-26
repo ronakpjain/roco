@@ -684,7 +684,7 @@ _add(
         lowering="opt_clean",
         cover=CoverConfig(
             parameters=_p(T_POWERUP=8, REFRESH_CYCLES=64),
-            depth=120,
+            depth=180,
         ),
         description="SDRAM command pins, bursts, refresh and read assembly",
     )
@@ -791,7 +791,7 @@ _add(
         engine="smtbmc bitwuzla",
         proof_depth=10,
         lowering="opt_clean",
-        cover=CoverConfig(parameters=_p(PowerupCycles=8), depth=104),
+        cover=CoverConfig(parameters=_p(PowerupCycles=8), depth=164),
         description="AXI-to-SDRAM word coherence through the pin-level memory model",
     )
 )

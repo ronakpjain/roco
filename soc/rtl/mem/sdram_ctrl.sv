@@ -134,7 +134,10 @@ module sdram_ctrl #(
   logic [REFRESH_W-1:0] refresh_cnt;
   logic refresh_pending;
   logic pre_for_refresh;
-  logic init_refs;
+  // W9825G6KH §7.1: mask DQ during power-up and issue eight AUTO REFRESH
+  // commands after precharge-all, before programming the mode register.
+  logic [2:0] init_refs;
+  logic [1:0] cmd_dqm;
 
   logic [22:0] cmd_addr;
   logic [3:0] cmd_len;
@@ -190,11 +193,12 @@ module sdram_ctrl #(
       .sd_ras_n(sd_ras_n),
       .sd_cas_n(sd_cas_n),
       .sd_we_n(sd_we_n),
-      .sd_dqm(sd_dqm),
+      .sd_dqm(cmd_dqm),
       .sd_dq_out(sd_dq_out),
       .sd_dq_oe(sd_dq_oe)
   );
 
+  assign sd_dqm = init_done ? cmd_dqm : 2'b11;
   assign req_ready = (state == S_IDLE) && init_done && !refresh_pending;
   assign wready = (state == S_WRITE) && (wr_phase == 2'd0);
 
@@ -207,7 +211,7 @@ module sdram_ctrl #(
       refresh_cnt <= '0;
       refresh_pending <= 1'b0;
       pre_for_refresh <= 1'b0;
-      init_refs <= 1'b0;
+      init_refs <= '0;
       init_done <= 1'b0;
       cmd_addr <= '0;
       cmd_len <= '0;
@@ -228,8 +232,12 @@ module sdram_ctrl #(
       rvalid <= 1'b0;
       rlast <= 1'b0;
 
-      // Refresh interval counter.
-      if (refresh_cnt >= REFRESH_W'(REFRESH_CYCLES)) begin
+      // Keep deadlines independent of burst drain and precharge time.
+      // Restarting at service would accumulate those delays over 8192 rows.
+      if (!init_done) begin
+        refresh_cnt <= '0;
+      end else if (refresh_cnt >= REFRESH_W'(REFRESH_CYCLES - 1)) begin
+        refresh_cnt <= '0;
         refresh_pending <= 1'b1;
       end else begin
         refresh_cnt <= refresh_cnt + 1'b1;
@@ -263,10 +271,10 @@ module sdram_ctrl #(
 
         S_INIT_REF_WAIT: begin
           if (wait_cnt == 16'd0) begin
-            if (init_refs) begin
+            if (init_refs == 3'd7) begin
               state <= S_INIT_MRS;
             end else begin
-              init_refs <= 1'b1;
+              init_refs <= init_refs + 3'd1;
               state <= S_INIT_REF;
             end
           end else begin
@@ -282,7 +290,6 @@ module sdram_ctrl #(
         S_INIT_MRS_WAIT: begin
           if (wait_cnt == 16'd0) begin
             init_done <= 1'b1;
-            refresh_cnt <= '0;
             state <= S_IDLE;
           end else begin
             wait_cnt <= wait_cnt - 16'd1;
@@ -292,7 +299,6 @@ module sdram_ctrl #(
         S_IDLE: begin
           if (refresh_pending) begin
             refresh_pending <= 1'b0;
-            refresh_cnt <= '0;
             pre_for_refresh <= 1'b1;
             if (row_open) begin
               state <= S_PRECHARGE;

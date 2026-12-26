@@ -111,21 +111,38 @@ module tb_sdram_ctrl #(
   integer cycle_count = 0;
   integer last_refresh = -1;
   integer periodic_refreshes = 0;
+  integer startup_refreshes = 0;
+  integer refresh_epoch = -1;
+  logic mode_loaded = 0;
   always @(posedge clk) begin
     cycle_count = cycle_count + 1;
     if (rst) begin
       last_refresh = -1;
       periodic_refreshes = 0;
+      startup_refreshes = 0;
+      refresh_epoch = -1;
+      mode_loaded = 0;
     end else begin
+      if (!init_done && (sd_dqm !== 2'b11 || sd_dq_oe !== 1'b0))
+        $fatal(1, "SDRAM data bus not masked during initialization");
+      if (!sd_cs_n && !sd_ras_n && !sd_cas_n && !sd_we_n) begin
+        if (startup_refreshes != 8 || mode_loaded)
+          $fatal(1, "unexpected mode load after %0d startup refreshes", startup_refreshes);
+        mode_loaded = 1;
+      end
+      if (init_done && !mode_loaded) $fatal(1, "missing SDRAM mode load");
+      if (init_done && refresh_epoch < 0) refresh_epoch = cycle_count;
       if (last_refresh >= 0 && !sd_cs_n && cycle_count - last_refresh < u_ctrl.T_RFC)
         $fatal(1, "command issued before refresh recovery completed");
       if (!sd_cs_n && !sd_ras_n && !sd_cas_n && sd_we_n) begin
+        if (!init_done) startup_refreshes = startup_refreshes + 1;
         if (init_done && last_refresh >= 0) begin
-          // Row precharge can shift successive command times by a few clocks.
-          // The first refresh also drains the request pending during power-up.
-          if (periodic_refreshes > 0 && cycle_count - last_refresh < CLK_HZ / 130_000 - 16)
-            $fatal(1, "periodic refresh counter wrapped or truncated");
           periodic_refreshes = periodic_refreshes + 1;
+          // Check absolute deadlines. The first refresh closes the open row;
+          // subsequent idle refreshes must not inherit that precharge delay.
+          if (cycle_count - refresh_epoch < periodic_refreshes * u_ctrl.REFRESH_CYCLES ||
+              cycle_count - refresh_epoch > periodic_refreshes * u_ctrl.REFRESH_CYCLES + 8)
+            $fatal(1, "periodic refresh drift at command %0d", periodic_refreshes);
         end
         last_refresh = cycle_count;
       end
@@ -292,7 +309,7 @@ module tb_sdram_ctrl #(
     end
 
     // Let several refresh intervals pass, then check retention.
-    repeat (2500) @(posedge clk);
+    repeat (16 * u_ctrl.REFRESH_CYCLES) @(posedge clk);
     expected[0] = 32'h1122_3344;
     expected[1] = 32'h1223_3445;
     expected[2] = 32'h1324_3546;
@@ -300,7 +317,7 @@ module tb_sdram_ctrl #(
     send_read(23'h000010, 4'd3, 4);
     check_burst(4, "retention");
 
-    if (periodic_refreshes < 2) $fatal(1, "missing periodic refreshes");
+    if (periodic_refreshes < 16) $fatal(1, "missing periodic refreshes");
     if (errors != 0) begin
       $display("tb_sdram_ctrl: %0d SDRAM protocol errors", errors);
       failures = failures + 1;

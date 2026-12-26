@@ -57,8 +57,23 @@ uses **four signal layers**, each adjacent to a solid GND plane, with the
 The B.Cu passive grids avoid the U1 dog-bone via field and connector
 through-holes. The four decorative back-side legend texts near U32/U33 were
 moved to B.Fab to clear the new pads; reference designators are compacted and
-hidden on the moved crystal/load-capacitor footprints. The `BGA_ESCAPE` rule area tracks U1's new position
-(41.5–60.5 mm × 15.6–33.1 mm) and includes In5.Cu for the 3W exemption.
+hidden on the moved crystal/load-capacitor footprints. The `BGA_ESCAPE` rule
+area tracks U1's new position (41.5–60.5 mm × 15.6–33.1 mm) and includes
+In5.Cu for the 3W exemption.
+
+- **USB pair routing:** The two 480 Mbps hub-to-FTDI links are single-layer
+  coupled pairs with one via at each end of each net. UART
+  (`UART_USB_D_N/P`) runs on In2.Cu between U30 pads 1/2 and U32 pads 7/8,
+  using via-in-pad transitions on the U30 pads and a short tuning jog near
+  U32 (0.16 mm routed skew). FIFO (`FIFO_USB_D_N/P`) runs on B.Cu between
+  U30 pads 3/4 and U33 pads 6/7, threading the 0.80 mm C300–C301 gap at
+  x ≈ 66.1 mm and carrying an outward tuning bump on FIFO_USB_D_N (0.19 mm
+  routed skew). FIFO pads 3/4 escape on F.Cu to paired vias at x ≈ 65.2 mm
+  left of U30. The upstream J1-to-U30 pair stays on In5.Cu across the top
+  (0.33 mm skew). Rerouted around the new USB corridors: `HUB_RBIAS` on
+  In2.Cu, `FIFO_ISO_OE_N` moved from B.Cu to In2.Cu, and `FIFO_VCCD`
+  crossed on a short In5/In2 detour with two vias; the removed GND stitch
+  via is replaced near (69.05, 19.05) mm.
 
 ## Fab and assembly notes
 

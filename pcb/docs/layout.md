@@ -23,8 +23,15 @@ zones. Both `check` and `release` include this step. Run `drc` as well for
 clearance, layer-specific width and connectivity checks. The Python check
 counts track centerlines including branches, excluding via barrels. Its
 length and via limits preserve routing improvements; they do not establish
-impedance or timing. Reduce the interim HUB_CRFILT, HUB_PLLFILT and FIFO_REF
-limits when those passives move closer.
+impedance or timing. Keep C302 and C303 beneath U30 with a single signal
+via each. Reduce the interim FIFO_REF limit when R352 moves closer.
+
+`make -C pcb route-inventory` ranks every net with tracks, vias or zones
+in `build/route-inventory.csv`. Review routes at least 5 mm longer than a
+tree joining pad centers, with four or more vias, or ten or more segments
+under 0.1 mm. The tree ignores obstacles, branching between pads, timing,
+pair matching and layer changes. The difference is not recoverable length.
+Inspect pours separately; track lengths omit their copper.
 
 Use filled, capped vias in U30's only ground pad (USB251xB Table 3-2,
 VSS) and both TPS62130 thermal pads. Keep six 0.20 mm drilled vias between
@@ -34,7 +41,7 @@ resistive estimate leaves little margin; see the power budget.
 
 ## Placement
 
-- **Front (F.Cu, 234 SMT placements, 10 through-hole parts, 3 fiducials and 2 tooling
+- **Front (F.Cu, 232 SMT placements, 10 through-hole parts, 3 fiducials and 2 tooling
   holes):** connectors (`J1` USB-C, `J2` 5 V input, `J20` USB-A host,
   `J21/J22` PMOD/GPIO, `J40/J41` debug headers, test points) stay on the front
   and keep their edge/overhang access. The left column holds
@@ -42,7 +49,7 @@ resistive estimate leaves little margin; see the power budget.
   holds U10 SDRAM directly above U1, the FPGA bypass ring, debug switches/LEDs,
   Y1 and the JTAG/UART headers; the right holds the USB hub, FIFO/JTAG bridges,
   EEPROMs, crystals and the USB host section.
-- **Back (B.Cu, 104 SMT placements plus 3 fiducials):** U31 under J1, passives on
+- **Back (B.Cu, 106 SMT placements plus 3 fiducials):** U31 under J1, passives on
   aligned grids plus the three oscillator crystals and their load capacitors
   placed beneath their ICs (Y2/C300/C301 under U30, Y3/C320/C321 under U32,
   Y4/C350/C351 under U33), the reverse-polarity protection MOSFET `Q32` and its gate

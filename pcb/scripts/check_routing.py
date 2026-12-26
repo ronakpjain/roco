@@ -11,12 +11,19 @@ def check(board):
     errors = []
     vias = defaultdict(list)
     lengths = defaultdict(float)
+    seen = set()
     for item in board.GetTracks():
         net = item.GetNetname()
         if item.GetClass() == "PCB_VIA":
             vias[net].append(item)
         else:
             lengths[net] += pcb.ToMM(item.GetLength())
+            if item.GetClass() == "PCB_TRACK":
+                endpoints = tuple(sorted((tuple(item.GetStart()), tuple(item.GetEnd()))))
+                key = net, item.GetLayer(), endpoints
+                if key in seen or endpoints[0] == endpoints[1]:
+                    errors.append(f"{net}: duplicate or zero-length trace at {item.GetStart()}")
+                seen.add(key)
 
     def require(ok, message):
         if not ok:
@@ -92,14 +99,18 @@ def check(board):
     budget("/Boot and main memory/SDRAM_CLK_MEM", 20, 1, 2.1)
     for net, limit in (("CCLK", 31), ("flash_mosi", 30), ("flash_miso", 38)):
         budget(net, limit, 2, 2.6)
-    # Interim ceilings on long analog routes, not target lengths.
     root = "/USB debug and programming/"
-    for name, limit, count in (("HUB_CRFILT", 37, 6), ("HUB_PLLFILT", 45, 6),
+    for ref, name in (("C302", "HUB_CRFILT"), ("C303", "HUB_PLLFILT")):
+        require(board.FindFootprintByReference(ref).IsFlipped() and
+                pad(ref, 1).GetNetname() == root + name and
+                pad(ref, 2).GetNetname() == "GND", f"{ref}: check hub filter placement")
+    for name, limit, count in (("HUB_CRFILT", 1, 1), ("HUB_PLLFILT", 6.5, 1),
+                               ("HUB_XI", 12.1, 3),
                                ("FT232H FIFO/FIFO_REF", 44, 2)):
         net = root + name
         require(0 < lengths[net] <= limit and len(vias[net]) <= count,
                 f"{name}: exceeds {limit} mm / {count} vias or missing")
-        if lengths[net] > 10:
+        if name.endswith("FIFO_REF") and lengths[net] > 10:
             print(f"Review {name}: {lengths[net]:.2f} mm to local passive")
     return errors
 

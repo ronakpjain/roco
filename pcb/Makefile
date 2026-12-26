@@ -2,7 +2,7 @@ KICAD_CLI ?= kicad-cli
 PYTHON ?= python3
 KICAD_PYTHON ?= $(shell test -x /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 && echo /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 || echo python3)
 
-.PHONY: check previews renders reports erc drc eeprom release routing
+.PHONY: check previews renders reports erc drc eeprom release routing route-inventory
 
 eeprom:
 	$(PYTHON) scripts/gen_ftdi_eeprom.py
@@ -16,6 +16,9 @@ check: erc routing | build
 
 routing:
 	$(KICAD_PYTHON) scripts/check_routing.py
+
+route-inventory: | build
+	$(KICAD_PYTHON) scripts/route_inventory.py
 
 build:
 	mkdir -p $@

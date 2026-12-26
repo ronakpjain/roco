@@ -70,6 +70,23 @@ at 5 V and draws 4.01 A at 4.75 V. USB-A and expansion loads are estimates.
 U6 retains adjustable OVLO and AUXOFF (device comparison table, p. 4).
 After a latched fault, remove the fault and cycle J2. U2 retains auto-retry.
 
+### Source transfer
+
+U7 uses [TPS2121](datasheets/TPS2121.pdf) XREF mode (§10.4). CP2 connects
+to the always-on 2.98 V rail. R18 (3.74 kΩ) and R19 (10 kΩ) divide IN1
+(`EXT_5V_PROT`) down to PR1. With both inputs valid, the nominal crossing is
+2.98 × 1.374 = 4.09 V at IN1, before comparator offset and tolerances.
+If only one input is valid it wins (Table 9-3). USB takeover requires an
+already qualified 3 A source. ST goes low on USB selection, disabling the
+external-only loads.
+
+For 2 A during the typical 5 µs transfer, Eq. 4 predicts 94 mV droop
+with 106 µF nominal on SYS_5V (C15, C50, C60, C70–71, C80–81), or
+200 mV at 50 µF effective. This excludes ESR, path loss and load shedding
+delay. The 5 µs figure is typical, not a maximum. At bring-up scope TP1,
+REG_EN, PROGRAMN and host VBUS while removing and reconnecting J2 under
+load. Check for supervisor trips and chatter during slow input ramps too.
+
 ### Protection, supervisor and regulator margins
 
 - **External input reverse protection:** `J2` pin 1 (`EXT_5V_IN`) feeds the

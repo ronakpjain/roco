@@ -13076,7 +13076,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "27.4k 1%"
+		(property "Value" "3.74k 1%"
 			(at 64.77 351.79 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13098,7 +13098,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C137728.html"
 			(at 67.31 350.52 0)
 			(hide yes)
 			(show_name no)
@@ -13109,7 +13109,7 @@
 				)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RC0603 (Device:R)"
 			(at 67.31 350.52 0)
 			(hide yes)
 			(show_name no)
@@ -13120,7 +13120,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW060327K4FKEA"
+		(property "MPN" "RC0603FR-073K74L"
 			(at 67.31 350.52 0)
 			(hide yes)
 			(show_name no)
@@ -13131,7 +13131,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C843937"
+		(property "LCSC Part #" "C137728"
 			(at 67.31 350.52 0)
 			(hide yes)
 			(show_name no)
@@ -17543,8 +17543,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 105.41 364.49 270)
+		(lib_id "power:+3V3")
+		(at 105.41 364.49 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17565,7 +17565,7 @@
 				)
 			)
 		)
-		(property "Value" "GND"
+		(property "Value" "AON_3V0"
 			(at 101.6 364.49 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17598,7 +17598,7 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+		(property "Description" "Power symbol creates a global label with name \"AON_3V0\""
 			(at 105.41 364.49 0)
 			(hide yes)
 			(show_name no)

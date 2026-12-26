@@ -4,7 +4,7 @@ Planning estimates, not measured consumption or guaranteed maximums. FPGA usage 
 
 | Component / load | Supply | Estimated current |
 |---|---:|---:|
-| FPGA core | 1.1 V | 3,000 mA (regulator sizing case; operating current TBD) |
+| FPGA core | 1.1 V | `Icore` (see routed estimate below) |
 | FPGA auxiliary | 2.5 V | 100 mA |
 | FPGA I/O banks | 3.3 V | 250 mA |
 | SDRAM | 3.3 V | 180 mA |
@@ -26,12 +26,33 @@ Planning estimates, not measured consumption or guaranteed maximums. FPGA usage 
 
 | Supply | Total current | Power | Planned regulator |
 |---|---:|---:|---|
-| 1.1 V | 3,000 mA | 3.300 W | TPS62130 |
+| 1.1 V | `Icore` (A) | `1.1 × Icore` W | TPS62130 (3 A rating) |
 | 2.5 V | 100 mA | 0.250 W | TPS62130 |
 | 3.3 V | 1,115 mA | 3.680 W | TPS63070 |
 | 4.98 V | 706 mA | 3.516 W | TPS63070 |
 | Raw 5 V control | 10 mA | 0.050 W | TPS7A1601 to ~2.98 V |
-| **Total load power** | — | **10.795 W** | |
+| **Total load power** | — | **7.495 + 1.1 × Icore W** | |
+
+## Routed estimate
+
+The December 13 `soc/build/roco.config` contains 244,874 `arc:` destinations
+on horizontal and vertical wires. Counting lengths 00/01 as one tile,
+02 as two and 06 as six gives 61,012 + 2 × 133,935 + 6 × 49,927 =
+628,444 tile spans. As a scale check, the generic
+[VTR 40 nm model](https://github.com/verilog-to-routing/vtr-verilog-to-routing/blob/master/vtr_flow/arch/timing/k6_frac_N10_mem32K_40nm.xml)
+uses 22.5 fF per tile and 4 fF per switch output. That gives 15.12 nF.
+These are proxy values; ECP5 capacitance and tile dimensions differ.
+
+Using the dominant 48 MHz clock and Lattice's suggested 15–25% activity
+for this utilization (Power Management §5), `I = C × 1.1 × 48e6 × AF / 2`
+gives **60–100 mA for those routes**. Adding the 212 mA static reference
+gives **272–312 mA before other switching loads**. This is a partial
+estimate, neither an operating range nor a guaranteed lower bound.
+It omits logic internals, local loads, clocks, RAM, DSP, PLL, glitches
+and the higher rate on SDRAM paths. At 20% activity, use
+`Icore ≈ 0.292 A + Pother / 1.1 V` until a device-specific report is available.
+For example, 0.23 W of other switching would put the core near 0.50 A;
+0.78 W would put it near 1.00 A. Neither residual is measured.
 
 ## Input current
 
@@ -41,13 +62,14 @@ external-input reverse-polarity MOSFET), 85% combined converter efficiency and
 `I × (5 − 0.20 × I) = P / 0.85` for the lower current and add 0.010 A. Cable
 drop and startup transients are excluded.
 
-| Case | Regulated load | Connector current |
-| --- | ---: | ---: |
-| 0.5 A FPGA core | 7.996 W | 2.06 A |
-| 1.0 A FPGA core | 8.546 W | 2.22 A |
-| 1.5 A FPGA core | 9.096 W | 2.37 A |
-| 3.0 A FPGA core (regulator sizing case) | 10.746 W | 2.86 A |
-| 3.0 A FPGA core case with 25% extra regulated load | 13.433 W | 3.72 A |
+| Core sensitivity case | Regulated load with peripherals | J2 current | USB-C only current | Estimated R50-to-U1 drop |
+| --- | ---: | ---: | ---: | ---: |
+| 0.5 A | 7.995 W | 2.06 A | 1.16 A | 8.7 mV |
+| 1.0 A | 8.545 W | 2.22 A | 1.30 A | 17.3 mV |
+| 1.5 A | 9.095 W | 2.37 A | 1.45 A | 26.0 mV |
+
+The following protection checks deliberately stress the regulator at
+its 3 A rating (10.745 W regulated with peripherals, 2.86 A at J2).
 
 The schematic keeps USB-A VBUS and expansion power off on USB-C alone.
 Removing those loads and the VBUS discharge resistor leaves 7.40 W
@@ -155,9 +177,6 @@ margin. Do not qualify 3 A operation from this estimate.
   sites (58%), 13,716 registers (16%), 10 of 208 block RAMs, eight of 156 DSP
   multipliers and one PLL. The clock constraints were 48 MHz core and 96 MHz
   SDRAM. This reports resource use, without signal activity or rail current.
-- The [ULX3S](https://github.com/ulx3s/ulx3s) supports the same 85F part
-  with 1.5/2 A-class switching regulators. That is a board-design comparison;
-  it does not establish the current for this SoC.
 
 Keep the 3 A-class TPS62130 candidate for headroom. For a design-specific
 number, import the routed Diamond NCD and TRACE report into

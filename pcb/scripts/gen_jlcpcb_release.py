@@ -115,8 +115,15 @@ def generate_bom(board, outdir: Path):
     rows = []
     for (footprint, value, lcsc, mpn), refs in groups.items():
         rows.append([", ".join(refs), footprint, len(refs), value, lcsc, mpn])
-    write_csv(outdir / "roco_pcb_bom.csv",
-              ["Designator", "Footprint", "Quantity", "Value", "LCSC Part #", "MPN"], rows)
+    header = ["Designator", "Footprint", "Quantity", "Value", "LCSC Part #", "MPN"]
+    write_csv(outdir / "roco_pcb_bom.csv", header, rows)
+    # Same die, package and temperature range; separate BOM for consignment.
+    alternate = [row.copy() for row in rows]
+    u1 = next(row for row in alternate if row[0] == "U1")
+    if u1[3:] != ["LFE5U-85F-6BG381C", "C1551697", "LFE5U-85F-6BG381C"]:
+        raise SystemExit("Requalify the U1 alternate after an FPGA change")
+    u1[3:] = ["LFE5U-85F-8BG381C", "C1552002", "LFE5U-85F-8BG381C"]
+    write_csv(outdir / "roco_pcb_bom_grade8.csv", header, alternate)
     total = sum(row[2] for row in rows)
     print(f"BOM: {len(rows)} lines, {total} designators" + (f", skipped {skipped}" if skipped else ""))
     return rows
@@ -203,6 +210,56 @@ def match_pads(kpads, epads, nonpolar):
     return theta, shift, err, method
 
 
+def verify_placements(board, rows, parts):
+    """Project package coordinates from the exported CPL back onto board copper."""
+    origin = board.GetDesignSettings().GetAuxOrigin()
+    by_ref = {row[0]: row for row in rows}
+    with (ROOT / "libraries/sources/ECP5U-85-pinout.csv").open() as source:
+        reader = csv.reader(source)
+        header = next(row for row in reader if row and row[0] == "PAD")
+        col = header.index("CABGA381")
+        balls = [row[col] for row in reader if len(row) > col and row[col] not in ("", "-")]
+    grid = "ABCDEFGHJKLMNPRTUVWY"
+    bga = [(n, (int(n[1:]) - 10.5) * 0.8, (grid.index(n[0]) - 9.5) * 0.8)
+           for n in balls]
+    if len(set(balls)) != 381:
+        raise SystemExit("Incomplete Lattice CABGA381 ball map")
+    for ref in ("U1", "Q32", "D3", "D4"):
+        fp = board.FindFootprintByReference(ref)
+        _, x, y, side, angle = by_ref[ref]
+        bottom = side == "Bottom"
+        if bottom != fp.IsFlipped() or bottom != (ref == "Q32"):
+            raise SystemExit(f"{ref}: wrong placement side")
+        cx = pcbnew.ToMM(origin.x) + float(x.removesuffix("mm"))
+        cy = pcbnew.ToMM(origin.y) - float(y.removesuffix("mm"))
+        pads = {p.GetNumber(): p for p in fp.Pads()}
+        code = field_text(fp, "LCSC Part #")
+        package = bga if ref == "U1" else parts[code]["pads"]
+        if set(pads) != {p[0] for p in package} or len(pads) != len(package):
+            raise SystemExit(f"{ref}: package pad numbers differ")
+        for number, px, py in package:
+            dx, dy = rot((px, py), float(angle))
+            pad = pads[number]
+            pos = pad.GetPosition()
+            ex = abs(cx + (-dx if bottom else dx) - pcbnew.ToMM(pos.x))
+            ey = abs(cy + dy - pcbnew.ToMM(pos.y))
+            if code == "C83659":
+                # EasyEDA SMB lands: 2.0475 x 2.241 mm. Different pad lengths
+                # shift both centres outward; check actual overlap on each end.
+                box = pad.GetBoundingBox()
+                if float(angle) % 180 or fp.GetOrientationDegrees() % 180:
+                    raise SystemExit(f"{ref}: expected horizontal SMB lands")
+                for size, target, delta, minimum in (
+                    (box.GetWidth(), 2.0475, ex, 1.8), (box.GetHeight(), 2.241, ey, 2.2)
+                ):
+                    width = pcbnew.ToMM(size)
+                    if min(width, target, (width + target) / 2 - delta) < minimum:
+                        raise SystemExit(f"{ref}.{number}: insufficient SMB land overlap")
+            elif math.hypot(ex, ey) > (0.001 if ref == "U1" else 0.05):
+                raise SystemExit(f"{ref}.{number}: CPL misses copper by {ex:g}, {ey:g} mm")
+    print("CPL verified: U1 Lattice ball map, Q32 mirrored pins, D3/D4 SMB land overlap")
+
+
 def generate_cpl(board, outdir: Path):
     parts, fallbacks = load_easyeda()
     origin = board.GetDesignSettings().GetAuxOrigin()
@@ -248,6 +305,7 @@ def generate_cpl(board, outdir: Path):
         table.append((ref, footprint, lcsc, entry["package"], theta, delta[0], -delta[1], err, method))
         if not err <= WARN_MM:
             flags += 1
+    verify_placements(board, rows, parts)
     write_csv(outdir / "roco_pcb_cpl.csv",
               ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"], rows)
 
@@ -388,6 +446,18 @@ def write_notes(board, metrics, outdir: Path, bom_rows, cpl_rows, table, flags, 
             ", ".join(f"`{row[0]}` ({row[2]})" for row in no_easyeda) + "."
     if flagged_summary:
         cpl_note += "\n\nFlagged / check in preview:\n\n" + flagged_summary
+    cpl_note += """
+
+Local checks: U1 matches all 381 Lattice ball positions (A1 corner upper
+left in top view; A1 itself is unpopulated). Q32 matches all eight pins
+after mirroring. D3 and D4 are bidirectional: their symmetric pad spacing
+difference leaves at least 1.8 × 2.2 mm land overlap at each end.
+"""
+    alternate_note = (
+        "For a consigned LFE5U-85F-8BG381C use `roco_pcb_bom_grade8.csv` "
+        "instead of the default BOM with the same CPL and Gerbers. Confirm "
+        "availability and A1 orientation with the assembler before payment."
+    )
 
     order_notes = f"""# roco PCB — JLCPCB order package
 
@@ -439,7 +509,9 @@ CPL notes:
 
 {cpl_note}
 
-Remaining stock exceptions (LCSC lookup {today}; see `docs/lcsc_stock_notes.csv`):
+{alternate_note}
+
+Stock exceptions (JLCPCB snapshot 2026-12-26; reconfirm before ordering):
 
 {stock_lines}
 
@@ -474,9 +546,11 @@ Assembly details:
 
 Use Standard PCBA for the special stackup and double-sided placement. Check the JLCPCB placement preview for pin-1 orientation.
 
-## Stock caveat (LCSC snapshot {today})
+## Stock caveat (JLCPCB snapshot 2026-12-26)
 
 {stock_lines}
+
+{alternate_note}
 
 See `roco_pcb_jlcpcb_order_notes.md` for the full order checklist and CPL notes.
 """

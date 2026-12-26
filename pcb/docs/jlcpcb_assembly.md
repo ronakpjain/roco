@@ -17,6 +17,8 @@ directory; nothing in the generated package is used as an input to the design.
   fabrication.
 - `roco_pcb_bom.csv` — grouped assembly BOM with `MPN` and `LCSC Part #`
   populated for every designator.
+- `roco_pcb_bom_grade8.csv` — standalone alternative for consigned
+  `LFE5U-85F-8BG381C` (`C1552002`). Only U1 changes. Use one BOM per order.
 - `roco_pcb_cpl.csv` — assembly placement file with JLCPCB/EasyEDA footprint
   rotation and origin corrections.
 - `roco_pcb_lcsc_stock_notes.csv` — a copy of the tracked
@@ -64,12 +66,17 @@ equivalent orientations for non-polar two-pad passives.
 - Board-only fiducials and tooling holes (`FID1–FID6`, `TH1`, `TH2`) are
   excluded from the BOM and CPL and appear only in the fabrication/placement
   notes.
-- `U1` (`LFE5U-85F-6BG381C`, `C1551697`) has no public EasyEDA footprint; its
-  CPL row falls back to the KiCad position and rotation.
+- `U1` has no public EasyEDA footprint. The release checks the top-side CPL
+  position and rotation against all 381 positions in the Lattice pinout.
+  Confirm the A1 corner at upper left in top view; A1 itself has no ball.
+- `Q32` uses the EasyEDA SOIC-8 origin. The release checks the bottom-side
+  mirror and all eight pin positions within 0.05 mm.
 - `R8`, `R18` and `R22` use 1% Yageo 0603 parts. `U11` uses `C401671`
   for the same `W25Q128JVSIM` with programmable QE defaulting to zero.
 - `D3`/`D4` (`SMBJ6.0CA-E3/52`) match the generic SMB EasyEDA footprint with a
   0.44 mm pad-centre difference and are flagged in `cpl_corrections.md`.
+  Both ends move outward equally. The release requires at least 1.8 × 2.2 mm
+  overlap per land. These bidirectional parts can turn 180°.
 - Always check the JLCPCB placement preview before payment; the order preview
   is authoritative.
 
@@ -80,8 +87,11 @@ The canonical stock snapshot is [lcsc_stock_notes.csv](lcsc_stock_notes.csv)
 LCSC/MPN against the board before copying it into the package.
 
 - **`U1` `LFE5U-85F-6BG381C` / `C1551697`** — LCSC stock **0**; no in-stock
-  pin-compatible ECP5 45F/85F variant was found. Keep the exact part and source
-  or consign it separately.
+  stocked JLCPCB speed grade was found. For consignment, check
+  [Mouser's grade 8 listing](https://www.mouser.com/en/ProductDetail/Lattice/LFE5U-85F-8BG381C).
+  The [Lattice ordering tables](ECP5-ECP5-5G-Family-Data-Sheet-FPGA-DS-02012-v3.4.pdf)
+  on pp. 100–101 list both grades as commercial ECP5U-85F CABGA381.
+  Use the same board and CPL. Verify timing for the fitted grade.
 - **`U20` `TUSB1106IPWRQ1` / `C2671848`** — LCSC stock **3** pieces;
   a five-board order needs replenishment, consignment or fewer boards.
 

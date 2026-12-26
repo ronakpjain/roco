@@ -2,6 +2,12 @@
 
 The release package is generated reproducibly from the routed board with:
 
+> **Current status:** the board is a 75 × 75 mm placement-only revision;
+routing was removed. Do not order the old package under `pcb/build/jlcpcb/`
+until routing returns and `make -C pcb release` passes again.
+
+
+
 ```sh
 make -C pcb release
 ```
@@ -31,27 +37,26 @@ directory; nothing in the generated package is used as an input to the design.
 
 ## Order settings
 
-- PCB: **8 layers**, **102 × 60 mm**, **1.6 mm**, minimum via
-  **0.15 mm drill / 0.30 mm pad**, minimum routed width **0.115 mm**.
-  Confirm the [USB cross-sections](layout.md) with CAM before fabrication.
+- PCB: **8 layers**, **75 × 75 mm**, **1.6 mm**, target via
+  **0.15 mm drill / 0.30 mm pad**, target routed width **0.115 mm**.
+  Confirm the routing geometry and USB cross-sections with CAM after rerouting.
 - Stackup: **JLC08161H-3313** (1 oz outer / 0.5 oz inner copper):
   F.Sig / In1 GND / In2 Sig / In3 Power / In4 GND / In5 Sig / In6 GND / B.Sig.
 - Select surface finish, solder-mask and silkscreen colors on the order page.
 - Assembly requires the **Standard PCBA** tier for the controlled-impedance
-  stackup, with double-sided placement (small passives and fourteen
-  SOT-9X3 `TPD2EUSB30DRTR` ESD arrays on the back) and mixed SMT/through-hole
-  population. For SMT-only assembly, deselect the mixed through-hole parts and
-  hand-solder them.
-- Because the board is 102 × 60 mm, add **5 mm process rails** (or a panel) to
-  meet the 70 × 70 mm Standard PCBA minimum for double-sided assembly. Six
-  1 mm/2 mm fiducials (`FID1–FID3` top, `FID4–FID6` bottom) and two 1.152 mm
-  NPTH tooling holes (`TH1`, `TH2`) are included on the board. These board-only
-  mechanical footprints are excluded from the BOM and CPL; confirm the order
-  preview and any JLCPCB-added rail fiducials/tooling holes. JLCPCB recommends
-  three or four fiducials along the board edges and two or three tooling holes
-  in opposite corners; the onboard set plus rails meets that intent.
-- The Gerber export runs with `--check-zones` to verify/refill the filled
-  copper pours. In1, In4 and In6 are solid GND references.
+  stackup, with double-sided placement (144 front and 194 back footprints;
+  169 back-side small passives and fifteen SOT-9X3 `TPD2EUSB30DRTR` ESD
+  arrays U21/U31/U57–U69) and mixed SMT/through-hole population. For SMT-only
+  assembly, deselect the mixed through-hole parts and hand-solder them.
+- The 75 × 75 mm outline meets the 70 × 70 mm Standard PCBA minimum without
+  mandatory process rails, though the overhanging connectors still need the
+  order preview checked. Six 1 mm/2 mm fiducials (`FID1–FID3` top,
+  `FID4–FID6` bottom) and two 1.152 mm NPTH tooling holes (`TH1`, `TH2`) are
+  included on the board. These board-only mechanical footprints are excluded
+  from the BOM and CPL. JLCPCB recommends three or four fiducials along the
+  board edges and two or three tooling holes in opposite corners.
+- After routing, the Gerber export must run with `--check-zones` to verify and
+  refill the copper pours. In1, In4 and In6 are solid GND references.
 
 ## CPL generation
 

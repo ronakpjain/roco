@@ -1,12 +1,12 @@
 # roco PCB · KiCad 10
 
 The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
-`LFE5U-85F-6BG381C` (CABGA381). The board is a routed 102 × 60 mm eight-layer
-design with 338 component footprints plus six fiducials and two tooling holes
-(346 total, 97 on the back), four signal layers with solid GND references and
-clean front/back silkscreen. See the [PCB layout notes](docs/layout.md)
-for the floorplan, BGA fanout, stackup and fabrication details; hardware
-validation is pending.
+`LFE5U-85F-6BG381C` (CABGA381). The board is currently a **75 × 75 mm**
+eight-layer placement with 338 component footprints plus six fiducials and two
+tooling holes (346 total, 194 on the back). All tracks, vias and copper pours
+were removed for a clean placement revision; routing and release validation
+remain pending. See the [PCB layout notes](docs/layout.md) for the new
+floorplan, back-side usage, silkscreen frames and mechanical notes.
 
 ## Open and check the project
 
@@ -28,8 +28,10 @@ validation is pending.
    ```
 
 `reports` allows outstanding violations. `check` runs the Python checks
-followed by a failing ERC pass; run `make -C pcb erc` or `make -C pcb drc`
-directly as well. `release` gates on `check` and `drc`. If `kicad-cli` is
+followed by ERC and routing checks; `release` gates on `check` and `drc`.
+With routing intentionally removed from this placement snapshot, routing
+checks and `release` will fail until the board is routed; ERC and placement
+checks remain valid. `make -C pcb erc` or `make -C pcb drc` can be run directly. If `kicad-cli` is
 outside `PATH`, pass
 `KICAD_CLI=/path/to/kicad-cli`. The project also directs schematic plots and
 BOM exports to `pcb/build/`. See
@@ -99,82 +101,31 @@ The FPGA power sheet includes a child for all
 - The schematic brings the FIFO, USB host and expansion signals to the FPGA.
   Those interfaces are [reserved in the current RTL](docs/README.md#fpga-interfaces).
 
-## Design rules
+## Design rules and placement status
 
-`roco_pcb.kicad_pro` sets 0.10 mm minimum clearance and track width, 0.15 mm
-Default signal geometry and clearance, 0.18 mm hole clearance, 0.20 mm
-hole-to-hole and 0.30 mm copper-to-edge. Netclasses add Power (1.0 mm tracks),
-PowerControl (0.25 mm feedback/soft-start/enable), Switch (0.65 mm converter
-switching nodes), USB_Diff (90 Ω target, [layer-specific widths](docs/layout.md))
-and SDRAM (50 Ω
-target, 0.15 mm). High-current 5 V rails and buck switching nodes are routed
-as multi-layer copper pours with added via arrays; DRC rules require any
-track on those rails to be at least 0.8–1.2 mm wide.
-`roco_pcb.kicad_dru` sets 0.30 mm spacing from high-speed tracks to
-other tracks and vias, 0.23 mm minimum track width for Power/Switch nets and
-0.19 mm for PowerControl, per-rail 5 V width rules, solid-GND return-path
-checks for every high-speed layer, 0.5 mm USB intra-pair skew and SDRAM
-length-matching envelopes. The 3W rule exempts differential partners and
-items in the `BGA_ESCAPE` rule area. The board uses 0.30 mm / 0.15 mm drill
-and 0.45 mm / 0.20 mm drill through-vias. U1 uses 45° F.Cu dog-bone stubs to
-interstitial through-vias. Ground returns include via-in-pad connections.
-The stackup has four signal layers (F.Cu, In2.Cu, In5.Cu, B.Cu), solid GND
-planes on In1.Cu, In4.Cu and In6.Cu, and split +1V1/+3V3 pours on In3.Cu.
-Silkscreen overlap and over-mask checks are enabled with 0.10 mm minimum
-clearance.
+The project rules remain configured for the re-route: 0.10 mm minimum
+clearance and track width, 0.15 mm Default signal clearance, 0.18 mm hole
+clearance, 0.30 mm copper-to-edge, USB_Diff 90 Ω geometry, SDRAM 50 Ω geometry
+and solid-GND return-path rules on F.Cu/In2.Cu/In5.Cu/B.Cu. No tracks, vias or
+zones exist on the current board.
 
-## Schematic and layout audit
+- **Placement:** 75 × 75 mm rounded outline; 144 footprints on the front and
+  194 on the back. Power entry/regulators remain front-left; U10 SDRAM and U1
+  FPGA stay central; U30 hub and U40/U36/U37 buffers stay right. U32/U33 sit
+  in the lower front band, while their local decoupling and EEPROMs are on the
+  back. Front/back courtyard, edge, hole and silkscreen DRC is clean.
+- **Silkscreen:** existing section frames and labels are retained on the front
+  and back, with new right-column and lower-band frames and a reserved back
+  patch (x 62.5–74.5, y 39–48 mm) for `roco` and `EXP PWR`.
+- **Expected placement DRC result:** 0 spacing/hole/edge/silkscreen errors,
+  0 schematic parity issues, and 499 unconnected-pad items because routing is
+  absent.
+- **Fabrication:** 8 layers, 1.6 mm, JLC08161H-3313 target stackup; specify
+  filled, planarized, copper-capped vias (IPC-4761 Type VII) for SMT lands.
+  The 75 × 75 mm square meets the 70 × 70 mm Standard PCBA minimum without
+  process rails. Do not fabricate this unrouted snapshot; complete routing and
+  rerun all checks first.
 
-- **Checked:** ERC, local libraries, FPGA pin ownership and schematic-to-board
-  parity. The floorplan generator, `libraries/generate_board.py`, writes
-  `build/floorplan.kicad_pcb` separately from the routed project board.
-- **USB:** The USB2512B `VBUS_DET` uses the datasheet's two 100 kΩ resistors
-  on upstream VBUS. `CFG_SEL[1:0]` is strapped to `00`, which selects
-  self-powered, individual port-power switching mode per the
-  [USB2512B datasheet](docs/datasheets/USB251xB.pdf), Table 5-1.
-  `PRTPWR1`/`PRTPWR2` drive the active-low FTDI bridge resets
-  (`UART_BRIDGE_RESET_N`/`FIFO_BRIDGE_RESET_N`) with `R307`/`R308` pulldowns;
-  the datasheet specifies that `PRTPWR` is negated by `RESET_N` and USB bus
-  reset and asserted after hardware configuration when the host enables port
-  power. The bridges are downstream devices on those ports, so they stay in
-  reset until the hub and ports are configured and reset with a hub bus reset;
-  verify enumeration and reset timing on hardware. Resolve the descriptor and
-  power behavior when USB-C is the only source; program the versioned
-  [FTDI EEPROM images](docs/ftdi_eeprom.md). U31 sits beneath J1 and shares
-  both USB data vias with the connector. U21 protects J20. J1 and U30 are
-  about 61 mm apart by footprint origin; the upstream pair runs on In5.Cu
-  with 0.12 mm length difference from the shared vias to U30. The hub-to-UART/FIFO links are
-  coupled single-layer routes on In2.Cu and B.Cu with one via per net at
-  each end (0.16/0.19 mm skew); FIFO_VCCD bridges the new B.Cu corridor on
-  a short In5/In2 detour.
-- **Memory and FPGA:** Plan the 96 MHz SDRAM route and the BGA escape before
-  committing the remaining passive locations. The FPGA bypass ring is a
-  placement start; reassign positions based on each rail's balls and verify
-  loop inductance and nearby ground vias, especially for the core rail.
-  ECP5 JTAG/configuration terminations and CFG straps are corrected in the
-  schematic; `WRITEN` (T3) has no external pull-up because that BGA ball is
-  boxed in by existing escape routing and the ECP5 provides an internal weak
-  pull-up during configuration. Verify deterministic SPI reset behavior on
-  hardware if the boot flow depends on it.
-- **Power:** Prioritize input and output capacitor loops on U53–U56 before
-  routing signals. Validate [core current, regulator headroom and source
-  switchover](docs/power_budget.md). The 25% extra load case draws 3.72 A
-  at 5 V, above U6's nominal 3.58 A limit. After a latched fault, clear the
-  fault and cycle J2 power.
-- **Fabrication and mechanics:** In1.Cu, In4.Cu and In6.Cu are solid ground
-  references around the four signal layers. In3.Cu carries the 1.1 V core and
-  3.3 V distribution pours. **Require resin-filled, planarized and copper-capped
-  vias (POFV, IPC-4761 Type VII) in SMT lands on both sides.** Tenting alone
-  is insufficient. Confirm both drill sizes with CAM before ordering. Six 1 mm/2 mm
-  fiducials (`FID1–FID3` top, `FID4–FID6` bottom) and two 1.152 mm NPTH
-  tooling holes (`TH1`, `TH2`) are board-only features excluded from the
-  BOM/CPL. Standard PCBA requires 5 mm process rails/panelization because the
-  60 mm board width is below the 70 mm single-board minimum. The dense
-  102 × 60 mm outline has no screw-down mounting holes; enclosure retention
-  uses the verified four-edge-clip zones plus insulating connector support
-  bosses under J1/J2/J20. Verify [parts and footprints](docs/parts_selection.md)
-  against exact order codes and complete the physical connector/plug fit check
-  in [layout notes](docs/layout.md#mechanical-and-connector-verification).
-
-See the [hardware reference index](docs/README.md) for source PDFs, pin
-ownership, boot behavior and library maintenance.
+See the [layout notes](docs/layout.md) for placement details and the
+[parts list](docs/parts_selection.md) for exact order codes and connector
+mechanical checks.

@@ -5218,7 +5218,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://www.ti.com/lit/gpn/tusb320lai"
+			(property "Datasheet" "https://www.ti.com/lit/gpn/tusb320li"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -9772,7 +9772,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TUSB320LAI.pdf"
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TUSB320LI.pdf"
 			(at 219.71 109.22 0)
 			(hide yes)
 			(show_name no)

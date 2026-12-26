@@ -200,7 +200,7 @@
       (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "roco:RWB0012A_TEX" (id 2) (at 0 0 0)
       (effects (font (size 1.27 1.27)) hide))
-    (property "Datasheet" "https://www.ti.com/lit/gpn/tusb320lai" (id 3) (at 0 0 0)
+    (property "Datasheet" "https://www.ti.com/lit/gpn/tusb320li" (id 3) (at 0 0 0)
       (effects (font (size 1.27 1.27)) hide))
     (property "ki_keywords" "USB Type-C CC sink current detector GPIO I2C" (id 4) (at 0 0 0)
       (effects (font (size 1.27 1.27)) hide))

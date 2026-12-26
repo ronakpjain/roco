@@ -16834,7 +16834,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TUSB320LAI.pdf"
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TUSB320LI.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

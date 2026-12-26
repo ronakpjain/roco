@@ -14938,7 +14938,7 @@
 				)
 			)
 		)
-		(property "Value" "100n"
+		(property "Value" "10u"
 			(at 753.745 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14980,7 +14980,7 @@
 				)
 			)
 		)
-		(property "MPN" "GRM188R71C104KA01D"
+		(property "MPN" "CL10A106KP8NNNC"
 			(at 753.11 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -14991,7 +14991,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C45000"
+		(property "LCSC Part #" "C19702"
 			(at 753.11 69.85 0)
 			(hide yes)
 			(show_name no)

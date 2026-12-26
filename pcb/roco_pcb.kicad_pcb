@@ -7229,7 +7229,7 @@
 				)
 			)
 		)
-		(property "Value" "100n"
+		(property "Value" "10u"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "5d560154-3984-401b-bb08-d34c33d1a646")
@@ -7275,7 +7275,7 @@
 				)
 			)
 		)
-		(property "MPN" "GRM188R71C104KA01D"
+		(property "MPN" "CL10A106KP8NNNC"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7286,7 +7286,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C45000"
+		(property "LCSC Part #" "C19702"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

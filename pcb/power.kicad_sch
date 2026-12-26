@@ -4613,6 +4613,334 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "roco_power:TPS259470LRPWR"
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 19.05 10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Value" "TPS259470LRPWR"
+				(at 19.05 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Footprint" "roco:RPW0010A-MFG"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.ti.com/lit/gpn/tps25947"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "TPS259470LRPWR"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "RPW0010A-MFG"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TPS259470LRPWR_0_1"
+				(polyline
+					(pts
+						(xy 5.08 5.08) (xy 5.08 -22.86)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 5.08 -22.86) (xy 33.02 -22.86)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 33.02 5.08) (xy 5.08 5.08)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 33.02 -22.86) (xy 33.02 5.08)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin input line
+					(at 0 -5.08 0)
+					(length 5.08)
+					(name "EN_UVLO"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -10.16 0)
+					(length 5.08)
+					(name "OVLO"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin open_collector line
+					(at 38.1 -10.16 180)
+					(length 5.08)
+					(name "AUXOFF"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin open_collector line
+					(at 38.1 -5.08 180)
+					(length 5.08)
+					(name "~{FLT}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 0 0)
+					(length 5.08)
+					(name "IN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 38.1 0 180)
+					(length 5.08)
+					(name "OUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 0 -20.32 0)
+					(length 5.08)
+					(name "dVdt"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 38.1 -20.32 180)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 38.1 -15.24 180)
+					(length 5.08)
+					(name "ILM"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 0 -15.24 0)
+					(length 5.08)
+					(name "ITIMER"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "roco_power:TPS7A1601AQDGNRQ1"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -5245,7 +5573,7 @@
 		)
 		(uuid "4462fce5-9d27-571f-95a8-ac0a2f225afd")
 	)
-	(text "External 5 V eFuse (U6, TPS259470)"
+	(text "External 5 V eFuse (U6, TPS259470L)"
 		(exclude_from_sim no)
 		(at 648.97 49.53 0)
 		(effects
@@ -5362,7 +5690,7 @@
 		)
 		(uuid "8da52419-a392-5cc3-a822-cf74797dbc4a")
 	)
-	(text "Nominal USB limit 2.63 A; external limit 3.66 A. OVLO dividers and dV/dt caps sit beside each eFuse."
+	(text "Nominal USB limit 2.69 A; external limit 3.58 A. OVLO dividers and dV/dt caps sit beside each eFuse."
 		(exclude_from_sim no)
 		(at 450.85 186.69 0)
 		(effects
@@ -16443,7 +16771,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1.00k 1%"
+		(property "Value" "931R 1%"
 			(at 760.73 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16465,7 +16793,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C163416.html"
 			(at 756.92 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -16476,7 +16804,7 @@
 				)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RC0603 (Device:R)"
 			(at 756.92 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -16487,7 +16815,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW06031K00FKEA"
+		(property "MPN" "RC0603FR-07931RL"
 			(at 756.92 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -16498,7 +16826,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C844920"
+		(property "LCSC Part #" "C163416"
 			(at 756.92 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -17091,7 +17419,7 @@
 		)
 	)
 	(symbol
-		(lib_id "roco_power:TPS259470ARPWR")
+		(lib_id "roco_power:TPS259470LRPWR")
 		(at 698.5 115.57 0)
 		(unit 1)
 		(body_style 1)
@@ -17111,7 +17439,7 @@
 				)
 			)
 		)
-		(property "Value" "TPS259470ARPWR"
+		(property "Value" "TPS259470LRPWR"
 			(at 717.55 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17153,7 +17481,7 @@
 				)
 			)
 		)
-		(property "MPN" "TPS259470ARPWR"
+		(property "MPN" "TPS259470LRPWR"
 			(at 698.5 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -17164,7 +17492,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C3662799"
+		(property "LCSC Part #" "C3662793"
 			(at 698.5 115.57 0)
 			(hide yes)
 			(show_name no)

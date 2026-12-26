@@ -68,7 +68,7 @@ bridge, EEPROM, bus switches and isolation control.
 
 The power sheet covers the [USB-C sink, eFuses, source mux and supervisors](power.kicad_sch)
 and has one child for the [point-of-load regulators](power_regulators.kicad_sch)
-(1.1 V and 2.5 V bucks, 3.3 V and 5.088 V buck-boosts).
+(1.1 V and 2.5 V bucks, 3.3 V and 4.98 V buck-boosts).
 The FPGA power sheet includes a child for all
 [FPGA rail bypass capacitors](fpga_bypass.kicad_sch).
 
@@ -156,8 +156,9 @@ clearance.
   hardware if the boot flow depends on it.
 - **Power:** Prioritize input and output capacitor loops on U53–U56 before
   routing signals. Validate [core current, regulator headroom and source
-  switchover](docs/power_budget.md). The planning case with 25% full-load
-  margin reaches 3.68 A near the external eFuse's nominal 3.66 A limit.
+  switchover](docs/power_budget.md). The 25% extra load case draws 3.72 A
+  at 5 V, above U6's nominal 3.58 A limit. After a latched fault, clear the
+  fault and cycle J2 power.
 - **Fabrication and mechanics:** In1.Cu, In4.Cu and In6.Cu are solid ground
   references around the four signal layers. In3.Cu carries the 1.1 V core and
   3.3 V distribution pours. No via-in-pad or POFV process is used: U1 and the

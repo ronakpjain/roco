@@ -8,7 +8,7 @@ is the assigned library ID and `datasheet` is the PDF stem under
 | Choose from | Entries |
 | --- | --- |
 | [roco](roco.kicad_sym) | `LFE5U-85F-6BG381C`, 13 units with all 381 balls exposed |
-| [roco_power](power.kicad_sym) | `TPS259470ARPWR`, `TUSB320LIRWBR`, `TPS7A1601AQDGNRQ1` |
+| [roco_power](power.kicad_sym) | `TPS259470ARPWR`, `TPS259470LRPWR`, `TUSB320LIRWBR`, `TPS7A1601AQDGNRQ1` |
 | [roco_parts](parts.kicad_sym) | All other catalog rows, including the `custom` symbols |
 
 The EEPROM search name is `93LC56BT-I_SN`; the MPN field preserves

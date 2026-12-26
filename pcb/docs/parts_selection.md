@@ -9,7 +9,8 @@ contacts are harness items. Rows without a part number still need selection.
 | Part | Qty | Purpose / short justification |
 |---|---:|---|
 | SHOU HAN TYPE-C16PIN | 1 | Combined USB-C power and USB 2.0 debug connector. |
-| TI TPS259470ARPWR | 2 | Input protection and inrush control; nominal current limits of 2.68 A (USB-C, R8 1.24 kΩ) and 3.33 A (external 5 V, R14 1.00 kΩ). |
+| TI TPS259470ARPWR | 1 | U2: USB-C input, auto-retry, 2.69 A nominal (R8 1.24 kΩ). |
+| TI TPS259470LRPWR | 1 | U6: external 5 V input, latch-off, 3.58 A nominal (R14 931 Ω). |
 | TI TPS2121RUXR | 1 | Selects USB or optional external 5 V without backfeeding the sources. |
 | TI TPS7A1601AQDGNRQ1 | 1 | Approximately 2.98 V always-on control supply. |
 | BAT54C | 1 | Diode-OR for the low-current control supply. |

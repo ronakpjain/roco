@@ -26598,7 +26598,7 @@
 		(layer "F.Cu")
 		(uuid "769660fd-8eca-5362-a3aa-53ea3519b66e")
 		(at 23.4 21.98)
-		(tags "TPS259470ARPWR ")
+		(tags "TPS259470LRPWR ")
 		(property "Reference" "U6"
 			(at -2.15 0.5 0)
 			(layer "F.SilkS")
@@ -26610,7 +26610,7 @@
 				)
 			)
 		)
-		(property "Value" "TPS259470ARPWR"
+		(property "Value" "TPS259470LRPWR"
 			(at -0.4 0 0)
 			(layer "F.Fab")
 			(uuid "6110914d-ebf6-441d-9bd4-7a49a4731cd9")
@@ -26644,7 +26644,7 @@
 				)
 			)
 		)
-		(property "MPN" "TPS259470ARPWR"
+		(property "MPN" "TPS259470LRPWR"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -26655,7 +26655,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C3662799"
+		(property "LCSC Part #" "C3662793"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -36311,7 +36311,7 @@
 				)
 			)
 		)
-		(property "Value" "1.00k 1%"
+		(property "Value" "931R 1%"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "d444000c-a4b5-4f34-97d5-e3827ee905ad")
@@ -36322,7 +36322,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C163416.html"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -36334,7 +36334,7 @@
 				)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RC0603 (Device:R)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -36358,7 +36358,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW06031K00FKEA"
+		(property "MPN" "RC0603FR-07931RL"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -36369,7 +36369,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C844920"
+		(property "LCSC Part #" "C163416"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

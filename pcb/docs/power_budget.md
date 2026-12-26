@@ -51,22 +51,24 @@ drop and startup transients are excluded.
 
 The schematic keeps USB-A VBUS and expansion power off on USB-C alone.
 Removing those loads and the VBUS discharge resistor leaves 7.40 W
-of regulated load in the 3 A core sizing case, or about 1.88 A at the
-connector (2.39 A with 25% margin). The USB-C eFuse is programmed with
-`R8 = 1.24 kΩ`, giving a nominal **2.68 A** threshold and a guaranteed
-minimum of about **2.41 A** at the TPS25947 −10% tolerance (maximum ~2.95 A,
-below the 3 A USB-C advertisement). Lower USB-C advertisements leave the USB
-power path off.
+of regulated load in the 3 A core sizing case, or about 1.89 A at the
+connector (2.42 A with 25% margin). From [TPS25947](datasheets/TPS25947.pdf)
+Eq. 5, `Ilim = 3334 / Rilm` (A, Ω). Including ±10% device and ±1% resistor
+tolerance, U2's `R8 = 1.24 kΩ` gives **2.69 A** nominal (2.396–2.987 A).
+The 25% case can reach current limit. Lower USB-C advertisements leave
+the USB power path off.
 
 Both peripheral power switches require the priority external 5 V input.
-The external eFuse uses `R14 = 1.00 kΩ`, giving a nominal **3.33 A** limit and
-a guaranteed minimum of about **2.99 A** (maximum ~3.66 A). The 3 A core sizing
-case draws 2.86 A and fits inside the guaranteed minimum, but the
-3.72 A "25% extra load" case does **not** fit this setting or the 4 A adapter;
-with the other loads held as listed, a 25% regulated-load margin on the
-external input is limited to roughly **1.4 A of core current**. Raise the
-adapter/eFuse class if the full 3 A core plus 25% margin is required. The 500 mA USB-A and 250 mA expansion figures are load
-targets, not exact switch trip points.
+U6 (TPS259470LRPWR) uses `R14 = 931 Ω`, giving **3.58 A** nominal
+(3.191–3.979 A including both tolerances). The control branch bypasses U6.
+At 4.75 V on J2, the 3 A core case draws 3.054 A through U6 and 3.064 A
+at J2, leaving 137 mA to the low limit. The high limit plus 10 mA control
+leaves only 11 mA to the 4 A adapter rating. Verify startup and overload
+behavior with the actual adapter. The 25% case exceeds the nominal limit
+at 5 V and draws 4.01 A at 4.75 V. USB-A and expansion loads are estimates.
+
+U6 retains adjustable OVLO and AUXOFF (device comparison table, p. 4).
+After a latched fault, remove the fault and cycle J2. U2 retains auto-retry.
 
 ### Protection, supervisor and regulator margins
 
@@ -74,14 +76,14 @@ targets, not exact switch trip points.
   drain of P-channel MOSFET `Q32` (AO4407A, SO-8); its source feeds
   `EXT_5V_RAW`, and `R372` (100 kΩ) pulls the gate to GND. In normal polarity
   the body diode conducts first and then the channel turns on with
-  V_GS ≈ −5 V, dropping ≤ ~0.07 V at the 3.33 A limit (≤ ~0.3 W in the SO-8).
+  V_GS ≈ −5 V. Check Q32 heating up to the 3.98 A upper limit.
   Reversed polarity reverse-biases the body diode, keeps Q32 off and protects
   U6, D4, D2 and the source mux. The still-keyed JST VH harness should use
   pin 1 = +5 V and pin 2 = GND.
 - **External supervisor:** `U51` uses a `78.7 kΩ / 10 kΩ` divider on `SYS_5V`
   (`R22`/`R23`), setting the 0.405 V TPS3808 threshold to **3.59 V**.
-  At the 5.00 V adapter nominal with the 0.20 Ω path at 3.33 A, `SYS_5V` is
-  ~4.33 V; a 5%-low adapter gives ~4.08 V, still ~0.49 V above the reset
+  At the 5.00 V adapter nominal with the 0.20 Ω path at 3.58 A, `SYS_5V` is
+  ~4.28 V; a 5%-low adapter gives ~4.03 V, still ~0.44 V above the reset
   threshold. Add harness/cable drop checks before finalizing.
 - **Supervisor timing and domain:** `U51`/`U52` leave `CT` open, selecting the
   TPS3808 fixed **20 ms** reset delay; `MR` has an internal 90 kΩ pull-up to
@@ -107,7 +109,7 @@ targets, not exact switch trip points.
   be at least 0.8–1.2 mm wide; validate DC drop and thermal rise on the
   fabricated board.
 
-The In4 +1V1 pour between x = 14 and 48 mm has at least 6.6 mm of total
+The In3 +1V1 pour between x = 14 and 48 mm has at least 6.6 mm of total
 copper across each sampled slice (0.1 mm sampling on the filled board).
 Integrating the reciprocal slice width gives 4.46 squares, down from 7.14
 before widening the corridor. At 15.2 µm copper and 85 °C this gives a

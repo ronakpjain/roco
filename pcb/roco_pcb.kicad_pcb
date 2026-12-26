@@ -1359,7 +1359,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C2613930"
+		(property "LCSC Part #" "C401671"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -34762,7 +34762,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C246009.html"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -34774,7 +34774,7 @@
 				)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RC0603 (Device:R)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -34798,7 +34798,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW060378K7FKEA"
+		(property "MPN" "RC0603FR-0778K7L"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -34809,7 +34809,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C844186"
+		(property "LCSC Part #" "C246009"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -35980,7 +35980,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C145072.html"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -35992,7 +35992,7 @@
 				)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RC0603 (Device:R)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -36016,7 +36016,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW06031K24FKEAC"
+		(property "MPN" "RC0603FR-071K24L"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -36027,7 +36027,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C4009693"
+		(property "LCSC Part #" "C145072"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

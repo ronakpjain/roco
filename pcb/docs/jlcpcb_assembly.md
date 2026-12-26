@@ -66,8 +66,8 @@ equivalent orientations for non-polar two-pad passives.
   notes.
 - `U1` (`LFE5U-85F-6BG381C`, `C1551697`) has no public EasyEDA footprint; its
   CPL row falls back to the KiCad position and rotation.
-- `R8` (`CRCW06031K24FKEAC`, `C4009693`) has no public EasyEDA entry; the
-  script uses the common `R0603` template from `C844918`.
+- `R8`, `R18` and `R22` use 1% Yageo 0603 parts. `U11` uses `C401671`
+  for the same `W25Q128JVSIM` with programmable QE defaulting to zero.
 - `D3`/`D4` (`SMBJ6.0CA-E3/52`) match the generic SMB EasyEDA footprint with a
   0.44 mm pad-centre difference and are flagged in `cpl_corrections.md`.
 - Always check the JLCPCB placement preview before payment; the order preview
@@ -76,7 +76,7 @@ equivalent orientations for non-polar two-pad passives.
 ## Sourcing and stock caveats
 
 The canonical stock snapshot is [lcsc_stock_notes.csv](lcsc_stock_notes.csv)
-(LCSC lookup 2026-12-25). The release script validates each noted designator's
+(JLCPCB parts lookup 2026-12-26). The release script validates each noted designator's
 LCSC/MPN against the board before copying it into the package.
 
 - **`U1` `LFE5U-85F-6BG381C` / `C1551697`** — LCSC stock **0**; no in-stock

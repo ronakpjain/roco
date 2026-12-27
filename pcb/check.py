@@ -173,26 +173,55 @@ def check_net_rules():
 
 def check_silkscreen():
     board = (ROOT / "roco_pcb.kicad_pcb").read_text()
-    require(not re.search(r'\(layer "(?:F|B)\.SilkS"\)', board),
-            "Silkscreen objects remain on the board")
-    pairs = [(LIB / "silkless" / "roco.pretty", LIB / "roco.pretty")]
-    for silkless in sorted((LIB / "silkless").glob("*.pretty")):
-        if silkless.name == "roco.pretty":
-            continue
-        pairs.append((silkless, LIB / "silk" / silkless.name))
-    for silkless, with_silk in pairs:
-        require(silkless.is_dir() and with_silk.is_dir(),
-                f"Missing footprint version pair: {silkless} / {with_silk}")
-        plain = {p.name for p in silkless.glob("*.kicad_mod")}
-        silky = {p.name for p in with_silk.glob("*.kicad_mod")}
-        require(plain and plain == silky,
-                f"Footprint versions differ: {silkless} vs {with_silk}")
-        for folder, expect_silk in ((silkless, False), (with_silk, True)):
-            for fp in folder.glob("*.kicad_mod"):
-                has_silk = "Silk" in fp.read_text()
-                require(has_silk == expect_silk,
-                        f"Unexpected silkscreen state: {fp}")
-    print(f"Board silk-free; {len(pairs)} silk/silkless footprint library pairs verified")
+    library_fps = sorted((LIB / "roco.pretty").glob("*.kicad_mod"))
+    require(library_fps, "Missing local footprints")
+    for fp in library_fps:
+        require("Silk" in fp.read_text(),
+                f"Local footprint lost its silkscreen: {fp}")
+    # Split board into direct children of (kicad_pcb ...) and reject any
+    # board-level drawing/text on a silk layer; footprint silk is preserved.
+    children = []
+    stack = []
+    i = 0
+    n = len(board)
+    while i < n:
+        c = board[i]
+        if c == '"':
+            j = i + 1
+            while j < n:
+                if board[j] == "\\":
+                    j += 2
+                    continue
+                if board[j] == '"':
+                    j += 1
+                    break
+                j += 1
+            i = j
+        elif c == "(":
+            stack.append(i)
+            i += 1
+        elif c == ")":
+            a = stack.pop()
+            if len(stack) == 1:
+                children.append(board[a:i + 1])
+            i += 1
+        else:
+            i += 1
+    silk_drawing = re.compile(r'\(layer[ \t]+"(?:F|B)\.SilkS"[ \t]*\)')
+    top_silk = 0
+    footprint_silk = 0
+    for child in children:
+        name = child[1:].lstrip().split(None, 1)[0]
+        if name == "footprint":
+            if silk_drawing.search(child):
+                footprint_silk += 1
+        elif silk_drawing.search(child):
+            top_silk += 1
+    require(top_silk == 0, f"Board-level silkscreen objects remain: {top_silk}")
+    require(footprint_silk >= len(library_fps),
+            "Footprint silkscreen missing on the board")
+    print(f"Board frames/labels silk-free; footprint silkscreen retained "
+          f"({footprint_silk} footprint blocks, {len(library_fps)} local footprints)")
 
 
 def check_models():

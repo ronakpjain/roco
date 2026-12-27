@@ -69,17 +69,13 @@ clears the principal routing channels:
   overhangs the bottom-right edge. J21/J22 are horizontal at the bottom-left,
   with PMOD/GPIO frames. J40/J41 and the rail test points keep their original
   lower-centre positions and access.
-- **Silkscreen:** removed entirely from both sides of the board. All
-  front/back board graphics (frames, legends and labels) and footprint
-  silkscreen outlines are deleted, and footprint reference/value fields were
-  moved to the Fab layers. The board contains no `F.SilkS` or `B.SilkS`
-  objects. Both footprint versions are retained in the library: with-silk
-  originals in `libraries/roco.pretty` and `libraries/silk/`, and silkless
-  counterparts in `libraries/silkless/`. `fp-lib-table` maps the board's
-  footprint nicknames to the silkless copies (and exposes with-silk copies as
-  `roco_silk`/`<library>_silk`), keeping `lib_footprint_mismatch` enabled and
-  clean. `check.py` verifies silk-free board/silkless libraries and matching
-  paired versions.
+- **Silkscreen:** board-level furniture (frames, legends and labels) removed
+  from both sides, while footprint-level silkscreen is retained. The board has
+  no top-level `F.SilkS`/`B.SilkS` drawings; footprint outlines, polarity marks,
+  and reference/value fields come from `libraries/roco.pretty/` and the KiCad
+  10 standard footprint libraries. Silkless footprint copies were removed.
+  `check.py` rejects board-level silk drawings and verifies footprint silk is
+  present, while `lib_footprint_mismatch` stays enabled and clean.
 - **3D models:** all 338 component footprints resolve a valid STEP model;
   only the six fiducials and two tooling holes are board-only features without
   a component body. Retrieved local models and their SHA-256 hashes, source
@@ -139,13 +135,14 @@ verification after routing.
 ## Verification state
 
 Placement DRC with the active project and custom rules reports **0 violations**
-(clearance, courtyard, edge, hole and custom rating/high-speed rules; the
-board has no silkscreen objects), 0 schematic-parity issues, and 499
-unconnected-pad items (expected because routing is not started). ERC reports
+(clearance, courtyard, edge, hole and custom rating/high-speed rules; board-level
+silk furniture is absent while footprint silkscreen is retained), 0
+schematic-parity issues, and 499 unconnected-pad items (expected because
+routing is not started). ERC reports
 0 errors/warnings. `make -C pcb
 check` validates that all 432 board nets have rating-class patterns (99 marked
-high-speed), that the custom rule set is active, that the board and silkless
-footprint libraries are silk-free with matching with-silk counterparts, and
-that the 15 local STEP models match their pinned manifest hashes/transforms.
-Do not generate an order
+high-speed), that the custom rule set is active, that board-level silk
+furniture is absent while footprint silkscreen is retained, and that the 15
+local STEP models match their pinned manifest hashes/transforms. Do not
+generate an order
 package until routing is complete and the routing/DRC checks pass.

@@ -61,11 +61,10 @@ ordering information (§11) and status-register description (§7.1.4).
 Use the [part catalog](../libraries/parts.csv) for exact KiCad assignments
 and the [library guide](../libraries/README.md) for package drawings,
 symbol sources and regeneration. The project [symbol](../sym-lib-table) and
-[footprint](../fp-lib-table) tables use `${KIPRJMOD}`. The footprint table
-maps the board's libraries to project-local silkless copies under
-`libraries/silkless/` while keeping matching with-silkscreen copies in
-`libraries/roco.pretty` and `libraries/silk/`; local 3D-model sources, hashes
-and alignment transforms are listed in
+[footprint](../fp-lib-table) tables use `${KIPRJMOD}`. Footprints keep their
+silkscreen (local `libraries/roco.pretty/` plus the KiCad 10 standard
+libraries); only board-level silkscreen frames/labels are absent. Local
+3D-model sources, hashes and alignment transforms are listed in
 [3dmodels.csv](../libraries/sources/3dmodels.csv).
 
 ## Datasheets

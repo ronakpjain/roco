@@ -137,8 +137,9 @@ sheet for the per-net table.
 - **Placement:** 75 × 75 mm rounded outline; 151 active footprints front and
   187 back. Power entry/regulators remain front-left; U10 SDRAM and U1 FPGA
   stay central, with U1 moved 2 mm down (centre y = 26.35 mm) to open the
-  SDRAM gap and expose a complete FPGA frame top edge; U30 hub and U40/U36/U37
-  buffers stay right. U32 is rotated 180° and U33 shifted right in the lower
+   SDRAM gap and expose a complete FPGA frame top edge; U40/U36/U37 buffers
+   stay right, and the U30 hub sits just above the FTDI bridges. U32 is rotated
+   180° and U33 shifted right in the lower
   front band so their USB pins face the inter-bridge channel; U20 is rotated
   180° so its PHY pins face `R200`/`R201`/`U21`. Crystals Y2/Y3/Y4 sit on the
   back at their oscillator pins with load caps at the crystal pads; local

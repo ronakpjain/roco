@@ -26,10 +26,9 @@ clears the principal routing channels:
   and the four regulators remain on the left; U10 SDRAM above U1, U11 flash,
   debug switches/LEDs and Y1 stay in the centre. `U1` is shifted 2 mm down
   (centre y = 26.35 mm) to open the SDRAM gap and expose a complete FPGA frame
-  top edge above the package. `U30` hub and the
-  `U40`/`U36`/`U37` buffers remain on the right. The six 100 nF bypass
-  capacitors `C305–C308`/`C448`/`C452` form a 2 × 3 aligned bank under `U30`
-  and above `U40`. `U32` (FT2232HL) is rotated 180° in the lower front band and
+  top edge above the package. The `U40`/`U36`/`U37` buffers remain on the right.
+  The `U30` hub is at (32.25, 53.50) mm, immediately above the FTDI bridges,
+  with `C305`–`C308` along its north and east sides. `U32` (FT2232HL) is rotated 180° in the lower front band and
   `U33` (FT232HL) is shifted 1 mm right (centre x = 42.3 mm), so their USB pins
   face the open inter-bridge channel and the right-hand routing corridor;
   `C202` is shifted 1.3 mm right with the USB-A connector group. `U20`
@@ -44,15 +43,14 @@ clears the principal routing channels:
   at x = 57.25 mm, and U24/U25 support parts flank the column at x = 38.60 and
   46.80 mm. The eight J21/J22 ESD arrays remain in one aligned row at
   y = 67.48 mm.
-- **Crystals and USB access:** `Y2` (24 MHz hub crystal) is at (68.0, 2.5) mm
+- **Crystals and USB access:** `Y2` (24 MHz hub crystal) is at (29.71, 54.52) mm
   on the back, directly under the U30 oscillator pins; `C300` (XI) and `C301`
   (XO) sit at its pads and `C302`/`C303`/`C304` sit by `HUB_CRFILT`,
   `HUB_PLLFILT` and `HUB_RESET_N`. `Y3` (12 MHz, U32) is at (34.01, 70.25) mm,
   centred on the rotated U32 XI/XO pins, with `C320`/`C321` at the crystal
   pads. `Y4` (12 MHz, U33) is at (38.14, 65.0) mm, centred on the U33 XI/XO
-  pins, with `C350`/`C351` at its pads. U32 and U33 USB pins face each other
-  across the open inter-bridge channel; U30's downstream USB pins exit into the
-  clean x 60.5–65.1 mm right-side corridor, and U20's PHY pins face the host
+  pins, with `C350`/`C351` at its pads. U30's downstream USB pins face
+  U32 and U33, and U20's PHY pins face the host
   series resistors/ESD (`R200`/`R201`, `U21`, `J20`).
 - **Decoupling locality:** `C200`/`C201` sit directly behind U20 at 0.7/0.9 mm
   from its +3V3 pins; U24/U25 support capacitors are 2.8–3.2 mm from their
@@ -106,16 +104,19 @@ has an explicit voltage/current rating class and high-speed marking; see
   80 mm, FIFO 110 mm, SPI 70 mm; SDRAM keeps 52 mm DQ / 31 mm
   address-control skew envelopes.
 
-Reserve the cleared right-side corridor and inter-bridge channel for USB pairs,
-keep local decoupling vias at their pins, and route high-current power paths as
-copper pours. Re-run the USB, SDRAM, crystal, power and rule verification after
-routing.
+The three hub USB pairs are routed. The two downstream pairs terminate at the
+original U32/U33 placements; moving U30 shortened them enough to meet the
+limits in `scripts/check_routing.py`.
 
-The current placement cannot meet two limits in `scripts/check_routing.py`.
-The straight pad-center distances from U30 to U32 are 71.54–72.44 mm for
-`UART_USB_D_P/N` (28 mm routing limit), and those from U30 to U33 are 69.11 mm
-for `FIFO_USB_D_P/N` (44 mm routing limit). The hub or FTDI blocks need a
-placement change before these pairs can be routed within their budgets.
+| Hub USB pair | Main layer | N / P copper length | Limit |
+| --- | --- | --- | --- |
+| J1 to U30 (`USB_UP_D_*`) | In2.Cu | 59.387 / 59.766 mm | 67 mm |
+| U30 to U32 (`UART_USB_D_*`) | In2.Cu | 14.613 / 14.174 mm | 28 mm |
+| U30 to U33 (`FIFO_USB_D_*`) | In5.Cu | 15.223 / 15.662 mm | 44 mm |
+
+Each USB net uses two vias, with nearby ground returns. Keep local decoupling
+vias at their pins and route high-current power paths as copper pours. Re-run
+the USB, SDRAM, crystal, power and rule verification after routing.
 
 ## Mechanical and connector verification
 

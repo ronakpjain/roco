@@ -23,6 +23,15 @@ instance before generating a BOM.
 [local STEP files](3dmodels/). Other footprints and their models come
 from the KiCad 10 installation. Models represent package geometry;
 check mating, panel and cable clearances against the actual connector.
+The retrieved local models, their source URLs, alignment transforms and
+SHA-256 hashes are pinned in [sources/3dmodels.csv](sources/3dmodels.csv):
+LCSC/EasyEDA models cover `B2P-VH`, `Keystone_5019`, `RGT0016C`, `RNM0015A`,
+`RUX0012A`, `TE_292303-1` and `SOT-9X3`; `SRP4020TA` is the Antmicro
+Apache-2.0 `L_Bourns-SRP4020TA` model converted to STEP; the 5032-4P crystals
+and 7050-4P oscillator use KiCad 10's ABM3B and ASV package models; and the
+Lattice/TI vendor STEPs are retained. Fiducials and tooling holes are
+board-only features with no component body. `make -C pcb check` verifies every
+manifest hash and footprint model transform.
 
 | Local package | Source and checks |
 | --- | --- |
@@ -66,8 +75,11 @@ uv run --no-project --python 3.12 --with cadquery python pcb/libraries/generate_
 `KICAD10_SYMBOL_DIR` outside the default macOS installation. It assigns
 footprints, MPNs, values and local datasheets, adjusts field placement and
 builds the custom ICs from their package pin tables. `generate_packages.py`
-rewrites eleven local footprints and their STEP assemblies. Review generated
-diffs before updating any cached schematic symbols.
+rewrites eleven local footprint geometries and model references; it no longer
+exports STEP geometry, so the retrieved vendor/library models under
+`3dmodels/` are preserved. Its `MODEL_TRANSFORMS` table records the `B2P-VH`
+offset and `SOT-9X3` rotation. Review generated footprint diffs before updating
+any cached schematic symbols.
 
 The stock-derived symbols are adapted from the
 [KiCad Libraries team](https://gitlab.com/kicad/libraries/kicad-symbols)

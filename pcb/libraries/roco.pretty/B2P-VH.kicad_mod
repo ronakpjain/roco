@@ -24,5 +24,5 @@
  (fp_line (start -2.35 0.3) (end -2.35 -0.3) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
  (pad "1" thru_hole rect (at 0 0) (size 3 3) (drill 1.7) (layers "*.Cu" "*.Mask"))
  (pad "2" thru_hole circle (at 3.96 0) (size 3 3) (drill 1.7) (layers "*.Cu" "*.Mask"))
- (model "${KIPRJMOD}/libraries/3dmodels/B2P-VH.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+ (model "${KIPRJMOD}/libraries/3dmodels/B2P-VH.step" (offset (xyz 0 -4.05 3.05)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

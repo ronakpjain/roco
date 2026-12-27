@@ -138,20 +138,32 @@ sheet for the per-net table.
   current board.
 - **Placement:** 75 × 75 mm rounded outline; 151 active footprints front and
   187 back. Power entry/regulators remain front-left; U10 SDRAM and U1 FPGA
-  stay central; U30 hub and U40/U36/U37 buffers stay right. U32 is rotated
-  180° and U33 shifted right in the lower front band so their USB pins face the
-  inter-bridge channel; U20 is rotated 180° so its PHY pins face
-  `R200`/`R201`/`U21`. Crystals Y2/Y3/Y4 sit on the back at their oscillator
-  pins with load caps at the crystal pads; local decoupling is packed around
-  power pins (27/50 U1 rail caps within 2 mm; all 13 U32 within 4.0 mm; U33
-  100 nF/crystal within 4.7 mm, with only the 10 µF `C364` bulk part at
-  7.4 mm beside the host-power group). Front/back courtyard, edge, hole,
-  silkscreen and rating/high-speed
-  rule DRC is clean.
-- **Silkscreen:** clean functional frames and labels are redrawn on the front
-  and back. The back legend panel (x 7.3–35.8, y 15.3–36.2 mm) carries the
+  stay central, with U1 moved 2 mm down (centre y = 26.35 mm) to open the
+  SDRAM gap and expose a complete FPGA frame top edge; U30 hub and U40/U36/U37
+  buffers stay right. U32 is rotated 180° and U33 shifted right in the lower
+  front band so their USB pins face the inter-bridge channel; U20 is rotated
+  180° so its PHY pins face `R200`/`R201`/`U21`. Crystals Y2/Y3/Y4 sit on the
+  back at their oscillator pins with load caps at the crystal pads; local
+  decoupling is packed around power pins (30/50 U1 rail caps within 2 mm, 32
+  within 3 mm; all 13 U32 within 4.0 mm; U33 100 nF/crystal within 4.7 mm,
+  with only the 10 µF `C364` bulk part at 7.4 mm beside the host-power group).
+  Front/back courtyard, edge, hole, silkscreen and rating/high-speed rule DRC
+  is clean.
+- **Silkscreen:** every functional frame is closed on the front, with clean
+  notches/arcs around U3, FID1–FID3, the R142/R143 pad bank, J1 and J20; the
+  lower band closes PMOD/GPIO, JTAG/UART, USB FIFO and USB HOST (bottom edge
+  y = 74.50 mm) and the right column splits USB HUB, JTAG BUF, FIFO BUS and
+  USB HOST. The back legend panel (x 7.3–35.8, y 15.3–36.2 mm) carries the
   J40/J41 and rail-test notes; a wordmark panel (x 62.8–74.2, y 39.3–47.7 mm)
   carries `roco` and `by Ronak`; `EXP PWR` labels the back-side U24/U25 column.
+- **3D models:** every component footprint resolves a valid STEP model; the
+  six fiducials and two tooling holes are board-only features with no
+  component body. The 15 local models have pinned sources, SHA-256 hashes and
+  alignment transforms in [the model manifest](libraries/sources/3dmodels.csv):
+  LCSC/EasyEDA models for the local connectors, ICs and ESD array; the
+  converted Antmicro `SRP4020TA` inductor; KiCad 10 ABM3B/ASV package models
+  for the crystals and oscillator; and retained Lattice/TI vendor models.
+  Standard footprints use the KiCad 10 3D library.
 - **Passive alignment:** relocated back passives are packed in aligned local
   rows/columns around their ICs (1.8 mm lower-band row pitch; U1 right column
   x = 57.25 mm; U24/U25 flanking columns x = 38.60/46.80 mm); the J21/J22 ESD

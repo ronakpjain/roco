@@ -9,6 +9,13 @@ BLACK = cq.Color(0.16, 0.16, 0.18)
 METAL = cq.Color(0.77, 0.78, 0.80)
 WHITE = cq.Color(0.94, 0.92, 0.84)
 
+# Retrieved vendor/library STEP files live under 3dmodels/ (see sources/3dmodels.csv).
+# These transforms align two retrieved models to their custom pad origins.
+MODEL_TRANSFORMS = {
+    "B2P-VH": ("0 -4.05 3.05", "0 0 0"),
+    "SOT-9X3": ("0 0 0", "0 0 90"),
+}
+
 
 class Package:
     def __init__(self, name, description, bounds, through=False):
@@ -51,12 +58,10 @@ class Package:
                        name=f"feature-{len(self.model.children)+1}", color=color)
 
     def save(self):
+        offset, rotate = MODEL_TRANSFORMS.get(self.name, ("0 0 0", "0 0 0"))
         self.lines.append(f' (model "${{KIPRJMOD}}/libraries/3dmodels/{self.name}.step" '
-                          '(offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n)')
+                          f'(offset (xyz {offset})) (scale (xyz 1 1 1)) (rotate (xyz {rotate})))\n)')
         (ROOT / "roco.pretty" / f"{self.name}.kicad_mod").write_text("\n".join(self.lines)+"\n")
-        step = ROOT / "3dmodels" / f"{self.name}.step"
-        self.model.export(str(step))
-        step.write_text("".join(line.rstrip() + "\n" for line in step.read_text().splitlines()))
 
 
 def qfn(name, width, depth, lands):
@@ -230,7 +235,8 @@ def connectors():
     for x in (-6.57, 6.57):
         p.hole("SH", x, 2.71, 3.1, 2.3)
         p.box(x, 2.71, -3.61, .35, 1.8, 3.61)
-        p.outline([(x*1.07, 4.65), (x*1.07, 11.8)], "SilkS", False)
+        # Side silk lines are omitted: the closed USB HOST frame occupies
+        # the same bottom-edge corridor and owns that outline.
     p.save()
 
 

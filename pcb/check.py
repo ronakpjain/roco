@@ -171,6 +171,44 @@ def check_net_rules():
     print(f"{len(board_nets)} nets rated, {high_speed} high-speed")
 
 
+def check_models():
+    manifest = LIB / "sources/3dmodels.csv"
+    with manifest.open() as source:
+        rows = list(csv.DictReader(source))
+    by_model = {}
+    for row in rows:
+        model = LIB / "3dmodels" / row["model"]
+        require(model.is_file(), f"Missing local STEP model: {model}")
+        data = model.read_bytes()
+        require(data[:12] == b"ISO-10303-21", f"Invalid STEP: {model}")
+        require(hashlib.sha256(data).hexdigest() == row["sha256"],
+                f"STEP hash mismatch: {model}")
+        require(row["model"] not in by_model, f"Duplicate model manifest row: {row['model']}")
+        by_model[row["model"]] = row
+    files = {p.name for p in (LIB / "3dmodels").glob("*.step")}
+    require(files == set(by_model),
+            f"Models missing from sources/3dmodels.csv: {files ^ set(by_model)}")
+    transform = re.compile(
+        r'\(model "\$\{KIPRJMOD\}/libraries/3dmodels/([^"]+)"\s*'
+        r'\(offset\s*\(xyz\s*([^)]*)\)\s*\)\s*'
+        r'\(scale\s*\(xyz\s*([^)]*)\)\s*\)\s*'
+        r'\(rotate\s*\(xyz\s*([^)]*)\)\s*\)\s*\)')
+    seen = set()
+    for fp in sorted((LIB / "roco.pretty").glob("*.kicad_mod")):
+        for model, offset, scale, rotate in transform.findall(fp.read_text()):
+            require(model in by_model, f"Unlisted local model {model} in {fp.name}")
+            row = by_model[model]
+            require(" ".join(scale.split()) == "1 1 1", f"Unexpected scale in {fp.name}")
+            require(" ".join(offset.split()) == row["offset_xyz"],
+                    f"Model offset differs from manifest for {fp.name}")
+            require(" ".join(rotate.split()) == row["rotate_xyz"],
+                    f"Model rotation differs from manifest for {fp.name}")
+            seen.add(model)
+    require(seen == set(by_model),
+            f"Manifest rows not referenced by a local footprint: {set(by_model) ^ seen}")
+    print(f"3D model manifest verified: {len(rows)} local STEP models")
+
+
 def check_sources():
     files = set(DOCS.rglob("*.pdf"))
     with (DOCS / "datasheet_sources.csv").open() as source:
@@ -187,6 +225,7 @@ def check_sources():
 if __name__ == "__main__":
     check_project()
     check_catalog()
+    check_models()
     check_pins()
     check_sources()
     check_net_rules()

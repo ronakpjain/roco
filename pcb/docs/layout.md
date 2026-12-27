@@ -25,7 +25,9 @@ clears the principal routing channels:
 
 - **Front (151 footprints + FID1–FID3 + TH1/TH2 = 156 total):** power entry
   and the four regulators remain on the left; U10 SDRAM above U1, U11 flash,
-  debug switches/LEDs and Y1 stay in the centre. `U30` hub and the
+  debug switches/LEDs and Y1 stay in the centre. `U1` is shifted 2 mm down
+  (centre y = 26.35 mm) to open the SDRAM gap and expose a complete FPGA frame
+  top edge above the package. `U30` hub and the
   `U40`/`U36`/`U37` buffers remain on the right. The six 100 nF bypass
   capacitors `C305–C308`/`C448`/`C452` form a 2 × 3 aligned bank under `U30`
   and above `U40`. `U32` (FT2232HL) is rotated 180° in the lower front band and
@@ -56,8 +58,8 @@ clears the principal routing channels:
 - **Decoupling locality:** `C200`/`C201` sit directly behind U20 at 0.7/0.9 mm
   from its +3V3 pins; U24/U25 support capacitors are 2.8–3.2 mm from their
   pins; U34/U35 each have a local 100 nF bypass (`C141` at 1.9 mm, `C360` at
-  3.9 mm). On the FPGA side, 27 of 50 rail capacitors are within 2 mm of a
-  matching power ball and 31 within 3 mm; the remaining 10 µF parts form the
+  3.9 mm). On the FPGA side, 30 of 50 rail capacitors are within 2 mm of a
+  matching power ball and 32 within 3 mm; the remaining 10 µF parts form the
   outer ring. All 13 U32 rail/load capacitors are within 4.0 mm. U33's 100 nF
   and crystal capacitors are within 4.7 mm, `C362` (10 µF) sits directly under
   the U33 bottom edge at pin 24, and only the `C364` 10 µF bulk part is at
@@ -67,13 +69,30 @@ clears the principal routing channels:
   overhangs the bottom-right edge. J21/J22 are horizontal at the bottom-left,
   with PMOD/GPIO frames. J40/J41 and the rail test points keep their original
   lower-centre positions and access.
-- **Silkscreen:** functional frames are redrawn around the final placement:
-  the right column has USB HUB, JTAG BUF/FIFO BUS and USB HOST frames with
-  vertical edge labels; the lower band has PMOD, GPIO, JTAG/UART, USB FIFO
-  (x 35.60–48.20) and USB HOST (x 48.20–74.40) frames. The back keeps the
+- **Silkscreen:** every functional frame is closed. On the front, the
+  power-input/power-path divider is complete with a clean notch around `U3`;
+  the left-block right edge steps around the `R142`/`R143` pad bank; curved
+  arcs clear `FID1`, `FID2` and `FID3`; the top-left corner follows the board
+  radius and notches around `J1`; and the FPGA, SDRAM, button/LED, J40/J41 and
+  right-column frames share closed walls. The right column splits USB HUB,
+  JTAG BUF, FIFO BUS and USB HOST; the bottom band has complete PMOD, GPIO,
+  JTAG/UART, USB FIFO and USB HOST frames (bottom edge at y = 74.50 mm, with
+  the `J20`-overhang frame closed under the connector and rounded at the
+  board corner). `J20`'s long duplicate side silk lines were trimmed where
+  they crossed the frame. The back keeps the
   legend panel at x 7.3–35.8, y 15.3–36.2 mm (J40/J41 pinouts, shunt notes and
   rail test order), the wordmark panel at x 62.8–74.2, y 39.3–47.7 mm (`roco`
   and `by Ronak`) and the `EXP PWR` label beside the back-side U24/U25 column.
+- **3D models:** all 338 component footprints resolve a valid STEP model;
+  only the six fiducials and two tooling holes are board-only features without
+  a component body. Retrieved local models and their SHA-256 hashes, source
+  URLs, and alignment transforms are pinned in
+  [sources/3dmodels.csv](../libraries/sources/3dmodels.csv): LCSC/EasyEDA models
+  for `B2P-VH`, `Keystone_5019`, `RGT0016C`, `RNM0015A`, `RUX0012A`,
+  `TE_292303-1` and `SOT-9X3`; the Antmicro `L_Bourns-SRP4020TA` model
+  converted to STEP for `SRP4020TA`; KiCad 10 5032-4P ABM3B and 7050-4P ASV
+  package models for the crystals/oscillator; and the pre-existing
+  Lattice/TI vendor STEPs. Standard footprints use the KiCad 10 3D library.
 
 ## Routing targets
 
@@ -127,5 +146,6 @@ Placement DRC with the active project and custom rules reports **0 violations**
 rules), 0 schematic-parity issues, and 499 unconnected-pad items (expected
 because routing is not started). ERC reports 0 errors/warnings. `make -C pcb
 check` validates that all 432 board nets have rating-class patterns (99 marked
-high-speed) and that the custom rule set is active. Do not generate an order
+high-speed), that the custom rule set is active, and that the 15 local STEP
+models match their pinned manifest hashes/transforms. Do not generate an order
 package until routing is complete and the routing/DRC checks pass.

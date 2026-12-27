@@ -10,7 +10,7 @@ validation remain pending. Every board net also has explicit maximum-voltage/
 current and high-speed net classes/rules, documented on the
 [net ratings sheet](net_ratings.kicad_sch) and in
 [net rules](docs/net_rules.md). See the [PCB layout notes](docs/layout.md) for
-the floorplan, back-side usage, board-level silkscreen removal and mechanical notes.
+the floorplan, back-side usage, silkscreen and mechanical notes.
 
 ## Open and check the project
 
@@ -148,13 +148,9 @@ sheet for the per-net table.
   within 3 mm; all 13 U32 within 4.0 mm; U33 100 nF/crystal within 4.7 mm,
   with only the 10 µF `C364` bulk part at 7.4 mm beside the host-power group).
   Front/back courtyard, edge, hole and rating/high-speed rule DRC is clean.
-- **Silkscreen:** board-level furniture (frames, legends and labels) removed
-  from both sides. Footprint-level silkscreen is retained on the board and in
-  `libraries/roco.pretty/` (outlines, polarity marks and reference/value
-  fields); standard footprints use the KiCad 10 silk libraries. No silkless
-  footprint copies remain. All checks stay active: `check.py` rejects
-  board-level silk drawings while verifying footprint silkscreen is kept, and
-  `lib_footprint_mismatch` stays enabled with DRC clean.
+- **Silkscreen:** the front carries the ROCO wordmark and connector labels;
+  the back carries a framed board identification mark. `check.py` verifies
+  that footprint silkscreen is retained.
 - **3D models:** every component footprint resolves a valid STEP model; the
   six fiducials and two tooling holes are board-only features with no
   component body. The 15 local models have pinned sources, SHA-256 hashes and

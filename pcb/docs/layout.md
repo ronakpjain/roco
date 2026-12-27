@@ -67,15 +67,11 @@ clears the principal routing channels:
   U33.
 - **Connector access:** J1 and J2 overhang the top edge as before. J20
   overhangs the bottom-right edge. J21/J22 are horizontal at the bottom-left,
-  with PMOD/GPIO frames. J40/J41 and the rail test points keep their original
+  with PMOD/GPIO labels. J40/J41 and the rail test points keep their original
   lower-centre positions and access.
-- **Silkscreen:** board-level furniture (frames, legends and labels) removed
-  from both sides, while footprint-level silkscreen is retained. The board has
-  no top-level `F.SilkS`/`B.SilkS` drawings; footprint outlines, polarity marks,
-  and reference/value fields come from `libraries/roco.pretty/` and the KiCad
-  10 standard footprint libraries. Silkless footprint copies were removed.
-  `check.py` rejects board-level silk drawings and verifies footprint silk is
-  present, while `lib_footprint_mismatch` stays enabled and clean.
+- **Silkscreen:** the front uses a wordmark below the FPGA and labels the power
+  and I/O connectors. The back has a framed ROCO identification mark. Footprint
+  outlines, polarity marks and reference/value fields are retained.
 - **3D models:** all 338 component footprints resolve a valid STEP model;
   only the six fiducials and two tooling holes are board-only features without
   a component body. Retrieved local models and their SHA-256 hashes, source
@@ -135,14 +131,14 @@ verification after routing.
 ## Verification state
 
 Placement DRC with the active project and custom rules reports **0 violations**
-(clearance, courtyard, edge, hole and custom rating/high-speed rules; board-level
-silk furniture is absent while footprint silkscreen is retained), 0
+(including clearance, courtyard, edge, hole, silkscreen and custom
+rating/high-speed rules), 0
 schematic-parity issues, and 499 unconnected-pad items (expected because
 routing is not started). ERC reports
 0 errors/warnings. `make -C pcb
 check` validates that all 432 board nets have rating-class patterns (99 marked
-high-speed), that the custom rule set is active, that board-level silk
-furniture is absent while footprint silkscreen is retained, and that the 15
+high-speed), that the custom rule set is active, that footprint silkscreen
+is retained, and that the 15
 local STEP models match their pinned manifest hashes/transforms. Do not
 generate an order
 package until routing is complete and the routing/DRC checks pass.

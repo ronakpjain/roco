@@ -72,10 +72,11 @@ clears the principal routing channels:
 - **Silkscreen:** removed entirely from both sides. All front/back board
   graphics (frames, legends and labels) and footprint silkscreen outlines are
   deleted, and footprint reference/value fields were moved to the Fab layers.
-  The board contains no `F.SilkS` or `B.SilkS` objects. Because these
-  footprint instances intentionally differ from their source libraries, the
-  project sets `lib_footprint_mismatch` to `ignore`; `check.py` enforces the
-  absence of board silkscreen objects.
+  The board contains no `F.SilkS` or `B.SilkS` objects. `roco.pretty` and the
+  13 standard footprint libraries used on the board have project-local
+  silkless copies under `libraries/silkless/`; `fp-lib-table` maps those
+  nicknames to the copies, keeping `lib_footprint_mismatch` enabled and clean.
+  `check.py` enforces silk-free board objects and local footprint libraries.
 - **3D models:** all 338 component footprints resolve a valid STEP model;
   only the six fiducials and two tooling holes are board-only features without
   a component body. Retrieved local models and their SHA-256 hashes, source
@@ -140,7 +141,7 @@ board has no silkscreen objects), 0 schematic-parity issues, and 499
 unconnected-pad items (expected because routing is not started). ERC reports
 0 errors/warnings. `make -C pcb
 check` validates that all 432 board nets have rating-class patterns (99 marked
-high-speed), that the custom rule set is active, that the board silkscreen is
-empty, and that the 15 local STEP models match their pinned manifest
-hashes/transforms. Do not generate an order
+high-speed), that the custom rule set is active, that the board and local
+footprint libraries are silk-free, and that the 15 local STEP models match
+their pinned manifest hashes/transforms. Do not generate an order
 package until routing is complete and the routing/DRC checks pass.

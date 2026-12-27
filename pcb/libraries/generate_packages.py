@@ -27,12 +27,15 @@ class Package:
         x1, y1, x2, y2 = bounds
         self.lines.append(f' (fp_rect (start {x1} {y1}) (end {x2} {y2}) '
                           '(stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))')
-        for key, text, y, layer in [("Reference", "REF**", y1-0.9, "SilkS"),
+        for key, text, y, layer in [("Reference", "REF**", y1-0.9, "Fab"),
                                     ("Value", name, y2+0.9, "Fab")]:
             self.lines.append(f' (property "{key}" "{text}" (at {(x1+x2)/2:g} {y:g}) '
                               f'(layer "F.{layer}") (effects (font (size 1 1) (thickness 0.15))))')
 
     def outline(self, points, layer="Fab", close=True):
+        # Project footprints are intentionally silkscreen-free.
+        if layer == "SilkS":
+            return
         for (x, y), (u, v) in zip(points, points[1:] + (points[:1] if close else [])):
             self.lines.append(f' (fp_line (start {x:g} {y:g}) (end {u:g} {v:g}) '
                               f'(stroke (width 0.12) (type default)) (layer "F.{layer}"))')

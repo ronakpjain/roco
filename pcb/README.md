@@ -150,9 +150,11 @@ sheet for the per-net table.
   Front/back courtyard, edge, hole and rating/high-speed rule DRC is clean.
 - **Silkscreen:** removed from both sides. No front/back graphics, frames,
   labels or footprint silk outlines remain; footprint reference/value fields
-  were moved to the Fab layers. `check.py` rejects any `F.SilkS`/`B.SilkS`
-  board object, and the project ignores `lib_footprint_mismatch` because the
-  footprint instances intentionally omit their library silkscreen.
+  were moved to the Fab layers. `roco.pretty` and the 13 standard libraries
+  used on the board have project-local silkless copies in
+  `libraries/silkless/`, so all checks stay active: `check.py` rejects
+  silkscreen objects/outlines, and `lib_footprint_mismatch` stays enabled with
+  DRC still clean.
 - **3D models:** every component footprint resolves a valid STEP model; the
   six fiducials and two tooling holes are board-only features with no
   component body. The 15 local models have pinned sources, SHA-256 hashes and

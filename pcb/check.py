@@ -175,7 +175,14 @@ def check_silkscreen():
     board = (ROOT / "roco_pcb.kicad_pcb").read_text()
     require(not re.search(r'\(layer "(?:F|B)\.SilkS"\)', board),
             "Silkscreen objects remain on the board")
-    print("Board silkscreen removed")
+    folders = [LIB / "roco.pretty", *sorted((LIB / "silkless").glob("*.pretty"))]
+    for folder in folders:
+        require(folder.is_dir(), f"Missing silkless footprint library: {folder}")
+        for fp in folder.glob("*.kicad_mod"):
+            text = fp.read_text()
+            require("F.SilkS" not in text and "B.SilkS" not in text,
+                    f"Silkscreen remains in footprint library: {fp}")
+    print("Board and local footprint libraries silkscreen-free")
 
 
 def check_models():

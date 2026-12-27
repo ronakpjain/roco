@@ -33,6 +33,14 @@ Lattice/TI vendor STEPs are retained. Fiducials and tooling holes are
 board-only features with no component body. `make -C pcb check` verifies every
 manifest hash and footprint model transform.
 
+All project footprints are **silkless**: [roco.pretty](roco.pretty/) and the
+project-local copies of the 13 used KiCad standard libraries under
+[silkless](silkless/) have silkscreen graphics removed and Reference/Value
+fields placed on the Fab layers. The project [fp-lib-table](../fp-lib-table)
+maps those library nicknames to the local copies, so the
+`lib_footprint_mismatch` DRC stays enabled and clean. `make -C pcb check`
+enforces that the board and local footprint libraries contain no silkscreen.
+
 | Local package | Source and checks |
 | --- | --- |
 | CABGA381 | [Lattice pinout](sources/ECP5U-85-pinout.csv). The supplied STEP is Y-up. The footprint rotates it and raises it 0.3 mm so the balls sit at Z=0. |
@@ -75,11 +83,11 @@ uv run --no-project --python 3.12 --with cadquery python pcb/libraries/generate_
 `KICAD10_SYMBOL_DIR` outside the default macOS installation. It assigns
 footprints, MPNs, values and local datasheets, adjusts field placement and
 builds the custom ICs from their package pin tables. `generate_packages.py`
-rewrites eleven local footprint geometries and model references; it no longer
-exports STEP geometry, so the retrieved vendor/library models under
-`3dmodels/` are preserved. Its `MODEL_TRANSFORMS` table records the `B2P-VH`
-offset and `SOT-9X3` rotation. Review generated footprint diffs before updating
-any cached schematic symbols.
+rewrites eleven local footprint geometries and model references without
+silkscreen; it no longer exports STEP geometry, so the retrieved
+vendor/library models under `3dmodels/` are preserved. Its `MODEL_TRANSFORMS`
+table records the `B2P-VH` offset and `SOT-9X3` rotation. Review generated
+footprint diffs before updating any cached schematic symbols.
 
 The stock-derived symbols are adapted from the
 [KiCad Libraries team](https://gitlab.com/kicad/libraries/kicad-symbols)

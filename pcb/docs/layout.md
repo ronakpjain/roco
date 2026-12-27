@@ -69,14 +69,17 @@ clears the principal routing channels:
   overhangs the bottom-right edge. J21/J22 are horizontal at the bottom-left,
   with PMOD/GPIO frames. J40/J41 and the rail test points keep their original
   lower-centre positions and access.
-- **Silkscreen:** removed entirely from both sides. All front/back board
-  graphics (frames, legends and labels) and footprint silkscreen outlines are
-  deleted, and footprint reference/value fields were moved to the Fab layers.
-  The board contains no `F.SilkS` or `B.SilkS` objects. `roco.pretty` and the
-  13 standard footprint libraries used on the board have project-local
-  silkless copies under `libraries/silkless/`; `fp-lib-table` maps those
-  nicknames to the copies, keeping `lib_footprint_mismatch` enabled and clean.
-  `check.py` enforces silk-free board objects and local footprint libraries.
+- **Silkscreen:** removed entirely from both sides of the board. All
+  front/back board graphics (frames, legends and labels) and footprint
+  silkscreen outlines are deleted, and footprint reference/value fields were
+  moved to the Fab layers. The board contains no `F.SilkS` or `B.SilkS`
+  objects. Both footprint versions are retained in the library: with-silk
+  originals in `libraries/roco.pretty` and `libraries/silk/`, and silkless
+  counterparts in `libraries/silkless/`. `fp-lib-table` maps the board's
+  footprint nicknames to the silkless copies (and exposes with-silk copies as
+  `roco_silk`/`<library>_silk`), keeping `lib_footprint_mismatch` enabled and
+  clean. `check.py` verifies silk-free board/silkless libraries and matching
+  paired versions.
 - **3D models:** all 338 component footprints resolve a valid STEP model;
   only the six fiducials and two tooling holes are board-only features without
   a component body. Retrieved local models and their SHA-256 hashes, source
@@ -141,7 +144,8 @@ board has no silkscreen objects), 0 schematic-parity issues, and 499
 unconnected-pad items (expected because routing is not started). ERC reports
 0 errors/warnings. `make -C pcb
 check` validates that all 432 board nets have rating-class patterns (99 marked
-high-speed), that the custom rule set is active, that the board and local
-footprint libraries are silk-free, and that the 15 local STEP models match
-their pinned manifest hashes/transforms. Do not generate an order
+high-speed), that the custom rule set is active, that the board and silkless
+footprint libraries are silk-free with matching with-silk counterparts, and
+that the 15 local STEP models match their pinned manifest hashes/transforms.
+Do not generate an order
 package until routing is complete and the routing/DRC checks pass.

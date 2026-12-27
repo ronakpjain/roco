@@ -62,9 +62,11 @@ Use the [part catalog](../libraries/parts.csv) for exact KiCad assignments
 and the [library guide](../libraries/README.md) for package drawings,
 symbol sources and regeneration. The project [symbol](../sym-lib-table) and
 [footprint](../fp-lib-table) tables use `${KIPRJMOD}`. The footprint table
-also supplies project-local silkless copies of the KiCad libraries used on the
-board under `libraries/silkless/`; local 3D-model sources, hashes and alignment
-transforms are listed in [3dmodels.csv](../libraries/sources/3dmodels.csv).
+maps the board's libraries to project-local silkless copies under
+`libraries/silkless/` while keeping matching with-silkscreen copies in
+`libraries/roco.pretty` and `libraries/silk/`; local 3D-model sources, hashes
+and alignment transforms are listed in
+[3dmodels.csv](../libraries/sources/3dmodels.csv).
 
 ## Datasheets
 

@@ -175,14 +175,24 @@ def check_silkscreen():
     board = (ROOT / "roco_pcb.kicad_pcb").read_text()
     require(not re.search(r'\(layer "(?:F|B)\.SilkS"\)', board),
             "Silkscreen objects remain on the board")
-    folders = [LIB / "roco.pretty", *sorted((LIB / "silkless").glob("*.pretty"))]
-    for folder in folders:
-        require(folder.is_dir(), f"Missing silkless footprint library: {folder}")
-        for fp in folder.glob("*.kicad_mod"):
-            text = fp.read_text()
-            require("F.SilkS" not in text and "B.SilkS" not in text,
-                    f"Silkscreen remains in footprint library: {fp}")
-    print("Board and local footprint libraries silkscreen-free")
+    pairs = [(LIB / "silkless" / "roco.pretty", LIB / "roco.pretty")]
+    for silkless in sorted((LIB / "silkless").glob("*.pretty")):
+        if silkless.name == "roco.pretty":
+            continue
+        pairs.append((silkless, LIB / "silk" / silkless.name))
+    for silkless, with_silk in pairs:
+        require(silkless.is_dir() and with_silk.is_dir(),
+                f"Missing footprint version pair: {silkless} / {with_silk}")
+        plain = {p.name for p in silkless.glob("*.kicad_mod")}
+        silky = {p.name for p in with_silk.glob("*.kicad_mod")}
+        require(plain and plain == silky,
+                f"Footprint versions differ: {silkless} vs {with_silk}")
+        for folder, expect_silk in ((silkless, False), (with_silk, True)):
+            for fp in folder.glob("*.kicad_mod"):
+                has_silk = "Silk" in fp.read_text()
+                require(has_silk == expect_silk,
+                        f"Unexpected silkscreen state: {fp}")
+    print(f"Board silk-free; {len(pairs)} silk/silkless footprint library pairs verified")
 
 
 def check_models():

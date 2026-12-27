@@ -33,13 +33,17 @@ Lattice/TI vendor STEPs are retained. Fiducials and tooling holes are
 board-only features with no component body. `make -C pcb check` verifies every
 manifest hash and footprint model transform.
 
-All project footprints are **silkless**: [roco.pretty](roco.pretty/) and the
-project-local copies of the 13 used KiCad standard libraries under
-[silkless](silkless/) have silkscreen graphics removed and Reference/Value
-fields placed on the Fab layers. The project [fp-lib-table](../fp-lib-table)
-maps those library nicknames to the local copies, so the
-`lib_footprint_mismatch` DRC stays enabled and clean. `make -C pcb check`
-enforces that the board and local footprint libraries contain no silkscreen.
+Both footprint versions are kept. The **with-silkscreen** originals live in
+[roco.pretty](roco.pretty/) and the project-local copies of the 13 used KiCad
+standard libraries under [silk/](silk/). The **silkless** copies live in
+[silkless/roco.pretty](silkless/roco.pretty/) and
+[silkless/<library>.pretty](silkless/), with silkscreen removed and
+Reference/Value fields placed on the Fab layers. The project
+[fp-lib-table](../fp-lib-table) maps the board's footprint nicknames to the
+silkless copies and exposes the with-silkscreen copies as `roco_silk` and
+`<library>_silk`, keeping `lib_footprint_mismatch` enabled and clean while the
+board itself stays silk-free. `make -C pcb check` verifies both versions exist
+with matching footprint filenames and checks their silkscreen state.
 
 | Local package | Source and checks |
 | --- | --- |
@@ -83,11 +87,12 @@ uv run --no-project --python 3.12 --with cadquery python pcb/libraries/generate_
 `KICAD10_SYMBOL_DIR` outside the default macOS installation. It assigns
 footprints, MPNs, values and local datasheets, adjusts field placement and
 builds the custom ICs from their package pin tables. `generate_packages.py`
-rewrites eleven local footprint geometries and model references without
-silkscreen; it no longer exports STEP geometry, so the retrieved
-vendor/library models under `3dmodels/` are preserved. Its `MODEL_TRANSFORMS`
-table records the `B2P-VH` offset and `SOT-9X3` rotation. Review generated
-footprint diffs before updating any cached schematic symbols.
+rewrites eleven local footprint geometries and model references in both
+versions (`roco.pretty` with silkscreen and `silkless/roco.pretty` without);
+it no longer exports STEP geometry, so the retrieved vendor/library models
+under `3dmodels/` are preserved. Its `MODEL_TRANSFORMS` table records the
+`B2P-VH` offset and `SOT-9X3` rotation. Review generated footprint diffs
+before updating any cached schematic symbols.
 
 The stock-derived symbols are adapted from the
 [KiCad Libraries team](https://gitlab.com/kicad/libraries/kicad-symbols)

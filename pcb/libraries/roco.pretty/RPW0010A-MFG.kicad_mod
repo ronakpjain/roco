@@ -2,7 +2,7 @@
   (layer "F.Cu")
   (tags "TPS259470ARPWR ")
   (attr smd)
-  (fp_text reference "REF**" (at 0 0 unlocked) (layer F.Fab)
+  (fp_text reference "REF**" (at 0 0 unlocked) (layer F.SilkS)
     (effects (font (size 1 1) (thickness 0.15)))
   )
   (fp_text value RPW0010A-MFG (at 0 0 unlocked) (layer F.Fab)
@@ -16,6 +16,8 @@
   (fp_line (start -1.05 1.05) (end 1.05 1.05) (layer "F.Fab") (width 0.15))
   (fp_line (start 1.05 1.05) (end 1.05 -1.05) (layer "F.Fab") (width 0.15))
   (fp_line (start -1.05 -1.05) (end 1.05 -1.05) (layer "F.Fab") (width 0.15))
+  (fp_line (start -1.05 1.575001) (end 1.05 1.575001) (layer "F.SilkS") (width 0.15))
+  (fp_line (start -1.05 -1.575001) (end 1.05 -1.575001) (layer "F.SilkS") (width 0.15))
 
   (fp_poly (pts
       (xy 0.389999 1.11)
@@ -109,6 +111,10 @@
       (xy 1.2 0.775)
       (xy 1.15 0.825)
     ) (layer "F.Paste") (width 0) (fill solid))
+  (fp_text user "Designator9" (at -1.8288 -2.667 unlocked) (layer "F.SilkS")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+  (fp_circle (center -1.749999 -0.700001) (end -1.624998 -0.700001) (layer "F.SilkS") (width 0.25) (fill none))
   (pad "1" smd custom (at -0.750001 -0.700001) (size 0.269997 0.269997) (layers "F.Cu" "F.Mask")
     (options (clearance outline) (anchor circle))
     (primitives (gr_poly (pts (xy -0.100000 -0.150000) (xy -0.100000 -0.449999) (xy -0.050000 -0.499999) (xy 0.100000 -0.499999) (xy 0.150002 -0.449999) (xy 0.150002 0.100002) (xy 0.100000 0.150002) (xy -0.399999 0.150000) (xy -0.449999 0.100002) (xy -0.449999 -0.100000) (xy -0.399999 -0.150000)) (width 0) (fill yes)))

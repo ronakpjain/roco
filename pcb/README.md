@@ -148,13 +148,15 @@ sheet for the per-net table.
   within 3 mm; all 13 U32 within 4.0 mm; U33 100 nF/crystal within 4.7 mm,
   with only the 10 µF `C364` bulk part at 7.4 mm beside the host-power group).
   Front/back courtyard, edge, hole and rating/high-speed rule DRC is clean.
-- **Silkscreen:** removed from both sides. No front/back graphics, frames,
-  labels or footprint silk outlines remain; footprint reference/value fields
-  were moved to the Fab layers. `roco.pretty` and the 13 standard libraries
-  used on the board have project-local silkless copies in
-  `libraries/silkless/`, so all checks stay active: `check.py` rejects
-  silkscreen objects/outlines, and `lib_footprint_mismatch` stays enabled with
-  DRC still clean.
+- **Silkscreen:** removed from both sides of the board. No front/back
+  graphics, frames, labels or footprint silk outlines remain; footprint
+  reference/value fields were moved to the Fab layers. Both footprint versions
+  are kept: with-silkscreen originals in `libraries/roco.pretty` and
+  `libraries/silk/`, and silkless copies in `libraries/silkless/` (selected by
+  `fp-lib-table`; the with-silk copies are exposed as `roco_silk` and
+  `<library>_silk`). All checks stay active: `check.py` verifies board and
+  silkless libraries are silk-free and both footprint versions match, while
+  `lib_footprint_mismatch` stays enabled with DRC clean.
 - **3D models:** every component footprint resolves a valid STEP model; the
   six fiducials and two tooling holes are board-only features with no
   component body. The 15 local models have pinned sources, SHA-256 hashes and

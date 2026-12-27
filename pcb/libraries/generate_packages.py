@@ -17,6 +17,92 @@ MODEL_TRANSFORMS = {
 }
 
 
+
+def strip_silkscreen(text):
+    """Return a copy of a footprint with silk graphics and fields removed."""
+    class Node:
+        __slots__ = ("start", "end", "parts")
+        def __init__(self, start):
+            self.start = start
+            self.end = start
+            self.parts = []
+    root = Node(0)
+    stack = [root]
+    i = 0
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if c == "(":
+            node = Node(i)
+            stack[-1].parts.append(("node", node))
+            stack.append(node)
+            i += 1
+        elif c == ")":
+            node = stack.pop()
+            node.end = i + 1
+            i += 1
+        elif c == '"':
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == '"':
+                    j += 1
+                    break
+                j += 1
+            stack[-1].parts.append(("str", i, j, text[i:j]))
+            i = j
+        elif c.isspace():
+            i += 1
+        else:
+            j = i
+            while j < n and not text[j].isspace() and text[j] not in "()":
+                j += 1
+            stack[-1].parts.append(("atom", i, j, text[i:j]))
+            i = j
+    top = next(part[1] for part in root.parts if part[0] == "node")
+    edits = []
+    for child in [part[1] for part in top.parts if part[0] == "node"]:
+        name = next((p[3] for p in child.parts if p[0] == "atom"), None)
+        layer = None
+        for sub in [p[1] for p in child.parts if p[0] == "node"]:
+            if next((p[3] for p in sub.parts if p[0] == "atom"), None) != "layer":
+                continue
+            vals = [p for p in sub.parts if p[0] in ("str", "atom")]
+            if len(vals) >= 2:
+                layer = vals[1]
+            break
+        if layer is None or layer[3].strip('"') not in ("F.SilkS", "B.SilkS"):
+            continue
+        newval = "F.Fab" if layer[3].strip('"') == "F.SilkS" else "B.Fab"
+        newraw = ('"' + newval + '"') if layer[0] == "str" else newval
+        subtype = ([p[3] for p in child.parts if p[0] == "atom"] + [None, None])[1]
+        if name == "property" or (name == "fp_text" and subtype in ("reference", "value")):
+            edits.append((layer[1], layer[2], newraw))
+        else:
+            a = child.start
+            b = child.end
+            ls = text.rfind("\n", 0, a) + 1
+            if text[ls:a].strip(" \t") == "":
+                a = ls
+            j = b
+            while j < n and text[j] in " \t":
+                j += 1
+            if j < n and text[j] == "\n":
+                b = j + 1
+            edits.append((a, b, ""))
+    edits.sort()
+    out = []
+    last = 0
+    for a, b, rep in edits:
+        out.append(text[last:a])
+        out.append(rep)
+        last = b
+    out.append(text[last:])
+    return "".join(out)
+
+
 class Package:
     def __init__(self, name, description, bounds, through=False):
         self.name = name
@@ -27,15 +113,12 @@ class Package:
         x1, y1, x2, y2 = bounds
         self.lines.append(f' (fp_rect (start {x1} {y1}) (end {x2} {y2}) '
                           '(stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))')
-        for key, text, y, layer in [("Reference", "REF**", y1-0.9, "Fab"),
+        for key, text, y, layer in [("Reference", "REF**", y1-0.9, "SilkS"),
                                     ("Value", name, y2+0.9, "Fab")]:
             self.lines.append(f' (property "{key}" "{text}" (at {(x1+x2)/2:g} {y:g}) '
                               f'(layer "F.{layer}") (effects (font (size 1 1) (thickness 0.15))))')
 
     def outline(self, points, layer="Fab", close=True):
-        # Project footprints are intentionally silkscreen-free.
-        if layer == "SilkS":
-            return
         for (x, y), (u, v) in zip(points, points[1:] + (points[:1] if close else [])):
             self.lines.append(f' (fp_line (start {x:g} {y:g}) (end {u:g} {v:g}) '
                               f'(stroke (width 0.12) (type default)) (layer "F.{layer}"))')
@@ -64,7 +147,11 @@ class Package:
         offset, rotate = MODEL_TRANSFORMS.get(self.name, ("0 0 0", "0 0 0"))
         self.lines.append(f' (model "${{KIPRJMOD}}/libraries/3dmodels/{self.name}.step" '
                           f'(offset (xyz {offset})) (scale (xyz 1 1 1)) (rotate (xyz {rotate})))\n)')
-        (ROOT / "roco.pretty" / f"{self.name}.kicad_mod").write_text("\n".join(self.lines)+"\n")
+        text = "\n".join(self.lines) + "\n"
+        (ROOT / "roco.pretty" / f"{self.name}.kicad_mod").write_text(text)
+        silkless = ROOT / "silkless" / "roco.pretty"
+        silkless.mkdir(parents=True, exist_ok=True)
+        (silkless / f"{self.name}.kicad_mod").write_text(strip_silkscreen(text))
 
 
 def qfn(name, width, depth, lands):

@@ -71,6 +71,8 @@ clears the principal routing channels:
   lower-centre positions and access.
 - **Silkscreen:** labelled frames identify front-side circuit blocks, connectors
   and controls, as well as the rear EEPROM and expansion power circuits.
+  Each LED and test point has a nearby identifier, and the back carries
+  numbered pinout legends for the external connectors.
   The `roco` / `By Ronak` signature on the back is unframed. Footprint outlines,
   polarity marks and reference/value fields are retained.
 - **3D models:** all 338 component footprints resolve a valid STEP model;

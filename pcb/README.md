@@ -148,9 +148,9 @@ sheet for the per-net table.
   within 3 mm; all 13 U32 within 4.0 mm; U33 100 nF/crystal within 4.7 mm,
   with only the 10 µF `C364` bulk part at 7.4 mm beside the host-power group).
   Front/back courtyard, edge, hole and rating/high-speed rule DRC is clean.
-- **Silkscreen:** the front carries the ROCO wordmark and connector labels;
-  the back carries a framed board identification mark. `check.py` verifies
-  that footprint silkscreen is retained.
+- **Silkscreen:** labelled frames identify circuit blocks and connectors.
+  The back signature reads `roco` and `By Ronak`, without a frame.
+  `check.py` verifies that footprint silkscreen is retained.
 - **3D models:** every component footprint resolves a valid STEP model; the
   six fiducials and two tooling holes are board-only features with no
   component body. The 15 local models have pinned sources, SHA-256 hashes and

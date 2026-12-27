@@ -69,9 +69,10 @@ clears the principal routing channels:
   overhangs the bottom-right edge. J21/J22 are horizontal at the bottom-left,
   with PMOD/GPIO labels. J40/J41 and the rail test points keep their original
   lower-centre positions and access.
-- **Silkscreen:** the front uses a wordmark below the FPGA and labels the power
-  and I/O connectors. The back has a framed ROCO identification mark. Footprint
-  outlines, polarity marks and reference/value fields are retained.
+- **Silkscreen:** labelled frames identify front-side circuit blocks, connectors
+  and controls, as well as the rear EEPROM and expansion power circuits.
+  The `roco` / `By Ronak` signature on the back is unframed. Footprint outlines,
+  polarity marks and reference/value fields are retained.
 - **3D models:** all 338 component footprints resolve a valid STEP model;
   only the six fiducials and two tooling holes are board-only features without
   a component body. Retrieved local models and their SHA-256 hashes, source

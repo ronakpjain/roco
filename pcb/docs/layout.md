@@ -20,43 +20,87 @@ copper.
 
 ## Placement
 
-The placement is deliberately front-light and back-dense for routing access:
+The placement is front-loaded with local back-side decoupling and deliberately
+clears the principal routing channels:
 
-- **Front (144 footprints):** power entry and the four regulators stay on the
-  left; U10 SDRAM above U1, U11 flash, debug switches/LEDs and Y1 stay in the
-  centre. `U30` hub and the `U40`/`U36`/`U37` buffers remain on the right.
-  `U32` (FT2232HL) and `U33` (FT232HL) are front-side in the lower band so their
-  USB upstream pairs can route through the cleared right-hand back corridor.
-- **Back (194 footprints):** all 169 small passives, `U34`/`U35` EEPROMs,
-  `U24`/`U25` output switches, `U21`/`U22`, the 13 header ESD arrays (plus
-  U31/U21), crystals `Y3`/`Y4`, and regulator/FPGA local decoupling are on the
-  back. The 98 relocated back passives share one horizontal grid at
-  x = 2.4 + 3.65·i mm, y = 1.75 + 2.2·j mm, all at 0° orientation, forming
-  aligned rows and columns around their ICs. The eight J21/J22 ESD arrays sit
-  in one aligned row at y = 67.48 mm. Decoupling for the front ICs sits directly
-  behind or beside the corresponding pins. This leaves front routing channels
-  free.
+- **Front (151 footprints + FID1–FID3 + TH1/TH2 = 156 total):** power entry
+  and the four regulators remain on the left; U10 SDRAM above U1, U11 flash,
+  debug switches/LEDs and Y1 stay in the centre. `U30` hub and the
+  `U40`/`U36`/`U37` buffers remain on the right. The six 100 nF bypass
+  capacitors `C305–C308`/`C448`/`C452` form a 2 × 3 aligned bank under `U30`
+  and above `U40`. `U32` (FT2232HL) is rotated 180° in the lower front band and
+  `U33` (FT232HL) is shifted 1 mm right (centre x = 42.3 mm), so their USB pins
+  face the open inter-bridge channel and the right-hand routing corridor;
+  `C202` is shifted 1.3 mm right with the USB-A connector group. `U20`
+  (TUSB1106) is rotated 180° so its `PHY_USB_D_P/N` pins face inward toward
+  `R200`/`R201` and `U21`; `C221` sits above `U23` at (71.75, 44.85) mm.
+- **Back (187 footprints + FID4–FID6 = 190 total):** 162 small passives
+  (`106 C`, `51 R`, `5 FB`), `U34`/`U35` EEPROMs, `U24`/`U25` output switches,
+  `U21`/`U22`, the 15 TPD2EUSB30 ESD arrays (`U31`, `U21`, `U57–U69`),
+  crystals `Y2`–`Y4` and the local decoupling are on the back. The back-side
+  passives are packed in aligned rows/columns next to their pin groups: the
+  lower-band rows use 1.8 mm row pitch, the FPGA rim has a right-hand column
+  at x = 57.25 mm, and U24/U25 support parts flank the column at x = 38.60 and
+  46.80 mm. The eight J21/J22 ESD arrays remain in one aligned row at
+  y = 67.48 mm.
+- **Crystals and USB access:** `Y2` (24 MHz hub crystal) is at (68.0, 2.5) mm
+  on the back, directly under the U30 oscillator pins; `C300` (XI) and `C301`
+  (XO) sit at its pads and `C302`/`C303`/`C304` sit by `HUB_CRFILT`,
+  `HUB_PLLFILT` and `HUB_RESET_N`. `Y3` (12 MHz, U32) is at (34.01, 70.25) mm,
+  centred on the rotated U32 XI/XO pins, with `C320`/`C321` at the crystal
+  pads. `Y4` (12 MHz, U33) is at (38.14, 65.0) mm, centred on the U33 XI/XO
+  pins, with `C350`/`C351` at its pads. U32 and U33 USB pins face each other
+  across the open inter-bridge channel; U30's downstream USB pins exit into the
+  clean x 60.5–65.1 mm right-side corridor, and U20's PHY pins face the host
+  series resistors/ESD (`R200`/`R201`, `U21`, `J20`).
+- **Decoupling locality:** `C200`/`C201` sit directly behind U20 at 0.7/0.9 mm
+  from its +3V3 pins; U24/U25 support capacitors are 2.8–3.2 mm from their
+  pins; U34/U35 each have a local 100 nF bypass (`C141` at 1.9 mm, `C360` at
+  3.9 mm). On the FPGA side, 27 of 50 rail capacitors are within 2 mm of a
+  matching power ball and 31 within 3 mm; the remaining 10 µF parts form the
+  outer ring. All 13 U32 rail/load capacitors are within 4.0 mm. U33's 100 nF
+  and crystal capacitors are within 4.7 mm, `C362` (10 µF) sits directly under
+  the U33 bottom edge at pin 24, and only the `C364` 10 µF bulk part is at
+  7.4 mm because the `C202`/`U22` host-power group occupies the space beside
+  U33.
 - **Connector access:** J1 and J2 overhang the top edge as before. J20
   overhangs the bottom-right edge. J21/J22 are horizontal at the bottom-left,
   with PMOD/GPIO frames. J40/J41 and the rail test points keep their original
   lower-centre positions and access.
-- **Silkscreen:** retained functional frames and labels cover power, boot
-  flash, SDRAM, FPGA, debug controls, headers and regulators. The right column
-  has USB HUB, JTAG BUF/FIFO BUS and USB HOST frames; the lower band has PMOD,
-  GPIO, JTAG/UART, USB FIFO and USB HOST frames. The back has a clean legend
-  panel at x 7.3–35.8, y 15.3–36.2 mm (J40/J41 pinouts, shunt notes and rail
-  test order), a wordmark panel at x 62.8–74.2, y 39.3–47.7 mm (`roco` and
-  `by Ronak`), and the `EXP PWR` label between the back-side U24/U25 switches.
+- **Silkscreen:** functional frames are redrawn around the final placement:
+  the right column has USB HUB, JTAG BUF/FIFO BUS and USB HOST frames with
+  vertical edge labels; the lower band has PMOD, GPIO, JTAG/UART, USB FIFO
+  (x 35.60–48.20) and USB HOST (x 48.20–74.40) frames. The back keeps the
+  legend panel at x 7.3–35.8, y 15.3–36.2 mm (J40/J41 pinouts, shunt notes and
+  rail test order), the wordmark panel at x 62.8–74.2, y 39.3–47.7 mm (`roco`
+  and `by Ronak`) and the `EXP PWR` label beside the back-side U24/U25 column.
 
 ## Routing targets
 
-The project rules and stackup are unchanged from the prior routing pass:
-90 Ω target for USB pairs (0.1356 mm outer, 0.115 mm inner geometry), solid
-GND returns on In1/In4/In6, and length matching before fabrication. Route USB
-pairs first through the cleared right-side back corridor; keep U32/U33
-decoupling vias local, and keep the high-current power loops short on the
-front. The previous routing was deliberately removed rather than salvaged, so
-re-run the complete USB, SDRAM and power verification after routing.
+The stackup and impedance rules are unchanged: 90 Ω USB pairs (0.1356 mm outer,
+0.115 mm inner geometry), 50 Ω SDRAM, solid GND reference planes on In1/In4/In6
+under F.Cu/In2/In5/B.Cu, and length matching before fabrication. Every net now
+has an explicit voltage/current rating class and high-speed marking; see
+[net ratings and routing rules](net_rules.md) and the schematic
+*Net ratings and routing rules* sheet. The active custom DRC rules enforce:
+
+- rating clearance (0.15 mm process floor across the 6 V/4 V/2.8 V/1.3 V
+  ceiling) and minimum track widths by current tier: 4 A 2.00 mm, 3 A 1.50 mm,
+  2 A 1.00 mm, 1 A 0.80 mm, 0.5 A 0.50 mm, 0.1 A 0.15–0.25 mm, GND plane
+  fallback 0.50 mm;
+- 0.30 mm 3W clearance between high-speed tracks/vias and other nets, plus
+  exact USB impedance widths (0.115 mm on In2/In5, 0.1356 mm on F.Cu/B.Cu) and
+  USB pair skew (0.5 mm) / uncoupled fanout (5 mm);
+- a high-speed **max two vias per net** budget (endpoint layer changes only);
+- route-length ceilings: USB 115 mm, SDRAM 55 mm, oscillator 50 mm, clock
+  80 mm, FIFO 110 mm, SPI 70 mm; SDRAM keeps 52 mm DQ / 31 mm
+  address-control skew envelopes.
+
+Route USB pairs first through the cleared right-side corridor and inter-bridge
+channel, keep local decoupling vias at their pins, and route high-current power
+paths as copper pours. The previous routing was deliberately removed rather
+than salvaged, so re-run the complete USB, SDRAM, crystal, power and rule
+verification after routing.
 
 ## Mechanical and connector verification
 
@@ -78,8 +122,10 @@ re-run the complete USB, SDRAM and power verification after routing.
 
 ## Verification state
 
-Placement DRC with the active project rules reports **0 clearance, courtyard,
-edge, hole or silkscreen violations**, 0 schematic-parity issues and 499
-unconnected-pad items (expected because routing is not started). Do not
-generate an order package until routing is complete and the routing/DRC
-checks pass.
+Placement DRC with the active project and custom rules reports **0 violations**
+(clearance, courtyard, edge, hole, silkscreen and custom rating/high-speed
+rules), 0 schematic-parity issues, and 499 unconnected-pad items (expected
+because routing is not started). ERC reports 0 errors/warnings. `make -C pcb
+check` validates that all 432 board nets have rating-class patterns (99 marked
+high-speed) and that the custom rule set is active. Do not generate an order
+package until routing is complete and the routing/DRC checks pass.

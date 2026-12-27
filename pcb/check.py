@@ -127,6 +127,50 @@ def check_pins():
           f"{len(plan) - len(active) - len(reserved)} dedicated")
 
 
+def check_net_rules():
+    project = json.loads((ROOT / "roco_pcb.kicad_pro").read_text())
+    classes = {c["name"] for c in project["net_settings"]["classes"]}
+    patterns = project["net_settings"]["netclass_patterns"]
+    for p in patterns:
+        require(p["netclass"] in classes, f"Unknown netclass: {p}")
+    board_text = (ROOT / "roco_pcb.kicad_pcb").read_text()
+    board_nets = sorted(set(re.findall(r'\(net "([^"]+)"\)', board_text)))
+    exact = {}
+    for p in patterns:
+        exact.setdefault(p["pattern"], set()).add(p["netclass"])
+    rating = re.compile(r'^(?:V[0-9]|GND_|NC_)')
+    high_speed = 0
+    for net in board_nets:
+        if net.startswith("unconnected-"):
+            require("NC_0V_0A" in exact.get("unconnected-*", set()),
+                    "Missing unconnected netclass pattern")
+            continue
+        assigned = exact.get(net, set())
+        require(any(rating.match(c) for c in assigned),
+                f"Missing voltage/current rating class for {net}")
+        if "HighSpeed" in assigned:
+            high_speed += 1
+    for pattern, assigned in exact.items():
+        if "*" in pattern or "?" in pattern:
+            continue
+        require(pattern in board_nets, f"Stale netclass pattern: {pattern}")
+    dru = (ROOT / "roco_pcb.kicad_dru").read_text()
+    require("(constraint return_path" not in dru,
+            "KiCad 10.0 does not support the return_path custom constraint")
+    for rule in ("High-speed via budget", "USB maximum route length",
+                 "SDRAM maximum route length", "Oscillator maximum route length",
+                 "Clock maximum route length", "FIFO maximum route length",
+                 "SPI maximum route length", "Rating current track width",
+                 "USB inner pairs", "USB outer pairs"):
+        require(rule in dru, f"Missing custom DRC rule: {rule}")
+    require((ROOT / "net_ratings.kicad_sch").is_file(),
+            "Missing net ratings schematic sheet")
+    root = (ROOT / "roco_pcb.kicad_sch").read_text()
+    require('(property "Sheetfile" "net_ratings.kicad_sch"' in root,
+            "Net ratings sheet is not linked from root schematic")
+    print(f"{len(board_nets)} nets rated, {high_speed} high-speed")
+
+
 def check_sources():
     files = set(DOCS.rglob("*.pdf"))
     with (DOCS / "datasheet_sources.csv").open() as source:
@@ -145,3 +189,4 @@ if __name__ == "__main__":
     check_catalog()
     check_pins()
     check_sources()
+    check_net_rules()

@@ -2,7 +2,7 @@
 
 [KiCad project](../README.md) · [Parts and quantities](parts_selection.md) ·
 [JLCPCB release package](jlcpcb_assembly.md) ·
-[Power calculations](power_budget.md) · [Pin plan](pin_plan.csv) ·
+[Power calculations](power_budget.md) · [Net rules](net_rules.md) · [Pin plan](pin_plan.csv) ·
 [FTDI EEPROM images](ftdi_eeprom.md) · [PDF inventory](datasheet_sources.csv)
 
 ## FPGA interfaces

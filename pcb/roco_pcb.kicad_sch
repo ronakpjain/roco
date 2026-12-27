@@ -376,6 +376,56 @@
 			)
 		)
 	)
+	(sheet
+		(at 20 310)
+		(size 100 25)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "26065e61-06de-5b30-a413-36101d33ae24")
+		(property "Sheetname" "Net ratings and routing rules"
+			(at 20 308.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "net_ratings.kicad_sch"
+			(at 20 335.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "roco_pcb"
+				(path "/4f145421-0158-43a7-b58f-b53bbe95a52c"
+					(page "18")
+				)
+			)
+		)
+	)
+	(text "Net ratings, voltage/current classes and high-speed limits: see the reference sheet and docs/net_rules.md."
+		(at 128 324 0)
+		(effects (font (size 1.1 1.1) (color 70 90 110 255)) (justify left))
+		(uuid "054cb7d5-7530-57e3-b91e-47dcee0c8b81")
+	)
 	(sheet_instances
 		(path "/"
 			(page "1")

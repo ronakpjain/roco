@@ -2,11 +2,15 @@
 
 The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
 `LFE5U-85F-6BG381C` (CABGA381). The board is currently a **75 × 75 mm**
-eight-layer placement with 338 component footprints plus six fiducials and two
-tooling holes (346 total, 194 on the back). All tracks, vias and copper pours
-were removed for a clean placement revision; routing and release validation
-remain pending. See the [PCB layout notes](docs/layout.md) for the new
-floorplan, back-side usage, silkscreen frames and mechanical notes.
+eight-layer placement with 338 component footprints (151 active front, 187
+active back) plus six fiducials and two tooling holes (346 total; 156 front and
+190 back footprints including mechanical items). All tracks, vias and copper
+pours were removed for a clean placement revision; routing and release
+validation remain pending. Every board net also has explicit maximum-voltage/
+current and high-speed net classes/rules, documented on the
+[net ratings sheet](net_ratings.kicad_sch) and in
+[net rules](docs/net_rules.md). See the [PCB layout notes](docs/layout.md) for
+the floorplan, back-side usage, silkscreen frames and mechanical notes.
 
 ## Open and check the project
 
@@ -58,6 +62,7 @@ STEP model locations and how to regenerate the assets.
 | [USB full-speed host](usb_host.kicad_sch) | TUSB1106 PHY, USB-A and switched VBUS |
 | [Debug and user controls](debug_controls.kicad_sch) | Reference clock, pushbuttons, LEDs, JTAG/UART headers and header ESD |
 | [Expansion](expansion.kicad_sch) | Pmod, GPIO, header ESD and shared switched 3.3 V |
+| [Net ratings and routing rules](net_ratings.kicad_sch) | Reference sheet listing every net's maximum voltage/current, rating/functional net classes, high-speed marking and active DRC rule summary |
 
 The [FPGA sheet](fpga.kicad_sch) contains configuration, JTAG and banks
 0, 1, 2, 3, 6, 7 and 8. Its [power and ground](fpga_power.kicad_sch) child
@@ -103,33 +108,65 @@ The FPGA power sheet includes a child for all
 
 ## Design rules and placement status
 
-The project rules remain configured for the re-route: 0.10 mm minimum
-clearance and track width, 0.15 mm Default signal clearance, 0.18 mm hole
-clearance, 0.30 mm copper-to-edge, USB_Diff 90 Ω geometry, SDRAM 50 Ω geometry
-and solid-GND return-path rules on F.Cu/In2.Cu/In5.Cu/B.Cu. No tracks, vias or
-zones exist on the current board.
+The base board rules remain 0.10 mm minimum clearance/width, 0.15 mm Default
+signal clearance, 0.18 mm hole clearance and 0.30 mm copper-to-edge. Every one
+of the 432 board nets is now assigned a voltage/current **rating class** by
+exact netclass pattern (`244` real nets plus `188` single-pin unconnected nets
+in `NC_0V_0A`), and **99 high-speed nets** additionally carry the `HighSpeed`
+class (orange in the schematic; functional classes `USB_Diff`, `SDRAM`,
+`Oscillator`, `Clock`, `HS_FIFO`, `HS_SPI`). See
+[net ratings and routing rules](docs/net_rules.md) and the schematic reference
+sheet for the per-net table.
 
-- **Placement:** 75 × 75 mm rounded outline; 144 footprints on the front and
-  194 on the back. Power entry/regulators remain front-left; U10 SDRAM and U1
-  FPGA stay central; U30 hub and U40/U36/U37 buffers stay right. U32/U33 sit
-  in the lower front band, while their local decoupling and EEPROMs are on the
-  back. Front/back courtyard, edge, hole and silkscreen DRC is clean.
+- **Voltage/current rating rules:** 6 V/4 A, 3 A, 2 A, 1 A, 0.1 A tiers for
+  5 V/input/control; 4 V/2 A, 0.5 A, 0.1 A for 3.3 V logic and filtered rails;
+  2.8 V/3 A for 2.5 V; 1.3 V/3 A for 1.1 V; `GND_0V_4A` for ground. DRC
+  enforces a 0.15 mm process clearance floor and minimum track widths by
+  current tier: 4 A 2.00 mm, 3 A 1.50 mm, 2 A 1.00 mm, 1 A 0.80 mm, 0.5 A
+  0.50 mm, 0.1 A 0.15 mm (`V6_I0A1` 0.25 mm, GND fallback 0.50 mm), with
+  PowerControl 0.19 mm. These thicknesses are for any remaining tracks; the
+  high-current paths are intended as copper pours.
+- **High-speed enforcement:** `HighSpeed` nets get 0.30 mm 3W track/via
+  clearance, exact USB widths (0.115 mm In2/In5, 0.1356 mm outer), 0.5 mm USB
+  intra-pair skew and 5 mm uncoupled-fanout limits, SDRAM DQ/address skew
+  envelopes, a **max 2 vias per net** budget for minimal layer changes, and
+  route-length ceilings (USB 115 mm, SDRAM 55 mm, oscillator 50 mm, clock
+  80 mm, FIFO 110 mm, SPI 70 mm). The stackup keeps solid In1/In4/In6 GND
+  references under signal layers; KiCad 10.0 does not implement the newer
+  `return_path` custom constraint, so the reference-layer requirement remains a
+  documented stackup/routing rule. No tracks, vias or zones exist on the
+  current board.
+- **Placement:** 75 × 75 mm rounded outline; 151 active footprints front and
+  187 back. Power entry/regulators remain front-left; U10 SDRAM and U1 FPGA
+  stay central; U30 hub and U40/U36/U37 buffers stay right. U32 is rotated
+  180° and U33 shifted right in the lower front band so their USB pins face the
+  inter-bridge channel; U20 is rotated 180° so its PHY pins face
+  `R200`/`R201`/`U21`. Crystals Y2/Y3/Y4 sit on the back at their oscillator
+  pins with load caps at the crystal pads; local decoupling is packed around
+  power pins (27/50 U1 rail caps within 2 mm; all 13 U32 within 4.0 mm; U33
+  100 nF/crystal within 4.7 mm, with only the 10 µF `C364` bulk part at
+  7.4 mm beside the host-power group). Front/back courtyard, edge, hole,
+  silkscreen and rating/high-speed
+  rule DRC is clean.
 - **Silkscreen:** clean functional frames and labels are redrawn on the front
   and back. The back legend panel (x 7.3–35.8, y 15.3–36.2 mm) carries the
   J40/J41 and rail-test notes; a wordmark panel (x 62.8–74.2, y 39.3–47.7 mm)
   carries `roco` and `by Ronak`; `EXP PWR` labels the back-side U24/U25 column.
-- **Passive alignment:** the 98 relocated back passives share one horizontal
-  grid (center pitch 3.65 × 2.2 mm) and 0° orientation; the J21/J22 ESD arrays
-  form an aligned row on the back.
-- **Expected placement DRC result:** 0 spacing/hole/edge/silkscreen errors,
-  0 schematic parity issues, and 499 unconnected-pad items because routing is
-  absent.
+- **Passive alignment:** relocated back passives are packed in aligned local
+  rows/columns around their ICs (1.8 mm lower-band row pitch; U1 right column
+  x = 57.25 mm; U24/U25 flanking columns x = 38.60/46.80 mm); the J21/J22 ESD
+  arrays form an aligned row on the back at y = 67.48 mm.
+- **Expected placement DRC result:** 0 violations with active project/custom
+  rules, 0 schematic-parity issues, 0 ERC errors/warnings, and 499
+  unconnected-pad items because routing is absent. `make -C pcb check`
+  validates net-rating coverage and rule presence.
 - **Fabrication:** 8 layers, 1.6 mm, JLC08161H-3313 target stackup; specify
   filled, planarized, copper-capped vias (IPC-4761 Type VII) for SMT lands.
   The 75 × 75 mm square meets the 70 × 70 mm Standard PCBA minimum without
   process rails. Do not fabricate this unrouted snapshot; complete routing and
   rerun all checks first.
 
-See the [layout notes](docs/layout.md) for placement details and the
+See the [layout notes](docs/layout.md) and [net rules](docs/net_rules.md) for
+placement and electrical-rule details, and the
 [parts list](docs/parts_selection.md) for exact order codes and connector
 mechanical checks.

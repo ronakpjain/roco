@@ -111,6 +111,12 @@ keep local decoupling vias at their pins, and route high-current power paths as
 copper pours. Re-run the USB, SDRAM, crystal, power and rule verification after
 routing.
 
+The current placement cannot meet two limits in `scripts/check_routing.py`.
+The straight pad-center distances from U30 to U32 are 71.54–72.44 mm for
+`UART_USB_D_P/N` (28 mm routing limit), and those from U30 to U33 are 69.11 mm
+for `FIFO_USB_D_P/N` (44 mm routing limit). The hub or FTDI blocks need a
+placement change before these pairs can be routed within their budgets.
+
 ## Mechanical and connector verification
 
 - **Fiducials:** six 1 mm copper / 2 mm mask `FID1–FID6`. Top: `FID1`

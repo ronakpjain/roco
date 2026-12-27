@@ -4,9 +4,9 @@ The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
 `LFE5U-85F-6BG381C` (CABGA381). The board is currently a **75 × 75 mm**
 eight-layer placement with 338 component footprints (151 active front, 187
 active back) plus six fiducials and two tooling holes (346 total; 156 front and
-190 back footprints including mechanical items). All tracks, vias and copper
-pours were removed for a clean placement revision; routing and release
-validation remain pending. Every board net also has explicit maximum-voltage/
+190 back footprints including mechanical items). Routing is in progress: the
+board has ground reference planes, local ground and power pours, and some
+routed signals. It is not ready for fabrication. Every board net has explicit maximum-voltage/
 current and high-speed net classes/rules, documented on the
 [net ratings sheet](net_ratings.kicad_sch) and in
 [net rules](docs/net_rules.md). See the [PCB layout notes](docs/layout.md) for
@@ -33,9 +33,8 @@ the floorplan, back-side usage, silkscreen and mechanical notes.
 
 `reports` allows outstanding violations. `check` runs the Python checks
 followed by ERC and routing checks; `release` gates on `check` and `drc`.
-With routing intentionally removed from this placement snapshot, routing
-checks and `release` will fail until the board is routed; ERC and placement
-checks remain valid. `make -C pcb erc` or `make -C pcb drc` can be run directly. If `kicad-cli` is
+The routing checks and `release` will fail until the board is fully routed.
+`make -C pcb erc` or `make -C pcb drc` can be run directly. If `kicad-cli` is
 outside `PATH`, pass
 `KICAD_CLI=/path/to/kicad-cli`. The project also directs schematic plots and
 BOM exports to `pcb/build/`. See
@@ -134,8 +133,7 @@ sheet for the per-net table.
   80 mm, FIFO 110 mm, SPI 70 mm). The stackup keeps solid In1/In4/In6 GND
   references under signal layers; KiCad 10.0 does not implement the newer
   `return_path` custom constraint, so the reference-layer requirement remains a
-  documented stackup/routing rule. No tracks, vias or zones exist on the
-  current board.
+  documented stackup/routing rule.
 - **Placement:** 75 × 75 mm rounded outline; 151 active footprints front and
   187 back. Power entry/regulators remain front-left; U10 SDRAM and U1 FPGA
   stay central, with U1 moved 2 mm down (centre y = 26.35 mm) to open the
@@ -163,14 +161,14 @@ sheet for the per-net table.
   rows/columns around their ICs (1.8 mm lower-band row pitch; U1 right column
   x = 57.25 mm; U24/U25 flanking columns x = 38.60/46.80 mm); the J21/J22 ESD
   arrays form an aligned row on the back at y = 67.48 mm.
-- **Expected placement DRC result:** 0 violations with active project/custom
-  rules, 0 schematic-parity issues, 0 ERC errors/warnings, and 499
-  unconnected-pad items because routing is absent. `make -C pcb check`
-  validates net-rating coverage and rule presence.
+- **Routing verification:** `make -C pcb reports` reports geometry and schematic
+  parity separately from unconnected items. `make -C pcb drc` fails while any
+  connections are missing, and `make -C pcb routing` checks the board-specific
+  power, USB, memory and oscillator routing requirements.
 - **Fabrication:** 8 layers, 1.6 mm, JLC08161H-3313 target stackup; specify
   filled, planarized, copper-capped vias (IPC-4761 Type VII) for SMT lands.
   The 75 × 75 mm square meets the 70 × 70 mm Standard PCBA minimum without
-  process rails. Do not fabricate this unrouted snapshot; complete routing and
+  process rails. Complete routing and
   rerun all checks first.
 
 See the [layout notes](docs/layout.md) and [net rules](docs/net_rules.md) for

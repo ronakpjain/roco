@@ -2,10 +2,9 @@
 
 The board is a **75 × 75 mm** eight-layer placement with 3.5 mm rounded
 corners, built around the Lattice ECP5 `LFE5U-85F-6BG381C` (U1, CABGA381,
-0.8 mm pitch). **All routing, vias and copper pours were removed for this
-placement revision.** The schematic, footprint assignments and netlist are
-unchanged; routings below are targets for the next routing pass, not existing
-copper.
+0.8 mm pitch). **Routing is in progress.** The In1/In4/In6 ground planes,
+outer-layer ground fills, split In3 core and 3.3 V pours, and local circuits
+are present. The layer table describes the intended use of each layer.
 
 | Layer | Intended use |
 | --- | --- |
@@ -107,11 +106,10 @@ has an explicit voltage/current rating class and high-speed marking; see
   80 mm, FIFO 110 mm, SPI 70 mm; SDRAM keeps 52 mm DQ / 31 mm
   address-control skew envelopes.
 
-Route USB pairs first through the cleared right-side corridor and inter-bridge
-channel, keep local decoupling vias at their pins, and route high-current power
-paths as copper pours. The previous routing was deliberately removed rather
-than salvaged, so re-run the complete USB, SDRAM, crystal, power and rule
-verification after routing.
+Reserve the cleared right-side corridor and inter-bridge channel for USB pairs,
+keep local decoupling vias at their pins, and route high-current power paths as
+copper pours. Re-run the USB, SDRAM, crystal, power and rule verification after
+routing.
 
 ## Mechanical and connector verification
 
@@ -133,15 +131,9 @@ verification after routing.
 
 ## Verification state
 
-Placement DRC with the active project and custom rules reports **0 violations**
-(including clearance, courtyard, edge, hole, silkscreen and custom
-rating/high-speed rules), 0
-schematic-parity issues, and 499 unconnected-pad items (expected because
-routing is not started). ERC reports
-0 errors/warnings. `make -C pcb
-check` validates that all 432 board nets have rating-class patterns (99 marked
-high-speed), that the custom rule set is active, that footprint silkscreen
-is retained, and that the 15
-local STEP models match their pinned manifest hashes/transforms. Do not
-generate an order
-package until routing is complete and the routing/DRC checks pass.
+`make -C pcb reports` runs ERC and DRC with schematic parity. A board can have
+zero geometric violations and still fail DRC because connections are missing.
+`make -C pcb check` also runs routing checks and validates net-class coverage,
+the custom rules, footprint silkscreen and the local STEP model manifest.
+Generate an order package only after routing is complete and both
+`make -C pcb check` and `make -C pcb drc` pass.

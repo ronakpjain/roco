@@ -33,7 +33,8 @@ the floorplan, back-side usage, silkscreen and mechanical notes.
 
 `reports` allows outstanding violations. `check` runs the Python checks
 followed by ERC and routing checks; `release` gates on `check` and `drc`.
-The routing checks and `release` will fail until the board is fully routed.
+The board-specific routing checks cover critical circuits. `release` also
+requires DRC to pass with no open connections.
 `make -C pcb erc` or `make -C pcb drc` can be run directly. If `kicad-cli` is
 outside `PATH`, pass
 `KICAD_CLI=/path/to/kicad-cli`. The project also directs schematic plots and

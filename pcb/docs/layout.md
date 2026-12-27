@@ -118,6 +118,11 @@ Each USB net uses two vias, with nearby ground returns. Keep local decoupling
 vias at their pins and route high-current power paths as copper pours. Re-run
 the USB, SDRAM, crystal, power and rule verification after routing.
 
+The USB-A host data path is routed through the PHY, series resistors and
+connector. The SDRAM clock, SPI boot signals and FIFO reference now pass
+their board-specific routing checks. Power distribution and other signal
+routing are still incomplete; see the unconnected items in `build/drc.rpt`.
+
 ## Mechanical and connector verification
 
 - **Fiducials:** six 1 mm copper / 2 mm mask `FID1–FID6`. Top: `FID1`

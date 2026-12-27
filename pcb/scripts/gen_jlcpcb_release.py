@@ -381,8 +381,7 @@ def generate_gerbers(board, metrics, outdir: Path):
         shutil.rmtree(gerber_dir)
     gerber_dir.mkdir(parents=True)
     layers = metrics["copper_names"] + [
-        "F.Paste", "B.Paste", "F.Silkscreen", "B.Silkscreen",
-        "F.Mask", "B.Mask", "Edge.Cuts",
+        "F.Paste", "B.Paste", "F.Mask", "B.Mask", "Edge.Cuts",
     ]
     run([KICAD_CLI, "pcb", "export", "gerbers", "--output", str(gerber_dir),
          "--layers", ",".join(layers), "--check-zones", str(BOARD)])
@@ -393,7 +392,7 @@ def generate_gerbers(board, metrics, outdir: Path):
         for path in sorted(gerber_dir.iterdir()):
             if path.is_file():
                 archive.write(path, path.name)
-    print(f"Gerbers: {metrics['layers']} copper layers + masks/silk/paste/edge/drills zipped")
+    print(f"Gerbers: {metrics['layers']} copper layers + masks/paste/edge/drills zipped")
 
 
 def zip_assembly(outdir: Path):
@@ -480,12 +479,12 @@ Order settings:
 - Minimum via: **{metrics['min_via_drill']:g} mm drill / {metrics['min_via_pad']:g} mm pad** ({metrics['vias']} vias)
 {via_sizes}
 - Minimum routed width: **{metrics['min_width']:g} mm**
-- Surface finish, solder-mask color, and silkscreen color are not encoded in the Gerbers; select them on the order page
+- Surface finish and solder-mask color are not encoded in the Gerbers; select them on the order page (the board has no silkscreen artwork)
 
 The Gerber zip is flat and contains:
 
 - {metrics['layers']} copper layers: {copper}
-- Front and back solder mask, silkscreen, and paste
+- Front and back solder mask and paste
 - Edge.Cuts
 - Separate plated and non-plated Excellon drill files (PTH and NPTH)
 - Gerber job file
@@ -536,9 +535,9 @@ Assembly details:
 1. **PCB fabrication:** `roco_pcb_jlcpcb_gerbers.zip`
    - {metrics['layers']} layers, {metrics['width']} × {metrics['height']} mm, {metrics['thickness']:g} mm
    - Stackup: {STACKUP} (1 oz outer / 0.5 oz inner); solid GND on In1, In4 and In6
-   - Includes {metrics['layers']} copper layers, front/back masks, silkscreens, paste, Edge.Cuts, PTH/NPTH drills, and job file
+   - Includes {metrics['layers']} copper layers, front/back masks, paste, Edge.Cuts, PTH/NPTH drills, and job file (no silkscreen)
    - Minimum via: {metrics['min_via_drill']:g} mm drill / {metrics['min_via_pad']:g} mm pad; minimum track {metrics['min_width']:g} mm
-   - Select surface finish and mask/silkscreen colors on the order page
+   - Select surface finish and mask colors on the order page
 2. **Assembly BOM:** `roco_pcb_bom.csv`
    - {len(bom_rows)} grouped lines / {bom_count} designators
    - MPN and LCSC Part # populated for every line

@@ -69,20 +69,13 @@ clears the principal routing channels:
   overhangs the bottom-right edge. J21/J22 are horizontal at the bottom-left,
   with PMOD/GPIO frames. J40/J41 and the rail test points keep their original
   lower-centre positions and access.
-- **Silkscreen:** every functional frame is closed. On the front, the
-  power-input/power-path divider is complete with a clean notch around `U3`;
-  the left-block right edge steps around the `R142`/`R143` pad bank; curved
-  arcs clear `FID1`, `FID2` and `FID3`; the top-left corner follows the board
-  radius and notches around `J1`; and the FPGA, SDRAM, button/LED, J40/J41 and
-  right-column frames share closed walls. The right column splits USB HUB,
-  JTAG BUF, FIFO BUS and USB HOST; the bottom band has complete PMOD, GPIO,
-  JTAG/UART, USB FIFO and USB HOST frames (bottom edge at y = 74.50 mm, with
-  the `J20`-overhang frame closed under the connector and rounded at the
-  board corner). `J20`'s long duplicate side silk lines were trimmed where
-  they crossed the frame. The back keeps the
-  legend panel at x 7.3–35.8, y 15.3–36.2 mm (J40/J41 pinouts, shunt notes and
-  rail test order), the wordmark panel at x 62.8–74.2, y 39.3–47.7 mm (`roco`
-  and `by Ronak`) and the `EXP PWR` label beside the back-side U24/U25 column.
+- **Silkscreen:** removed entirely from both sides. All front/back board
+  graphics (frames, legends and labels) and footprint silkscreen outlines are
+  deleted, and footprint reference/value fields were moved to the Fab layers.
+  The board contains no `F.SilkS` or `B.SilkS` objects. Because these
+  footprint instances intentionally differ from their source libraries, the
+  project sets `lib_footprint_mismatch` to `ignore`; `check.py` enforces the
+  absence of board silkscreen objects.
 - **3D models:** all 338 component footprints resolve a valid STEP model;
   only the six fiducials and two tooling holes are board-only features without
   a component body. Retrieved local models and their SHA-256 hashes, source
@@ -142,10 +135,12 @@ verification after routing.
 ## Verification state
 
 Placement DRC with the active project and custom rules reports **0 violations**
-(clearance, courtyard, edge, hole, silkscreen and custom rating/high-speed
-rules), 0 schematic-parity issues, and 499 unconnected-pad items (expected
-because routing is not started). ERC reports 0 errors/warnings. `make -C pcb
+(clearance, courtyard, edge, hole and custom rating/high-speed rules; the
+board has no silkscreen objects), 0 schematic-parity issues, and 499
+unconnected-pad items (expected because routing is not started). ERC reports
+0 errors/warnings. `make -C pcb
 check` validates that all 432 board nets have rating-class patterns (99 marked
-high-speed), that the custom rule set is active, and that the 15 local STEP
-models match their pinned manifest hashes/transforms. Do not generate an order
+high-speed), that the custom rule set is active, that the board silkscreen is
+empty, and that the 15 local STEP models match their pinned manifest
+hashes/transforms. Do not generate an order
 package until routing is complete and the routing/DRC checks pass.

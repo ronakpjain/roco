@@ -171,6 +171,13 @@ def check_net_rules():
     print(f"{len(board_nets)} nets rated, {high_speed} high-speed")
 
 
+def check_silkscreen():
+    board = (ROOT / "roco_pcb.kicad_pcb").read_text()
+    require(not re.search(r'\(layer "(?:F|B)\.SilkS"\)', board),
+            "Silkscreen objects remain on the board")
+    print("Board silkscreen removed")
+
+
 def check_models():
     manifest = LIB / "sources/3dmodels.csv"
     with manifest.open() as source:
@@ -225,6 +232,7 @@ def check_sources():
 if __name__ == "__main__":
     check_project()
     check_catalog()
+    check_silkscreen()
     check_models()
     check_pins()
     check_sources()

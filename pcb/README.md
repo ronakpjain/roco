@@ -10,7 +10,7 @@ validation remain pending. Every board net also has explicit maximum-voltage/
 current and high-speed net classes/rules, documented on the
 [net ratings sheet](net_ratings.kicad_sch) and in
 [net rules](docs/net_rules.md). See the [PCB layout notes](docs/layout.md) for
-the floorplan, back-side usage, silkscreen frames and mechanical notes.
+the floorplan, back-side usage, silkscreen removal and mechanical notes.
 
 ## Open and check the project
 
@@ -147,15 +147,12 @@ sheet for the per-net table.
   decoupling is packed around power pins (30/50 U1 rail caps within 2 mm, 32
   within 3 mm; all 13 U32 within 4.0 mm; U33 100 nF/crystal within 4.7 mm,
   with only the 10 µF `C364` bulk part at 7.4 mm beside the host-power group).
-  Front/back courtyard, edge, hole, silkscreen and rating/high-speed rule DRC
-  is clean.
-- **Silkscreen:** every functional frame is closed on the front, with clean
-  notches/arcs around U3, FID1–FID3, the R142/R143 pad bank, J1 and J20; the
-  lower band closes PMOD/GPIO, JTAG/UART, USB FIFO and USB HOST (bottom edge
-  y = 74.50 mm) and the right column splits USB HUB, JTAG BUF, FIFO BUS and
-  USB HOST. The back legend panel (x 7.3–35.8, y 15.3–36.2 mm) carries the
-  J40/J41 and rail-test notes; a wordmark panel (x 62.8–74.2, y 39.3–47.7 mm)
-  carries `roco` and `by Ronak`; `EXP PWR` labels the back-side U24/U25 column.
+  Front/back courtyard, edge, hole and rating/high-speed rule DRC is clean.
+- **Silkscreen:** removed from both sides. No front/back graphics, frames,
+  labels or footprint silk outlines remain; footprint reference/value fields
+  were moved to the Fab layers. `check.py` rejects any `F.SilkS`/`B.SilkS`
+  board object, and the project ignores `lib_footprint_mismatch` because the
+  footprint instances intentionally omit their library silkscreen.
 - **3D models:** every component footprint resolves a valid STEP model; the
   six fiducials and two tooling holes are board-only features with no
   component body. The 15 local models have pinned sources, SHA-256 hashes and

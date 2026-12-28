@@ -43639,7 +43639,7 @@
 		(tags "SOIC SO")
 		(property "Reference" "U34"
 			(at -4.3 2.96 180)
-			(layer "B.SilkS")
+			(layer "B.Fab")
 			(uuid "bd1c43bb-84b6-40da-8e21-ded45d3b42ce")
 			(effects
 				(font
@@ -71230,7 +71230,7 @@
 		(descr "SOT-9X3 0.8 mm pitch 3-lead ESD protection package")
 		(property "Reference" "U21"
 			(at 0.25 1.5 0)
-			(layer "B.SilkS")
+			(layer "B.Fab")
 			(uuid "2f74d754-0e25-4bb3-95cd-52c08fa58d87")
 			(effects
 				(font
@@ -77617,8 +77617,8 @@
 		(uuid "aff4c40e-cbe6-5039-b742-3f326e340046")
 	)
 	(gr_line
-		(start 54.2 41.9)
-		(end 54.2 42.85)
+		(start 53.02 41.9)
+		(end 53.02 42.85)
 		(stroke
 			(width 0.16)
 			(type default)
@@ -77627,7 +77627,7 @@
 		(uuid "a4c98475-55bc-5312-aaa9-d89bff9d8bbe")
 	)
 	(gr_line
-		(start 54.2 41.9)
+		(start 53.02 41.9)
 		(end 55.5 41.9)
 		(stroke
 			(width 0.16)
@@ -77637,8 +77637,8 @@
 		(uuid "cbf8dc97-c6aa-526f-979d-317e54454b29")
 	)
 	(gr_line
-		(start 54.2 56)
-		(end 54.2 55.05)
+		(start 53.02 48.4)
+		(end 53.02 42.85)
 		(stroke
 			(width 0.16)
 			(type default)
@@ -77657,7 +77657,7 @@
 		(uuid "dd5c266b-168f-5ad6-b3a7-75bfb3a7ab2e")
 	)
 	(gr_line
-		(start 62.2 41.9)
+		(start 62.43 41.9)
 		(end 60.9 41.9)
 		(stroke
 			(width 0.16)
@@ -77667,8 +77667,8 @@
 		(uuid "94156d0b-4aa4-5ec9-8cd0-cf1112e3860c")
 	)
 	(gr_line
-		(start 62.2 41.9)
-		(end 62.2 42.85)
+		(start 62.43 41.9)
+		(end 62.43 42.85)
 		(stroke
 			(width 0.16)
 			(type default)
@@ -77677,8 +77677,8 @@
 		(uuid "68f7e74b-1b5a-5354-9baa-0444ddc3b6f9")
 	)
 	(gr_line
-		(start 62.2 56)
-		(end 62.2 55.05)
+		(start 62.43 55.75)
+		(end 62.43 42.85)
 		(stroke
 			(width 0.16)
 			(type default)
@@ -77929,16 +77929,6 @@
 	(gr_line (start 74.15 2.8) (end 74.15 11.45) (stroke (width 0.16) (type default)) (layer "F.SilkS") (uuid "7b55ec62-c7ba-4f81-abc3-a48507fc2033"))
 	(gr_line (start 74.15 11.45) (end 64.25 11.45) (stroke (width 0.16) (type default)) (layer "F.SilkS") (uuid "32031afb-bae6-455f-90d2-db6ecded2d17"))
 	(gr_line (start 64.25 11.45) (end 64.25 0.8) (stroke (width 0.16) (type default)) (layer "F.SilkS") (uuid "1493663f-9e62-4702-a9b1-46fd30aee7bd"))
-	(gr_line (start 65 10.65) (end 66.6 8.3) (stroke (width 0.41) (type default)) (layer "F.SilkS") (uuid "5589f3b4-d1e9-44fa-bdb5-170093caac2e"))
-	(gr_line (start 65.75 10.65) (end 67.35 8.3) (stroke (width 0.41) (type default)) (layer "F.SilkS") (uuid "b9ce7ce1-84ec-4323-9178-17eeecb0a1ee"))
-	(gr_line (start 66.5 10.65) (end 68.1 8.3) (stroke (width 0.41) (type default)) (layer "F.SilkS") (uuid "28ba9942-0a46-4d5f-bf3b-e8d1ea0de657"))
-	(gr_line (start 67.25 10.65) (end 68.85 8.3) (stroke (width 0.41) (type default)) (layer "F.SilkS") (uuid "ff2fa871-bf76-4628-a60e-13b8f5c84222"))
-	(gr_line (start 68 10.65) (end 69.6 8.3) (stroke (width 0.41) (type default)) (layer "F.SilkS") (uuid "13ba49de-e715-4c77-8653-14a1c9acc23f"))
-	(gr_line (start 68.75 10.65) (end 70.35 8.3) (stroke (width 0.41) (type default)) (layer "F.SilkS") (uuid "e9091857-0383-4515-ba9a-9a93fd9567d9"))
-	(gr_line (start 69.5 10.65) (end 71.1 8.3) (stroke (width 0.41) (type default)) (layer "F.SilkS") (uuid "2dcfd10f-b022-41a2-b84c-28108a8b5888"))
-	(gr_line (start 70.25 10.65) (end 71.85 8.3) (stroke (width 0.41) (type default)) (layer "F.SilkS") (uuid "a5195b71-ea30-4a1c-bd90-38610bc2e892"))
-	(gr_line (start 71 10.65) (end 72.6 8.3) (stroke (width 0.41) (type default)) (layer "F.SilkS") (uuid "85b73889-815a-48ee-b9d6-3a499888cf9c"))
-	(gr_line (start 71.75 10.65) (end 73.35 8.3) (stroke (width 0.41) (type default)) (layer "F.SilkS") (uuid "30e36756-30b6-4807-a2c7-052512abf95f"))
 	(gr_text "USB HUB"
 		(at 28.5 57.55 0)
 		(layer "F.SilkS")
@@ -78474,7 +78464,7 @@
 		)
 	)
 	(gr_text "SHIELD:GND"
-		(at 18 58 0)
+		(at 16.5 58 0)
 		(layer "B.SilkS")
 		(uuid "20272267-a64d-57f3-a2ff-bb5fd65a8381")
 		(effects
@@ -78582,7 +78572,7 @@
 		)
 	)
 	(gr_text "4:GND"
-		(at 25.45 56.45 0)
+		(at 24.6 56.45 0)
 		(layer "B.SilkS")
 		(uuid "6f41656a-1ea7-5e1f-81c7-3661175f292d")
 		(effects
@@ -78918,7 +78908,7 @@
 		)
 	)
 	(gr_text "EEPROM"
-		(at 58.6 40.4 0)
+		(at 58.2 40.65 0)
 		(layer "B.SilkS")
 		(uuid "9542441b-f719-56a1-9a30-b7169e23a3b8")
 		(effects
@@ -78953,8 +78943,8 @@
 			(justify mirror)
 		)
 	)
-	(gr_text "J20  USB HOST  /  REAR VIEW"
-		(at 18 54.55 0)
+	(gr_text "J20  USB HOST"
+		(at 16.5 54.55 0)
 		(layer "B.SilkS")
 		(uuid "b0018cf7-0364-5008-a84f-abc40a860805")
 		(effects
@@ -79013,8 +79003,11 @@
 			(justify mirror)
 		)
 	)
+	(gr_line (start 54.6 55.75) (end 62.43 55.75) (stroke (width 0.16) (type default)) (layer "B.SilkS") (uuid "aebefd24-ce02-4a9a-911d-6b7ca239b634"))
+	(gr_line (start 53.02 48.4) (end 54.6 48.4) (stroke (width 0.16) (type default)) (layer "B.SilkS") (uuid "1458c58b-cf75-42f1-9bee-d1f83ad4e316"))
+	(gr_line (start 54.6 48.4) (end 54.6 55.75) (stroke (width 0.16) (type default)) (layer "B.SilkS") (uuid "1458c58b-cf75-42f1-9bee-d1f83ad4e317"))
 	(gr_text "By Ronak"
-		(at 21 26.6 0)
+		(at 16.5 26.6 0)
 		(layer "B.SilkS")
 		(uuid "a5f2c1cc-e574-42d8-bf03-b1aadf11000a")
 		(effects
@@ -79026,7 +79019,7 @@
 		)
 	)
 	(gr_text "roco"
-		(at 21 20.8 0)
+		(at 16.5 20.8 0)
 		(layer "B.SilkS")
 		(uuid "a5f2c1cc-e574-42d8-bf03-b1aadf110009")
 		(effects

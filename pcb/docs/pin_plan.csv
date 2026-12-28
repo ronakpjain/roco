@@ -1,0 +1,108 @@
+signal,ball,bank,pin_function,dual_function,direction,note
+sdram_dq[0],A2,7,PL35A,-,inout,
+sdram_dq[1],C6,0,PT11A,-,inout,
+sdram_dq[2],D5,7,PL17B,-,inout,
+sdram_dq[3],C7,0,PT11B,-,inout,
+sdram_dq[4],C8,0,PT15A,-,inout,
+sdram_dq[5],A10,0,PT63A,PCLKT0_1,inout,
+sdram_dq[6],B8,0,PT15B,-,inout,
+sdram_dq[7],B10,0,PT60B,GR_PCLK0_0,inout,
+sdram_dq[8],B9,0,PT58A,-,inout,
+sdram_dq[9],C10,0,PT58B,-,inout,
+sdram_dq[10],A7,0,PT18A,-,inout,
+sdram_dq[11],A9,0,PT60A,GR_PCLK0_1,inout,
+sdram_dq[12],B1,7,PL35B,-,inout,
+sdram_dq[13],A8,0,PT18B,-,inout,
+sdram_dq[14],C1,7,PL38A,-,inout,
+sdram_dq[15],C2,7,PL35D,-,inout,
+sdram_dqm[0],A12,1,PT76A,-,output,
+sdram_dqm[1],D11,1,PT69A,PCLKT1_1,output,
+sdram_a[0],A19,1,PT121A,URC_GPLL1T_IN,output,
+sdram_a[1],B20,1,PT121B,URC_GPLL1C_IN,output,
+sdram_a[2],B19,1,PT119B,-,output,
+sdram_a[3],C16,1,PT112A,-,output,
+sdram_a[4],B18,1,PT116B,-,output,
+sdram_a[5],B16,1,PT110B,-,output,
+sdram_a[6],A15,1,PT103A,-,output,
+sdram_a[7],B17,1,PT114A,-,output,
+sdram_a[8],A14,1,PT83A,-,output,
+sdram_a[9],C17,1,PT114B,-,output,
+sdram_a[10],A18,1,PT119A,-,output,
+sdram_a[11],A16,1,PT110A,-,output,
+sdram_a[12],A17,1,PT116A,-,output,
+sdram_ba[0],A13,1,PT76B,-,output,
+sdram_ba[1],B15,1,PT105A,-,output,
+sdram_ras_n,D12,1,PT74A,GR_PCLK1_0,output,
+sdram_cas_n,B12,1,PT71A,PCLKT1_0,output,
+sdram_we_n,D13,1,PT80A,-,output,
+sdram_cs_n,C15,1,PT105B,-,output,
+sdram_cke,B13,1,PT78A,-,output,
+sdram_clk,C13,1,PT78B,-,output,96 MHz SDR SDRAM clock
+fifo_clk_60,J20,2,PR44C,PCLKT2_0,input,PCLKT2_0; FT232H clock domain; includes bus-switch path
+fifo_d[0],F18,2,PR14D,-,inout,Through Ioff-capable bus isolation
+fifo_d[1],D19,2,PR35B,-,inout,Through Ioff-capable bus isolation
+fifo_d[2],E19,2,PR35D,-,inout,Through Ioff-capable bus isolation
+fifo_d[3],D18,2,PR14A,-,inout,Through Ioff-capable bus isolation
+fifo_d[4],G19,2,PR41A,GR_PCLK2_1,inout,Through Ioff-capable bus isolation
+fifo_d[5],F19,2,PR38B,-,inout,Through Ioff-capable bus isolation
+fifo_d[6],C20,2,PR35A,-,inout,Through Ioff-capable bus isolation
+fifo_d[7],E20,2,PR38A,-,inout,Through Ioff-capable bus isolation
+fifo_rxf_n,G20,2,PR38D,-,input,Through bus isolation
+fifo_txe_n,L19,3,PR47C,PCLKT3_0,input,Through bus isolation
+fifo_rd_n,L20,3,PR47A,PCLKT3_1,output,Through bus isolation
+fifo_wr_n,M18,3,PR50D,-,output,Through bus isolation
+fifo_oe_n,F20,2,PR38C,-,output,Through bus isolation
+fifo_siwu_n,H20,2,PR41B,-,output,Through bus isolation
+usb_vpo,J5,6,PL50B,-,output,TUSB1106 differential interface; OE high disables transmitter
+usb_vmo,K3,6,PL50D,-,output,TUSB1106 differential interface; OE high disables transmitter
+usb_oe_n,K2,6,PL53A,-,output,TUSB1106 differential interface; OE high disables transmitter
+usb_vp,H1,6,PL53C,-,input,
+usb_vm,J1,6,PL53B,-,input,
+usb_rcv,K1,6,PL53D,-,input,
+host_vbus_req,K4,6,PL56A,-,output,Validated selected 5V source gates this in hardware; laptop full-load qualification unresolved
+host_oc_n,L4,6,PL56C,-,input,
+uart_tx,L5,6,PL56D,-,output,FPGA to FT2232H channel B RX
+uart_rx,M5,6,PL77A,-,input,FT2232H channel B TX to FPGA
+exp_power_req,M4,6,PL83A,-,output,Validated selected 5V source gates this in hardware; laptop full-load qualification unresolved
+exp_oc_n,N4,6,PL83C,-,input,
+full_power_valid,N5,6,PL83B,-,input,Validated selected 5V source; through main-3.3V-powered Ioff buffer; laptop qualification unresolved
+pmod[0],U17,3,PR92B,-,inout,3.3 V only; high impedance until expansion is powered
+pmod[1],U18,3,PR92A,-,inout,3.3 V only; high impedance until expansion is powered
+pmod[2],T18,3,PR89D,-,inout,3.3 V only; high impedance until expansion is powered
+pmod[3],R18,3,PR89B,-,inout,3.3 V only; high impedance until expansion is powered
+pmod[4],U19,3,PR89C,-,inout,3.3 V only; high impedance until expansion is powered
+pmod[5],T19,3,PR89A,-,inout,3.3 V only; high impedance until expansion is powered
+pmod[6],U20,3,PR86D,-,inout,3.3 V only; high impedance until expansion is powered
+pmod[7],R20,3,PR86B,-,inout,3.3 V only; high impedance until expansion is powered
+gpio[0],T20,3,PR86C,-,inout,General-purpose header; 3.3 V only
+gpio[1],P20,3,PR86A,-,inout,General-purpose header; 3.3 V only
+gpio[2],P18,3,PR83D,-,inout,General-purpose header; 3.3 V only
+gpio[3],N20,3,PR83B,-,inout,General-purpose header; 3.3 V only
+gpio[4],P19,3,PR83C,-,inout,General-purpose header; 3.3 V only
+gpio[5],N19,3,PR83A,-,inout,General-purpose header; 3.3 V only
+gpio[6],T16,3,PR77A,-,inout,General-purpose header; 3.3 V only
+gpio[7],R17,3,PR56D,-,inout,General-purpose header; 3.3 V only
+clk_24,A4,7,PL11A,ULC_GPLL0T_IN,input,Dedicated ULC_GPLL0T_IN; PLL placement/routing still requires implementation
+app_reset_n,B5,7,PL11C,-,input,Active-low buttons with pullups
+user_button_n[0],C5,7,PL11D,-,input,Active-low buttons with pullups
+user_button_n[1],C4,7,PL14A,-,input,Active-low buttons with pullups
+user_led[0],A3,7,PL14C,-,output,
+user_led[1],B4,7,PL14B,-,output,
+user_led[2],B3,7,PL14D,-,output,
+user_led[3],E4,7,PL17A,-,output,
+flash_mosi,W2,8,PB11B,D0/MOSI/IO0,output,Bank 8 configuration dual-use pin; recovery/application sharing via sysCONFIG rules
+flash_miso,V2,8,PB11A,D1/MISO/IO1,input,Bank 8 configuration dual-use pin; recovery/application sharing via sysCONFIG rules
+flash_cs_n,T2,8,PB13A,SN/CSN,output,Bank 8 configuration dual-use pin; recovery/application sharing via sysCONFIG rules
+flash_wp_n,Y2,8,PB9B,D2/IO2,output,Bank 8 configuration dual-use pin; recovery/application sharing via sysCONFIG rules
+flash_hold_n,W1,8,PB9A,D3/IO3,output,Bank 8 configuration dual-use pin; recovery/application sharing via sysCONFIG rules
+CCLK,U3,8,CCLK,MCLK/SCK,dedicated,Dedicated function; CCLK application access requires USRMCLK primitive
+PROGRAMN,W3,8,PROGRAMN,-,dedicated,Active-low reconfiguration request
+INITN,V3,8,INITN,-,dedicated,Configuration initialization and error status
+DONE,Y3,8,DONE,-,dedicated,Configuration complete
+CFG_0,U4,8,CFG_0,-,dedicated,Configuration mode strap
+CFG_1,T4,8,CFG_1,-,dedicated,Configuration mode strap
+CFG_2,R4,8,CFG_2,-,dedicated,Configuration mode strap
+TCK,T5,40,TCK,-,dedicated,JTAG clock
+TMS,U5,40,TMS,-,dedicated,JTAG mode select
+TDI,R5,40,TDI,-,dedicated,JTAG data in
+TDO,V4,40,TDO,-,dedicated,JTAG data out

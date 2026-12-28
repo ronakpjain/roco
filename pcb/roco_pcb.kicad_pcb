@@ -77097,8 +77097,8 @@
 		(uuid "f89dc075-2c9f-5a1f-a320-7270122211cb")
 	)
 	(gr_line
-		(start 64.45 15.05)
-		(end 64.45 16)
+		(start 64.45 11.85)
+		(end 64.45 12.8)
 		(stroke
 			(width 0.16)
 			(type default)
@@ -77107,8 +77107,8 @@
 		(uuid "a4d5a17c-e387-5a46-a846-c3696884d4bb")
 	)
 	(gr_line
-		(start 64.45 15.05)
-		(end 65.75 15.05)
+		(start 64.45 11.85)
+		(end 65.75 11.85)
 		(stroke
 			(width 0.16)
 			(type default)
@@ -77117,7 +77117,7 @@
 		(uuid "8aeaf0c4-a178-5d34-8ea0-bd8ea67a42a7")
 	)
 	(gr_line
-		(start 64.45 16)
+		(start 64.45 12.8)
 		(end 64.45 23.75)
 		(stroke
 			(width 0.16)
@@ -77218,7 +77218,7 @@
 	)
 	(gr_line
 		(start 65.75 24.7)
-		(end 72.95 24.7)
+		(end 73.25 24.7)
 		(stroke
 			(width 0.16)
 			(type default)
@@ -77387,8 +77387,8 @@
 		(uuid "e9a5201e-81dd-58d7-a32b-dc7994e9d6e5")
 	)
 	(gr_line
-		(start 74.25 15.05)
-		(end 72.95 15.05)
+		(start 74.55 11.85)
+		(end 73.25 11.85)
 		(stroke
 			(width 0.16)
 			(type default)
@@ -77397,8 +77397,8 @@
 		(uuid "2b1cd682-7a96-50c7-b428-f30158466927")
 	)
 	(gr_line
-		(start 74.25 15.05)
-		(end 74.25 16)
+		(start 74.55 11.85)
+		(end 74.55 12.8)
 		(stroke
 			(width 0.16)
 			(type default)
@@ -77407,8 +77407,8 @@
 		(uuid "a6db2949-37c9-5b1b-b144-3b33ea856d21")
 	)
 	(gr_line
-		(start 74.25 24.7)
-		(end 72.95 24.7)
+		(start 74.55 24.7)
+		(end 73.25 24.7)
 		(stroke
 			(width 0.16)
 			(type default)
@@ -77417,8 +77417,8 @@
 		(uuid "cfe0d5bd-620a-5d9d-91d5-64b40691dc03")
 	)
 	(gr_line
-		(start 74.25 24.7)
-		(end 74.25 23.75)
+		(start 74.55 24.7)
+		(end 74.55 23.75)
 		(stroke
 			(width 0.16)
 			(type default)
@@ -78171,6 +78171,8 @@
 			)
 		)
 	)
+	(gr_line (start 65.75 11.85) (end 73.25 11.85) (stroke (width 0.16) (type default)) (layer "F.SilkS") (uuid "a94a997f-220e-4882-994d-fc409849ede7"))
+	(gr_line (start 74.55 12.8) (end 74.55 23.75) (stroke (width 0.16) (type default)) (layer "F.SilkS") (uuid "4a6c7fec-47d0-43bc-a3e2-a34b0f889c77"))
 	(gr_text "JTAG BUF"
 		(at 73.85 18.8 90)
 		(layer "F.SilkS")

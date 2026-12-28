@@ -12,12 +12,17 @@ Run `make bitstream` for a timing-enforced build. It produces
 `build/roco.bit`, `build/roco_timing.json`, and `build/roco_route.log`.
 A timing failure stops the build before the configuration is packaged.
 `make timing` is diagnostic: it permits timing failures and writes
-`build/timing_seed96.json` by default. A successful diagnostic command does
+`build/timing_seed98.json` by default. A successful diagnostic command does
 not establish timing closure. Both targets share `PNR_SEED` and `PNR_FLAGS`.
-Defaults are seed 96 and
+Defaults are seed 98 and
 `--router router2 --placer-heap-timingweight 50 --placer-heap-critexp 3`.
 To reproduce explicitly, use
-`make bitstream PNR_SEED=96 PNR_FLAGS="--router router2 --placer-heap-timingweight 50 --placer-heap-critexp 3"`.
+`make bitstream PNR_SEED=98 PNR_FLAGS="--router router2 --placer-heap-timingweight 50 --placer-heap-critexp 3"`.
+
+With the revised SDRAM pinout, seed 96 missed the memory target at 92.33 MHz.
+Seed 98 reached 113.49 MHz for memory and 53.53 MHz for the core using
+OSS CAD Suite Yosys 0.71+230. These are FPGA timing estimates. They do
+not include board delays or SDRAM setup and hold margins.
 
 ## Fixed-seed evaluation
 
@@ -115,7 +120,7 @@ sliced fabric, and `sim/tb_soc.sv` tolerates the extra retire bubbles.
 ## Status and next steps
 
 The open-source Yosys + nextpnr-ecp5 flow closes the 48 MHz core and
-96 MHz SDRAM targets on the default seed (`PNR_SEED=96`, unconstrained
+96 MHz SDRAM targets on the default seed (`PNR_SEED=98`, unconstrained
 placement, `router2`). Key critical-path cuts on `dcache.sv` and
 `icache.sv`:
 

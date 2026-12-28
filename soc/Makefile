@@ -566,7 +566,7 @@ $(BUILD_DIR)/roco.json: Makefile $(SYNTH_MANIFEST) $(RTL_SV) $(RTL_SVH) | synth_
 	$(YOSYS) -p "read_verilog -sv -I$(RTL_DIR)/common $(SYNTH_SV); synth_ecp5 -top roco_top -json $@"
 
 # Share routing settings between timing measurements and the shipped bitstream.
-PNR_SEED ?= 96
+PNR_SEED ?= 98
 PNR_FLAGS ?= --router router2 --placer-heap-timingweight 50 --placer-heap-critexp 3
 PNR_FLOORPLAN ?=
 PNR_DEVICE ?= --85k

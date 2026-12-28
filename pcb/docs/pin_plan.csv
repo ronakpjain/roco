@@ -1,58 +1,58 @@
 signal,ball,bank,pin_function,dual_function,direction,note
-sdram_dq[0],C10,0,PT58B,-,inout,
-sdram_dq[1],B9,0,PT58A,-,inout,
-sdram_dq[2],E10,0,PT56B,-,inout,
-sdram_dq[3],D10,0,PT56A,-,inout,
-sdram_dq[4],C9,0,PT54A,-,inout,
-sdram_dq[5],E9,0,PT20B,-,inout,
-sdram_dq[6],A8,0,PT18B,-,inout,
-sdram_dq[7],D9,0,PT20A,-,inout,
-sdram_dq[8],A7,0,PT18A,-,inout,
-sdram_dq[9],B8,0,PT15B,-,inout,
-sdram_dq[10],D8,0,PT13B,-,inout,
-sdram_dq[11],C8,0,PT15A,-,inout,
-sdram_dq[12],E8,0,PT13A,-,inout,
-sdram_dq[13],C7,0,PT11B,-,inout,
-sdram_dq[14],D7,0,PT9B,-,inout,
-sdram_dq[15],C6,0,PT11A,-,inout,
-sdram_dqm[0],E7,0,PT9A,-,output,
-sdram_dqm[1],D6,0,PT6B,-,output,
-sdram_a[0],B19,1,PT119B,-,output,
-sdram_a[1],A18,1,PT119A,-,output,
-sdram_a[2],B18,1,PT116B,-,output,
-sdram_a[3],C17,1,PT114B,-,output,
-sdram_a[4],A17,1,PT116A,-,output,
-sdram_a[5],B17,1,PT114A,-,output,
-sdram_a[6],D16,1,PT112B,-,output,
-sdram_a[7],B16,1,PT110B,-,output,
-sdram_a[8],C16,1,PT112A,-,output,
-sdram_a[9],A16,1,PT110A,-,output,
-sdram_a[10],E15,1,PT107B,-,output,
-sdram_a[11],C15,1,PT105B,-,output,
-sdram_a[12],D15,1,PT107A,-,output,
-sdram_ba[0],B15,1,PT105A,-,output,
-sdram_ba[1],A15,1,PT103A,-,output,
-sdram_ras_n,E14,1,PT85B,-,output,
-sdram_cas_n,C14,1,PT83B,-,output,
-sdram_we_n,D14,1,PT85A,-,output,
-sdram_cs_n,A14,1,PT83A,-,output,
-sdram_cke,E13,1,PT80B,-,output,
+sdram_dq[0],A2,7,PL35A,-,inout,
+sdram_dq[1],C6,0,PT11A,-,inout,
+sdram_dq[2],D5,7,PL17B,-,inout,
+sdram_dq[3],C7,0,PT11B,-,inout,
+sdram_dq[4],C8,0,PT15A,-,inout,
+sdram_dq[5],A10,0,PT63A,PCLKT0_1,inout,
+sdram_dq[6],B8,0,PT15B,-,inout,
+sdram_dq[7],B10,0,PT60B,GR_PCLK0_0,inout,
+sdram_dq[8],B9,0,PT58A,-,inout,
+sdram_dq[9],C10,0,PT58B,-,inout,
+sdram_dq[10],A7,0,PT18A,-,inout,
+sdram_dq[11],A9,0,PT60A,GR_PCLK0_1,inout,
+sdram_dq[12],B1,7,PL35B,-,inout,
+sdram_dq[13],A8,0,PT18B,-,inout,
+sdram_dq[14],C1,7,PL38A,-,inout,
+sdram_dq[15],C2,7,PL35D,-,inout,
+sdram_dqm[0],A12,1,PT76A,-,output,
+sdram_dqm[1],D11,1,PT69A,PCLKT1_1,output,
+sdram_a[0],A19,1,PT121A,URC_GPLL1T_IN,output,
+sdram_a[1],B20,1,PT121B,URC_GPLL1C_IN,output,
+sdram_a[2],B19,1,PT119B,-,output,
+sdram_a[3],C16,1,PT112A,-,output,
+sdram_a[4],B18,1,PT116B,-,output,
+sdram_a[5],B16,1,PT110B,-,output,
+sdram_a[6],A15,1,PT103A,-,output,
+sdram_a[7],B17,1,PT114A,-,output,
+sdram_a[8],A14,1,PT83A,-,output,
+sdram_a[9],C17,1,PT114B,-,output,
+sdram_a[10],A18,1,PT119A,-,output,
+sdram_a[11],A16,1,PT110A,-,output,
+sdram_a[12],A17,1,PT116A,-,output,
+sdram_ba[0],A13,1,PT76B,-,output,
+sdram_ba[1],B15,1,PT105A,-,output,
+sdram_ras_n,D12,1,PT74A,GR_PCLK1_0,output,
+sdram_cas_n,B12,1,PT71A,PCLKT1_0,output,
+sdram_we_n,D13,1,PT80A,-,output,
+sdram_cs_n,C15,1,PT105B,-,output,
+sdram_cke,B13,1,PT78A,-,output,
 sdram_clk,C13,1,PT78B,-,output,96 MHz SDR SDRAM clock
 fifo_clk_60,J20,2,PR44C,PCLKT2_0,input,PCLKT2_0; FT232H clock domain; includes bus-switch path
-fifo_d[0],K18,2,PR41D,-,inout,Through Ioff-capable bus isolation
-fifo_d[1],H20,2,PR41B,-,inout,Through Ioff-capable bus isolation
-fifo_d[2],G20,2,PR38D,-,inout,Through Ioff-capable bus isolation
-fifo_d[3],F19,2,PR38B,-,inout,Through Ioff-capable bus isolation
-fifo_d[4],F20,2,PR38C,-,inout,Through Ioff-capable bus isolation
-fifo_d[5],E20,2,PR38A,-,inout,Through Ioff-capable bus isolation
-fifo_d[6],E19,2,PR35D,-,inout,Through Ioff-capable bus isolation
-fifo_d[7],D19,2,PR35B,-,inout,Through Ioff-capable bus isolation
-fifo_rxf_n,C20,2,PR35A,-,input,Through bus isolation
-fifo_txe_n,J16,2,PR20D,-,input,Through bus isolation
-fifo_rd_n,H17,2,PR20B,-,output,Through bus isolation
-fifo_wr_n,J17,2,PR20C,-,output,Through bus isolation
-fifo_oe_n,H18,2,PR20A,-,output,Through bus isolation
-fifo_siwu_n,H16,2,PR17D,-,output,Through bus isolation
+fifo_d[0],F18,2,PR14D,-,inout,Through Ioff-capable bus isolation
+fifo_d[1],D19,2,PR35B,-,inout,Through Ioff-capable bus isolation
+fifo_d[2],E19,2,PR35D,-,inout,Through Ioff-capable bus isolation
+fifo_d[3],D18,2,PR14A,-,inout,Through Ioff-capable bus isolation
+fifo_d[4],G19,2,PR41A,GR_PCLK2_1,inout,Through Ioff-capable bus isolation
+fifo_d[5],F19,2,PR38B,-,inout,Through Ioff-capable bus isolation
+fifo_d[6],C20,2,PR35A,-,inout,Through Ioff-capable bus isolation
+fifo_d[7],E20,2,PR38A,-,inout,Through Ioff-capable bus isolation
+fifo_rxf_n,G20,2,PR38D,-,input,Through bus isolation
+fifo_txe_n,L19,3,PR47C,PCLKT3_0,input,Through bus isolation
+fifo_rd_n,L20,3,PR47A,PCLKT3_1,output,Through bus isolation
+fifo_wr_n,M18,3,PR50D,-,output,Through bus isolation
+fifo_oe_n,F20,2,PR38C,-,output,Through bus isolation
+fifo_siwu_n,H20,2,PR41B,-,output,Through bus isolation
 usb_vpo,J5,6,PL50B,-,output,TUSB1106 differential interface; OE high disables transmitter
 usb_vmo,K3,6,PL50D,-,output,TUSB1106 differential interface; OE high disables transmitter
 usb_oe_n,K2,6,PL53A,-,output,TUSB1106 differential interface; OE high disables transmitter

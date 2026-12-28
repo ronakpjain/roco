@@ -27,11 +27,11 @@ dual function, not electrical compatibility or timing.
 
 | Bank | Board connection | Review point |
 | --- | --- | --- |
-| 0, 1 | W9825G6KH data, address and control | 96 MHz SDRAM clock and timing relative to the 48 MHz core |
-| 2 | FT232HL synchronous FIFO | Separate 60 MHz clock domain; account for bus-switch delay and unpowered states |
-| 3 | Pmod and GPIO | 3.3 V only; keep pins high impedance while expansion power is off; external modules must not back-power the header (TVS clamps are not isolation) |
+| 0, 1 | W9825G6KH data (also bank 7), masks, address and control | 96 MHz SDRAM clock and timing relative to the 48 MHz core |
+| 2 | FT232HL synchronous FIFO (also bank 3) | Separate 60 MHz clock domain; account for bus-switch delay and unpowered states |
+| 3 | Pmod, GPIO and FIFO TXE#, RD#, WR# | 3.3 V only; keep expansion pins high impedance while expansion power is off; external modules must not back-power the header (TVS clamps are not isolation) |
 | 6 | UART, USB PHY and power requests/status | FT2232HL channel B; qualify host and expansion enables in hardware |
-| 7 | Clock, reset, two buttons and four LEDs | 24 MHz input on A4; active-low reset and buttons |
+| 7 | Clock, reset, two buttons, four LEDs and SDRAM DQ bits 0, 2, 12, 14, 15 | 24 MHz input on A4; active-low reset and buttons |
 | 8 | SPI flash and configuration | Confirm VCCIO, mode straps and pull-ups through configuration and handoff |
 | 40 | Dedicated JTAG pins in the vendor CSV | Check recovery header and bridge drive isolation |
 

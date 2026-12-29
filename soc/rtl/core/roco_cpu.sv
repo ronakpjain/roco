@@ -532,7 +532,9 @@ module roco_cpu #(
       .dec_regwrite(dec_regwrite),
       .dec_is_div(dec_is_div),
       .dec_rd(dec_rd),
-      .div_busy(div_busy),
+      // ID sees the write port's bypass on the actual completion edge.
+      // A result deferred by scalar WB must still block its dependents.
+      .div_busy(div_busy && !div_wb_en),
       .div_rd(div_rd),
       .exmem_valid(exmem_valid),
       .exmem_regwrite(exmem_regwrite),

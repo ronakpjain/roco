@@ -19,8 +19,7 @@
 /// @brief Dual-read, dual-writer integer register file.
 ///
 /// @details
-/// The divider port deliberately has no read bypass: the scoreboard holds
-/// a dependent instruction until the divider write has landed.
+/// Both read ports forward the selected physical write on its commit edge.
 module roco_cpu_regfile (
 `ifdef ROCO_RVFI_GPR_STATE
   /// @name Formal verification hooks
@@ -82,16 +81,12 @@ module roco_cpu_regfile (
     end
   end
 
-  // The divider port needs no read bypass: the scoreboard holds a
-  // dependent instruction until the write has landed. A scalar write only
-  // bypasses when it actually wins the write port; a same-cycle divider
-  // write to the same register suppresses it.
-  logic scalar_bypass1, scalar_bypass2;
-  assign scalar_bypass1 = we && (rd == rs1) && !(divider_write && drd == rs1);
-  assign scalar_bypass2 = we && (rd == rs2) && !(divider_write && drd == rs2);
+  logic bypass1, bypass2;
+  assign bypass1 = write_enable && (write_reg == rs1);
+  assign bypass2 = write_enable && (write_reg == rs2);
   always_comb begin
-    rdata1 = (rs1 == 5'd0) ? 32'd0 : scalar_bypass1 ? wdata : valid_regs[rs1] ? regs[rs1] : 32'd0;
-    rdata2 = (rs2 == 5'd0) ? 32'd0 : scalar_bypass2 ? wdata : valid_regs[rs2] ? regs[rs2] : 32'd0;
+    rdata1 = (rs1 == 5'd0) ? 32'd0 : bypass1 ? write_data : valid_regs[rs1] ? regs[rs1] : 32'd0;
+    rdata2 = (rs2 == 5'd0) ? 32'd0 : bypass2 ? write_data : valid_regs[rs2] ? regs[rs2] : 32'd0;
   end
 
 `ifdef ROCO_RVFI_GPR_STATE

@@ -3,11 +3,11 @@
 (* anyconst *) logic [4:0] watched_reg;
 logic [31:0] reference_value;
 logic past_clock = 1'b0;
-logic normal_hits, scalar_bypass;
+logic normal_hits;
+logic [31:0] expected_read;
 assign normal_hits = we && rd == watched_reg && watched_reg != 0;
-// A same-cycle divider write to the same register wins the write port; the
-// scalar value must not bypass it on the read ports.
-assign scalar_bypass = normal_hits && !(dwe && drd != 5'd0 && drd == watched_reg);
+assign expected_read = dwe && drd != 0 ? (drd == watched_reg ? ddata : reference_value) :
+                       normal_hits ? wdata : reference_value;
 
 always @(posedge clk) begin
   past_clock <= 1;
@@ -23,8 +23,8 @@ always @(posedge clk) begin
 
     if (watched_reg == 0) assert (!valid_regs[0]);
     assert ((valid_regs[watched_reg] ? regs[watched_reg] : 32'd0) == reference_value);
-    if (rs1 == watched_reg) assert (rdata1 == (scalar_bypass ? wdata : reference_value));
-    if (rs2 == watched_reg) assert (rdata2 == (scalar_bypass ? wdata : reference_value));
+    if (rs1 == watched_reg) assert (rdata1 == expected_read);
+    if (rs2 == watched_reg) assert (rdata2 == expected_read);
 
     cover (normal_hits && rs1 == watched_reg && wdata != reference_value);
     cover (dwe && drd == watched_reg && drd != 0 && !we);

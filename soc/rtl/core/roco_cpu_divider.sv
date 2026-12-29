@@ -75,7 +75,6 @@ module roco_cpu_divider (
   logic [31:0] div_dividend;
   logic [31:0] div_divisor;
   logic [33:0] div_triple;
-  logic [31:0] div_orig_a;
   logic [31:0] div_quot;
   logic [31:0] div_rem;
   logic [31:0] div_result_q;
@@ -91,8 +90,8 @@ module roco_cpu_divider (
   logic [1:0] quotient_digit;
   logic [31:0] remainder_next;
   logic [31:0] quotient_next;
-  logic [31:0] div_quot_final;
-  logic [31:0] div_rem_final;
+  logic [31:0] result_mag;
+  logic result_neg;
   logic [31:0] div_final;
 
   // ------------------------------------------------ Sign fixup in a cycle
@@ -133,9 +132,12 @@ module roco_cpu_divider (
 
   // Completion uses the registered last digit, keeping sign correction
   // out of the restoring-division feedback path.
-  assign div_quot_final = div_by_zero ? 32'hffff_ffff : div_sign ? -div_quot : div_quot;
-  assign div_rem_final = div_by_zero ? div_orig_a : div_a_neg ? -div_rem[31:0] : div_rem[31:0];
-  assign div_final = div_is_rem ? div_rem_final : div_quot_final;
+  // Only one result is consumed. Share its negator and keep the original
+  // dividend in the input latch until completion for REM by zero.
+  assign result_mag = div_is_rem ? div_rem : div_quot;
+  assign result_neg = div_is_rem ? div_a_neg : div_sign;
+  assign div_final = div_by_zero ? (div_is_rem ? start_a : 32'hffff_ffff) :
+                     result_neg ? -result_mag : result_mag;
 
   assign busy = fsm_busy || done_q;
   assign done = done_q;
@@ -155,7 +157,6 @@ module roco_cpu_divider (
       div_dividend <= '0;
       div_divisor <= '0;
       div_triple <= '0;
-      div_orig_a <= '0;
       div_quot <= '0;
       div_rem <= '0;
       div_result_q <= '0;
@@ -181,7 +182,6 @@ module roco_cpu_divider (
         div_chunks <= FIRST_CHUNK;
         div_dividend <= mag_a;
         div_divisor <= mag_b;
-        div_orig_a <= start_a;
         div_quot <= '0;
         div_rem <= '0;
         div_is_rem <= is_rem;
@@ -194,7 +194,11 @@ module roco_cpu_divider (
         // A prefix smaller than the divisor produces only zero quotient
         // digits. Seed the remainder with that prefix and skip whole bytes.
         // Keep the comparisons off the iterative subtraction path.
-        if (div_by_zero || div_dividend < div_divisor) begin
+        if (div_divisor == 32'd1) begin
+          // Includes signed INT_MIN / -1; RV32 wraps to INT_MIN.
+          div_quot <= div_dividend;
+          finishing <= 1'b1;
+        end else if (div_by_zero || div_dividend < div_divisor) begin
           div_rem <= div_dividend;
           finishing <= 1'b1;
         end else if ({8'b0, div_dividend[31:8]} < div_divisor) begin

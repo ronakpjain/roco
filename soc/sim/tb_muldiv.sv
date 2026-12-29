@@ -215,8 +215,10 @@ module tb_muldiv;
     check(REM, 32'd100, 32'hffff_fffb);
     check(DIVU, 32'hffff_ffff, 32'hffff_fffe);
     check(REMU, 32'hffff_ffff, 32'hffff_fffe);
-    check(DIVU, 32'hffff_ffff, 32'd1);
-    check(REMU, 32'hffff_ffff, 32'd1);
+    check(DIVU, 32'hffff_ffff, 32'd1, 3);
+    check(REMU, 32'hffff_ffff, 32'd1, 3);
+    check(DIV, 32'h8000_0000, -32'd1, 3);
+    check(REM, -32'd98765, -32'd1, 3);
     check(DIV, 32'd0, 32'd3);
     check(REM, 32'd0, 32'd3);
     // Quotient byte boundaries, including exact equality at each cutoff.

@@ -67,7 +67,7 @@ its pipeline register:
 - RV32I base integer instructions.
 - `DIV`, `DIVU`, `REM` and `REMU` complete 3, 7, 11, 15 or 19 active
   clocks after start. The divider skips leading zero quotient bytes using
-  operand magnitudes. A zero divisor or a dividend magnitude smaller than
+  operand magnitudes. A divisor magnitude of zero or one, or a dividend magnitude smaller than
   the divisor takes the three-clock path. Halted clocks do not count.
   Division latency is operand-dependent.
 - Integer multiply/divide, LR/SC and atomic memory operations, on cached

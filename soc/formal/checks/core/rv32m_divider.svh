@@ -60,6 +60,11 @@ always @(posedge clk) begin
           end
         end
         if (ref_den == 0) ref_phase <= 19;
+        if (ref_den == 1) begin
+          ref_phase <= 19;
+          ref_rem <= 0;
+          ref_quot <= ref_shift;
+        end
       end
       19: begin
         ref_phase <= 20;
@@ -94,7 +99,7 @@ always @(posedge clk) begin
       assert (div_by_zero == (ref_den == 0));
       assert (div_by_zero == (ref_b == 0));
       assert (div_is_rem == ref_rem_op);
-      assert (div_orig_a == ref_a);
+      assert (start_a == ref_a);
       assert (div_sign == (ref_signed && (ref_a[31] != ref_b[31])));
       assert (div_a_neg == (ref_signed && ref_a[31]));
       assert (div_divisor == ref_den);

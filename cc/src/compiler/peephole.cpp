@@ -573,6 +573,52 @@ void optimize_instruction_runs(std::vector<Item>& items) {
   }
 }
 
+// Fold only adjacent producers within the block, using live-out on both
+// branch edges to check that no later instruction needs the old result.
+void fold_temporaries(std::vector<Item>& items) {
+  std::unordered_map<std::string, std::size_t> labels;
+  auto blocks = build_blocks(items, labels);
+  compute_liveness(blocks);
+  for (const auto& block : blocks) {
+    RegisterMask live = block.live_out;
+    for (auto i = block.end; i-- > block.begin;) {
+      auto& item = items[i];
+      if (!item.keep) continue;
+      if (item.mnemonic == "li" && item.operands.size() == 2 &&
+          (item.operands[0] == "a0" || item.operands[0] == "a1") &&
+          !(live & instruction_defs(item))) {
+        item.keep = false;
+        continue;
+      }
+      if (i > block.begin && item.operands.size() == 2) {
+        auto& prev = items[i - 1];
+        if (item.mnemonic == "mv" && (prev.mnemonic == "li" || prev.mnemonic == "la") &&
+            prev.operands.size() == 2 && prev.operands[0] == "a0" &&
+            item.operands[1] == "a0" && item.operands[0].starts_with("t") &&
+            !(live & register_bit("a0"))) {
+          prev.operands[0] = item.operands[0];
+          item.keep = false;
+          continue;
+        }
+        if ((item.mnemonic == "sw" || item.mnemonic == "sh" || item.mnemonic == "sb") &&
+            item.operands[0] == "a0" && item.operands[1] == "0(a1)" &&
+            !(live & register_bit("a1"))) {
+          auto base = i - 1;
+          if (base > block.begin && prev.mnemonic == "li" &&
+              prev.operands.size() == 2 && prev.operands[0] == "a0") --base;
+          auto& add = items[base];
+          if (add.mnemonic == "addi" && add.operands.size() == 3 &&
+              add.operands[0] == "a1" && add.operands[1] == "a1") {
+            item.operands[1] = add.operands[2] + "(a1)";
+            add.keep = false;
+          }
+        }
+      }
+      live = (live & ~instruction_defs(item)) | instruction_uses(item);
+    }
+  }
+}
+
 }  // namespace
 
 std::string peephole_assembly(std::string_view assembly, const CostModel* scheduling_costs) {
@@ -583,6 +629,19 @@ std::string peephole_assembly(std::string_view assembly, const CostModel* schedu
     const std::size_t end =
         newline == std::string_view::npos ? assembly.size() : newline;
     Item item = parse_line(std::string(assembly.substr(position, end - position)));
+    // Inlined constant expressions can leave two identical materializations.
+    // Keep both until liveness proves which values survive at the target.
+    if (scheduling_costs && item.mnemonic == "beq" && item.operands.size() == 3 &&
+        item.operands[0] == "a0" && item.operands[1] == "a1" && items.size() >= 2) {
+      const auto& lhs = items[items.size() - 2];
+      const auto& rhs = items.back();
+      if (lhs.mnemonic == "li" && rhs.mnemonic == "li" &&
+          lhs.operands.size() == 2 && rhs.operands.size() == 2 &&
+          lhs.operands[0] == "a0" && rhs.operands[0] == "a1" &&
+          lhs.operands[1] == rhs.operands[1]) {
+        item = parse_line("j " + item.operands[2]);
+      }
+    }
     // A label or section directive may introduce a new entry point.
     const bool unreachable = !items.empty() && item.is_instruction() &&
         (items.back().mnemonic == "j" || items.back().mnemonic == "ret" ||
@@ -635,6 +694,7 @@ std::string peephole_assembly(std::string_view assembly, const CostModel* schedu
     items.erase(std::remove_if(items.begin(), items.end(),
                                [](const Item& item) { return !item.keep; }), items.end());
     schedule_results(items, *scheduling_costs);
+    fold_temporaries(items);
   }
   std::string result;
   for (std::size_t i = 0; i < items.size(); ++i) {

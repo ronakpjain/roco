@@ -42,6 +42,22 @@ TEST(CompilerTest, SchedulerPreservesDependenciesAndBoundaries) {
   }
 }
 
+TEST(CompilerTest, FoldsConstantBranchesAndPreservesLiveResults) {
+  roco::CostModel costs;
+  const auto code = roco::cc::peephole_assembly(
+      "li a0, 7\nli a1, 7\nbeq a0, a1, .Lok\nli a0, 99\n.Lok:\nret", &costs);
+  EXPECT_EQ(code, "  li a0, 7\n.Lok:\n  ret\n");
+}
+
+TEST(CompilerTest, FoldsStoreDisplacementsOnlyForDeadBases) {
+  roco::CostModel costs;
+  const std::string store = "addi a1, a1, 12\nli a0, 8\nsb a0, 0(a1)\n";
+  EXPECT_NE(roco::cc::peephole_assembly(store + "ret", &costs).find("12(a1)"),
+            std::string::npos);
+  EXPECT_NE(roco::cc::peephole_assembly(store + "lw a0, 4(a1)\nret", &costs)
+                .find("addi a1, a1, 12"), std::string::npos);
+}
+
 TEST(CompilerTest, OverlapsDivisionWithIndependentOrderedWork) {
   roco::CostModel costs;
   const auto code = roco::cc::peephole_assembly(

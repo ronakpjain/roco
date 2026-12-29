@@ -500,8 +500,8 @@ filesystem with `-O1`/`-O0` for user code.
 | Workload | `-O0` cycles | `-O1` cycles | `-O2` cycles |
 | --- | ---: | ---: | ---: |
 | `tests/e2e/main.c` | 576 | 259 | 155 |
-| `tests/e2e/features.c` | 4951 | 2172 | 1368 |
-| `tests/e2e/optimized.c` | 5664 | 2596 | 1256 |
+| `tests/e2e/features.c` | 4951 | 2172 | 1326 |
+| `tests/e2e/optimized.c` | 5664 | 2596 | 1121 |
 | `tests/e2e/vector.c` | 27487 | 10724 | 8512 |
 | `tests/e2e/counted.c` | 104034 | 40438 | 34235 |
 | default OS UART boot (before scheduling) | 12,409,143 | 6,434,701 | 6,544,723 |

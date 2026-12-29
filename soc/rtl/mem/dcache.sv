@@ -88,6 +88,7 @@ module dcache #(
   input logic cm_amo_read,  ///< Atomic operand-read phase.
   output logic cm_amo_retry,  ///< Operand was revoked; read again.
   input logic cm_we,  ///< Commit is a store.
+  input logic cm_scalar_load,  ///< Plain scalar load, excluding LR and AMO.
   input logic [24:2] cm_addr,  ///< Word address.
   input logic [31:0] cm_wdata,  ///< Store data.
   input logic [3:0] cm_be,  ///< Store byte enables.
@@ -128,6 +129,7 @@ module dcache #(
   /// @name Flush and miss observation
   /// @{
   output logic flush_busy,  ///< Hold EX while a flush or probe writeback runs.
+  output logic filling,  ///< A single exclusive line refill owns the memory port.
   output logic [22:0] miss_line  ///< Line base of the in-flight miss.
   /// @}
 );
@@ -195,6 +197,8 @@ module dcache #(
   logic [24:2] lu_addr_q;
   logic lookup_valid_q;
   logic pending_miss;
+  logic fill_read_q, fill_word_q, fill_ready, replay_lookup, fill_lookup_q;
+  assign filling = state == S_FILL;
   logic recovery_ready;
 
   logic [31:0] prev_store_data;
@@ -232,13 +236,18 @@ module dcache #(
   // Resolve the EX lookup alongside the data read so a cold miss can
   // start before the MEM request arrives.
   logic lookup_hit_q;
+  logic ex_line_live_q, cm_line_live_q, luq_line_live_q;
   always_ff @(posedge clk) begin
     if ((state == S_FILL) && mem_rvalid && mem_rlast) begin
       lookup_tag_ram[miss_idx] <= miss_tag;
     end
   end
-  assign hit_pulse = lookup_valid_q && (state == S_IDLE) && lookup_hit_q;
-  assign miss_pulse = lookup_valid_q && (state == S_IDLE) && !lookup_hit_q;
+  // Count each EX lookup once, including a lookup on the final refill edge.
+  // A partial line counts as a tag miss even if its word can restart early.
+  assign hit_pulse = (lookup_valid_q && (state == S_IDLE) && lookup_hit_q) ||
+                     (fill_lookup_q && ex_line_live_q);
+  assign miss_pulse = (lookup_valid_q && (state == S_IDLE) && !lookup_hit_q) ||
+                      (fill_lookup_q && !ex_line_live_q);
 
   // A clean hit can be invalidated at probe time. A dirty hit retains
   // ownership until its data is sent on the writeback path. The coherence
@@ -268,7 +277,6 @@ module dcache #(
   logic eq_cm, eq_lu, base_ready;
   logic ex_tag_match, cm_tag_match, luq_tag_match;
   logic ex_line_live, cm_line_live, luq_line_live, demand_blocked;
-  logic ex_line_live_q, cm_line_live_q, luq_line_live_q;
   logic sel_lu_q, sel_cm_q, sel_luq_q;
   logic [24:2] target_addr, read_addr, read_addr_q;
   logic [IDX_BITS-1:0] target_idx, ex_idx, cm_idx, luq_idx;
@@ -326,9 +334,16 @@ module dcache #(
   assign recovery_ready = pending_miss && read_valid_q;
   assign base_ready = state == S_IDLE && !flush_busy && !flush && !probe_writeback_pending &&
                       !(snoop_valid && snoop_invalidate) && read_live && read_valid_q;
-  assign cm_ready_hit = base_ready && eq_cm;
-  assign cm_ready = base_ready && !(snoop_valid && cm_amo_read) &&
-                    (demand ? eq_cm : ((lookup_hit_q || recovery_ready) && eq_lu));
+  // The hub holds exclusive ownership through the last beat. During that
+  // interval the refill owns the write port but the read port is free.
+  // Never expose a partially installed tag or forward a same-edge RAM write.
+  assign fill_ready = filling && fill_read_q && cm_scalar_load && !cm_we &&
+                      !cm_amo_read && !flush && !snoop_valid && !probe_writeback_pending &&
+                      (fill_word_q || read_live);
+  assign cm_ready_hit = (base_ready || fill_ready) && eq_cm;
+  assign cm_ready = (base_ready && !(snoop_valid && cm_amo_read) &&
+                    (demand ? eq_cm : ((lookup_hit_q || recovery_ready || replay_lookup) && eq_lu))) ||
+                    (fill_ready && (demand ? eq_cm : eq_lu));
 
   // Do not pin the line against probes. If ownership is revoked while the
   // core holds an AMO operand, send it back to the read phase, not to a
@@ -357,7 +372,9 @@ module dcache #(
   assign miss_line = miss_line_word;
   logic start_miss;
   assign start_miss = state == S_IDLE && !demand_blocked &&
-                      (demand ? read_matches && !read_live : miss_pulse);
+                      (demand ? read_matches && !read_live :
+                       (lookup_valid_q && !lookup_hit_q) ||
+                       (replay_lookup && read_matches && !read_live));
   assign probe_writeback_pending = snoop_writeback && !snoop_writeback_done;
   assign probe_writeback_entry = (state == S_IDLE || state == S_FILL_REQ) &&
       probe_writeback_pending && snoop_q_valid && snoop_q_match && snoop_q_dirty && !flush_busy;
@@ -368,9 +385,21 @@ module dcache #(
       lookup_hit_q <= 1'b0;
       lookup_valid_q <= 1'b0;
       pending_miss <= 1'b0;
+      fill_read_q <= 1'b0;
+      fill_lookup_q <= 1'b0;
+      fill_word_q <= 1'b0;
+      replay_lookup <= 1'b0;
       read_valid_q <= 1'b0;
       read_addr_q <= '0;
     end else begin
+      // Beat is the next word to be written. Only earlier words exist in
+      // both the data RAM and the aligned forwarding mirror at this edge.
+      fill_read_q <= filling && !snoop_valid && !flush && !(mem_rvalid && beat == LAST_BEAT);
+      fill_lookup_q <= lu_valid && filling;
+      fill_word_q <= (read_addr[24:IDX_LO] == miss_line_word[22:OFF_BITS]) &&
+                     (read_addr[OFF_BITS+1:2] < beat);
+      if (lu_valid) replay_lookup <= filling;
+      else if (start_miss || (cm_valid && cm_ready)) replay_lookup <= 1'b0;
       lookup_valid_q <= lu_valid && state == S_IDLE;
       if (lu_valid) lookup_hit_q <= state == S_IDLE && valid_ram[ex_idx] && ex_tag_match;
       else if (cm_valid && cm_ready) lookup_hit_q <= 1'b0;
@@ -760,9 +789,17 @@ module dcache #(
         if (snoop_q_match) assert (snoop_q_dirty == dirty_ram[f_snoop_index]);
         assert (snoop_q_line[OFF_BITS+:IDX_BITS] == snoop_q_idx);
       end
-      if (read_valid_q && read_live_q && read_addr_q[IDX_HI:IDX_LO] == f_snoop_index)
+      if ((read_valid_q || (filling && fill_read_q)) && read_live_q &&
+          read_addr_q[IDX_HI:IDX_LO] == f_snoop_index)
         assert (valid_ram[f_snoop_index] && tag_ram[f_snoop_index] == read_addr_q[24:IDX_HI+1]);
-      if (cm_ready && target_idx == f_snoop_index) begin
+      if (cm_ready && filling) begin
+        assert (cm_scalar_load && !cm_we && !cm_amo_read && !snoop_valid);
+        if (fill_word_q) begin
+          assert (target_addr[24:IDX_LO] == miss_line_word[22:OFF_BITS]);
+          assert (target_addr[OFF_BITS+1:2] < beat);
+        end
+      end
+      if (cm_ready && target_idx == f_snoop_index && !(filling && fill_word_q)) begin
         assert (valid_ram[f_snoop_index]);
         assert (tag_ram[f_snoop_index] == target_addr[24:IDX_HI+1]);
         assert (!(snoop_drop && snoop_q_idx == f_snoop_index));

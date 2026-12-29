@@ -91,6 +91,7 @@ module core_sv32_load (
       .dmem_req(dmem_req),
       .dmem_valid(),
       .dmem_we(dmem_we),
+      .dmem_scalar_load(),
       .dmem_addr(dmem_addr),
       .dmem_wdata(),
       .dmem_be(),

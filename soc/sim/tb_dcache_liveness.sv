@@ -60,6 +60,7 @@ module tb_dcache_liveness #(
   logic [22:0] miss_line;
   logic flush_busy;
   logic cm_ready_hit;
+  logic cm_scalar_load = 1'b0, filling;
 
   dcache #(
       .LINE_WORDS(LINE_WORDS),

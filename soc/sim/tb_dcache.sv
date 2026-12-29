@@ -30,6 +30,7 @@ module tb_dcache;
   logic [22:0] miss_line;
   logic flush_busy;
   logic cm_ready_hit;
+  logic cm_scalar_load = 1'b0, filling;
 
   dcache #(
       .NUM_LINES(256),
@@ -45,6 +46,7 @@ module tb_dcache;
   int transfer_beat = 0, transfer_last = 0, delay_cycles = 0;
   int writebacks = 0;
   logic stall_fill = 1'b0;
+  logic pause_after_first = 1'b0;
   assign mem_ready = !busy && (!stall_fill || mem_we);
   assign mem_wready = busy && write_transfer && (delay_cycles == 0);
 
@@ -73,7 +75,7 @@ module tb_dcache;
           if (transfer_beat == transfer_last) busy <= 1'b0;
           else transfer_beat <= transfer_beat + 1;
         end
-      end else begin
+      end else if (!pause_after_first || transfer_beat == 0) begin
         mem_rvalid <= 1'b1;
         mem_rdata <= memory[transfer_base+transfer_beat];
         mem_rlast <= (transfer_beat == transfer_last);
@@ -139,6 +141,73 @@ module tb_dcache;
   initial begin
     for (int w = 0; w < 2048; w++) memory[w] = 32'hc0000000 + 32'(w);
     repeat (2) @(negedge clk);
+    rst = 1'b0;
+
+    // Stop a burst after word zero. Retire it and a different resident
+    // line while the backing port cannot possibly finish the refill.
+    lookup(19);
+    wait_ready();
+    ack_read(19);
+    pause_after_first = 1'b1;
+    cm_scalar_load = 1'b1;
+    lookup(32);
+    cm_valid = 1'b1;
+    cm_addr = 23'd32;
+    #1;
+    wait_ready();
+    if (!filling || !cm_ready_hit || cm_rdata !== 32'hc0000020) $fatal(1, "missing early restart");
+    lu_valid = 1'b1;
+    lu_addr = 23'd19;
+    @(negedge clk);
+    lu_valid = 1'b0;
+    cm_addr = 23'd19;
+    #1;
+    if (!filling || !hit_pulse || miss_pulse || !cm_ready_hit || !cm_ready ||
+        cm_rdata !== 32'hc0000013)
+      $fatal(1, "resident hit blocked during refill");
+    @(negedge clk);
+    cm_valid = 1'b0;
+    lookup(19);
+    cm_scalar_load = 1'b0;
+    cm_we = 1'b1;
+    #1;
+    if (cm_ready || cm_ready_hit) $fatal(1, "store collided with refill");
+    cm_we = 1'b0;
+    cm_amo_read = 1'b1;
+    #1;
+    if (cm_ready || cm_ready_hit) $fatal(1, "AMO accepted during refill");
+    cm_amo_read = 1'b0;
+    cm_scalar_load = 1'b1;
+    ack_read(19);
+    lookup(33);
+    repeat (3) begin
+      @(negedge clk);
+      if (cm_ready || mem_req) $fatal(1, "unfilled word became visible");
+    end
+    pause_after_first = 1'b0;
+    wait_ready();
+    if (cm_rdata !== 32'hc0000021) $fatal(1, "wrong later refill word");
+    ack_read(33);
+    while (filling) @(negedge clk);
+
+    // A conflicting second miss must wait, then replay without a new EX pulse.
+    pause_after_first = 1'b1;
+    lookup(40);
+    wait_ready();
+    ack_read(40);
+    lookup(1064);
+    repeat (3) begin
+      @(negedge clk);
+      if (!filling || cm_ready || mem_req) $fatal(1, "second miss escaped during refill");
+    end
+    pause_after_first = 1'b0;
+    wait_ready();
+    if (cm_rdata !== 32'hc0000428) $fatal(1, "conflicting miss did not replay");
+    ack_read(1064);
+    while (filling) @(negedge clk);
+    cm_scalar_load = 1'b0;
+    rst = 1'b1;
+    @(negedge clk);
     rst = 1'b0;
 
     // A last-word miss also exercises read-during-write at the final fill beat.

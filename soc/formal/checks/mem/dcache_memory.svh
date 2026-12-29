@@ -183,7 +183,7 @@ if (FORMAL_CHECK) begin : g_dcache_memory_check
          f_mem_beat > f_offset))
         assert (f_mem_word == f_arch_word);
       if (f_pending && !f_abandoned && cm_ready && f_cpu_addr == f_watch_addr) begin
-        assert (f_cached);
+        assert (f_data_valid);
         assert (cm_rdata == f_arch_word);
         assert (cm_forward_data == f_format(f_arch_word, f_cpu_offset, f_cpu_funct3));
       end
@@ -211,17 +211,37 @@ if (FORMAL_CHECK) begin : g_dcache_memory_check
         if (read_valid_q && !f_abandoned) assert (read_addr_q == f_cpu_addr);
       end
       if (lookup_valid_q) assert (f_pending && !pending_miss && state == S_IDLE);
+      if (replay_lookup) assert (f_pending && !pending_miss);
       if (f_miss_active) begin
-        assert (pending_miss && !recovery_ready && f_pending);
-        assert (miss_line_word == (f_cpu_addr & LINE_MASK));
+        assert (!flush_active && !flush_done);
+        // The original CPU request can retire before the last beat.
+        // The refill address must stay aligned independently of it.
+        assert ((miss_line_word & LINE_MASK) == miss_line_word);
+        if (!filling) assert (pending_miss);
+        if (pending_miss) begin
+          assert (!recovery_ready && f_pending);
+          assert (miss_line_word == (f_cpu_addr & LINE_MASK));
+        end
         assert ({miss_tag, miss_idx} == miss_line_word[22:OFF_BITS]);
+      end
+      if (filling) begin
+        if (f_pending) assert (pending_miss || replay_lookup);
+        assert (!valid_ram[miss_idx]);
+        if (fill_read_q && fill_word_q) begin
+          assert ((read_addr_q & LINE_MASK) == miss_line_word);
+          assert (read_addr_q[OFF_BITS+1:2] < beat);
+        end
+        if (cm_ready) assert (cm_scalar_load && !cm_we && !cm_amo_read && !flush);
+        cover (cm_commit && pending_miss && !mem_rlast);
+        cover (cm_commit && !pending_miss && read_live && !mem_rlast);
       end
       if (state == S_FILL || state == S_FILL_REQ) begin
         if (miss_idx == f_index) assert (!dirty_ram[f_index]);
       end
       if (pending_miss) assert (f_pending);
       if (recovery_ready) assert (pending_miss && (state == S_IDLE || f_abandoned));
-      if (f_pending && !f_abandoned && !pending_miss && f_cpu_addr[IDX_HI:IDX_LO] == f_index) begin
+      if (f_pending && !f_abandoned && !pending_miss && !filling &&
+          (!replay_lookup || read_valid_q) && f_cpu_addr[IDX_HI:IDX_LO] == f_index) begin
         assert (cm_ready == (valid_ram[f_index] && tag_ram[f_index] == f_cpu_addr[24:IDX_HI+1]));
       end
       if (f_pending && !f_abandoned && f_cpu_addr[IDX_HI:IDX_LO] == f_index &&

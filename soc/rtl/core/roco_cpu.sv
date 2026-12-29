@@ -154,6 +154,7 @@ module roco_cpu #(
   output logic f_mem_packet,  ///< Formal: a MEM memory packet is live.
 `endif
   output logic dmem_we,  ///< Transaction is a write.
+  output logic dmem_scalar_load,  ///< Ordinary load eligible for early cache restart.
   output logic [31:0] dmem_addr,  ///< Physical byte address.
   output logic [31:0] dmem_wdata,  ///< Write data, lane-aligned.
   output logic [3:0] dmem_be,  ///< Write byte enables.
@@ -334,6 +335,7 @@ module roco_cpu #(
   logic [2:0] exmem_funct3;
   logic exmem_regwrite;
   logic exmem_is_load;
+  assign dmem_scalar_load = exmem_is_load;
   logic exmem_forward_cache, exmem_forward_wbval;
   logic exmem_is_store;
   logic exmem_is_amo;

@@ -119,6 +119,7 @@ module tb_core;
       .dmem_req(dmem_req),
       .dmem_valid(),
       .dmem_we(dmem_we),
+      .dmem_scalar_load(),
       .dmem_addr(dmem_addr),
       .dmem_wdata(dmem_wdata),
       .dmem_be(dmem_be),

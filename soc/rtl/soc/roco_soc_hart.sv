@@ -294,6 +294,7 @@ module roco_soc_hart #(
   logic [31:0] dc_cm_rdata;
   logic dc_amo_retry;
   logic dc_flush_busy;
+  logic dc_filling, dmem_scalar_load;
   logic dc_mem_req;
   logic dc_mem_we;
   logic [22:0] dc_mem_word_addr;
@@ -408,7 +409,7 @@ module roco_soc_hart #(
       .dmem_lu_offset(dmem_lu_offset),
       .dmem_lu_funct3(dmem_lu_funct3),
       .dmem_ready(dmem_ready),
-      .dmem_busy(dc_flush_busy),
+      .dmem_busy(dc_flush_busy || (dc_filling && !dmem_lu_in_sdram)),
       .dmem_req(dmem_req),
       .dmem_valid(dmem_valid),
       .dmem_amo_read(dmem_amo_read),
@@ -417,6 +418,7 @@ module roco_soc_hart #(
       .f_mem_packet(f_mem_packet),
 `endif
       .dmem_we(dmem_we),
+      .dmem_scalar_load(dmem_scalar_load),
       .dmem_addr(dmem_addr),
       .dmem_wdata(dmem_wdata),
       .dmem_be(dmem_be),
@@ -520,6 +522,8 @@ module roco_soc_hart #(
       .cm_amo_read(dmem_amo_read && dmem_in_sdram),
       .cm_amo_retry(dc_amo_retry),
       .cm_we(dmem_we),
+      .cm_scalar_load(dmem_scalar_load),
+      .filling(dc_filling),
       .cm_addr(dmem_addr[24:2]),
       .cm_wdata(dmem_wdata),
       .cm_be(dmem_be),

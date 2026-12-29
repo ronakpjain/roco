@@ -48,7 +48,16 @@ as physical addresses.
 The D-cache accepts lookups in EX and consumes hits in MEM. Load data is
 forwarded from the MEM stage to a dependent instruction in EX, and a
 store in MEM is merged into a younger lookup of the same word
-(store-to-load forwarding). Each stage lives in its own module and owns
+(store-to-load forwarding).
+
+Each hart supports one outstanding D-cache refill. A scalar load can restart
+after its word is stored in both RAMs, and later scalar loads can hit other
+resident lines or earlier words of the same refill. The line stays invalid
+until the last beat. A second miss waits and replays; stores, vector memory
+operations, atomics and uncached data accesses wait for the refill to drain.
+The core still retires in order and stalls on an unavailable load word.
+
+Each stage lives in its own module and owns
 its pipeline register:
 
 | Module | Responsibility |

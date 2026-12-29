@@ -6,7 +6,8 @@ distribution, routing rules, silkscreen, and mechanical checks.
 
 ## Board geometry and stackup
 
-- **Outline:** 75.0 × 75.0 mm square with 2.0 mm rounded corners (`Edge.Cuts`).
+- **Outline:** 75.0 × 75.0 mm square with 4.5 mm rounded corners (`Edge.Cuts`;
+  full-board inner planes pulled back 0.40 mm with 4.1 mm corner radii).
   Auxiliary origin at lower-left `(0, 75)` mm.
 - **Thickness and stackup:** 1.6 mm nominal, JLCPCB **JLC08161H-3313**
   (1 oz outer copper, 0.5 oz inner copper, 3313 prepreg):
@@ -63,10 +64,12 @@ fiducials `FID1–FID6` + **2** 1.152 mm NPTH tooling holes `TH1`, `TH2`):
 (266 active + 3 fiducials).
 
 - **West edge (power entry & USB host):** `J2` external 5 V JST VH `(5.2, 8.8)`,
-  `J1` USB-C `(4.8, 22.8)` with `U31`/`D1` ESD and input protection/mux (`U2`,
-  `U6`, `U3`, `U5`, `Q32` on back), switching regulators (`U50–U54`, `L1–L4`)
-  in the northwest/west corridor, and `J20` USB-A host `(13.8, 63.0)` with
-  `U20` PHY `(18.8, 47.6)` and `U21` ESD in the southwest.
+  `J1` USB-C `(2.6, 22.8)` (front shell overhanging the west board edge by
+  1.13 mm) with `U2`/`D1` ESD and input protection/mux (`U3`, `U5`, `U6`, `U7`,
+  `Q32` on back), switching regulators (`U50–U54`, `L1–L4`) in the
+  northwest/west corridor, and `J20` USB-A host `(10.6, 63.0)` (front opening
+  overhanging the west board edge by 2.45 mm) with `U20` PHY `(18.8, 47.6)`
+  and `U21` ESD in the southwest.
 - **Center (FPGA & memory):** `U1` ECP5 CABGA381 `(38.5, 29.0)` at 0° rotation
   (A1 upper-left), with `U10` 32 MiB SDR SDRAM `(38.5, 10.0)` directly north
   facing Bank 0/1 and `U11` 16 MiB SPI NOR `(32.0, 44.0)` directly south.
@@ -83,18 +86,28 @@ fiducials `FID1–FID6` + **2** 1.152 mm NPTH tooling holes `TH1`, `TH2`):
 
 ## Silkscreen
 
-- **Front (`F.SilkS`):** Clean clipped block frames and functional labels
-  grouping Power/Input, Regulators, SDRAM, FPGA, SPI Flash, USB Host,
-  USB Hub/UART, Sync FIFO, JTAG/UART, Controls, and Expansion, while retaining
-  all footprint silkscreen outlines and pin-1 markers.
+- **Front (`F.SilkS`):** Clipped rounded-corner block frames (0.9–1.0 mm
+  inner radii, outer corners concentric with the 4.5 mm board outline) grouping
+  `POWER`, `REG`, `USB HOST`, `SDRAM`, `ECP5`, `CONTROLS`, `USB FIFO`,
+  `SPI / HUB / FT2232H`, `EXPANSION` (`PMOD` / `GPIO`), and `JTAG` / `UART`,
+  while retaining all 346 footprint silkscreen outlines and pin-1 markers.
+  - **LED labels (`D20–D26`):** `L0`, `L1`, `L2`, `L3` (user LEDs) separated by
+    a divider tick from `3V3`, `5V`, `DONE` (status LEDs).
+  - **Header & control legends:** `J2` (`+5V`, `GND`), `SW1–SW4` (`PROG`, `RST`,
+    `B0`, `B1`), test points (`1V1`, `3V3`, `GND`), `J21` Pmod (`0/1/G/3/2/G`
+    and `4/5/+/7/6/+`), `J22` GPIO (`0/2/4/6/G` and `1/3/5/7/+`, `+=3V3`),
+    `J40` JTAG (`G/G/G/G/IN/3V` and `CK/MS/DI/DO/PG/OE`), and `J41` UART
+    (`GND`, `TX`, `RX`, `FTX`).
 - **Back (`B.SilkS`):** Unframed board signature (`roco` / `By Ronak`) in open
   space plus retained footprint silkscreen.
 
 ## Mechanical and connector verification
 
-- **Edge overhangs & mating clearances:** `J1` (USB-C), `J2` (JST VH), and
-  `J20` (USB-A) sit along the west edge with unobstructed plug access;
-  `J21`/`J22` sit along the east edge; `J40`/`J41` sit along the south edge.
+- **Edge overhangs & mating clearances:** Side-entry west-edge connectors
+  overhang the board edge cleanly for enclosure/cable access (`J1` USB-C
+  overhangs 1.13 mm; `J20` USB-A overhangs 2.45 mm); vertical headers `J2`
+  (JST VH), `J21`/`J22` (east edge), and `J40`/`J41` (south edge) have
+  unobstructed plug access and full silkscreen pin legends.
 - **Fiducials & tooling holes:** Three 1 mm/2 mm copper fiducials on top
   (`FID1–FID3`) and three on bottom (`FID4–FID6`) near board corners; two
   1.152 mm NPTH tooling holes (`TH1`, `TH2`) in opposite corners, excluded
@@ -111,16 +124,16 @@ Verified with `make -C pcb drc`, `make -C pcb routing`,
 
 - **DRC & ERC:** `0` DRC violations, `0` unconnected items, `0` schematic parity
   issues, `0` ERC violations.
-- **Routing totals:** **244** real nets, **5,110** track segments, **1,479**
-  vias, **5,487.4 mm** total routed track length.
+- **Routing totals:** **244** real nets, **5,097** track segments, **1,478**
+  vias, **5,504.5 mm** total routed track length.
 - **High-speed groups (99 nets, all <= 2 vias, all passing `check_routing.py`):**
-  - `usb` (10 nets): `16.66..50.05 mm` (max 2 vias, intra-pair skew <= 0.5 mm)
+  - `usb` (10 nets): `16.66..52.26 mm` (max 2 vias, intra-pair skew <= 0.5 mm)
   - `sdram` (40 nets): `5.33..49.21 mm` (max 2 vias, DQ/DQM <= 52 mm, Addr/Ctrl <= 31 mm)
   - `osc` (7 nets): `2.63..8.26 mm` (max 2 vias)
   - `clock` (3 nets): `7.46..16.28 mm` (max 2 vias)
   - `fifo` (28 nets): `4.31..26.92 mm` (max 2 vias)
   - `spi` (5 nets): `14.10..65.99 mm` (max 2 vias)
-  - `other` (6 nets): `24.29..71.24 mm` (max 2 vias)
+  - `other` (6 nets): `24.29..70.60 mm` (max 2 vias)
 - **JLCPCB release package:** 79 BOM lines / 338 placed designators (skipping
   `FID1–FID6`, `TH1`, `TH2`), 8-layer Gerber + drill archive in
   `pcb/build/jlcpcb/`.

@@ -2,10 +2,12 @@
 /// @brief Basic-block peephole cleanups for generated RV32 assembly.
 
 #include "compiler/peephole.hpp"
+#include "roco/isa.hpp"
 
 #include <algorithm>
 #include <cctype>
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -314,38 +316,37 @@ void optimize_block(std::vector<Item>& block) {
   }
 }
 
+using RegisterMask = std::uint32_t;
+
+// Only scalar registers enter these sets. Normalize ABI names and xN aliases.
+RegisterMask register_bit(const std::string& name) {
+  const int number = isa::parse_register(name);
+  return number < 0 ? 0 : RegisterMask{1} << number;
+}
+
 struct BasicBlock {
   std::size_t begin = 0;
   std::size_t end = 0;  // one past the last instruction item
   std::vector<std::size_t> successors;
-  std::unordered_set<std::string> use;
-  std::unordered_set<std::string> def;
-  std::unordered_set<std::string> live_in;
-  std::unordered_set<std::string> live_out;
+  RegisterMask use = 0;
+  RegisterMask def = 0;
+  RegisterMask live_in = 0;
+  RegisterMask live_out = 0;
 };
 
-std::unordered_set<std::string> instruction_defs(const Item& item) {
-  std::unordered_set<std::string> defs;
+RegisterMask instruction_defs(const Item& item) {
   if (item.mnemonic == "call") {
-    for (int index = 0; index < 8; ++index) {
-      defs.insert("a" + std::to_string(index));
-    }
-    for (int index = 0; index < 7; ++index) {
-      defs.insert("t" + std::to_string(index));
-    }
-    return defs;
+    // a0-a7, t0-t2, t3-t6.
+    return (0xffu << 10) | (7u << 5) | (15u << 28);
   }
   std::string destination;
-  if (writes_destination(item, destination)) {
-    defs.insert(destination);
-  }
-  return defs;
+  return writes_destination(item, destination) ? register_bit(destination) : 0;
 }
 
-std::unordered_set<std::string> instruction_uses(const Item& item) {
-  std::unordered_set<std::string> uses;
+RegisterMask instruction_uses(const Item& item) {
+  RegisterMask uses = 0;
   for (const std::string& reg : instruction_reads(item)) {
-    uses.insert(reg);
+    uses |= register_bit(reg);
   }
   return uses;
 }
@@ -372,14 +373,8 @@ std::vector<BasicBlock> build_blocks(const std::vector<Item>& items,
     block.begin = index;
     while (index < items.size() && items[index].is_instruction()) {
       const Item& instruction = items[index];
-      for (const std::string& reg : instruction_uses(instruction)) {
-        if (block.def.count(reg) == 0) {
-          block.use.insert(reg);
-        }
-      }
-      for (const std::string& reg : instruction_defs(instruction)) {
-        block.def.insert(reg);
-      }
+      block.use |= instruction_uses(instruction) & ~block.def;
+      block.def |= instruction_defs(instruction);
       ++index;
       if (ends_block(instruction.mnemonic)) {
         break;
@@ -417,29 +412,19 @@ std::vector<BasicBlock> build_blocks(const std::vector<Item>& items,
 }
 
 void compute_liveness(std::vector<BasicBlock>& blocks) {
-  for (BasicBlock& block : blocks) {
-    block.live_in.clear();
-    block.live_out.clear();
-  }
   bool changed = true;
   while (changed) {
     changed = false;
     for (std::size_t index = blocks.size(); index-- > 0;) {
       BasicBlock& block = blocks[index];
-      std::unordered_set<std::string> live_out;
+      RegisterMask live_out = 0;
       for (const std::size_t successor : block.successors) {
-        live_out.insert(blocks[successor].live_in.begin(),
-                        blocks[successor].live_in.end());
+        live_out |= blocks[successor].live_in;
       }
-      std::unordered_set<std::string> live_in = block.use;
-      for (const std::string& reg : live_out) {
-        if (block.def.count(reg) == 0) {
-          live_in.insert(reg);
-        }
-      }
+      const RegisterMask live_in = block.use | (live_out & ~block.def);
       if (live_in != block.live_in || live_out != block.live_out) {
-        block.live_in = std::move(live_in);
-        block.live_out = std::move(live_out);
+        block.live_in = live_in;
+        block.live_out = live_out;
         changed = true;
       }
     }
@@ -458,26 +443,21 @@ bool remove_dead_moves_globally(std::vector<Item>& items) {
   compute_liveness(blocks);
   bool removed = false;
   for (BasicBlock& block : blocks) {
-    std::unordered_set<std::string> live = block.live_out;
+    RegisterMask live = block.live_out;
     for (std::size_t position = block.end; position-- > block.begin;) {
       Item& item = items[position];
       if (!item.keep) {
         continue;
       }
-      std::unordered_set<std::string> defs = instruction_defs(item);
-      std::unordered_set<std::string> uses = instruction_uses(item);
+      const RegisterMask defs = instruction_defs(item);
       const bool is_move = item.mnemonic == "mv" && item.operands.size() == 2 &&
                            is_register(item.operands[0]);
-      if (is_move && item.operands[0] != "sp" &&
-          live.count(item.operands[0]) == 0) {
+      if (is_move && defs != register_bit("sp") && (live & defs) == 0) {
         item.keep = false;
         removed = true;
         continue;
       }
-      for (const std::string& reg : defs) {
-        live.erase(reg);
-      }
-      live.insert(uses.begin(), uses.end());
+      live = (live & ~defs) | instruction_uses(item);
     }
   }
   return removed;
@@ -532,7 +512,7 @@ void schedule_results(std::vector<Item>& items, const CostModel& costs) {
       if (!read.count(dest) && !written.count(dest) &&
           std::none_of(sources.begin(), sources.end(),
                        [&](const auto& src) { return written.count(src); })) {
-        std::rotate(items.begin() + i + 1, items.begin() + j, items.begin() + j + 1);
+        std::rotate(items.data() + i + 1, items.data() + j, items.data() + j + 1);
         break;
       }
       written.insert(dest);

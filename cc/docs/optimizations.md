@@ -235,6 +235,15 @@ The final backend pass works on the emitted instruction stream. It:
 - treats calls, branches, returns, loads, and stores conservatively so
   volatile accesses are never removed.
 
+At `-O2`, after dead moves are removed, the scheduler checks for a load
+or multiply immediately followed by a scalar consumer. If the configured
+result latency exceeds the issue interval, it searches the next six
+instructions for one independent register operation to move before the
+consumer. It checks reads and writes against every crossed instruction
+and stops at labels, memory operations, calls, branches, and unrecognized
+instructions. For example, `lw a0, 0(s1); add a1, a0, a2; addi a3, a3, 1`
+can issue the increment between the load and add.
+
 ### Cache-aware global layout and coherence
 
 The roco D-cache is 4 KiB, 128 lines of 32 bytes, direct-mapped, blocking,
@@ -467,11 +476,11 @@ filesystem with `-O1`/`-O0` for user code.
 
 | Workload | `-O0` cycles | `-O1` cycles | `-O2` cycles |
 | --- | ---: | ---: | ---: |
-| `tests/e2e/main.c` | 588 | 272 | 200 |
-| `tests/e2e/features.c` | 4966 | 2231 | 1469 |
-| `tests/e2e/optimized.c` | 6123 | 2738 | 1351 |
-| `tests/e2e/vector.c` | 27890 | 10963 | 9301 |
-| default OS UART boot | 12,409,143 | 6,434,701 | 6,544,723 |
+| `tests/e2e/main.c` | 576 | 272 | 199 |
+| `tests/e2e/features.c` | 4951 | 2231 | 1464 |
+| `tests/e2e/optimized.c` | 5664 | 2738 | 1350 |
+| `tests/e2e/vector.c` | 27487 | 10963 | 9301 |
+| default OS UART boot (before scheduling) | 12,409,143 | 6,434,701 | 6,544,723 |
 
 The default OS image is 76,812 bytes at `-O0`, 49,920 bytes at `-O1`, and
 52,224 bytes at `-O2`. The `-O2` image is slightly larger than `-O1` because

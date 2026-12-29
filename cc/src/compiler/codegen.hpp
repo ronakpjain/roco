@@ -44,7 +44,8 @@ class Codegen {
     emit_globals();
     std::string assembly = output_.str();
     if (optimizing(OptimizationLevel::O1)) {
-      assembly = peephole_assembly(assembly);
+      assembly = peephole_assembly(
+          assembly, optimizing(OptimizationLevel::O2) ? &options_.costs : nullptr);
     }
     return assembly;
   }

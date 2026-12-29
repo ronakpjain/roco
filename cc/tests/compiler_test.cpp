@@ -1,4 +1,5 @@
 #include "roco/compiler.hpp"
+#include "compiler/peephole.hpp"
 
 #include "roco/assembler.hpp"
 #include "roco/diagnostic.hpp"
@@ -13,6 +14,32 @@ std::string compile(const std::string& source,
   roco::CompilerOptions options;
   options.optimization = level;
   return roco::compile_to_assembly(source, "test.c", options);
+}
+
+TEST(CompilerTest, SchedulesIndependentWorkAfterLateResults) {
+  roco::CostModel costs;
+  for (const std::string producer : {"lw a0, 0(s1)", "mul a0, s1, s2"}) {
+    const std::string input = producer + "\nadd a1, a0, a2\naddi a3, a3, 1";
+    EXPECT_EQ(roco::cc::peephole_assembly(input, &costs),
+              "  " + producer + "\n  addi a3, a3, 1\n  add a1, a0, a2\n");
+    auto fast = costs;
+    fast.load = fast.multiply = fast.issue;
+    EXPECT_EQ(roco::cc::peephole_assembly(input, &fast),
+              roco::cc::peephole_assembly(input));
+  }
+}
+
+TEST(CompilerTest, SchedulerPreservesDependenciesAndBoundaries) {
+  roco::CostModel costs;
+  for (const std::string tail : {
+           "add a3, a1, a4", "add a2, a3, a4", "add a1, a3, a4",
+           "add a3, a0, a4", "add a0, a3, a4", "addi sp, sp, 16",
+           "lw a3, 0(a4)", "sw a1, 0(a4)\nli a5, 1", "call foo\nli a5, 1",
+           ".Lend:\nli a5, 1", "fence\nli a5, 1", "add a3, x10, a4"}) {
+    const std::string input = "lw a0, 0(s1)\nadd a1, a0, a2\n" + tail;
+    EXPECT_EQ(roco::cc::peephole_assembly(input, &costs),
+              roco::cc::peephole_assembly(input)) << tail;
+  }
 }
 
 TEST(CompilerTest, CompilesReturnConstant) {

@@ -483,6 +483,64 @@ bool remove_dead_moves_globally(std::vector<Item>& items) {
   return removed;
 }
 
+// Only move register operations with a single explicit destination. Keep
+// memory accesses, PC-relative pairs, calls and unknown operations in place.
+bool movable(const Item& item) {
+  static const std::unordered_set<std::string> ops = {
+      "add", "sub", "sll", "srl", "sra", "slt", "sltu", "xor", "or", "and",
+      "addi", "slti", "sltiu", "xori", "ori", "andi", "slli", "srli", "srai",
+      "mv", "neg", "not", "seqz", "snez", "li", "lui",
+      "mul", "mulh", "mulhu", "mulhsu"};
+  std::string rd;
+  if (!ops.count(item.mnemonic) || !writes_destination(item, rd) ||
+      rd == "sp" || rd == "zero") {
+    return false;
+  }
+  // Codegen uses ABI names. Never compare two spellings of a register.
+  for (const auto& operand : item.operands) {
+    if (operand == "fp" || operand.front() == 'x') {
+      return false;
+    }
+  }
+  return true;
+}
+
+void schedule_results(std::vector<Item>& items, const CostModel& costs) {
+  static const std::unordered_set<std::string> loads = {"lw", "lh", "lhu", "lb", "lbu"};
+  static const std::unordered_set<std::string> multiplies = {"mul", "mulh", "mulhu", "mulhsu"};
+  const int issue = std::max(1, costs.issue);
+  for (std::size_t i = 0; i + 2 < items.size(); ++i) {
+    const auto& producer = items[i];
+    const int latency = loads.count(producer.mnemonic) ? costs.load :
+                        multiplies.count(producer.mnemonic) ? costs.multiply : 0;
+    std::string rd;
+    if (latency <= issue || !writes_destination(producer, rd) || rd == "zero" ||
+        rd == "fp" || rd.front() == 'x' || !movable(items[i + 1]) ||
+        !reads_register(items[i + 1], rd)) {
+      continue;
+    }
+    // Fill one load-use or multiply-use bubble. A candidate must preserve
+    // true, anti and output dependencies with every instruction it passes.
+    std::unordered_set<std::string> written{rd};
+    std::unordered_set<std::string> read;
+    for (std::size_t j = i + 1; j < items.size() && j - i <= 6; ++j) {
+      if (!movable(items[j])) {
+        break;
+      }
+      const auto& dest = items[j].operands[0];
+      const auto sources = instruction_reads(items[j]);
+      if (!read.count(dest) && !written.count(dest) &&
+          std::none_of(sources.begin(), sources.end(),
+                       [&](const auto& src) { return written.count(src); })) {
+        std::rotate(items.begin() + i + 1, items.begin() + j, items.begin() + j + 1);
+        break;
+      }
+      written.insert(dest);
+      read.insert(sources.begin(), sources.end());
+    }
+  }
+}
+
 std::string render(const Item& item) {
   switch (item.kind) {
     case Item::Kind::Blank:
@@ -533,7 +591,7 @@ void optimize_instruction_runs(std::vector<Item>& items) {
 
 }  // namespace
 
-std::string peephole_assembly(std::string_view assembly) {
+std::string peephole_assembly(std::string_view assembly, const CostModel* scheduling_costs) {
   std::vector<Item> items;
   std::size_t position = 0;
   while (position <= assembly.size()) {
@@ -582,6 +640,11 @@ std::string peephole_assembly(std::string_view assembly) {
     }
   }
 
+  if (scheduling_costs) {
+    items.erase(std::remove_if(items.begin(), items.end(),
+                               [](const Item& item) { return !item.keep; }), items.end());
+    schedule_results(items, *scheduling_costs);
+  }
   std::string result;
   for (const Item& item : items) {
     if (!item.keep) {

@@ -100,10 +100,12 @@ assign root_i_address = {satp[19:0], i_vaddr[31:22], 2'b00};
 assign root_d_address = {satp[19:0], d_vaddr[31:22], 2'b00};
 assign root_d_in_range = table_address(root_d_address);
 assign root_i_in_range = table_address(root_i_address);
-assign select_d_walk = wstate == W_IDLE && !flush && d_miss_pending && satp[31] &&
-                         priv_data != PRIV_M && d_req;
+assign select_d_walk = wstate == W_IDLE && !flush && satp[31] &&
+                         priv_data != PRIV_M && d_req &&
+                         (d_miss_pending || !(d_fault_pending || d_cached_hit || d_tag_hit));
 assign select_i_walk = wstate == W_IDLE && !flush && !iflush && !select_d_walk &&
-                         i_miss_pending && satp[31] && priv_fetch != PRIV_M && i_req;
+                         satp[31] && priv_fetch != PRIV_M && i_req &&
+                         (i_miss_pending || !(i_fault_pending || i_tag_hit));
 logic watched_d_match, watched_d_allowed;
 logic [7:0] watched_d_flags;
 assign watched_d_match = ref_d_valid && ref_d_entry[TAG_BITS-1:0] == d_vaddr[31:12+IDX_BITS];

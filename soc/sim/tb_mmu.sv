@@ -309,11 +309,15 @@ module tb_mmu;
     d_req = 1'b0;
 
     // Enable Sv32 and translate a data access through both levels.
+    @(negedge clk);
     satp = 32'h8000_0000 | {12'd0, ROOT_PPN};
     priv_data = 2'b00;
     d_req = 1'b1;
     d_vaddr = 32'h0000_0010;
     d_we = 1'b1;
+    @(posedge clk);
+    #1;
+    check(p_req && !u_mmu.w_is_if, "idle data miss should launch on the first edge");
     wait_d_hit(20);
     check(d_paddr == 32'h1000_0010, "4 KiB data translation");
     check(!d_fault, "writable user page should not fault");
@@ -332,9 +336,13 @@ module tb_mmu;
     @(posedge clk);
 
     // Fetch translation and virtual response tagging.
+    @(negedge clk);
     i_req = 1'b1;
     i_vaddr = 32'h0000_0100;
     priv_fetch = 2'b00;
+    @(posedge clk);
+    #1;
+    check(p_req && u_mmu.w_is_if, "idle fetch miss should launch on the first edge");
     wait_i_hit(20);
     check(ic_req, "fetch should issue to the I-cache");
     check(ic_addr == 32'h1000_0100, "fetch physical address");
@@ -494,6 +502,23 @@ module tb_mmu;
     wait_d_hit(20);
     check(walk_reads == 2, "sfence should force a new walk");
     d_req = 1'b0;
+
+    // Simultaneous misses: data takes the port and fetch must survive.
+    @(negedge clk);
+    flush = 1'b1;
+    @(negedge clk);
+    flush = 1'b0;
+    priv_fetch = 2'b00;
+    i_vaddr = 32'h0000_0100;
+    i_req = 1'b1;
+    d_req = 1'b1;
+    @(negedge clk);
+    check(p_req && !u_mmu.w_is_if && u_mmu.i_miss_pending, "data wins simultaneous misses");
+    wait_d_hit(20);
+    d_req = 1'b0;
+    wait_i_hit(20);
+    check(ic_addr == 32'h1000_0100, "queued fetch translation");
+    i_req = 1'b0;
 
     for (int state_index = 1; state_index <= 5; state_index++) begin
       cancel_walk(1'b0, 1'b0, state_index);

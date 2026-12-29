@@ -412,8 +412,13 @@ module roco_cpu_mmu #(
     end
   end
 
-  logic start_data_walk;
-  assign start_data_walk = d_miss_pending && d_translate && d_req;
+  // Launch directly on the first idle miss. Pending bits still hold the
+  // losing fetch when both ports miss, and requests arriving mid-walk.
+  logic start_data_walk, start_fetch_walk;
+  assign start_data_walk = d_translate && d_req &&
+      (d_miss_pending || (!d_cached_hit && !d_tag_hit && !d_fault_pending));
+  assign start_fetch_walk = !iflush && i_translate && i_req &&
+      (i_miss_pending || (!i_tag_hit && !i_fault_pending));
 
   // Walker state determines whether this payload is live. Capture idle
   // candidates even when a flush cancels the request, keeping redirect
@@ -559,7 +564,7 @@ module roco_cpu_mmu #(
                 d_fault_vpn <= d_vaddr[31:12];
                 d_fault_cause_q <= d_we ? 4'd15 : 4'd13;
               end
-            end else if (i_miss_pending && !iflush && i_translate && i_req) begin
+            end else if (start_fetch_walk) begin
               if (in_sdram({satp[19:0], i_vaddr[31:22], 2'b00})) begin
                 wstate <= W_PTE1_REQ;
               end else begin

@@ -599,9 +599,34 @@ TEST(CompilerTest, ReusesDisjointLoopRegistersOnly) {
       for (int j=0; j<n; ++j) sum -= j;
       return sum;
     }
-  )", roco::OptimizationLevel::O2);
+  )", roco::OptimizationLevel::O1);
   EXPECT_NE(code.find("sw s3,"), std::string::npos);
   EXPECT_EQ(code.find("sw s4,"), std::string::npos);
+}
+
+TEST(CompilerTest, KeepsLeafLoopLocalsOffStack) {
+  const auto code = compile("int f(int n){int s=0; while(n>0) s+=n--; return s;}",
+                            roco::OptimizationLevel::O2);
+  EXPECT_EQ(code.find("sp,"), std::string::npos);
+  EXPECT_NE(code.find("add "), std::string::npos);
+}
+
+TEST(CompilerTest, RemovesFoldedCallsAndInlinedStaticBodies) {
+  const auto code = compile(R"(
+    int slow(void);
+    static int inc(int x) { return x + 1; }
+    int f(int x) { if (2 * 3 == 7) return slow(); return inc(x); }
+  )", roco::OptimizationLevel::O2);
+  EXPECT_EQ(code.find("inc:"), std::string::npos);
+  EXPECT_EQ(code.find("call "), std::string::npos);
+  EXPECT_EQ(code.find("sw ra"), std::string::npos);
+}
+
+TEST(CompilerTest, FoldsIndexAndCommutedMask) {
+  const auto code = compile("int f(int *p){return (128-1) & p[1+2];}",
+                            roco::OptimizationLevel::O2);
+  EXPECT_NE(code.find("12("), std::string::npos);
+  EXPECT_NE(code.find("andi "), std::string::npos);
 }
 
 TEST(CompilerTest, ReusesPureProductsOnly) {

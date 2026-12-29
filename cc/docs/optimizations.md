@@ -214,9 +214,21 @@ mul3:
   ret
 ```
 
-Functions that still need a frame keep the save area for `ra`, `s0`, and
-`s1`; `s1` and the 1 KiB spill area are omitted when the body never uses
-them.
+At `-O2`, leaf functions can also use remaining `t0`-`t4` slots for hot
+locals. Optimized builds spill to fixed `sp` offsets, reserving enough words
+for the maximum simultaneous spill depth. Live temporaries saved across a
+call sit above the overflow slots. Only functions with remaining calls
+save `ra`.
+
+At `-O2`, if every argument after the first is a constant, string, variable
+or simple variable address, the compiler evaluates the first argument into
+`a0` and fills the remaining argument registers directly in source order.
+Static functions with no emitted calls are omitted after inlining.
+
+Optimized builds fold constant expressions in conditions, array indices and
+immediate operands. They simplify identity operations and zero comparisons
+after evaluating the source, preserving volatile reads. At `-O2` commutative
+integer operations can also use a constant on the left as an immediate.
 
 ### Loop rotation
 
@@ -487,11 +499,11 @@ filesystem with `-O1`/`-O0` for user code.
 
 | Workload | `-O0` cycles | `-O1` cycles | `-O2` cycles |
 | --- | ---: | ---: | ---: |
-| `tests/e2e/main.c` | 576 | 259 | 167 |
-| `tests/e2e/features.c` | 4951 | 2199 | 1414 |
-| `tests/e2e/optimized.c` | 5664 | 2596 | 1333 |
-| `tests/e2e/vector.c` | 27487 | 10689 | 8722 |
-| `tests/e2e/counted.c` | 104034 | 40438 | 34713 |
+| `tests/e2e/main.c` | 576 | 259 | 155 |
+| `tests/e2e/features.c` | 4951 | 2172 | 1368 |
+| `tests/e2e/optimized.c` | 5664 | 2596 | 1256 |
+| `tests/e2e/vector.c` | 27487 | 10724 | 8512 |
+| `tests/e2e/counted.c` | 104034 | 40438 | 34235 |
 | default OS UART boot (before scheduling) | 12,409,143 | 6,434,701 | 6,544,723 |
 
 The default OS image is 76,812 bytes at `-O0`, 49,920 bytes at `-O1`, and

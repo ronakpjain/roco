@@ -35,15 +35,36 @@ class Codegen {
   std::string generate() {
     mark_reachable_functions();
     emit(".section .text");
+    struct StaticBody {
+      const Function* function;
+      std::size_t begin;
+      std::size_t end;
+    };
+    std::vector<StaticBody> statics;
     for (const auto& function : program_.functions) {
       if (function->defined && reachable_.count(function.get()) != 0) {
+        const auto begin = output_.view().size();
         generate_function(*function);
+        if (function->is_static && optimizing(OptimizationLevel::O2)) {
+          statics.push_back({function.get(), begin, output_.view().size()});
+        }
       }
     }
     if (!optimizing(OptimizationLevel::O1)) emit_strings();
     emit_globals();
     if (optimizing(OptimizationLevel::O1)) emit_strings();
-    std::string assembly = output_.str();
+    std::string assembly;
+    // Only direct calls can reference a static function in this C subset.
+    // Inlining or a folded condition can remove its last call site.
+    std::size_t next = 0;
+    const auto generated = output_.view();
+    assembly.reserve(generated.size());
+    for (const auto& body : statics) {
+      if (called_.count(body.function)) continue;
+      assembly.append(generated.substr(next, body.begin - next));
+      next = body.end;
+    }
+    assembly.append(generated.substr(next));
     if (optimizing(OptimizationLevel::O1)) {
       assembly = peephole_assembly(
           assembly, optimizing(OptimizationLevel::O2) ? &options_.costs : nullptr);
@@ -72,6 +93,10 @@ class Codegen {
     std::string reg;
   };
 
+  static std::string spill_slot(std::size_t index) {
+    return std::to_string(index * 4) + "(sp)";
+  }
+
   void push_register(const std::string& source) {
     const std::size_t capacity =
         static_cast<std::size_t>(7 - temp_register_base_);
@@ -83,8 +108,12 @@ class Codegen {
       temp_stack_.push_back({true, reg});
       return;
     }
-    emit("  addi s1, s1, -4");
-    emit("  sw " + source + ", 0(s1)");
+    if (optimizing(OptimizationLevel::O1)) {
+      emit("  sw " + source + ", " + spill_slot(temp_stack_.size() - capacity));
+    } else {
+      emit("  addi s1, s1, -4");
+      emit("  sw " + source + ", 0(s1)");
+    }
     temp_stack_.push_back({false, std::string()});
     max_temp_words_ = std::max(max_temp_words_, temp_stack_.size() - capacity);
     if (temp_stack_.size() > 256) {
@@ -99,6 +128,9 @@ class Codegen {
     temp_stack_.pop_back();
     if (value.in_register) {
       emit("  mv " + reg + ", " + value.reg);
+    } else if (optimizing(OptimizationLevel::O1)) {
+      const auto capacity = static_cast<std::size_t>(7 - temp_register_base_);
+      emit("  lw " + reg + ", " + spill_slot(temp_stack_.size() - capacity));
     } else {
       emit("  lw " + reg + ", 0(s1)");
       emit("  addi s1, s1, 4");
@@ -109,8 +141,15 @@ class Codegen {
     // The values already on the stack and the saved registers coexist
     // across the call.
     max_temp_words_ = std::max(max_temp_words_, temp_stack_.size());
+    // Overflow temporaries occupy low slots. Save live registers above
+    // them in reverse order so nested calls cannot overwrite either set.
+    std::size_t slot = temp_stack_.size();
     for (const TempValue& value : temp_stack_) {
       if (value.in_register) {
+        if (optimizing(OptimizationLevel::O1)) {
+          emit("  sw " + value.reg + ", " + spill_slot(--slot));
+          continue;
+        }
         emit("  addi s1, s1, -4");
         emit("  sw " + value.reg + ", 0(s1)");
       }
@@ -118,8 +157,16 @@ class Codegen {
   }
 
   void reload_temporaries() {
+    std::size_t slot = 0;
     for (auto iterator = temp_stack_.rbegin(); iterator != temp_stack_.rend();
          ++iterator) {
+      if (optimizing(OptimizationLevel::O1)) {
+        if (iterator->in_register) {
+          emit("  lw " + iterator->reg + ", " + spill_slot(slot));
+        }
+        ++slot;
+        continue;
+      }
       if (iterator->in_register) {
         emit("  lw " + iterator->reg + ", 0(s1)");
         emit("  addi s1, s1, 4");
@@ -265,6 +312,18 @@ class Codegen {
                            ? allocate_local_registers(function, options_.costs,
                                                        excluded)
                            : LocalRegisterPlan{};
+    // Leaf locals can share the caller-saved pool with parameters. Leave
+    // two temporaries for evaluating expressions without spilling.
+    if (leaf && optimizing(OptimizationLevel::O2)) {
+      const int count = std::min(local_registers_.used,
+                                 std::max(0, 5 - temp_register_base_));
+      for (const auto& [decl, slot] : local_registers_.slots) {
+        if (slot < count) {
+          argument_registers_[decl] = "t" + std::to_string(temp_register_base_ + slot);
+        }
+      }
+      temp_register_base_ += count;
+    }
     unroll_budget_ = 64;
     return_label_ = new_label();
     if (!function.is_static) {
@@ -306,7 +365,9 @@ class Codegen {
     const bool needs_temp_stack = max_temp_words_ != 0;
     const bool uses_frame_pointer = uses_register_operand(body, "s0");
     const bool optimized = optimizing(OptimizationLevel::O1);
-    const bool framed = !optimized || !leaf || needs_temp_stack || uses_frame_pointer;
+    // Inlining and constant folding can remove the last call in a function.
+    const bool save_ra = !leaf && (!optimized || body.find("  call ") != std::string::npos);
+    const bool framed = !optimized || save_ra || needs_temp_stack || uses_frame_pointer;
     // A counted-loop transformation can eliminate an allocated index.
     std::vector<std::string> saved;
     for (int slot = 0; slot < local_registers_.used; ++slot) {
@@ -323,11 +384,11 @@ class Codegen {
     // must fit signed imm12, as must the negative stack adjustment.
     const int combined = optimized && save_size + locals <= 2048 ? locals : 0;
     if (save_size) emit("  addi sp, sp, -" + std::to_string(save_size + combined));
-    if (!leaf) {
+    if (save_ra) {
       emit("  sw ra, " + std::to_string(combined + 12) + "(sp)");
     }
     if (framed) emit("  sw s0, " + std::to_string(combined + 8) + "(sp)");
-    if (needs_temp_stack) {
+    if (needs_temp_stack && !optimized) {
       emit("  sw s1, " + std::to_string(combined + 4) + "(sp)");
     }
     if (framed) {
@@ -340,13 +401,13 @@ class Codegen {
     if (locals > combined) {
       emit("  addi sp, sp, -" + std::to_string(locals));
     }
-    if (needs_temp_stack) {
+    if (needs_temp_stack && !optimized) {
       emit("  addi s1, s0, -" + std::to_string(function.local_area));
     }
     output_ << body;
 
     if (framed) emit("  mv sp, s0");
-    if (!leaf) {
+    if (save_ra) {
       emit("  lw ra, 12(sp)");
     }
     for (std::size_t slot = 0; slot < saved.size(); ++slot) {
@@ -354,7 +415,7 @@ class Codegen {
            std::to_string(header + 4 * static_cast<int>(slot)) + "(sp)");
     }
     if (framed) emit("  lw s0, 8(sp)");
-    if (needs_temp_stack) {
+    if (needs_temp_stack && !optimized) {
       emit("  lw s1, 4(sp)");
     }
     if (save_size) emit("  addi sp, sp, " + std::to_string(save_size));
@@ -504,7 +565,7 @@ class Codegen {
     const std::string right_register =
         simple_register_local(*expression.rhs);
     std::int64_t constant = 0;
-    if (constant_int(*expression.rhs, constant)) {
+    if (evaluate_constant_expression(*expression.rhs, constant)) {
       std::string right_reg = "zero";
       if (!left_register.empty()) {
         if (constant != 0) {
@@ -584,8 +645,7 @@ class Codegen {
         } else {
           const std::string skip = new_label();
           emit_branch_condition(*expression.lhs, function, skip, false);
-          emit_branch_condition(*expression.rhs, function, skip, false);
-          emit("  j " + target);
+          emit_branch_condition(*expression.rhs, function, target, true);
           emit(skip + ":");
         }
         return;
@@ -597,8 +657,7 @@ class Codegen {
         } else {
           const std::string skip = new_label();
           emit_branch_condition(*expression.lhs, function, skip, true);
-          emit_branch_condition(*expression.rhs, function, skip, true);
-          emit("  j " + target);
+          emit_branch_condition(*expression.rhs, function, target, false);
           emit(skip + ":");
         }
         return;
@@ -1588,7 +1647,7 @@ class Codegen {
       case StmtKind::If: {
         std::int64_t condition = 0;
         if (optimizing(OptimizationLevel::O1) &&
-            constant_int(*statement.expr, condition)) {
+            evaluate_constant_expression(*statement.expr, condition)) {
           if (condition != 0) {
             generate_statement(*statement.then_stmt, function);
           } else if (statement.else_stmt) {
@@ -1620,7 +1679,7 @@ class Codegen {
         std::int64_t condition = 0;
         const bool constant =
             optimizing(OptimizationLevel::O1) &&
-            constant_int(*statement.expr, condition);
+            evaluate_constant_expression(*statement.expr, condition);
         if (constant && condition == 0) {
           return;
         }
@@ -1666,7 +1725,7 @@ class Codegen {
       case StmtKind::DoWhile: {
         std::int64_t condition = 0;
         if (optimizing(OptimizationLevel::O1) &&
-            constant_int(*statement.expr, condition)) {
+            evaluate_constant_expression(*statement.expr, condition)) {
           const std::string end = new_label();
           break_labels_.push_back(end);
           if (condition != 0) {
@@ -1713,7 +1772,7 @@ class Codegen {
         std::int64_t condition = 0;
         const bool constant =
             optimizing(OptimizationLevel::O1) && statement.expr != nullptr &&
-            constant_int(*statement.expr, condition);
+            evaluate_constant_expression(*statement.expr, condition);
         if (constant && condition == 0) {
           if (statement.init) {
             generate_statement(*statement.init, function);
@@ -2156,7 +2215,7 @@ class Codegen {
         is_integer(expression.rhs->type);
     bool immediate_compound =
         optimizing(OptimizationLevel::O1) &&
-        constant_int(*expression.rhs, immediate) &&
+        evaluate_constant_expression(*expression.rhs, immediate) &&
         (is_integer(expression.lhs->type) || pointer_compound);
     if (immediate_compound && pointer_compound) {
       const std::int64_t signed_scale =
@@ -2567,7 +2626,7 @@ class Codegen {
   static bool constant_byte_offset(const Expr& index, std::size_t scale,
                                    std::int64_t& offset) {
     std::int64_t value = 0;
-    if (!constant_int(index, value)) {
+    if (!evaluate_constant_expression(index, value)) {
       return false;
     }
     if (scale == 0) {
@@ -2783,6 +2842,9 @@ class Codegen {
                                       static_cast<int>(temp_stack_.size())) +
               ", " + source};
     }
+    if (optimizing(OptimizationLevel::O1)) {
+      return {"sw " + source + ", " + spill_slot(temp_stack_.size() - capacity)};
+    }
     return {"addi s1, s1, -4", "sw " + source + ", 0(s1)"};
   }
 
@@ -2794,6 +2856,9 @@ class Codegen {
       return {"mv " + destination + ", t" +
               std::to_string(temp_register_base_ +
                              static_cast<int>(temp_stack_.size()))};
+    }
+    if (optimizing(OptimizationLevel::O1)) {
+      return {"lw " + destination + ", " + spill_slot(temp_stack_.size() - capacity)};
     }
     return {"lw " + destination + ", 0(s1)", "addi s1, s1, 4"};
   }
@@ -3111,6 +3176,47 @@ class Codegen {
       return emit_constant_divmod(
           operation, constant, is_unsigned,
           binary_fallback_sequence(mnemonic, constant));
+    }
+    if (optimizing(OptimizationLevel::O1)) {
+      // The source has already been evaluated, including volatile reads.
+      const auto bits = static_cast<std::uint32_t>(value);
+      if ((bits == 0 && (operation == BinaryOp::Add || operation == BinaryOp::Sub ||
+                         operation == BinaryOp::BitOr || operation == BinaryOp::BitXor ||
+                         operation == BinaryOp::Shl || operation == BinaryOp::Shr)) ||
+          (bits == 0xffffffffu && operation == BinaryOp::BitAnd)) {
+        if (destination != source) emit("  mv " + destination + ", " + source);
+        return true;
+      }
+      if ((bits == 0 && operation == BinaryOp::BitAnd) ||
+          (bits == 0xffffffffu && operation == BinaryOp::BitOr)) {
+        emit("  li " + destination + (bits == 0 ? ", 0" : ", -1"));
+        return true;
+      }
+      if (bits == 0 && (operation == BinaryOp::Eq || operation == BinaryOp::Ne)) {
+        emit(std::string(operation == BinaryOp::Eq ? "  seqz " : "  snez ") +
+             destination + ", " + source);
+        return true;
+      }
+      if (is_unsigned && bits == 0xffffffffu &&
+          (operation == BinaryOp::Le || operation == BinaryOp::Gt)) {
+        emit("  li " + destination + (operation == BinaryOp::Le ? ", 1" : ", 0"));
+        return true;
+      }
+      if (is_unsigned && bits == 0 &&
+          (operation == BinaryOp::Le || operation == BinaryOp::Gt)) {
+        emit(std::string(operation == BinaryOp::Le ? "  seqz " : "  snez ") +
+             destination + ", " + source);
+        return true;
+      }
+      if (operation == BinaryOp::Sub && value == 2048) {
+        emit("  addi " + destination + ", " + source + ", -2048");
+        return true;
+      }
+      if (operation == BinaryOp::BitAnd || operation == BinaryOp::BitOr ||
+          operation == BinaryOp::BitXor || operation == BinaryOp::Eq ||
+          operation == BinaryOp::Ne) {
+        value = static_cast<std::int32_t>(bits);
+      }
     }
     if (!fits_signed_12(value)) {
       return false;
@@ -3600,7 +3706,24 @@ class Codegen {
         left_type->base->size > 1;
 
     std::int64_t immediate = 0;
-    if (constant_int(*expression.rhs, immediate)) {
+    const bool rhs_constant = optimizing(OptimizationLevel::O1) && is_integer(right_type)
+        ? evaluate_constant_expression(*expression.rhs, immediate)
+        : constant_int(*expression.rhs, immediate);
+    if (!rhs_constant && optimizing(OptimizationLevel::O2) &&
+        is_integer(left_type) && is_integer(right_type) &&
+        (expression.binary == BinaryOp::Add || expression.binary == BinaryOp::Mul ||
+         expression.binary == BinaryOp::BitAnd || expression.binary == BinaryOp::BitOr ||
+         expression.binary == BinaryOp::BitXor || expression.binary == BinaryOp::Eq ||
+         expression.binary == BinaryOp::Ne) &&
+        evaluate_constant_expression(*expression.lhs, immediate)) {
+      generate_expression(*expression.rhs, function);
+      if (!emit_immediate(expression.binary, immediate, right_type, left_type)) {
+        emit("  li a1, " + std::to_string(immediate));
+        apply_binary_impl(expression.binary, "a1", "a0", is_unsigned, "a0");
+      }
+      return;
+    }
+    if (rhs_constant) {
       if (pointer_arith && is_integer(right_type)) {
         immediate *= static_cast<std::int64_t>(left_type->base->size);
       }
@@ -3782,12 +3905,57 @@ class Codegen {
     apply_binary_impl(operation, "a1", "a0", is_unsigned, "a0");
   }
 
+  // Codegen keeps persistent locals in t/s registers or frame slots.
+  // These argument forms can be emitted straight to aN without using any
+  // other argument register, preserving left-to-right evaluation order.
+  static bool direct_argument(const Expr& arg) {
+    std::int64_t value;
+    return evaluate_constant_expression(arg, value) || arg.kind == ExprKind::String ||
+           (arg.kind == ExprKind::Var && (arg.local || arg.global)) ||
+           (arg.kind == ExprKind::Unary && arg.unary == UnaryOp::Address &&
+            arg.lhs->kind == ExprKind::Var && (arg.lhs->local || arg.lhs->global));
+  }
+
+  void emit_direct_argument(const Expr& arg, const std::string& reg) {
+    std::int64_t value;
+    if (evaluate_constant_expression(arg, value)) {
+      emit("  li " + reg + ", " + std::to_string(value));
+      return;
+    }
+    if (arg.kind == ExprKind::String) {
+      referenced_strings_.insert(arg.name);
+      emit("  la " + reg + ", " + arg.name);
+      return;
+    }
+    const bool address = arg.kind == ExprKind::Unary;
+    const Expr& var = address ? *arg.lhs : arg;
+    const Decl& decl = var.local ? *var.local : *var.global->decl;
+    if (address || decl.type->kind == TypeKind::Array) {
+      if (var.local) {
+        emit("  addi " + reg + ", s0, " + std::to_string(decl.offset));
+      } else {
+        emit("  la " + reg + ", " + decl.name);
+      }
+    } else if (var.local) {
+      load_local(decl, var.type, reg);
+    } else {
+      load_plain_scalar(var, reg);
+    }
+  }
+
   void generate_call(const Expr& expression, const Function& function) {
     if (expression.args.size() > 8) {
       fail(expression.token,
            "roco_cc currently supports at most eight call arguments");
     }
-    if (expression.args.size() == 1) {
+    if (optimizing(OptimizationLevel::O2) && expression.args.size() > 1 &&
+        std::all_of(expression.args.begin() + 1, expression.args.end(),
+                    [](const auto& arg) { return direct_argument(*arg); })) {
+      generate_expression(*expression.args[0], function);
+      for (std::size_t i = 1; i < expression.args.size(); ++i) {
+        emit_direct_argument(*expression.args[i], "a" + std::to_string(i));
+      }
+    } else if (expression.args.size() == 1) {
       generate_expression(*expression.args[0], function);
     } else {
       static const std::vector<std::string> arg_registers = {
@@ -3813,6 +3981,7 @@ class Codegen {
       }
     }
     spill_temporaries();
+    called_.insert(expression.function);
     emit("  call " + expression.function->name);
     reload_temporaries();
   }
@@ -3933,6 +4102,7 @@ class Codegen {
     }
   }
 
+  std::unordered_set<const Function*> called_;
   std::unordered_set<std::string> referenced_strings_;
 
   void emit_strings() {

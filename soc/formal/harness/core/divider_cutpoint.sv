@@ -1,7 +1,7 @@
 `default_nettype none
 
-// Control-equivalent abstraction for the single-divide integration proof.
-// The independently proved divider contract establishes this schedule.
+// Overapproximate the divider by permitting every supported latency for
+// every operand pair, independently of the result.
 // Choosing the result nondeterministically covers every possible value
 // without unrolling the restoring arithmetic in the core-control proof.
 module roco_cpu_divider (
@@ -17,6 +17,7 @@ module roco_cpu_divider (
   output logic [31:0] div_result
 );
   (* anyseq *) logic [31:0] next_result;
+  (* anyseq *) logic [2:0] groups;
   logic [31:0] pending_result;
   logic [4:0] steps_left;
   assign busy = (steps_left != 0) || done;
@@ -31,7 +32,7 @@ module roco_cpu_divider (
       done <= 0;
       if (steps_left == 0) begin
         if (start) begin
-          steps_left <= 19;
+          steps_left <= groups < 4 ? {groups, 2'b11} : 5'd19;
           pending_result <= next_result;
         end
       end else begin

@@ -4,7 +4,7 @@
 /// @details
 /// The execute stage starts the divide and moves on; the core scoreboard
 /// holds only an instruction that needs the pending destination register.
-/// Sixteen two-bit quotient digits use parallel subtracts against
+/// Up to sixteen two-bit quotient digits use parallel subtracts against
 /// registered divisor multiples. Magnitude setup and final sign
 /// correction each take a cycle, so independent instructions continue to
 /// issue while the divider runs.
@@ -191,6 +191,25 @@ module roco_cpu_divider (
       end else if (preparing) begin
         preparing <= 1'b0;
         div_triple <= {2'b0, div_divisor} + {1'b0, div_divisor, 1'b0};
+        // A prefix smaller than the divisor produces only zero quotient
+        // digits. Seed the remainder with that prefix and skip whole bytes.
+        // Keep the comparisons off the iterative subtraction path.
+        if (div_by_zero || div_dividend < div_divisor) begin
+          div_rem <= div_dividend;
+          finishing <= 1'b1;
+        end else if ({8'b0, div_dividend[31:8]} < div_divisor) begin
+          div_rem <= {8'b0, div_dividend[31:8]};
+          div_dividend <= div_dividend << 24;
+          div_chunks <= 5'd4;
+        end else if ({16'b0, div_dividend[31:16]} < div_divisor) begin
+          div_rem <= {16'b0, div_dividend[31:16]};
+          div_dividend <= div_dividend << 16;
+          div_chunks <= 5'd8;
+        end else if ({24'b0, div_dividend[31:24]} < div_divisor) begin
+          div_rem <= {24'b0, div_dividend[31:24]};
+          div_dividend <= div_dividend << 8;
+          div_chunks <= 5'd12;
+        end
       end else if (finishing) begin
         finishing <= 1'b0;
         fsm_busy <= 1'b0;

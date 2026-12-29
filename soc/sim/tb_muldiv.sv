@@ -116,7 +116,9 @@ module tb_muldiv;
     endcase
   end
 
-  task automatic check(input logic [2:0] fop, input logic [31:0] fa, input logic [31:0] fb);
+  task automatic check(input logic [2:0] fop, input logic [31:0] fa, input logic [31:0] fb,
+                       input int latency = 0);
+    int active;
     logic [31:0] expected;
     logic [31:0] actual;
     logic [31:0] paused_result;
@@ -135,6 +137,7 @@ module tb_muldiv;
       @(negedge clk);
       start = 1'b0;
       cycles = 0;
+      active = 1;  // Loading edge before the first injected halt.
       while (!done) begin
         @(negedge clk);
         halt = ((cycles + checks) % 7) < 2;
@@ -145,12 +148,15 @@ module tb_muldiv;
         if (halt && (div_result !== paused_result || busy !== paused_busy || done))
           $fatal(1, "divider output advanced while halted");
         cycles = cycles + 1;
+        if (!halt) active++;
         if (cycles > 64) begin
           $display("tb_muldiv: FAIL timeout op=%0d a=%08x b=%08x", fop, fa, fb);
           errors = errors + 1;
           return;
         end
       end
+      if (latency != 0 && active != latency)
+        $fatal(1, "divider latency %0d expected %0d for %h / %h", active, latency, fa, fb);
       @(negedge clk);
       halt = 1'b0;
       actual = div_result;
@@ -213,6 +219,15 @@ module tb_muldiv;
     check(REMU, 32'hffff_ffff, 32'd1);
     check(DIV, 32'd0, 32'd3);
     check(REM, 32'd0, 32'd3);
+    // Quotient byte boundaries, including exact equality at each cutoff.
+    check(DIVU, 32'd2, 32'd3, 3);
+    check(REM, -32'd7, 32'd0, 3);
+    check(DIV, -32'd767, 32'd3, 7);
+    check(REMU, 32'd768, 32'd3, 11);
+    check(DIVU, 32'h0002_ffff, 32'd3, 11);
+    check(DIVU, 32'h0003_0000, 32'd3, 15);
+    check(REMU, 32'h02ff_ffff, 32'd3, 15);
+    check(DIVU, 32'h0300_0000, 32'd3, 19);
 
     // Abort at several points in an operation and verify reset releases
     // the scoreboard immediately, then start another complete divide.

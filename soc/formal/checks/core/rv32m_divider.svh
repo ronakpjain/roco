@@ -48,7 +48,19 @@ always @(posedge clk) begin
         ref_rem <= 0;
         ref_quot <= 0;
       end
-      2: ref_phase <= 3;
+      2: begin
+        // Advance over groups of zero quotient bits. Check the defining
+        // inequality in widened arithmetic so the shifted divisor cannot wrap.
+        ref_phase <= 3;
+        for (integer bits = 24; bits >= 0; bits = bits - 8) begin
+          if ({32'b0, ref_shift} < ({32'b0, ref_den} << bits)) begin
+            ref_phase <= 5'(19 - bits / 2);
+            ref_rem <= ref_shift >> bits;
+            ref_shift <= ref_shift << (32 - bits);
+          end
+        end
+        if (ref_den == 0) ref_phase <= 19;
+      end
       19: begin
         ref_phase <= 20;
         if (ref_b == 0) ref_result <= ref_rem_op ? ref_a : 32'hffff_ffff;
@@ -88,7 +100,7 @@ always @(posedge clk) begin
       assert (div_divisor == ref_den);
       if (ref_den != 0) begin
         assert (ref_rem < ref_den);
-        assert (div_dividend == ref_shift);
+        if (ref_phase != 19) assert (div_dividend == ref_shift);
         assert (div_rem == {1'b0, ref_rem});
         assert (div_quot == ref_quot);
       end

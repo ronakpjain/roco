@@ -2,12 +2,6 @@
 
 The release package is generated reproducibly from the routed board with:
 
-> **Current status:** the board is a 75 × 75 mm placement-only revision;
-routing was removed. Do not order the old package under `pcb/build/jlcpcb/`
-until routing returns and `make -C pcb release` passes again.
-
-
-
 ```sh
 make -C pcb release
 ```
@@ -44,11 +38,12 @@ directory; nothing in the generated package is used as an input to the design.
   F.Sig / In1 GND / In2 Sig / In3 Power / In4 GND / In5 Sig / In6 GND / B.Sig.
 - Select surface finish, solder-mask and silkscreen colors on the order page.
 - Assembly requires the **Standard PCBA** tier for the controlled-impedance
-  stackup, with double-sided placement (151 active front and 187 active back
+  stackup, with double-sided placement (72 active front and 266 active back
   footprints, plus three fiducials on each side and two front tooling holes;
-  162 back-side small passives and fifteen SOT-9X3 `TPD2EUSB30DRTR` ESD
-  arrays U21/U31/U57–U69) and mixed SMT/through-hole population. For SMT-only
-  assembly, deselect the mixed through-hole parts and hand-solder them.
+  346 total footprints, including back-side small passives and fifteen SOT-9X3
+  `TPD2EUSB30DRTR` ESD arrays U21/U31/U57–U69) and mixed SMT/through-hole
+  population. For SMT-only assembly, deselect the mixed through-hole parts and
+  hand-solder them.
 - The 75 × 75 mm outline meets the 70 × 70 mm Standard PCBA minimum without
   mandatory process rails, though the overhanging connectors still need the
   order preview checked. Six 1 mm/2 mm fiducials (`FID1–FID3` top,

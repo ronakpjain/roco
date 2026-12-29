@@ -1,16 +1,15 @@
 # roco PCB · KiCad 10
 
 The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
-`LFE5U-85F-6BG381C` (CABGA381). The board is currently a **75 × 75 mm**
-eight-layer placement with 338 component footprints (151 active front, 187
-active back) plus six fiducials and two tooling holes (346 total; 156 front and
-190 back footprints including mechanical items). Routing is in progress: the
-board has ground reference planes, local ground and power pours, and some
-routed signals. It is not ready for fabrication. Every board net has explicit maximum-voltage/
-current and high-speed net classes/rules, documented on the
-[net ratings sheet](net_ratings.kicad_sch) and in
-[net rules](docs/net_rules.md). See the [PCB layout notes](docs/layout.md) for
-the floorplan, back-side usage, silkscreen and mechanical notes.
+`LFE5U-85F-6BG381C` (CABGA381). The board is a routed **75 × 75 mm**
+eight-layer design (`JLC08161H-3313`, 1.6 mm) with 338 component footprints
+(72 active front, 266 active back) plus six fiducials and two tooling holes
+(346 total; 77 front and 269 back footprints including mechanical items).
+Every board net has explicit maximum-voltage/current and high-speed net
+classes/rules, documented on the [net ratings sheet](net_ratings.kicad_sch)
+and in [net rules](docs/net_rules.md). See the
+[PCB layout notes](docs/layout.md) for the floorplan, back-side usage,
+silkscreen and mechanical notes.
 
 ## Open and check the project
 
@@ -135,19 +134,17 @@ sheet for the per-net table.
   references under signal layers; KiCad 10.0 does not implement the newer
   `return_path` custom constraint, so the reference-layer requirement remains a
   documented stackup/routing rule.
-- **Placement:** 75 × 75 mm rounded outline; 151 active footprints front and
-  187 back. Power entry/regulators remain front-left; U10 SDRAM and U1 FPGA
-  stay central, with U1 moved 2 mm down (centre y = 26.35 mm) to open the
-   SDRAM gap and expose a complete FPGA frame top edge; U40/U36/U37 buffers
-   stay right, and the U30 hub sits just above the FTDI bridges. U32 is rotated
-   180° and U33 shifted right in the lower
-  front band so their USB pins face the inter-bridge channel; U20 is rotated
-  180° so its PHY pins face `R200`/`R201`/`U21`. Crystals Y2/Y3/Y4 sit on the
-  back at their oscillator pins with load caps at the crystal pads; local
-  decoupling is packed around power pins (30/50 U1 rail caps within 2 mm, 32
-  within 3 mm; all 13 U32 within 4.0 mm; U33 100 nF/crystal within 4.7 mm,
-  with only the 10 µF `C364` bulk part at 7.4 mm beside the host-power group).
-  Front/back courtyard, edge, hole and rating/high-speed rule DRC is clean.
+- **Placement:** 75 × 75 mm rounded outline; 72 active footprints front (77
+  including `FID1–FID3`, `TH1–TH2`) and 266 active footprints back (269
+  including `FID4–FID6`). Power entry/regulators sit along the west corridor;
+  `U1` ECP5 CABGA381 sits central `(38.5, 29.0)` with `U10` SDRAM directly
+  north `(38.5, 10.0)` and `U11` SPI NOR directly south `(32.0, 44.0)`;
+  `U30` hub, `U32` FT2232HL, and `U33` FT232HL with `U36`/`U37` bus switches
+  sit east/southeast; `U20` USB host PHY and `J20` USB-A sit southwest;
+  `J21`/`J22` expansion headers sit east and `J40`/`J41` debug headers sit
+  south. Crystals `Y2`/`Y3`/`Y4`, ESD arrays `U21`/`U31`/`U57–U69`, and
+  local decoupling capacitors sit on the back directly beside their IC pins.
+  Front/back courtyard, edge, hole, and rating/high-speed DRC is clean.
 - **Silkscreen:** labelled frames identify circuit blocks and connectors.
   The back signature reads `roco` and `By Ronak`, without a frame.
   `check.py` verifies that footprint silkscreen is retained.
@@ -170,8 +167,8 @@ sheet for the per-net table.
 - **Fabrication:** 8 layers, 1.6 mm, JLC08161H-3313 target stackup; specify
   filled, planarized, copper-capped vias (IPC-4761 Type VII) for SMT lands.
   The 75 × 75 mm square meets the 70 × 70 mm Standard PCBA minimum without
-  process rails. Complete routing and
-  rerun all checks first.
+  process rails. Run `make -C pcb release` to regenerate the verified JLCPCB
+  fabrication and assembly package.
 
 See the [layout notes](docs/layout.md) and [net rules](docs/net_rules.md) for
 placement and electrical-rule details, and the

@@ -70,7 +70,9 @@ assembly, `roco_as` creates an object, `roco_ld` links it with the C
 startup, and the core testbench must print `PASS`. It compiles at `-O0`;
 `cpu_smoke_c_o2` repeats the run at `-O2` with arithmetic, unrolled, inlined,
 and auto-vectorized workloads. The end-to-end sources are `main.c`,
-`features.c`, `optimized.c`, and `vector.c`; the vector source runs as
+`features.c`, `optimized.c`, `counted.c`, and `vector.c`. The counted-loop
+test checks aliased dot products, subtraction, bitwise operations and tail
+sentinels. The vector source runs as
 scalar code at `-O0`/`-O1` and uses the Zve32x add/reduction loops at `-O2`. The CPU's `test_vector_c`,
 `test_boot`, and `test_hello` targets use the same compiler, assembler, and
 linker path. The SoC Makefile defaults `ROCO_CCFLAGS` to `-O0` so directed

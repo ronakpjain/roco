@@ -40,8 +40,9 @@ class Codegen {
         generate_function(*function);
       }
     }
-    emit_strings();
+    if (!optimizing(OptimizationLevel::O1)) emit_strings();
     emit_globals();
+    if (optimizing(OptimizationLevel::O1)) emit_strings();
     std::string assembly = output_.str();
     if (optimizing(OptimizationLevel::O1)) {
       assembly = peephole_assembly(
@@ -304,57 +305,59 @@ class Codegen {
     const std::string body = body_output_.str();
     const bool needs_temp_stack = max_temp_words_ != 0;
     const bool uses_frame_pointer = uses_register_operand(body, "s0");
-    const bool needs_frame =
-        !optimizing(OptimizationLevel::O1) || !leaf ||
-        local_registers_.used > 0 || needs_temp_stack || uses_frame_pointer;
-
-    if (!needs_frame) {
-      output_ << body;
-      emit("  ret");
-      if (!temp_stack_.empty()) {
-        throw Error("internal error: unbalanced compiler expression stack");
-      }
-      return;
-    }
-
-    const int save_size =
-        (16 + 4 * local_registers_.used + 15) & ~15;
-    emit("  addi sp, sp, -" + std::to_string(save_size));
-    if (!leaf) {
-      emit("  sw ra, 12(sp)");
-    }
-    emit("  sw s0, 8(sp)");
-    if (needs_temp_stack) {
-      emit("  sw s1, 4(sp)");
-    }
-    emit("  mv s0, sp");
+    const bool optimized = optimizing(OptimizationLevel::O1);
+    const bool framed = !optimized || !leaf || needs_temp_stack || uses_frame_pointer;
+    // A counted-loop transformation can eliminate an allocated index.
+    std::vector<std::string> saved;
     for (int slot = 0; slot < local_registers_.used; ++slot) {
-      emit("  sw " + LocalRegisterPlan::register_name(slot) + ", " +
-           std::to_string(16 + 4 * slot) + "(s0)");
+      const auto reg = LocalRegisterPlan::register_name(slot);
+      if (uses_register_operand(body, reg)) saved.push_back(reg);
     }
+    const int header = framed ? 16 : 0;
+    const int save_size = (header + 4 * static_cast<int>(saved.size()) + 15) & ~15;
     const int frame_size =
         (function.local_area + 4 * static_cast<int>(max_temp_words_) + 15) & ~15;
-    if (frame_size > 0) {
-      emit("  addi sp, sp, -" + std::to_string(frame_size));
+    const int locals = optimized && !uses_frame_pointer && !needs_temp_stack
+                           ? 0 : frame_size;
+    // Preserve fp+8/fp+12 for the OS unwinder. The largest save offset
+    // must fit signed imm12, as must the negative stack adjustment.
+    const int combined = optimized && save_size + locals <= 2048 ? locals : 0;
+    if (save_size) emit("  addi sp, sp, -" + std::to_string(save_size + combined));
+    if (!leaf) {
+      emit("  sw ra, " + std::to_string(combined + 12) + "(sp)");
+    }
+    if (framed) emit("  sw s0, " + std::to_string(combined + 8) + "(sp)");
+    if (needs_temp_stack) {
+      emit("  sw s1, " + std::to_string(combined + 4) + "(sp)");
+    }
+    if (framed) {
+      emit(combined ? "  addi s0, sp, " + std::to_string(combined) : "  mv s0, sp");
+    }
+    for (std::size_t slot = 0; slot < saved.size(); ++slot) {
+      emit("  sw " + saved[slot] + ", " +
+           std::to_string(header + 4 * static_cast<int>(slot)) + (framed ? "(s0)" : "(sp)"));
+    }
+    if (locals > combined) {
+      emit("  addi sp, sp, -" + std::to_string(locals));
     }
     if (needs_temp_stack) {
       emit("  addi s1, s0, -" + std::to_string(function.local_area));
     }
     output_ << body;
 
-    emit("  mv sp, s0");
+    if (framed) emit("  mv sp, s0");
     if (!leaf) {
       emit("  lw ra, 12(sp)");
     }
-    for (int slot = 0; slot < local_registers_.used; ++slot) {
-      emit("  lw " + LocalRegisterPlan::register_name(slot) + ", " +
-           std::to_string(16 + 4 * slot) + "(sp)");
+    for (std::size_t slot = 0; slot < saved.size(); ++slot) {
+      emit("  lw " + saved[slot] + ", " +
+           std::to_string(header + 4 * static_cast<int>(slot)) + "(sp)");
     }
-    emit("  lw s0, 8(sp)");
+    if (framed) emit("  lw s0, 8(sp)");
     if (needs_temp_stack) {
       emit("  lw s1, 4(sp)");
     }
-    emit("  addi sp, sp, " + std::to_string(save_size));
+    if (save_size) emit("  addi sp, sp, " + std::to_string(save_size));
     emit("  ret");
     if (!temp_stack_.empty()) {
       throw Error("internal error: unbalanced compiler expression stack");
@@ -616,9 +619,10 @@ class Codegen {
     emit(std::string(when_true ? "  bnez a0, " : "  beqz a0, ") + target);
   }
 
-  struct VectorLoopPlan {
-    enum class Kind { None, Reduction, ElementwiseAdd };
+  struct CountedLoopPlan {
+    enum class Kind { None, Reduction, Elementwise, DotProduct };
     Kind kind = Kind::None;
+    std::string opcode;
     const Decl* index = nullptr;
     const Expr* bound = nullptr;
     const Decl* accumulator = nullptr;
@@ -674,7 +678,7 @@ class Codegen {
     return false;
   }
 
-  bool analyze_vector_loop(const Stmt& statement, VectorLoopPlan& plan) const {
+  bool analyze_counted_loop(const Stmt& statement, CountedLoopPlan& plan) const {
     if (!optimizing(OptimizationLevel::O2) || statement.kind != StmtKind::For ||
         statement.init == nullptr || statement.expr == nullptr ||
         statement.inc == nullptr || statement.body == nullptr) {
@@ -686,7 +690,7 @@ class Codegen {
     }
     const Decl* index = statement.init->declarations[0].get();
     std::int64_t initial = 0;
-    if (index->type->kind == TypeKind::Array || !is_integer(index->type) ||
+    if (index->is_volatile || !is_vector_element(index->type) ||
         index->init == nullptr ||
         !constant_int(*index->init, initial) || initial != 0) {
       return false;
@@ -755,19 +759,41 @@ class Codegen {
         return false;
       }
       const Expr& value = *assignment.rhs;
+      const Decl* accumulator = assignment.lhs->local;
+      if (expression_mentions(bound, accumulator) || accumulator == index) {
+        return false;
+      }
+      if (value.kind == ExprKind::Binary && value.binary == BinaryOp::Mul) {
+        // Read-only inputs may alias. A register accumulator cannot be
+        // observed via either pointer (address-taken locals stay in memory).
+        const auto input = [&](const Expr& e) {
+          return e.kind == ExprKind::Index && index_is_loop(*e.rhs) &&
+                 base_is_pointer(*e.lhs) && is_vector_element(e.type) &&
+                 !simple_register_local(*e.lhs).empty();
+        };
+        if (!input(*value.lhs) || !input(*value.rhs) ||
+            local_register_name(accumulator).empty()) {
+          return false;
+        }
+        plan.kind = CountedLoopPlan::Kind::DotProduct;
+        plan.first = value.lhs->lhs.get();
+        plan.second = value.rhs->lhs.get();
+        plan.accumulator = accumulator;
+        plan.bound = &bound;
+        plan.bound_unsigned = comparison_unsigned;
+        return true;
+      }
       if (value.kind != ExprKind::Index || !base_is_pointer(*value.lhs) ||
           !index_is_loop(*value.rhs) || !is_vector_element(value.type) ||
           value.lhs->type->base->size != 4) {
         return false;
       }
-      const Decl* accumulator = assignment.lhs->local;
-      if (expression_mentions(bound, accumulator) ||
-          expression_mentions(*value.lhs, accumulator) ||
+      if (expression_mentions(*value.lhs, accumulator) ||
           expression_mentions(*value.lhs, index) ||
           (accumulator->type->kind == TypeKind::Array)) {
         return false;
       }
-      plan.kind = VectorLoopPlan::Kind::Reduction;
+      plan.kind = CountedLoopPlan::Kind::Reduction;
       plan.index = index;
       plan.bound = &bound;
       plan.accumulator = accumulator;
@@ -782,7 +808,6 @@ class Codegen {
         !is_vector_element(assignment.lhs->type) ||
         assignment.lhs->lhs->type->base->size != 4 ||
         assignment.rhs->kind != ExprKind::Binary ||
-        assignment.rhs->binary != BinaryOp::Add ||
         assignment.rhs->lhs->kind != ExprKind::Index ||
         assignment.rhs->rhs->kind != ExprKind::Index ||
         !base_is_restrict_pointer(*assignment.rhs->lhs->lhs) ||
@@ -806,7 +831,15 @@ class Codegen {
         expression_mentions(bound, second)) {
       return false;
     }
-    plan.kind = VectorLoopPlan::Kind::ElementwiseAdd;
+    switch (assignment.rhs->binary) {
+      case BinaryOp::Add: plan.opcode = "vadd.vv"; break;
+      case BinaryOp::Sub: plan.opcode = "vsub.vv"; break;
+      case BinaryOp::BitAnd: plan.opcode = "vand.vv"; break;
+      case BinaryOp::BitOr: plan.opcode = "vor.vv"; break;
+      case BinaryOp::BitXor: plan.opcode = "vxor.vv"; break;
+      default: return false;
+    }
+    plan.kind = CountedLoopPlan::Kind::Elementwise;
     plan.index = index;
     plan.bound = &bound;
     plan.destination = assignment.lhs->lhs.get();
@@ -826,45 +859,59 @@ class Codegen {
     emit("  mv " + destination + ", a0");
   }
 
-  bool try_vectorize_loop(const Stmt& statement, const Function& function) {    if (!optimizing(OptimizationLevel::O2)) {
+  bool try_counted_loop(const Stmt& statement, const Function& function) {
+    CountedLoopPlan plan;
+    if (!analyze_counted_loop(statement, plan)) {
       return false;
     }
-    VectorLoopPlan plan;
-    if (!analyze_vector_loop(statement, plan)) {
-      return false;
+    if (plan.kind == CountedLoopPlan::Kind::DotProduct) {
+      const std::string loop = new_label();
+      const std::string done = new_label();
+      const std::string sum = local_register_name(plan.accumulator);
+      emit_vector_bound(*plan.bound, function, "a3");
+      emit(std::string(plan.bound_unsigned ? "  beqz" : "  blez") + " a3, " + done);
+      emit("  mv a1, " + simple_register_local(*plan.first));
+      emit("  mv a2, " + simple_register_local(*plan.second));
+      emit(loop + ":");
+      emit("  lw a4, 0(a1)");
+      emit("  lw a5, 0(a2)");
+      emit("  addi a1, a1, 4");
+      emit("  addi a2, a2, 4");
+      emit("  mul a4, a4, a5");
+      emit("  addi a3, a3, -1");
+      emit("  add " + sum + ", " + sum + ", a4");
+      emit("  bnez a3, " + loop);
+      emit(done + ":");
+      return true;
     }
-    if (plan.kind == VectorLoopPlan::Kind::Reduction) {
+    if (plan.kind == CountedLoopPlan::Kind::Reduction) {
       emit_vector_reduction(plan, function);
       return true;
     }
-    if (plan.kind == VectorLoopPlan::Kind::ElementwiseAdd) {
-      emit_vector_add(plan, function);
+    if (plan.kind == CountedLoopPlan::Kind::Elementwise) {
+      emit_vector_elementwise(plan, function);
       return true;
     }
     return false;
   }
 
-  void emit_vector_reduction(const VectorLoopPlan& plan,
+  void emit_vector_reduction(const CountedLoopPlan& plan,
                              const Function& function) {
     const std::string loop = new_label();
     const std::string done = new_label();
     const std::string accumulator = local_register_name(plan.accumulator);
     const bool accumulator_in_memory = accumulator.empty();
 
+    if (accumulator_in_memory) {
+      load_into(plan.accumulator->type, "a7", "s0", plan.accumulator->offset);
+    }
     generate_expression(*plan.pointer, function);
     emit("  mv a1, a0");
     emit_vector_bound(*plan.bound, function, "a2");
-    if (!plan.bound_unsigned) {
-      emit("  blez a2, " + done);
-    }
-    if (accumulator_in_memory) {
-      load_into(plan.accumulator->type, "a7", "s0",
-                plan.accumulator->offset);
-    }
+    emit(std::string(plan.bound_unsigned ? "  beqz" : "  blez") + " a2, " + done);
     emit("  vmv.v.i v0, 0");
     emit(loop + ":");
     emit("  vsetvli a3, a2, e32, m1, ta, ma");
-    emit("  beqz a3, " + done);
     emit("  vle32.v v1, (a1)");
     emit("  vredsum.vs v2, v1, v0");
     emit("  vmv.x.s a0, v2");
@@ -876,7 +923,7 @@ class Codegen {
     emit("  slli a4, a3, 2");
     emit("  add a1, a1, a4");
     emit("  sub a2, a2, a3");
-    emit("  j " + loop);
+    emit("  bnez a2, " + loop);
     emit(done + ":");
     if (accumulator_in_memory) {
       store_register_to(plan.accumulator->type, "a7", "s0",
@@ -884,7 +931,7 @@ class Codegen {
     }
   }
 
-  void emit_vector_add(const VectorLoopPlan& plan, const Function& function) {
+  void emit_vector_elementwise(const CountedLoopPlan& plan, const Function& function) {
     const std::string loop = new_label();
     const std::string done = new_label();
 
@@ -895,22 +942,19 @@ class Codegen {
     generate_expression(*plan.second, function);
     emit("  mv a3, a0");
     emit_vector_bound(*plan.bound, function, "a4");
-    if (!plan.bound_unsigned) {
-      emit("  blez a4, " + done);
-    }
+    emit(std::string(plan.bound_unsigned ? "  beqz" : "  blez") + " a4, " + done);
     emit(loop + ":");
     emit("  vsetvli a5, a4, e32, m1, ta, ma");
-    emit("  beqz a5, " + done);
     emit("  vle32.v v1, (a2)");
     emit("  vle32.v v2, (a3)");
-    emit("  vadd.vv v3, v1, v2");
+    emit("  " + plan.opcode + " v3, v1, v2");
     emit("  vse32.v v3, (a1)");
     emit("  slli a6, a5, 2");
     emit("  add a1, a1, a6");
     emit("  add a2, a2, a6");
     emit("  add a3, a3, a6");
     emit("  sub a4, a4, a5");
-    emit("  j " + loop);
+    emit("  bnez a4, " + loop);
     emit(done + ":");
   }
 
@@ -1423,6 +1467,17 @@ class Codegen {
         statement.inc->lhs->local != index) {
       return false;
     }
+    // Do not unroll through an unsigned wrap or a signedness conversion
+    // that changes the ordering of the bounds.
+    const bool unsigned_compare = index->type->is_unsigned ||
+                                  statement.expr->rhs->type->is_unsigned;
+    if (index->is_volatile || (unsigned_compare && (start < 0 || limit < 0)) ||
+        start > 0xffffffffLL || limit > 0xffffffffLL ||
+        (!index->type->is_unsigned && (start > 0x7fffffff || limit > 0x7fffffff)) ||
+        (statement.expr->binary == BinaryOp::Le &&
+         limit == (index->type->is_unsigned ? 0xffffffffLL : 0x7fffffffLL))) {
+      return false;
+    }
     std::int64_t count = limit - start;
     if (statement.expr->binary == BinaryOp::Le) {
       ++count;
@@ -1649,7 +1704,7 @@ class Codegen {
         return;
       }
       case StmtKind::For: {
-        if (try_vectorize_loop(statement, function)) {
+        if (try_counted_loop(statement, function)) {
           return;
         }
         if (try_unroll_loop(statement, function)) {
@@ -1778,6 +1833,7 @@ class Codegen {
         emit("  li a0, " + std::to_string(expression.value));
         return;
       case ExprKind::String:
+        referenced_strings_.insert(expression.name);
         emit("  la a0, " + expression.name);
         return;
       case ExprKind::Var: {
@@ -3501,6 +3557,23 @@ class Codegen {
       return;
     }
 
+    // Reuse identical binary expressions on register locals. Requiring both
+    // operands to be register variables excludes loads and side effects.
+    if (optimizing(OptimizationLevel::O2)) {
+      const Expr& left = *expression.lhs;
+      const Expr& right = *expression.rhs;
+      if (left.kind == ExprKind::Binary && right.kind == ExprKind::Binary &&
+          left.binary == right.binary && is_integer(left.type) &&
+          is_integer(left.lhs->type) && is_integer(left.rhs->type) &&
+          !simple_register_local(*left.lhs).empty() &&
+          !simple_register_local(*left.rhs).empty() &&
+          right.lhs->kind == ExprKind::Var && right.rhs->kind == ExprKind::Var &&
+          left.lhs->local == right.lhs->local && left.rhs->local == right.rhs->local) {
+        generate_expression(left, function);
+        apply_binary_impl(expression.binary, "a0", "a0", left.type->is_unsigned, "a0");
+        return;
+      }
+    }
     // Decay at the type level so row addresses from multidimensional
     // subscripts scale by their element size in pointer arithmetic.
     const TypePtr left_type = decay(expression.lhs->type);
@@ -3860,12 +3933,16 @@ class Codegen {
     }
   }
 
+  std::unordered_set<std::string> referenced_strings_;
+
   void emit_strings() {
     if (program_.strings.empty()) {
       return;
     }
     emit("  .section .rodata");
     for (const StringLiteral& literal : program_.strings) {
+      if (optimizing(OptimizationLevel::O1) &&
+          !referenced_strings_.count(literal.label)) continue;
       emit(literal.label + ":");
       std::string line = "  .byte ";
       std::size_t count = 0;
@@ -3894,6 +3971,7 @@ class Codegen {
       return std::to_string(expression.value);
     }
     if (expression.kind == ExprKind::String) {
+      referenced_strings_.insert(expression.name);
       return expression.name;
     }
     if (expression.kind == ExprKind::Unary &&

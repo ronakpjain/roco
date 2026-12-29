@@ -534,7 +534,7 @@ class Linker {
   }
 
   std::int64_t pcrel_lo_value(const Contribution& contribution,
-                              const Relocation& relocation) const {
+                              const Relocation& relocation) {
     const Object& object = objects_[contribution.object];
     const Symbol& symbol = object.symbols[relocation.symbol];
     if (symbol.section < 0 ||
@@ -544,19 +544,25 @@ class Linker {
     const std::size_t section_index =
         static_cast<std::size_t>(symbol.section);
     const Section& section = object.sections[section_index];
-    for (const Relocation& candidate : section.relocations) {
-      if (candidate.type == isa::Reloc::PcrelHi20 &&
-          candidate.offset == symbol.value) {
-        const std::uint32_t target =
-            resolve_symbol(contribution.object, candidate.symbol);
-        const std::int64_t value =
-            static_cast<std::int64_t>(target) + candidate.addend;
-        const std::uint32_t place =
-            assigned_[contribution.object][section_index] + candidate.offset;
-        return value - static_cast<std::int64_t>(place);
+    // A low relocation names the anchor's section, which need not be the
+    // section containing the low instruction. Input objects remain immutable.
+    auto [entry, fresh] = high_relocations_.try_emplace(&section);
+    auto& highs = entry->second;
+    if (fresh) {
+      for (const auto& candidate : section.relocations) {
+        if (candidate.type == isa::Reloc::PcrelHi20) {
+          highs.try_emplace(candidate.offset, &candidate);
+        }
       }
     }
-    throw Error("PC-relative low relocation has no matching high relocation");
+    const auto found = highs.find(symbol.value);
+    if (found == highs.end()) {
+      throw Error("PC-relative low relocation has no matching high relocation");
+    }
+    const auto& high = *found->second;
+    const auto target = resolve_symbol(contribution.object, high.symbol);
+    const auto place = assigned_[contribution.object][section_index] + high.offset;
+    return static_cast<std::int64_t>(target) + high.addend - place;
   }
 
   void build_symbols() {
@@ -673,6 +679,8 @@ class Linker {
   const std::vector<Object>& objects_;
   LinkOptions options_;
   std::vector<Contribution> contributions_;
+  std::unordered_map<const Section*,
+                     std::unordered_map<std::uint32_t, const Relocation*>> high_relocations_;
   std::vector<std::vector<std::int64_t>> section_contribution_;
   std::vector<std::vector<std::uint32_t>> assigned_;
   std::vector<std::vector<std::uint32_t>> symbol_values_;

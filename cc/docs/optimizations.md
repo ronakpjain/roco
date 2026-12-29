@@ -169,9 +169,10 @@ profitability estimate uses the target cost model: a register read avoids the
 difference between load and ALU latency, while the function pays one store and
 one load to save and restore the register.
 
-Only the registers actually used are saved. The prologue and epilogue keep the
-stack 16-byte aligned and save each `s2`-`s11` slot at `s0+16`, `s0+20`, and so
-on. Locals in registers survive calls because every compiled callee preserves
+Disjoint lexical scopes may share a register. Only the registers used by
+the emitted body are saved. Frames keep the stack 16-byte aligned. Saved
+locals start at `s0+16` in framed functions and `sp+0` in register-only
+leaves. Non-leaf frames retain the OS unwinder offsets. Locals in registers survive calls because every compiled callee preserves
 the same registers. Leaf functions omit the unused `ra` save and restore.
 Discarded assignments to a register local use `li sN, constant` or
 `mv sN, sM` directly instead of routing the value through `a0`.
@@ -235,10 +236,10 @@ The final backend pass works on the emitted instruction stream. It:
 - treats calls, branches, returns, loads, and stores conservatively so
   volatile accesses are never removed.
 
-At `-O2`, after dead moves are removed, the scheduler checks for a load
-or multiply immediately followed by a scalar consumer. If the configured
+At `-O2`, after dead moves are removed, the scheduler checks for loads,
+multiplies, divides or remainders followed by a scalar consumer. If the configured
 result latency exceeds the issue interval, it searches the next six
-instructions for one independent register operation to move before the
+instructions for independent register operations to move before the
 consumer. It checks reads and writes against every crossed instruction
 and stops at labels, memory operations, calls, branches, and unrecognized
 instructions. For example, `lw a0, 0(s1); add a1, a0, a2; addi a3, a3, 1`
@@ -407,7 +408,16 @@ local arrays therefore become a straight-line sequence of displaced loads
 and stores. Loops whose index is declared outside the loop also restore the
 final index value after the unrolled body.
 
-### Auto-vectorization
+Optimized builds pool identical string literals and omit unused literal
+copies for writable array initializers. At `-O2` a scalar global load
+that overwrites its address register can use an AUIPC/load relocation pair.
+
+### Counted loops
+
+For `sum += p[i] * q[i]` with register inputs and accumulator, `-O2` can
+advance two scalar pointers and count down to zero. Both inputs may alias.
+The scalar path uses the pointer updates to separate loads and multiplies
+from their consumers.
 
 `-O2` recognizes two counted-loop shapes and lowers them to the roco Zve32x
 subset with `SEW=32`, `LMUL=1`:
@@ -416,6 +426,7 @@ subset with `SEW=32`, `LMUL=1`:
 | --- | --- |
 | `total += values[i]` | `vsetvli`, `vle32.v`, `vredsum.vs`, `vmv.x.s` |
 | `d[i] = x[i] + y[i]` | `vsetvli`, two `vle32.v`, `vadd.vv`, `vse32.v` |
+| Same form with `-`, `&`, `\|`, `^` | `vsub.vv`, `vand.vv`, `vor.vv`, `vxor.vv` respectively |
 
 The reduction form works for any pointer or array base. The elementwise form
 requires all three pointers to be `restrict`-qualified so the compiler may
@@ -476,10 +487,11 @@ filesystem with `-O1`/`-O0` for user code.
 
 | Workload | `-O0` cycles | `-O1` cycles | `-O2` cycles |
 | --- | ---: | ---: | ---: |
-| `tests/e2e/main.c` | 576 | 272 | 199 |
-| `tests/e2e/features.c` | 4951 | 2231 | 1464 |
-| `tests/e2e/optimized.c` | 5664 | 2738 | 1350 |
-| `tests/e2e/vector.c` | 27487 | 10963 | 9301 |
+| `tests/e2e/main.c` | 576 | 259 | 167 |
+| `tests/e2e/features.c` | 4951 | 2199 | 1414 |
+| `tests/e2e/optimized.c` | 5664 | 2596 | 1333 |
+| `tests/e2e/vector.c` | 27487 | 10689 | 8722 |
+| `tests/e2e/counted.c` | 104034 | 40438 | 34713 |
 | default OS UART boot (before scheduling) | 12,409,143 | 6,434,701 | 6,544,723 |
 
 The default OS image is 76,812 bytes at `-O0`, 49,920 bytes at `-O1`, and

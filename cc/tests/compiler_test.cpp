@@ -42,6 +42,15 @@ TEST(CompilerTest, SchedulerPreservesDependenciesAndBoundaries) {
   }
 }
 
+TEST(CompilerTest, OverlapsDivisionWithIndependentOrderedWork) {
+  roco::CostModel costs;
+  const auto code = roco::cc::peephole_assembly(
+      "divu a0, a1, a2\nadd a3, a0, a4\naddi a5, a5, 1\nxor a6, a5, a7\n"
+      "sub a4, a5, a6\nsw a3, 0(s1)", &costs);
+  EXPECT_NE(code.find("addi a5, a5, 1\n  xor a6, a5, a7\n  add a3, a0, a4\n"
+                      "  sub a4, a5, a6"), std::string::npos);
+}
+
 TEST(CompilerTest, CompilesReturnConstant) {
   const std::string assembly = compile("int main(void) { return 42; }\n");
   EXPECT_NE(assembly.find("main:"), std::string::npos);
@@ -293,7 +302,9 @@ TEST(CompilerTest, AllocatesHotLocalsToCalleeSavedRegisters) {
 
   const std::string optimized =
       compile(source, roco::OptimizationLevel::O1);
-  EXPECT_NE(optimized.find("sw s2, 16(sp)"), std::string::npos);
+  EXPECT_NE(optimized.find("sw s2, 0(sp)"), std::string::npos);
+  EXPECT_NE(optimized.find("lw s2, 0(sp)"), std::string::npos);
+  EXPECT_EQ(optimized.find("sw s0,"), std::string::npos);
   EXPECT_NE(optimized.find("bge s"), std::string::npos);
   EXPECT_NE(optimized.find("add s"), std::string::npos);
   EXPECT_EQ(optimized.find("lw a0, -"), std::string::npos);
@@ -565,6 +576,95 @@ TEST(CompilerTest, AutoVectorizesRestrictAddLoopAtO2) {
   EXPECT_NE(vectorized.find("vadd.vv v3, v1, v2"), std::string::npos);
   EXPECT_NE(vectorized.find("vse32.v v3"), std::string::npos);
   EXPECT_NO_THROW(roco::assemble(vectorized, "compiler-output.S"));
+}
+
+TEST(CompilerTest, AdvancesIndependentDotProductPointers) {
+  const auto code = compile(R"(
+    int dot(int *p, int *q, int n) {
+      int sum = 0;
+      for (int i = 0; i < n; i++) sum += p[i] * q[i];
+      return sum;
+    }
+  )", roco::OptimizationLevel::O2);
+  EXPECT_NE(code.find("mul a4, a4, a5"), std::string::npos);
+  EXPECT_EQ(code.find("slli"), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(code, "dot.S"));
+}
+
+TEST(CompilerTest, ReusesDisjointLoopRegistersOnly) {
+  const auto code = compile(R"(
+    int f(int n) {
+      int sum = 0;
+      for (int i=0; i<n; ++i) sum += i;
+      for (int j=0; j<n; ++j) sum -= j;
+      return sum;
+    }
+  )", roco::OptimizationLevel::O2);
+  EXPECT_NE(code.find("sw s3,"), std::string::npos);
+  EXPECT_EQ(code.find("sw s4,"), std::string::npos);
+}
+
+TEST(CompilerTest, ReusesPureProductsOnly) {
+  const auto code = compile("int f(int x,int y){return x*y+x*y;}",
+                            roco::OptimizationLevel::O2);
+  EXPECT_NE(code.find("mul "), std::string::npos);
+  EXPECT_EQ(code.find("mul "), code.rfind("mul "));
+  const auto other = compile("int f(int x,int y,int z){return x*y+x*z;}",
+                             roco::OptimizationLevel::O2);
+  EXPECT_NE(other.find("mul "), other.rfind("mul "));
+}
+
+TEST(CompilerTest, DoesNotUnrollAnUnsignedWrappingLoop) {
+  const auto code = compile(R"(
+    unsigned f(void) {
+      unsigned sum = 0;
+      for (unsigned i = 0xfffffffeu; i <= 0xffffffffu; i++) sum += i;
+      return sum;
+    }
+  )", roco::OptimizationLevel::O2);
+  EXPECT_NE(code.find("bgeu "), std::string::npos);
+}
+
+TEST(CompilerTest, PreservesAliasesAndJumpTargetsDuringCleanup) {
+  const auto code = roco::cc::peephole_assembly(
+      "mv t6, a0\nj .Luse\nli a0, 44\n.Luse:\nadd a0, x31, a1\nret");
+  EXPECT_NE(code.find("mv t6, a0"), std::string::npos);
+  EXPECT_EQ(code.find("44"), std::string::npos);
+  EXPECT_NE(code.find(".Luse:"), std::string::npos);
+}
+
+TEST(CompilerTest, PoolsLiteralsAndKeepsWritableArraysSeparate) {
+  const auto code = compile(R"(
+    char text[4] = "abc";
+    char *p = "xyz";
+    char *f(void) { return "xyz"; }
+  )", roco::OptimizationLevel::O2);
+  EXPECT_EQ(code.find(".LC0:"), std::string::npos);
+  EXPECT_NE(code.find(".LC1:"), std::string::npos);
+  EXPECT_EQ(code.find(".LC2:"), std::string::npos);
+  EXPECT_NE(code.find("text:"), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(code, "pool.S"));
+}
+
+TEST(CompilerTest, UsesPairedRelocationsForScalarLoad) {
+  const auto code = compile("int x; int f(void) { return x; }",
+                            roco::OptimizationLevel::O2);
+  EXPECT_NE(code.find("%pcrel_hi(x)"), std::string::npos);
+  EXPECT_NE(code.find("%pcrel_lo(.Lload"), std::string::npos);
+  EXPECT_NO_THROW(roco::assemble(code, "load.S"));
+}
+
+TEST(CompilerTest, VectorizesRestrictIntegerOperations) {
+  for (const auto& [op, instruction] :
+       {std::pair{"-", "vsub.vv"}, {"&", "vand.vv"}, {"|", "vor.vv"}, {"^", "vxor.vv"}}) {
+    const auto code = compile(std::string(
+        "void f(int *restrict d, int *restrict a, int *restrict b, int n) {"
+        "for (int i=0; i<n; i++) d[i] = a[i] ") + op + " b[i]; }",
+        roco::OptimizationLevel::O2);
+    EXPECT_NE(code.find(instruction), std::string::npos);
+    EXPECT_NE(code.find("bnez a4,"), std::string::npos);
+    EXPECT_NO_THROW(roco::assemble(code, "vector.S"));
+  }
 }
 
 TEST(CompilerTest, AutoVectorizesReductionLoopAtO2) {

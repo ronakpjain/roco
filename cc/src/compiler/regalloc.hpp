@@ -11,6 +11,9 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
+#include <limits>
+#include <map>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -47,11 +50,14 @@ struct LocalRegisterUse {
   std::int64_t reads = 0;
   std::int64_t writes = 0;
   bool address_taken = false;
+  // Parameters and declarations without a known scope span the function.
+  std::size_t begin = 0;
+  std::size_t end = std::numeric_limits<std::size_t>::max();
 };
 
 /// Count local accesses, weighting loop bodies more heavily than straight-line
 /// code. The result feeds a static profitability estimate, not a full liveness
-/// analysis: every selected local keeps its register for the whole function.
+/// analysis: a local keeps its register through the end of its lexical scope.
 class LocalRegisterUseCollector {
  public:
   explicit LocalRegisterUseCollector(const Function& function)
@@ -193,11 +199,14 @@ class LocalRegisterUseCollector {
           visit_expression(*statement.expr, loop_depth);
         }
         return;
-      case StmtKind::Block:
+      case StmtKind::Block: {
+        const auto mark = active_.size();
         for (const auto& child : statement.statements) {
           visit_statement(*child, loop_depth);
         }
+        close_scope(mark);
         return;
+      }
       case StmtKind::If:
         visit_expression(*statement.expr, loop_depth);
         visit_statement(*statement.then_stmt, loop_depth);
@@ -213,7 +222,8 @@ class LocalRegisterUseCollector {
         visit_statement(*statement.body, loop_depth + 1);
         visit_expression(*statement.expr, loop_depth + 1);
         return;
-      case StmtKind::For:
+      case StmtKind::For: {
+        const auto mark = active_.size();
         if (statement.init) {
           visit_statement(*statement.init, loop_depth);
         }
@@ -224,9 +234,13 @@ class LocalRegisterUseCollector {
         if (statement.inc) {
           visit_expression(*statement.inc, loop_depth + 1);
         }
+        close_scope(mark);
         return;
+      }
       case StmtKind::Declaration:
         for (const auto& declaration : statement.declarations) {
+          uses_[declaration.get()].begin = ++position_;
+          active_.push_back(declaration.get());
           if (declaration->init) {
             visit_expression(*declaration->init, loop_depth);
           }
@@ -235,6 +249,15 @@ class LocalRegisterUseCollector {
     }
   }
 
+  void close_scope(std::size_t mark) {
+    while (active_.size() > mark) {
+      uses_.at(active_.back()).end = ++position_;
+      active_.pop_back();
+    }
+  }
+
+  std::size_t position_ = 0;
+  std::vector<const Decl*> active_;
   const Function& function_;
   std::unordered_map<const Decl*, LocalRegisterUse> uses_;
 };
@@ -294,13 +317,24 @@ inline LocalRegisterPlan allocate_local_registers(const Function& function,
                      }
                      return left.accesses > right.accesses;
                    });
-  const std::size_t count = std::min<std::size_t>(
-      candidates.size(), kLocalRegisterCount);
-  for (std::size_t index = 0; index < count; ++index) {
-    plan.slots.emplace(candidates[index].declaration,
-                       static_cast<int>(index));
+  // Candidates arrive in profitability order. Each register's intervals
+  // are disjoint, so only the two neighbors can conflict with a new one.
+  std::map<std::size_t, std::size_t> occupied[kLocalRegisterCount];
+  for (const auto& candidate : candidates) {
+    const auto& use = collector.use_of(candidate.declaration);
+    for (int slot = 0; slot < kLocalRegisterCount; ++slot) {
+      auto& ranges = occupied[slot];
+      const auto next = ranges.lower_bound(use.begin);
+      if ((next != ranges.end() && next->first < use.end) ||
+          (next != ranges.begin() && std::prev(next)->second > use.begin)) {
+        continue;
+      }
+      ranges.emplace_hint(next, use.begin, use.end);
+      plan.slots.emplace(candidate.declaration, slot);
+      plan.used = std::max(plan.used, slot + 1);
+      break;
+    }
   }
-  plan.used = static_cast<int>(count);
   return plan;
 }
 

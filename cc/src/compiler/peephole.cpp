@@ -488,35 +488,39 @@ bool movable(const Item& item) {
 void schedule_results(std::vector<Item>& items, const CostModel& costs) {
   static const std::unordered_set<std::string> loads = {"lw", "lh", "lhu", "lb", "lbu"};
   static const std::unordered_set<std::string> multiplies = {"mul", "mulh", "mulhu", "mulhsu"};
+  static const std::unordered_set<std::string> divides = {"div", "divu", "rem", "remu"};
   const int issue = std::max(1, costs.issue);
   for (std::size_t i = 0; i + 2 < items.size(); ++i) {
     const auto& producer = items[i];
     const int latency = loads.count(producer.mnemonic) ? costs.load :
-                        multiplies.count(producer.mnemonic) ? costs.multiply : 0;
+                        multiplies.count(producer.mnemonic) ? costs.multiply :
+                        divides.count(producer.mnemonic) ? costs.divide : 0;
     std::string rd;
     if (latency <= issue || !writes_destination(producer, rd) || rd == "zero" ||
         rd == "fp" || rd.front() == 'x' || !movable(items[i + 1]) ||
         !reads_register(items[i + 1], rd)) {
       continue;
     }
-    // Fill one load-use or multiply-use bubble. A candidate must preserve
-    // true, anti and output dependencies with every instruction it passes.
-    std::unordered_set<std::string> written{rd};
-    std::unordered_set<std::string> read;
+    // Keep selected instructions in order. Track only the instructions
+    // that each candidate would cross, plus the pending result itself.
+    RegisterMask written = register_bit(rd);
+    RegisterMask read = 0;
+    std::size_t insert = i + 1;
+    int slots = (latency - 1) / issue;
     for (std::size_t j = i + 1; j < items.size() && j - i <= 6; ++j) {
       if (!movable(items[j])) {
         break;
       }
-      const auto& dest = items[j].operands[0];
-      const auto sources = instruction_reads(items[j]);
-      if (!read.count(dest) && !written.count(dest) &&
-          std::none_of(sources.begin(), sources.end(),
-                       [&](const auto& src) { return written.count(src); })) {
-        std::rotate(items.data() + i + 1, items.data() + j, items.data() + j + 1);
-        break;
+      const RegisterMask dest = instruction_defs(items[j]);
+      const RegisterMask sources = instruction_uses(items[j]);
+      if (!(dest & (read | written)) && !(sources & written)) {
+        std::rotate(items.data() + insert, items.data() + j, items.data() + j + 1);
+        ++insert;
+        if (--slots == 0) break;
+      } else {
+        written |= dest;
+        read |= sources;
       }
-      written.insert(dest);
-      read.insert(sources.begin(), sources.end());
     }
   }
 }
@@ -578,7 +582,14 @@ std::string peephole_assembly(std::string_view assembly, const CostModel* schedu
     const std::size_t newline = assembly.find('\n', position);
     const std::size_t end =
         newline == std::string_view::npos ? assembly.size() : newline;
-    items.push_back(parse_line(std::string(assembly.substr(position, end - position))));
+    Item item = parse_line(std::string(assembly.substr(position, end - position)));
+    // A label or section directive may introduce a new entry point.
+    const bool unreachable = !items.empty() && item.is_instruction() &&
+        (items.back().mnemonic == "j" || items.back().mnemonic == "ret" ||
+         items.back().mnemonic == "tail");
+    if (!unreachable) {
+      items.push_back(std::move(item));
+    }
     if (newline == std::string_view::npos) {
       break;
     }
@@ -626,9 +637,27 @@ std::string peephole_assembly(std::string_view assembly, const CostModel* schedu
     schedule_results(items, *scheduling_costs);
   }
   std::string result;
-  for (const Item& item : items) {
+  for (std::size_t i = 0; i < items.size(); ++i) {
+    const Item& item = items[i];
     if (!item.keep) {
       continue;
+    }
+    // Fold the low half of la into a load that overwrites its own base.
+    // Do this after liveness: the new relocation anchor is a local label.
+    if (scheduling_costs && item.mnemonic == "la" && item.operands.size() == 2 &&
+        i + 1 < items.size()) {
+      const Item& next = items[i + 1];
+      const auto& rd = item.operands[0];
+      const auto& op = next.mnemonic;
+      if ((op == "lw" || op == "lh" || op == "lhu" || op == "lb" || op == "lbu") &&
+          next.operands.size() == 2 && next.operands[0] == rd &&
+          next.operands[1] == "0(" + rd + ")") {
+        const std::string anchor = ".Lload" + std::to_string(i);
+        result += anchor + ":\n  auipc " + rd + ", %pcrel_hi(" + item.operands[1] +
+                  ")\n  " + op + " " + rd + ", %pcrel_lo(" + anchor + ")(" + rd + ")\n";
+        ++i;
+        continue;
+      }
     }
     result += render(item);
     result += '\n';

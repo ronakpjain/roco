@@ -1300,14 +1300,23 @@ class Parser {
       while (peek().kind == TokenKind::String) {
         bytes += advance().text;
       }
-      StringLiteral literal;
-      literal.label = ".LC" + std::to_string(string_counter_++);
-      literal.bytes = bytes;
-      program_.strings.push_back(literal);
+      const bool pool = optimization_ >= OptimizationLevel::O1;
+      auto found = string_labels_.find(bytes);
+      std::string label;
+      if (pool && found != string_labels_.end()) {
+        label = found->second;
+      } else {
+        label = ".LC" + std::to_string(string_counter_++);
+        if (pool) string_labels_.emplace(bytes, label);
+        StringLiteral literal;
+        literal.label = label;
+        literal.bytes = std::move(bytes);
+        program_.strings.push_back(std::move(literal));
+      }
       auto expression = std::make_unique<Expr>();
       expression->kind = ExprKind::String;
       expression->type = pointer_to(type_char());
-      expression->name = literal.label;
+      expression->name = label;
       expression->token = token;
       return expression;
     }
@@ -1799,6 +1808,7 @@ class Parser {
   std::vector<std::unordered_map<std::string, Decl*>> scopes_;
   Function* current_function_ = nullptr;
   std::uint64_t string_counter_ = 0;
+  std::unordered_map<std::string, std::string> string_labels_;
 };
 
 

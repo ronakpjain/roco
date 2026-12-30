@@ -71,6 +71,9 @@ for port, _ in ports:
             not in lpf
         ):
             raise ValueError(f"{port}: update the SI driver model")
+top = (root.parent / "soc/rtl/roco_top.sv").read_text()
+if "always_ff @(posedge clk_forward" not in top or "sdram_dq_in[i] <= rx" not in top:
+    raise ValueError("DQ input capture must use the forwarded SDRAM clock")
 print("LPF pin comparisons:", len(ports), "differences:", errors)
 out = root / "build" / "si"
 out.mkdir(parents=True, exist_ok=True)

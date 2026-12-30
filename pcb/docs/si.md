@@ -1,7 +1,9 @@
 # ROCO pre-fabrication review
 
-**Hold fabrication.** Both FPGA builds pass internal timing. External SDRAM
-setup, hold and bus turnaround, loaded supply margins and vendor CAM remain open.
+**Hold fabrication.** Use only the 48 MHz profile for initial prototypes.
+The 96 MHz write budget goes negative in the external timing model. Before
+ordering, confirm the configured pad delays and DQ voltage excursions,
+rail transients and startup, vendor CAM and part availability.
 
 ## Registered SDRAM interface
 
@@ -14,15 +16,33 @@ ODDR clock. The enforced nextpnr runs for the -6 part gave:
 | 48 / 48 | 109.65 / 51.93 | 5.049 / 5.270 / 6.261 | 6.944 |
 | 96 / 48 | 100.27 / 49.94 | 4.786 / 6.447 / 4.754 | 2.604 |
 
-Use `soc/build/bringup/roco.bit` first. The 48 MHz profile halves peak
-memory bandwidth. For the W9825G6KH-6I, subtract 1.5 ns setup from the
-clock offset and 5 ns CL3 access plus 0.85 ns FPGA setup (ECP5 DS v3.4,
-p. 67) from the remaining period. That leaves 5.44 / 8.04 ns for write/read
-at 48 MHz and 1.10 / 1.96 ns at 96 MHz. These are allocations before pad
-and board delays, PLL uncertainty, skew and loading. Obtain min/max timing
-for the configured IOLOGIC and ODDR, including 0.8 ns device hold, FPGA
-hold and DQ release. The behavioral test uses ideal clock phase and 5 ns
-read delay. It cannot verify these limits.
+`build/si/timing.csv` reports remaining time in ns **before** unknown
+IOLOGIC and ODDR delay differences, PLL uncertainty, simultaneous switching
+and crosstalk. These are estimates, not static timing sign-off.
+
+| Image | Write setup / hold | Read setup / hold | Decision |
+|---|---:|---:|---|
+| `soc/build/bringup/roco.bit` (48 MHz) | 3.094 / 12.089 | 6.159 / 9.154 | Prototype candidate; half peak memory bandwidth |
+| `soc/build/roco.bit` (96 MHz) | −1.246 / 6.012 | 0.083 / 4.814 | Hold; DQ9 limits write setup |
+
+The timing screen reads the two PLL phase settings from `roco_top.sv`.
+It bounds clock and data crossings between 0.8 and 2.0 V, sweeping the
+typical, min and max FPGA driver columns independently between nets.
+Writes need 1.5 ns setup and 0.8 ns hold. For slow edges, the worst
+transition replaces the average in [Winbond §9, notes 8–9](datasheets/W9825G6KH.pdf).
+Reads use CL3 tAC = 5 ns, tOH = 3 ns and FPGA setup/hold of 0.85/0.98 ns
+([ECP5 DS p. 67](ECP5-ECP5-5G-Family-Data-Sheet-FPGA-DS-02012-v3.4.pdf)).
+Adding the whole estimated return edge to tAC may count some test-load
+delay twice. Hold gets no credit for the return trace. Changing the PLL
+phase alone trades write time for read time. At 96 MHz their combined
+estimated setup budget is already negative.
+
+The Icarus monitor observes both output enables continuously during
+`tb_sdram_ctrl`. Six write-to-read and five read-to-write transitions
+per profile gave minimum gaps of 152.782 / 138.894 ns at 48 MHz and
+106.764 / 70.308 ns at 96 MHz, before up to 5 ns tHZ. This covers the
+directed transactions only. Verify actual output-enable delays and
+shortest possible turnarounds separately.
 
 ## Copper and USB
 
@@ -34,6 +54,13 @@ pre-mux input sections use 1 A each to estimate resistance in mΩ; they
 exclude semiconductors and connectors. See `scripts/dc.py` for currents.
 The grid is 30 µm except 75 µm on +3V3. See the
 [core budget](power_budget.md) for feedback and model uncertainty.
+
+`margins.json` records signed voltage headroom in volts. The fitted
+dividers and revised copper passed all eleven static checks. At the
+screened limits the core has 17 mV left at 3 A, U52 has 85 mV to release
+reset and J20 has 92 mV at 500 mA. Ground rise, regulation under dynamic
+load, temperature drift and connector resistance consume that headroom.
+The 3 A case sizes the converter; it is not a measured FPGA load.
 
 The 2-D odd-mode solve gives 87.0 Ω inner and 91.9 Ω outer at 165 µm gap.
 Changing width ±10 µm at fixed pitch gives 83.1–91.2 and 88.2–95.8 Ω.
@@ -83,6 +110,10 @@ ba --session roco-drop session.shutdown
   This is a linear approximation without clamps, not nonlinear IBIS playback.
   Winbond §9.3 maximum loads are 3.5 pF clock, 3.8 pF control and 6.5 pF DQ.
   Read drive of 25/50 Ω and 0.6 ns is assumed; no Winbond IBIS was verified.
+- The assumed 25 Ω read source gives up to 0.66 V excursion, beyond
+  the FPGA −0.5 to 3.63 V absolute limits if realized unclamped. The
+  50 Ω case gives 0.054 V. Verify with actual DRAM output and FPGA clamp
+  models. Lower clock frequency by itself cannot limit overshoot.
 - `sdram_dqm[1]` had the largest modeled excursion: 1.82 V above 3.3 V at
   fast 16 mA, 60 Ω. Slow 4 mA reduced worst excursion to 0.006 V or less
   but took up to 4.25 ns to settle within 10%. These are unclamped stress
@@ -110,7 +141,7 @@ ba --session roco-drop session.shutdown
 
 ## Reproduce from `pcb/`
 
-Use KiCad 10, `uv` and the [Lattice ECP5 IBIS distribution](https://www.latticesemi.com/api/document/download?id=50494)
+Use KiCad 10, Icarus Verilog, `uv` and the [Lattice ECP5 IBIS distribution](https://www.latticesemi.com/api/document/download?id=50494)
 (FPGA-MD-02094 v3.0). Keep the vendor archive local in `build/ecp.zip`.
 
 ```sh
@@ -125,3 +156,5 @@ make electrical
 Use a refilled, saved board. `make electrical` reads any existing SoC routed
 reports and checks 37 TX, 16 tristate and 16 RX pad registers per profile.
 Rebuild both images after RTL changes. Outputs are local under `build/si/`.
+The default gate applies to bring-up. `make si SDRAM_PROFILE=performance`
+selects the 96 MHz gate and currently exits nonzero.

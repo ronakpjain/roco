@@ -1,5 +1,6 @@
 """First-order transmission-line and local bypass screening. See docs/si.md."""
 
+import argparse
 import csv
 import json
 import math
@@ -11,6 +12,9 @@ from pathlib import Path
 import numpy as np
 from shapely.geometry import MultiLineString, Polygon
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("profile", nargs="?", default="bringup", choices=["bringup", "performance"])
+selected = parser.parse_args().profile
 out = Path(__file__).resolve().parents[1] / "build/si"
 nets = json.loads((out / "board.json").read_text())
 with zipfile.ZipFile(out.parent / "ecp.zip") as z:
@@ -26,15 +30,20 @@ rpkg, lpkg, cpkg = [
 
 
 @cache
-def driver(mode, edge):
+def driver(mode, edge, corner=0):
     block = ibis.split("[Model] lvc330" + mode + "0eaaaaaaaio", 1)[1].split(
         "[Model]", 1
     )[0]
     curve = block.split("[Pullup]" if edge == "r" else "[Pulldown]")[1].split("[", 1)[0]
-    ma = float(re.search(r"^ *0\.40V\s+(-?[\d.]+)mA", curve, re.MULTILINE)[1])
-    ramp = float(re.search("dV/dt_" + edge + r"\s+[\d.]+/([\d.]+)n", block)[1])
-    cap = float(re.search(r"C_comp\s+([\d.]+)pF", block)[1])
-    return abs(400 / ma), ramp, cap
+
+    def column(text, pattern):
+        return re.search(pattern + r"\s+(.+)", text, re.MULTILINE)[1].split()[corner]
+
+    ma = float(column(curve, r"^ *0\.40V").removesuffix("mA"))
+    ramp = float(column(block, "dV/dt_" + edge).split("/")[1].removesuffix("n"))
+    cap = float(column(block, "C_comp").removesuffix("pF"))
+    voltage = float(column(block, r"\[Voltage Range\]").removesuffix("V"))
+    return abs(400 / ma), ramp, cap, voltage
 
 
 # Frequency-domain ABCD cascade, evaluated backwards from a unit receiver voltage.
@@ -103,7 +112,16 @@ def write(name, header, values):
         w.writerows(values)
 
 
+def threshold_window(y, voltage, edge):
+    low, high = 0.8 / voltage, 2.0 / voltage
+    enter, leave = (low, high) if edge == "r" else (1 - high, 1 - low)
+    early = ns[np.flatnonzero(y >= enter)[0] - 1]
+    late = ns[np.flatnonzero(y < leave)[-1] + 1]
+    return edge, early, late
+
+
 inventory, rows, waves = [], [], {}
+arrivals = {}
 for name, net in nets.items():
     group = net["group"]
     length, ps, _, vias = lines[name]
@@ -138,10 +156,23 @@ for name, net in nets.items():
     ):
         read = mode.startswith("read")
         for edge in "rf":
-            r, ramp, cin = (int(mode[4:]), 0.6, cap) if read else driver(mode, edge)
+            r, ramp, cin, volts = (
+                (int(mode[4:]), 0.6, cap, 3.3) if read else driver(mode, edge)
+            )
             for z in (40, 50, 60):
                 y = response(name, r, ramp, cin, 5 if read else cap, z, read)
                 peak, t50, t90, cross = metrics(y)
+                if read or mode == ("s08" if name == "sdram_clk" else "s04"):
+                    # Last time in the invalid region and first departure
+                    # from the old level; allow both switching polarities.
+                    windows = arrivals.setdefault((name, read), [])
+                    windows.append(threshold_window(y, volts, edge))
+                    if not read:
+                        for corner in (1, 2):
+                            rc, slope, comp, vcc = driver(mode, edge, corner)
+                            yc = response(name, rc, slope, comp, cap, z)
+                            metrics(yc)
+                            windows.append(threshold_window(yc, vcc, edge))
                 rows.append(
                     [
                         name,
@@ -169,6 +200,58 @@ write(
     rows,
 )
 np.savez(out / "waves.npz", **waves)
+
+# Conditional budgets, not pad timing. Test the full VIL..VIH interval
+# for the clock, and apply W9825G6KH §9 notes 8/9 for slower transitions.
+clock = arrivals.pop(("sdram_clk", False))
+clk_min = min(a for edge, a, b in clock if edge == "r")
+clk_max = max(b for edge, a, b in clock if edge == "r")
+clk_extra = max(0, max(b - a for edge, a, b in clock if edge == "r") - 1)
+rtl = (out.parents[2] / "soc/rtl/roco_top.sv").read_text()
+timing_rows = []
+for profile, block in zip(
+    ("bringup", "performance"), rtl.split("`ifdef ROCO_BRINGUP", 1)[1].split("`else", 1)
+):
+    settings = dict(re.findall(r"localparam int (\w+) = ([\d_]+);", block))
+    period = 1e9 / int(settings["MEM_CLK_HZ"])
+    phase = (
+        period
+        * (int(settings["FORWARD_PHASE"]) + int(settings["FORWARD_FINE"]) / 8)
+        / int(settings["MEM_DIV"])
+    )
+    for (net, read), cases in arrivals.items():
+        earliest = min(a for _, a, b in cases)
+        latest = max(b for _, a, b in cases)
+        if read:
+            # Stress case: add the full edge response to CL3 tAC, which
+            # already includes the device's test load. Never credit extra
+            # flight time on minimum tOH.
+            setup = period - phase - clk_max - 5 - clk_extra / 2 - latest - 0.85
+            hold = phase + clk_min + 3 - 0.98
+        else:
+            extra = max(0, max(b - a for _, a, b in cases) - 1, clk_extra)
+            setup = phase + clk_min - latest - 1.5 - extra
+            hold = period - phase + earliest - clk_max - 0.8 - extra
+        timing_rows.append(
+            [profile, net, "read" if read else "write", round(setup, 3), round(hold, 3)]
+        )
+    for direction in ("write", "read"):
+        group = [r for r in timing_rows if r[0] == profile and r[2] == direction]
+        print(
+            profile,
+            direction,
+            "min residual setup/hold ns:",
+            min(r[3] for r in group),
+            min(r[4] for r in group),
+        )
+write("timing.csv", "profile net direction setup_ns hold_ns", timing_rows)
+if len(timing_rows) != 108:
+    raise ValueError("Expected 38 writes and 16 reads per profile")
+for profile in ("bringup", "performance"):
+    if any(min(r[3:]) <= 0 for r in timing_rows if r[0] == profile):
+        print(f"HOLD {profile}: nonpositive SDRAM timing budget")
+        if profile == selected:
+            raise SystemExit(f"{profile} fails the external SDRAM screen")
 for m in sorted({row[1] for row in rows}):
     subset = [row for row in rows if row[1] == m]
     print(

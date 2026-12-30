@@ -21,18 +21,31 @@ route-inventory: | build
 	$(KICAD_PYTHON) scripts/route_inventory.py
 
 # Optional, with a local copy of Lattice FPGA-MD-02094 v3.0 (see docs/si.md).
+SDRAM_PROFILE ?= bringup
 .PHONY: si
 si: | build
 	@test -f build/ecp.zip || { echo "Missing build/ecp.zip; see docs/si.md"; exit 1; }
 	$(KICAD_PYTHON) scripts/si_extract.py
-	uv run --with numpy --with shapely scripts/si.py
+	uv run --with numpy --with shapely scripts/si.py "$(SDRAM_PROFILE)"
 
-.PHONY: electrical
-electrical: si
+.PHONY: electrical turnaround
+electrical: si turnaround
 	$(KICAD_PYTHON) scripts/dc_extract.py
 	uv run --with scipy --with shapely scripts/dc.py
 	uv run --with scipy scripts/usb_cross_section.py
 	$(PYTHON) scripts/power_corners.py
+
+turnaround: | build
+	mkdir -p build/si
+	@set -e; for hz in 48000000 96000000; do \
+		echo "SDRAM $$hz Hz"; \
+		iverilog -g2012 -I../soc/rtl/common -I../soc/sim \
+			-s tb_sdram_ctrl -s turnaround -Ptb_sdram_ctrl.IO_REG=1 \
+			-Ptb_sdram_ctrl.CLK_HZ=$$hz -o build/si/turn-$$hz.vvp \
+			../soc/rtl/mem/sdram_ctrl.sv ../soc/rtl/mem/sdram_cmd_decode.sv \
+			../soc/sim/sdram_model.sv ../soc/sim/tb_sdram_ctrl.sv scripts/turnaround.sv; \
+		vvp build/si/turn-$$hz.vvp; \
+	done
 
 build:
 	mkdir -p $@

@@ -1,35 +1,42 @@
 # ROCO pre-fabrication review
 
-**Hold the order until external memory timing is closed.** The checks below
-use PCB `163d301` and the local SoC working tree on 2026-12-30. The RTL had
-uncommitted changes. Rebuild timing for the exact design going to hardware.
+**Hold fabrication.** Both FPGA builds pass internal timing. External SDRAM
+setup, hold and bus turnaround, loaded supply margins and vendor CAM remain open.
 
-## Timing findings
+## Registered SDRAM interface
 
-`roco_soc.sv` forwards `clk_mem` to `sdram_clk` and selects CL3. The controller
-samples DQ on a positive edge (`rtl/mem/sdram_ctrl.sv`). At 96 MHz one period
-is 10.417 ns. OSS CAD Suite Yosys 0.71+230 and nextpnr seed 98 reached
-117.88 MHz memory and 53.66 MHz core internally. All 54 LOCATE assignments in
-`../soc/constraints/roco.lpf` matched U1. The I/O paths below are reported as
-asynchronous. Internal Fmax does not constrain them.
+The previous unregistered route had a 16.079 ns enable path. A launch stage
+now feeds ECP5 pad registers, with registered DQ capture and a PLL-shifted
+ODDR clock. The enforced nextpnr runs for the -6 part gave:
 
-| Endpoint | nextpnr path | Delay |
-|---|---|---:|
-| DQ14 output enable | register to I/O T | 16.079 ns |
-| DQ15 write data | register to I/O I | 14.660 ns |
-| DQ15 read data | I/O O to capture | 6.093 ns |
+| Memory / core MHz | Achieved MHz | TX / tristate / RX internal maxima (ns) | Clock offset (ns) |
+|---|---|---|---|
+| 48 / 48 | 109.65 / 51.93 | 5.049 / 5.270 / 6.261 | 6.944 |
+| 96 / 48 | 100.27 / 49.94 | 4.786 / 6.447 / 4.754 | 2.604 |
 
-The [W9825G6KH data sheet](https://www.winbond.com/resource-files/w9825g6kh_a04.pdf)
-AC table for -6I gives 1.5 ns input setup, 0.8 ns hold and CL3 tAC up to
-5 ns. For a one-cycle read, 10.417 − 5 − 6.093 = **−0.676 ns** before
-accounting for clock phase, board delays, pad delays or uncertainty. DQ15 and
-the clock have about 128 and 156 ps of estimated trace flight respectively.
-These are warning calculations, not measured slack. Verify launch and capture
-edges, path sensitization and multicycle assumptions for both burst beats.
-Check output-enable timing separately for contention at read/write turnaround.
-Review registered I/O, capture phase or a lower validated clock rate if the
-paths are single-cycle. Include pad delays and min/max corners in external STA.
-Do not select drive strength from overshoot alone.
+Use `soc/build/bringup/roco.bit` first. The 48 MHz profile halves peak
+memory bandwidth. For the W9825G6KH-6I, subtract 1.5 ns setup from the
+clock offset and 5 ns CL3 access plus 0.85 ns FPGA setup (ECP5 DS v3.4,
+p. 67) from the remaining period. That leaves 5.44 / 8.04 ns for write/read
+at 48 MHz and 1.10 / 1.96 ns at 96 MHz. These are allocations before pad
+and board delays, PLL uncertainty, skew and loading. Obtain min/max timing
+for the configured IOLOGIC and ODDR, including 0.8 ns device hold, FPGA
+hold and DQ release. The behavioral test uses ideal clock phase and 5 ns
+read delay. It cannot verify these limits.
+
+## Copper and USB
+
+The hot sheet model uses 21.6 nΩ·m copper, 20 µm assumed barrel plating,
+filled polygons, approximate pads and equal sharing across each load's pins.
+See `scripts/dc.py` for currents. At 30 µm grid spacing the largest modeled
+supply drops were 32.42 mV from L1, 6.87 mV from FB1, 20.60 mV from U56
+and 43.90 mV from U7. At 75 µm, U55 to U24 was 19.29 mV. See the
+[core budget](power_budget.md) for feedback and model uncertainty.
+
+The 2-D odd-mode solve gives 87.0 Ω inner and 91.9 Ω outer at 165 µm gap.
+Changing width ±10 µm at fixed pitch gives 83.1–91.2 and 88.2–95.8 Ω.
+These uniform sections assume continuous planes and ideal rectangular copper.
+Confirm actual laminate, mask, etch, discontinuities and 90 Ω coupons with CAM.
 
 ## Electrical screen
 
@@ -51,7 +58,7 @@ Do not select drive strength from overshoot alone.
   fast 16 mA, 60 Ω. Slow 4 mA reduced worst excursion to 0.006 V or less
   but took up to 4.25 ns to settle within 10%. These are unclamped stress
   estimates. No modeled edge crossed half supply more than once. The LPF
-  specifies LVCMOS33 without explicit drive/slew. Confirm actual settings.
+  sets slow LVCMOS33, 4 mA except 8 mA on the clock, confirmed in the routed config.
   Against `3d5d2c9`, cleanup changed estimated SDRAM excursions by ≤9 mV.
 - `waves.npz` contains rising receiver voltages from 0 to 8 ns in 10 ps
   steps, referenced to the center of the source transition. The frequency
@@ -82,11 +89,10 @@ mkdir -p build/pnr
 curl -fLsS 'https://www.latticesemi.com/api/document/download?id=50494' -o build/ecp.zip
 echo 'cef76668f91408f5732ad8dfb00f2a0967d52101e909652beab571923db3560d  build/ecp.zip' | shasum -a 256 -c -
 make check drc
-make -C ../soc timing BUILD_DIR=../pcb/build/pnr YOSYS="$HOME/.local/share/oss-cad-suite/current/bin/yosys"
-make si
+make -C ../soc bringup bitstream YOSYS="$HOME/.local/share/oss-cad-suite/current/bin/yosys"
+make electrical
 ```
 
-Use a freshly refilled and saved board. Results are local in `build/si/`.
-`make si` reads an existing `build/pnr/timing_seed98.json` if present for
-`io.csv`; it does not run place-and-route. Regenerate the timing report after
-RTL or tool changes. The diagnostic timing target allows timing failures.
+Use a refilled, saved board. `make electrical` reads any existing SoC routed
+reports and checks 37 TX, 16 tristate and 16 RX pad registers per profile.
+Rebuild both images after RTL changes. Outputs are local under `build/si/`.

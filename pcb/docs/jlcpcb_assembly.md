@@ -18,7 +18,9 @@ directory; nothing in the generated package is used as an input to the design.
 - `roco_pcb_bom.csv` — grouped assembly BOM with `MPN` and `LCSC Part #`
   populated for every designator.
 - `roco_pcb_bom_grade8.csv` — standalone alternative for consigned
-  `LFE5U-85F-8BG381C` (`C1552002`). Only U1 changes. Use one BOM per order.
+  `LFE5U-85F-8BG381C`. Match U1 manually by MPN. Its catalog field is blank
+  because [C1552002](https://jlcpcb.com/partdetail/C1552002) identifies grade 7.
+  Only U1 changes. Use one BOM per order.
 - `roco_pcb_cpl.csv` — assembly placement file with JLCPCB/EasyEDA footprint
   rotation and origin corrections.
 - `roco_pcb_lcsc_stock_notes.csv` — a copy of the tracked

@@ -65,8 +65,8 @@ drop and startup transients are excluded.
 | Core sensitivity case | Regulated load with peripherals | J2 current | USB-C only current | Estimated R50-to-U1 drop |
 | --- | ---: | ---: | ---: | ---: |
 | 0.5 A | 7.995 W | 2.06 A | 1.16 A | 8.7 mV |
-| 1.0 A | 8.545 W | 2.22 A | 1.30 A | 17.3 mV |
-| 1.5 A | 9.095 W | 2.37 A | 1.45 A | 26.0 mV |
+| 1.0 A | 8.545 W | 2.22 A | 1.30 A | 17.4 mV |
+| 1.5 A | 9.095 W | 2.37 A | 1.45 A | 26.2 mV |
 
 The following protection checks deliberately stress the regulator at
 its 3 A rating (10.745 W regulated with peripherals, 2.86 A at J2).
@@ -148,23 +148,20 @@ load. Check for supervisor trips and chatter during slow input ramps too.
   be at least 0.8–1.2 mm wide; validate DC drop and thermal rise on the
   fabricated board.
 
-The In3 +1V1 pour between x = 14 and 48 mm has at least 6.6 mm of total
-copper across each sampled slice (0.1 mm sampling on the filled board).
-Integrating the reciprocal slice width gives 4.46 squares, down from 7.14
-before widening the corridor. At 15.2 µm copper and 85 °C this gives a
-**19 mV lower bound at 3 A** for that section alone. The estimate excludes
-current crowding, feed and escape vias, and the rest of the rail; it is
-not a full regulator-to-ball voltage-drop calculation.
+Widening In3 reduced the modeled R50-to-worst-ball drop at 1.5 A
+from 39.84 to 28.83 mV at 50 µm resolution. The revised board gives
+26.15 mV at 30 µm and 27.73 mV at 75 µm. Use the larger result for
+planning; the table above scales the 30 µm result linearly.
 
-A preliminary 0.04 mm grid DC model of the saved +1V1 copper estimates
-55 mV from L1 to the worst U1 ball, down from 90 mV before the front
-pour and six feed vias. **Relative to R50's feedback tap**, the estimated
-drop is still 52 mV (previously 58 mV). The nominal 1.1 V rail has only
-55 mV of low-side tolerance. Assumptions: 3 A shared equally by 20 balls,
-35/15.2 µm outer/inner copper, 21.6 nΩ·m resistivity, and idealized
-0.1 mΩ via sections between modeled layers. Ground drop, regulator error,
-transients and pad geometry approximations could consume the remaining
-margin. Do not qualify 3 A operation from this estimate.
+R50 is now 38.3 kΩ ±0.1% (C860860); R51 remains 100 kΩ ±1%.
+Nominal feedback regulation is 0.8 × 1.383 = 1.1064 V. Combining divider
+limits with the TPS62130 initial PWM reference range (785.6–814.4 mV)
+gives 1.0832–1.1298 V. The power-save specification at 22 µF gives
+1.0777–1.1409 V. Verify applicability to the fitted output network.
+At 1.5 A the low PWM corner leaves only 9.4 mV above 1.045 V after
+28.83 mV copper loss, before ground rise, drift, ripple or load steps.
+At 3 A the same corner misses the minimum. Require a workload power report
+and verify rail excursions against 1.045–1.155 V at U1. See [model](si.md).
 
 ## FPGA core evidence
 

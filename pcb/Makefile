@@ -27,6 +27,13 @@ si: | build
 	$(KICAD_PYTHON) scripts/si_extract.py
 	uv run --with numpy --with shapely scripts/si.py
 
+.PHONY: electrical
+electrical: si
+	$(KICAD_PYTHON) scripts/dc_extract.py
+	uv run --with scipy --with shapely scripts/dc.py .075 +3V3
+	uv run --with scipy --with shapely scripts/dc.py .03 +1V1 +2V5 +5V_HOST SYS_5V
+	uv run --with scipy scripts/usb_cross_section.py
+
 build:
 	mkdir -p $@
 

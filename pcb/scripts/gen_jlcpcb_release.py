@@ -122,7 +122,8 @@ def generate_bom(board, outdir: Path):
     u1 = next(row for row in alternate if row[0] == "U1")
     if u1[3:] != ["LFE5U-85F-6BG381C", "C1551697", "LFE5U-85F-6BG381C"]:
         raise SystemExit("Requalify the U1 alternate after an FPGA change")
-    u1[3:] = ["LFE5U-85F-8BG381C", "C1552002", "LFE5U-85F-8BG381C"]
+    # C1552002 is grade 7. Require an exact consigned MPN for grade 8.
+    u1[3:] = ["LFE5U-85F-8BG381C", "", "LFE5U-85F-8BG381C"]
     write_csv(outdir / "roco_pcb_bom_grade8.csv", header, alternate)
     total = sum(row[2] for row in rows)
     print(f"BOM: {len(rows)} lines, {total} designators" + (f", skipped {skipped}" if skipped else ""))
@@ -455,7 +456,7 @@ difference leaves at least 1.8 × 2.2 mm land overlap at each end.
 """
     alternate_note = (
         "For a consigned LFE5U-85F-8BG381C use `roco_pcb_bom_grade8.csv` "
-        "instead of the default BOM with the same CPL and Gerbers. Confirm "
+        "instead of the default BOM with the same CPL and Gerbers. U1 has no catalog ID in that BOM; match the consigned MPN manually. Confirm "
         "availability and A1 orientation with the assembler before payment."
     )
 

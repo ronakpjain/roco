@@ -234,31 +234,32 @@ for name, net in nets.items():
 write("in2.csv", "net mm rails projected_mm", projections)
 print("In2 over multiple In3 nets:", [r[0] for r in projections if r[2] > 1])
 
-# Report asynchronous timing paths separately; this is not external STA.
-report = out.parent / "pnr/timing_seed98.json"
-if report.exists():
+# Check that the expected pad registers survived mapping. Routing delay to
+# these endpoints excludes the analog pad-to-device part of the path.
+for profile, directory in [("bringup", "bringup"), ("performance", "")]:
+    report = out.parents[2] / "soc/build" / directory / "roco_timing.json"
+    result = out / f"{profile}-io.csv"
+    result.unlink(missing_ok=True)
+    if not report.exists():
+        continue
     timing = json.loads(report.read_text())
     endpoints = []
     for net in timing["detailed_net_timings"]:
-        if "sdram_clk" not in net["event"]:
-            continue
         for pin in net["endpoints"]:
-            port = pin["cell"].removesuffix("$tr_io")
-            if (
-                port in nets
-                and nets[port]["group"] == "sdram"
-                and pin["cell"].endswith("$tr_io")
-            ):
-                endpoints.append([port, pin["port"], round(max(pin["delay"]), 3)])
-    for path in timing["critical_paths"]:
-        source = path["path"][0]["from"]
-        if source["cell"].startswith("sdram_dq[") and "sdram_clk" in path["to"]:
-            endpoints.append(
-                [
-                    source["cell"].removesuffix("$tr_io"),
-                    source["port"],
-                    round(sum(t["delay"] for t in path["path"]), 3),
-                ]
-            )
-    write("io.csv", "net port reported_ns", sorted(endpoints, key=lambda r: -r[2]))
-    print("Optional timing report:", report, "; verify RTL revision before use")
+            if pin["cell"].endswith("$IOL") and pin["port"] in ("TXDATA0", "TSDATA0"):
+                endpoints.append(
+                    [pin["cell"], pin["port"], round(max(pin["delay"]), 3)]
+                )
+            if net["driver"].endswith("$IOL") and net["port"] == "INFF":
+                endpoints.append(
+                    [net["driver"], net["port"], round(max(pin["delay"]), 3)]
+                )
+    for port, expected in [("TXDATA0", 37), ("TSDATA0", 16), ("INFF", 16)]:
+        paths = [row for row in endpoints if row[1] == port]
+        assert len({row[0] for row in paths}) == expected, (
+            report,
+            port,
+            "check pad packing",
+        )
+        print(profile, port, "max internal delay ns", max(row[2] for row in paths))
+    write(result.name, "pad port reported_ns", sorted(endpoints, key=lambda r: -r[2]))

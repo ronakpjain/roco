@@ -79,15 +79,28 @@ out.mkdir(parents=True, exist_ok=True)
 # In2 is closer to the split In3 plane than to In1. Record filled copper,
 # including antipads, so the screen can identify multi-rail projections.
 polys = []
+# All three have the same user-facing layer name ("GND").
+ground_names = {
+    pcbnew.In1_Cu: "In1.Cu",
+    pcbnew.In4_Cu: "In4.Cu",
+    pcbnew.In6_Cu: "In6.Cu",
+}
+grounds = {name: [] for name in ground_names.values()}
 for zone in b.Zones():
-    if zone.GetLayer() != pcbnew.In3_Cu:
+    layer = zone.GetLayer()
+    if layer != pcbnew.In3_Cu and layer not in ground_names:
         continue
-    shape = zone.GetFilledPolysList(pcbnew.In3_Cu)
+    shape = zone.GetFilledPolysList(layer)
     for i in range(shape.OutlineCount()):
         ring = shape.Outline(i)
         if shape.HoleCount(i):
             raise ValueError("Expected fractured KiCad fill polygons")
-        polys.append(
-            [zone.GetNetname(), [mm(ring.CPoint(j)) for j in range(ring.PointCount())]]
-        )
+        points = [mm(ring.CPoint(j)) for j in range(ring.PointCount())]
+        if layer == pcbnew.In3_Cu:
+            polys.append([zone.GetNetname(), points])
+        elif zone.GetNetname() == "GND":
+            grounds[ground_names[layer]].append(points)
 (out / "in3.json").write_text(json.dumps(polys))
+if not all(grounds.values()):
+    raise ValueError("Missing GND fill; refill and save the board")
+(out / "ground.json").write_text(json.dumps(grounds))

@@ -10,10 +10,13 @@ from functools import cache
 from pathlib import Path
 
 import numpy as np
-from shapely.geometry import MultiLineString, Polygon
+from shapely import union_all
+from shapely.geometry import MultiLineString, MultiPoint, Polygon
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("profile", nargs="?", default="bringup", choices=["bringup", "performance"])
+parser.add_argument(
+    "profile", nargs="?", default="bringup", choices=["bringup", "performance"]
+)
 selected = parser.parse_args().profile
 out = Path(__file__).resolve().parents[1] / "build/si"
 nets = json.loads((out / "board.json").read_text())
@@ -163,6 +166,8 @@ for name, net in nets.items():
                 y = response(name, r, ramp, cin, 5 if read else cap, z, read)
                 peak, t50, t90, cross = metrics(y)
                 if read or mode == ("s08" if name == "sdram_clk" else "s04"):
+                    if cross != 1:
+                        raise ValueError(f"{name} recrossed half supply with {mode}")
                     # Last time in the invalid region and first departure
                     # from the old level; allow both switching polarities.
                     windows = arrivals.setdefault((name, read), [])
@@ -171,7 +176,10 @@ for name, net in nets.items():
                         for corner in (1, 2):
                             rc, slope, comp, vcc = driver(mode, edge, corner)
                             yc = response(name, rc, slope, comp, cap, z)
-                            metrics(yc)
+                            if metrics(yc)[3] != 1:
+                                raise ValueError(
+                                    f"{name} recrossed half supply at corner {corner}"
+                                )
                             windows.append(threshold_window(yc, vcc, edge))
                 rows.append(
                     [
@@ -207,6 +215,9 @@ clock = arrivals.pop(("sdram_clk", False))
 clk_min = min(a for edge, a, b in clock if edge == "r")
 clk_max = max(b for edge, a, b in clock if edge == "r")
 clk_extra = max(0, max(b - a for edge, a, b in clock if edge == "r") - 1)
+fall_min = min(a for edge, a, b in clock if edge == "f")
+fall_max = max(b for edge, a, b in clock if edge == "f")
+width_extra = max(0, max(b - a for _, a, b in clock) - 1)
 rtl = (out.parents[2] / "soc/rtl/roco_top.sv").read_text()
 timing_rows = []
 for profile, block in zip(
@@ -219,6 +230,13 @@ for profile, block in zip(
         * (int(settings["FORWARD_PHASE"]) + int(settings["FORWARD_FINE"]) / 8)
         / int(settings["MEM_DIV"])
     )
+    # Ideal 50% duty at launch. Only count time guaranteed above VIH or
+    # below VIL across the threshold windows, including §9 note 8.
+    high = period / 2 + fall_min - clk_max
+    low = period / 2 + clk_min - fall_max
+    print(profile, "minimum clock high/low ns:", round(high, 3), round(low, 3))
+    if profile == selected and min(high, low) < 2 + width_extra:
+        raise SystemExit(f"{profile}: SDRAM clock pulse too short")
     for (net, read), cases in arrivals.items():
         earliest = min(a for _, a, b in cases)
         latest = max(b for _, a, b in cases)
@@ -316,6 +334,67 @@ for name, net in nets.items():
     )
 write("in2.csv", "net mm rails projected_mm", projections)
 print("In2 over multiple In3 nets:", [r[0] for r in projections if r[2] > 1])
+
+# Look through both sides of the inner signal layers. Exclude only the
+# local antipads at a net's own vias from the centerline gap calculation.
+ground = {
+    layer: union_all([Polygon(p).buffer(0) for p in paths])
+    for layer, paths in json.loads((out / "ground.json").read_text()).items()
+}
+references = {
+    "F.Cu": ["In1.Cu"],
+    "In2.Cu": ["In1.Cu"],
+    "In5.Cu": ["In4.Cu", "In6.Cu"],
+    "B.Cu": ["In6.Cu"],
+}
+vccio = union_all([p for rail, p in planes if rail == "+3V3"])
+returns = []
+for name, net in nets.items():
+    if not net["group"]:
+        continue
+    via_clearance = MultiPoint(net["vias"]).buffer(0.45)
+    # J20's data holes are inside 1.55 mm circular lands, with 0.15 mm
+    # plane clearance. Report their full projection but gate only beyond it.
+    connector = MultiPoint(
+        [(x, y) for ref, pin, x, y in net["pads"] if ref == "J20" and pin in ("2", "3")]
+    ).buffer(0.94)
+    stitch = max(
+        (min(math.dist(v, g) for g in nets["GND"]["vias"]) for v in net["vias"]),
+        default=0,
+    )
+    for layer, refs in references.items():
+        paths = [[(x, y), (u, v)] for l, _, x, y, u, v in net["tracks"] if l == layer]
+        if not paths:
+            continue
+        trace = MultiLineString(paths).difference(via_clearance)
+        if (
+            name in ("sdram_clk", memclk)
+            and layer == "In2.Cu"
+            and not vccio.covers(trace)
+        ):
+            raise ValueError(f"{name}: clock crosses an In3 split or void")
+        for ref in refs:
+            gap = trace.difference(ground[ref])
+            outside = gap.difference(connector).length
+            returns.append(
+                [
+                    name,
+                    layer,
+                    ref,
+                    round(gap.length, 4),
+                    round(outside, 4),
+                    round(stitch, 3),
+                ]
+            )
+write(
+    "returns.csv",
+    "net layer ground gap_mm outside_connector_mm farthest_stitch_mm",
+    returns,
+)
+print("Projected GND gaps >10 µm:", [r[:4] for r in returns if r[3] > 0.01])
+unexpected = [r for r in returns if r[4] > 0.01]
+if unexpected:
+    raise ValueError(f"Review GND gaps outside launch clearances: {unexpected}")
 
 # Check that the expected pad registers survived mapping. Routing delay to
 # these endpoints excludes the analog pad-to-device part of the path.

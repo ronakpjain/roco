@@ -43,7 +43,8 @@ def check(label, actual, limit, lower=True):
 # TPS62130 §7, initial PWM accuracy; light-load PSM spec is for 22 µF.
 core_lo, core_hi = bounds("R50", "R51", 0.7856, 0.8144)
 for amps in (1.5, 3.0):
-    loss = drop("+1V1", "U1", "R50") * amps / 1.5
+    # Supply drop from the sense tap plus the modeled ground return.
+    loss = (drop("+1V1", "U1", "R50") + drop("GND", "U1", "U53")) * amps / 1.5
     check(f"U1 core PWM {amps:g} A", core_lo - loss, 1.045)
 check("U1 core PWM high", core_hi, 1.155, False)
 check("U1 core PSM high proxy", divider("R50", "R51", 0.8224, 1), 1.155, False)

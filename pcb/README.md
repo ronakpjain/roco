@@ -11,8 +11,11 @@ and in [net rules](docs/net_rules.md). See the
 [PCB layout notes](docs/layout.md) for the floorplan, back-side usage,
 silkscreen and mechanical notes.
 
-**Before fabrication:** review the [external SDRAM timing and signal integrity
-screen](docs/si.md). Passing the release checks leaves external timing open.
+**Hold fabrication.** The [electrical review](docs/si.md) identifies a
+96 MHz SDRAM setup shortfall and lists outstanding prototype checks. See
+the [3D core voltage-drop comparison](docs/core-drop.png),
+[clock return path](docs/clock-comparison.png) and
+[schematic cleanup](docs/schematic-comparison.png).
 
 ## Open and check the project
 
@@ -30,6 +33,8 @@ screen](docs/si.md). Passing the release checks leaves external timing open.
    make -C pcb previews  # KiCad CLI: render library symbols and local footprints
    make -C pcb renders   # KiCad CLI: assembled top, angled and underside PNGs
    make -C pcb reports   # KiCad CLI: write build/erc.rpt and build/drc.rpt
+   make -C pcb schematic # Print the schematic to build/roco-schematic.pdf
+   make -C pcb electrical # 48 MHz screen, turnaround, DC corners and USB; see docs/si.md
    make -C pcb release   # check + DRC + JLCPCB Gerber/BOM/CPL/order package
    ```
 
@@ -170,8 +175,8 @@ sheet for the per-net table.
 - **Fabrication:** 8 layers, 1.6 mm, JLC08161H-3313 target stackup; specify
   filled, planarized, copper-capped vias (IPC-4761 Type VII) for SMT lands.
   The 75 × 75 mm square meets the 70 × 70 mm Standard PCBA minimum without
-  process rails. Run `make -C pcb release` to regenerate the verified JLCPCB
-  fabrication and assembly package.
+  process rails. Run `make -C pcb release` to regenerate the JLCPCB
+  fabrication and assembly files for review.
 
 See the [layout notes](docs/layout.md) and [net rules](docs/net_rules.md) for
 placement and electrical-rule details, and the

@@ -26,11 +26,13 @@ read delay. It cannot verify these limits.
 
 ## Copper and USB
 
-The hot sheet model uses 21.6 nΩ·m copper, 20 µm assumed barrel plating,
-filled polygons, approximate pads and equal sharing across each load's pins.
-See `scripts/dc.py` for currents. At 30 µm grid spacing the largest modeled
-supply drops were 32.42 mV from L1, 6.87 mV from FB1, 20.60 mV from U56
-and 43.90 mV from U7. At 75 µm, U55 to U24 was 19.29 mV. See the
+The hot sheet model uses 21.6 nΩ·m copper, routed drill and land diameters,
+20 µm assumed barrel plating, solid via disks, filled polygons, tracks,
+approximate pads and equal sharing across each load's pins. `drops.json`
+records maximum drop in mV per component, including divider taps. The
+pre-mux input sections use 1 A each to estimate resistance in mΩ; they
+exclude semiconductors and connectors. See `scripts/dc.py` for currents.
+The grid is 30 µm except 75 µm on +3V3. See the
 [core budget](power_budget.md) for feedback and model uncertainty.
 
 The 2-D odd-mode solve gives 87.0 Ω inner and 91.9 Ω outer at 165 µm gap.

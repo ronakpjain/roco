@@ -22,7 +22,7 @@ contacts are harness items. Rows without a part number still need selection.
 | TI TPD2E2U06DRLR | 1 | CC pin ESD protection. |
 | TI TUSB320LIRWBR | 1 | USB-C sink attach and current detection. The USB power path enables at a 3 A advertisement. |
 | Vishay SMBJ6.0CA-E3/52 | 2 | Bidirectional 600 W TVS clamps on USB-C VBUS (D3) and external 5 V input (D4); input bulk is covered by the 22 µF 1210 and 10 µF 0805 entries below. |
-| Alpha & Omega Semiconductor AO4407A | 1 | P-channel reverse-polarity protection MOSFET in series with J2 (13–17 mΩ RDS(on), SO-8; Q32, gate pulldown R372 100 kΩ). |
+| Diodes Inc. DMP2022LSS-13 | 1 | P-channel reverse-polarity protection MOSFET in series with J2 (16 mΩ maximum at −4.5 V, 25 °C, SO-8; Q32, gate pulldown R372 100 kΩ). |
 | JST B2P-VH(LF)(SN) | 1 optional | Keyed external 5 V connector; pin 1 is `EXT_5V_IN` (+5 V) and pin 2 is GND. |
 | VHR-2N + SVH-21T-P1.1 contacts | 1 housing + 2 contacts, optional | Matching external-power harness using 18 AWG wire; pin 1 to +5 V, pin 2 to GND. |
 | Mean Well GST25A05-P1J | 1 optional | External 5 V / 4 A adapter; requires a suitable harness. |

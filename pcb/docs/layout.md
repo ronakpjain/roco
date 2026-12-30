@@ -136,6 +136,6 @@ Verified with `make -C pcb drc`, `make -C pcb routing`,
   - `fifo` (28 nets): `4.29..26.92 mm` (max 2 vias)
   - `spi` (5 nets): `13.98..65.97 mm` (max 2 vias)
   - `other` (6 nets): `24.20..70.27 mm` (max 2 vias)
-- **JLCPCB release package:** 79 BOM lines / 338 placed designators (skipping
+- **JLCPCB release package:** 81 BOM lines / 338 placed designators (skipping
   `FID1–FID6`, `TH1`, `TH2`), 8-layer Gerber + drill archive in
   `pcb/build/jlcpcb/`.

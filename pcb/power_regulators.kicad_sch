@@ -5756,7 +5756,7 @@
 		(dnp no)
 		(uuid "321f9674-6746-49c4-a0e8-8b4fe02f9d7b")
 		(property "Reference" "R80"
-			(at 485.14 266.7 0)
+			(at 481.33 259.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5767,7 +5767,7 @@
 			)
 		)
 		(property "Value" "52.3k 0.1%"
-			(at 485.14 269.24 0)
+			(at 481.33 261.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8321,7 +8321,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 218.44 80.01 0)
+			(at 216.535 80.01 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9145,7 +9145,7 @@
 		(dnp no)
 		(uuid "94b99165-ecd4-439a-be13-37291072cb71")
 		(property "Reference" "R70"
-			(at 203.2 266.7 0)
+			(at 199.39 259.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9156,7 +9156,7 @@
 			)
 		)
 		(property "Value" "31.6k 0.1%"
-			(at 203.2 269.24 0)
+			(at 199.39 261.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12350,7 +12350,7 @@
 		(dnp no)
 		(uuid "e486e61e-2627-48e9-98a0-4f044efbe539")
 		(property "Reference" "FB1"
-			(at 505.46 82.55 0)
+			(at 509.27 82.55 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12360,7 +12360,7 @@
 			)
 		)
 		(property "Value" "120R@100MHz"
-			(at 505.46 85.09 0)
+			(at 509.27 85.09 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

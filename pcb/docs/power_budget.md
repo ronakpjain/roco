@@ -112,10 +112,15 @@ load. Check for supervisor trips and chatter during slow input ramps too.
 ### Protection, supervisor and regulator margins
 
 - **External input reverse protection:** `J2` pin 1 (`EXT_5V_IN`) feeds the
-  drain of P-channel MOSFET `Q32` (AO4407A, SO-8); its source feeds
+  drain of P-channel MOSFET `Q32` ([DMP2022LSS-13](datasheets/DMP2022LSS.pdf), SO-8); its source feeds
   `EXT_5V_RAW`, and `R372` (100 kΩ) pulls the gate to GND. In normal polarity
   the body diode conducts first and then the channel turns on with
-  V_GS ≈ −5 V. Check Q32 heating up to the 3.98 A upper limit.
+  V_GS ≈ −5 V. The AO4407A's lowest specified drive magnitude was 6 V.
+  Q32 now has a 16 mΩ maximum at −4.5 V and 25 °C. At that resistance
+  and 3.98 A, allow 64 mV and 0.254 W. Check hot resistance and startup,
+  and scope hot-plug overshoot: the new limits are ±12 V gate-source
+  and −20 V drain-source. D4's 10.3 V clamp rating applies at its specified
+  pulse current; it sits on the source side of Q32.
   Reversed polarity reverse-biases the body diode, keeps Q32 off and protects
   U6, D4, D2 and the source mux. The still-keyed JST VH harness should use
   pin 1 = +5 V and pin 2 = GND.

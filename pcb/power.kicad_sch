@@ -5495,14 +5495,14 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "roco_parts:AO4407A" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+		(symbol "roco_parts:DMP2022LSS-13" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
 		(property "Reference" "Q" (at 0 12.065 0) (effects (font (size 1.27 1.27)) ))
-		(property "Value" "AO4407A" (at 0 9.525 0) (effects (font (size 1.27 1.27)) ))
+		(property "Value" "DMP2022LSS-13" (at 0 9.525 0) (effects (font (size 1.27 1.27)) ))
 		(property "Description" "P-channel reverse-polarity protection MOSFET, SO-8" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Footprint" "Package_SO:SO-8_3.9x4.9mm_P1.27mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "MPN" "AO4407A" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/AO4407A.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(symbol "AO4407A_1_1"
+		(property "MPN" "DMP2022LSS-13" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/DMP2022LSS.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(symbol "DMP2022LSS-13_1_1"
 		(rectangle (start -12.7 7.62) (end 12.7 -7.62) (stroke (width 0.254) (type default)) (fill (type background)))
 		(pin input line (at -15.24 5.08 0) (length 2.54) (name "G" (effects (font (size 1.016 1.016)))) (number "4" (effects (font (size 1.016 1.016)))))
 		(pin passive line (at -15.24 0 0) (length 2.54) (name "S" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))
@@ -22570,7 +22570,7 @@
 	)
 	(global_label "EXT_5V_IN"
 		(shape passive)
-		(at 619.76 76.2 0)
+		(at 607.06 76.2 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -22579,7 +22579,7 @@
 		)
 		(uuid "77ec7bc1-7b0d-4cb8-9c39-a27bbd5b992c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 619.76 76.2 0)
+			(at 607.06 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22591,7 +22591,7 @@
 		)
 	)
 	(symbol
-		(lib_id "roco_parts:AO4407A")
+		(lib_id "roco_parts:DMP2022LSS-13")
 		(at 590.55 76.2 0)
 		(unit 1)
 		(body_style 1)
@@ -22602,7 +22602,7 @@
 		(dnp no)
 		(uuid "59e6c073-7959-43d3-8de2-5b4ab85367a4")
 		(property "Reference" "Q32"
-			(at 590.55 66.04 0)
+			(at 590.55 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22611,8 +22611,8 @@
 				)
 			)
 		)
-		(property "Value" "AO4407A"
-			(at 590.55 68.58 0)
+		(property "Value" "DMP2022LSS"
+			(at 590.55 67.31 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22632,7 +22632,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/AO4407A.pdf"
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/DMP2022LSS.pdf"
 			(at 590.55 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -22654,7 +22654,7 @@
 				)
 			)
 		)
-		(property "MPN" "AO4407A"
+		(property "MPN" "DMP2022LSS-13"
 			(at 590.55 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -22665,7 +22665,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C16072"
+		(property "LCSC Part #" "C154919"
 			(at 590.55 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -22814,7 +22814,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 575.31 57.15 0)
+		(at 575.31 57.15 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -22836,7 +22836,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 575.31 62.23 0)
+			(at 575.31 52.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22972,7 +22972,7 @@
 	)
 	(wire
 		(pts
-			(xy 605.79 76.2) (xy 619.76 76.2)
+			(xy 605.79 76.2) (xy 607.06 76.2)
 		)
 		(stroke
 			(width 0)

@@ -53600,7 +53600,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "AO4407A"
+		(property "Value" "DMP2022LSS"
 			(at 0 -3.4 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -53613,7 +53613,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/AO4407A.pdf"
+		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/DMP2022LSS.pdf"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -53650,7 +53650,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "AO4407A"
+		(property "MPN" "DMP2022LSS-13"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -53662,7 +53662,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC Part #" "C16072"
+		(property "LCSC Part #" "C154919"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)

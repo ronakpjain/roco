@@ -20,6 +20,13 @@ routing:
 route-inventory: | build
 	$(KICAD_PYTHON) scripts/route_inventory.py
 
+# Optional, with a local copy of Lattice FPGA-MD-02094 v3.0 (see docs/si.md).
+.PHONY: si
+si: | build
+	@test -f build/ecp.zip || { echo "Missing build/ecp.zip; see docs/si.md"; exit 1; }
+	$(KICAD_PYTHON) scripts/si_extract.py
+	uv run --with numpy --with shapely scripts/si.py
+
 build:
 	mkdir -p $@
 

@@ -11,6 +11,9 @@ and in [net rules](docs/net_rules.md). See the
 [PCB layout notes](docs/layout.md) for the floorplan, back-side usage,
 silkscreen and mechanical notes.
 
+**Before fabrication:** review the [external SDRAM timing and signal integrity
+screen](docs/si.md). Passing the release checks leaves external timing open.
+
 ## Open and check the project
 
 1. Install KiCad 10 with its standard symbol, footprint and 3D libraries. On first

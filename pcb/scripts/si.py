@@ -409,7 +409,7 @@ for profile, directory in [("bringup", "bringup"), ("performance", "")]:
     if not report.exists():
         continue
     timing = json.loads(report.read_text())
-    endpoints, captures = [], []
+    endpoints, captures, routes = [], [], {}
     for net in timing["detailed_net_timings"]:
         for pin in net["endpoints"]:
             if pin["cell"].endswith("$IOL") and pin["port"] in ("TXDATA0", "TSDATA0"):
@@ -423,6 +423,14 @@ for profile, directory in [("bringup", "bringup"), ("performance", "")]:
                 captures.append(
                     [net["driver"], "DQCAP", round(max(pin["delay"]), 3)]
                 )
+        route = re.fullmatch(r"g_dq\[(\d+)\]\.rx", net["net"])
+        if route and net["driver"].endswith("u_pad") and net["port"] == "O":
+            # Pad-to-capture-register routing. The placer pins these at
+            # the pads (scripts/place_dq_capture.py); this route was
+            # 5.4 ns before that, straight out of read setup.
+            routes[int(route.group(1))] = round(
+                max(max(pin["delay"]) for pin in net["endpoints"]), 3
+            )
     for port, expected in [("TXDATA0", 37), ("TSDATA0", 16)]:
         paths = [row for row in endpoints if row[1] == port]
         assert len({row[0] for row in paths}) == expected, (
@@ -433,6 +441,15 @@ for profile, directory in [("bringup", "bringup"), ("performance", "")]:
         print(profile, port, "max internal delay ns", max(row[2] for row in paths))
     assert len({row[0] for row in captures}) == 16, (report, "DQ capture packing")
     print(profile, "DQCAP", "max internal delay ns", max(row[2] for row in captures))
+    # The timing model budgets 0.85 ns for pad + capture setup at zero
+    # routing; subtract the measured pad-to-register route per DQ.
+    model = {
+        r[1]: r[3] for r in timing_rows if r[0] == profile and r[2] == "read"
+    }
+    true_read = min(model[f"sdram_dq[{i}]"] - routes[i] for i in range(16))
+    print(profile, "read setup after pad route ns:", round(true_read, 3))
+    if true_read <= 0:
+        raise ValueError(f"{report}: DQ capture routing eats read setup")
     write(
         result.name,
         "pad port reported_ns",

@@ -67,11 +67,13 @@ module roco_top (
   localparam int MEM_DIV = 6;
   localparam int FEEDBACK_DIV = 4;
   localparam int CORE_PHASE = 6;
-  // 2.75 VCO periods (4.78 ns) after launch. DQ capture below uses this
+  // 3.125 VCO periods (5.43 ns) after launch. DQ capture below uses this
   // same forwarded clock, so moving it later costs read setup only through
-  // the clock board delay already in the external budget.
-  localparam int FORWARD_PHASE = 2;
-  localparam int FORWARD_FINE = 6;
+  // the clock board delay already in the external budget. The value
+  // balances write setup against the PLL phase-accuracy allowance in
+  // the external screen (pcb/scripts/si.py).
+  localparam int FORWARD_PHASE = 3;
+  localparam int FORWARD_FINE = 1;
 `endif
 
   logic clk_core;

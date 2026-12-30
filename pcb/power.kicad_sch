@@ -9784,7 +9784,7 @@
 			)
 		)
 		(property "Description" "Type-C controller; ADDR open selects GPIO mode (OUT1/OUT2 current status)"
-			(at 219.71 109.22 0)
+			(at 215.9 152.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17566,7 +17566,7 @@
 			)
 		)
 		(property "Value" "AON_3V0"
-			(at 101.6 364.49 90)
+			(at 91.44 364.49 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18217,7 +18217,7 @@
 			)
 		)
 		(property "Description" "60V 100mA adjustable LDO with power good; DGN exposed pad to GND"
-			(at 326.39 359.41 0)
+			(at 312.42 397.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

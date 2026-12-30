@@ -6272,7 +6272,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "TPD2EUSB30DRTR" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+(symbol "TPD2EUSB30DRTR" (pin_names hide) (in_bom yes) (on_board yes)
 (property "Reference" "U" (at 0 5.715 0) (effects (font (size 1.27 1.27)) ))
 (property "Value" "TPD2EUSB30DRTR" (at 0 -6.35 0) (effects (font (size 1.27 1.27)) ))
 (property "Footprint" "roco:SOT-9X3" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -6280,6 +6280,7 @@
 (property "Datasheet" "${KIPRJMOD}/docs/datasheets/TechPublic-TPD2EUSB30.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Description" "TPD2EUSB30DRTR (Power_Protection:TPD2EUSB30)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "TPD2EUSB30DRTR_1_1"
+(text "ESD" (at 0 0 0) (effects (font (size 1.016 1.016))))
 (rectangle (start -2.54 3.81) (end 2.54 -3.81) (stroke (width 0.254) (type default)) (fill (type background)))
 (pin passive line (at -5.08 0 0) (length 2.54) (name "D+" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))
 (pin passive line (at 5.08 0 180) (length 2.54) (name "D-" (effects (font (size 1.016 1.016)))) (number "2" (effects (font (size 1.016 1.016)))))

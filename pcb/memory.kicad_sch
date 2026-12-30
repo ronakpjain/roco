@@ -3077,7 +3077,7 @@
 	)
 	(wire
 		(pts
-			(xy 304.8 83.82) (xy 304.8 88.9)
+			(xy 304.8 83.82) (xy 304.8 86.36)
 		)
 		(stroke
 			(width 0)
@@ -5111,7 +5111,7 @@
 		(dnp no)
 		(uuid "4707f455-f38e-4bb7-8b63-bc4ba3e24b87")
 		(property "Reference" "C107"
-			(at 262.255 201.93 0)
+			(at 266.7 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5121,7 +5121,7 @@
 			)
 		)
 		(property "Value" "10u"
-			(at 262.255 207.01 0)
+			(at 266.7 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5211,7 +5211,7 @@
 		(dnp no)
 		(uuid "4a6d4e69-fe07-406b-b8c2-2557e23f4fbc")
 		(property "Reference" "C104"
-			(at 142.875 201.93 0)
+			(at 147.32 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5221,7 +5221,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 142.875 207.01 0)
+			(at 147.32 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5467,7 +5467,7 @@
 		(dnp no)
 		(uuid "565549ac-3a26-4154-a123-88c45ad5ad3c")
 		(property "Reference" "C100"
-			(at 31.115 201.93 0)
+			(at 35.56 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5477,7 +5477,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 31.115 207.01 0)
+			(at 35.56 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6026,7 +6026,7 @@
 		(dnp no)
 		(uuid "78d30de0-1aef-41ee-9684-89c448c60966")
 		(property "Reference" "C106"
-			(at 234.315 201.93 0)
+			(at 238.76 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6036,7 +6036,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 234.315 207.01 0)
+			(at 238.76 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6282,7 +6282,7 @@
 		(dnp no)
 		(uuid "87a4e5ee-03ad-486c-bb57-03f1b27ae4be")
 		(property "Reference" "C108"
-			(at 353.695 201.93 0)
+			(at 358.14 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6292,7 +6292,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 353.695 207.01 0)
+			(at 358.14 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6639,7 +6639,7 @@
 		(dnp no)
 		(uuid "9f1a7a93-92d2-4dd3-853f-e6b15e7c0d89")
 		(property "Reference" "C101"
-			(at 59.055 201.93 0)
+			(at 63.5 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6649,7 +6649,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 59.055 207.01 0)
+			(at 63.5 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6739,7 +6739,7 @@
 		(dnp no)
 		(uuid "a3e5698a-d749-42b9-b085-5cb7daa54ee8")
 		(property "Reference" "C102"
-			(at 86.995 201.93 0)
+			(at 91.44 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6749,7 +6749,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 86.995 207.01 0)
+			(at 91.44 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6995,7 +6995,7 @@
 		(dnp no)
 		(uuid "ac89e30c-9697-4ea8-a2dd-f39d91e857f3")
 		(property "Reference" "C105"
-			(at 206.375 201.93 0)
+			(at 210.82 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7005,7 +7005,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 206.375 207.01 0)
+			(at 210.82 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7485,7 +7485,7 @@
 		(dnp no)
 		(uuid "d271387a-418e-4fc3-b45f-b4c8db4384ee")
 		(property "Reference" "C103"
-			(at 114.935 201.93 0)
+			(at 119.38 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7495,7 +7495,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 114.935 207.01 0)
+			(at 119.38 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7653,7 +7653,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 304.8 88.9 0)
+		(at 304.8 86.36 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7664,7 +7664,7 @@
 		(fields_autoplaced yes)
 		(uuid "e5091920-9642-4590-bb46-fca88a19b364")
 		(property "Reference" "#PWR107"
-			(at 304.8 88.9 0)
+			(at 304.8 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7675,7 +7675,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 304.8 93.98 0)
+			(at 299.72 86.36 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7685,7 +7685,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 304.8 88.9 0)
+			(at 304.8 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7696,7 +7696,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 304.8 88.9 0)
+			(at 304.8 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7707,7 +7707,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\""
-			(at 304.8 88.9 0)
+			(at 304.8 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

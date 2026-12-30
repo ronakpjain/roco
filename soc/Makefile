@@ -61,7 +61,7 @@ SIM_SV := $(shell find $(SIM_DIR) -name '*.sv')
 FORMAL_SV := $(shell find formal -name '*.sv')
 FORMAL_SVH := $(shell find formal -name '*.svh')
 ALL_SV := $(RTL_SV) $(SIM_SV) $(FORMAL_SV)
-ALL_SVH := $(RTL_SVH) $(FORMAL_SVH)
+ALL_SVH := $(RTL_SVH) $(FORMAL_SVH) sim/sdram_phy_model.svh
 
 # Yosys reads an explicit, checked-in source list instead of find order; see
 # rtl/synth.f. Paths in the manifest are relative to this directory. One parse
@@ -294,8 +294,8 @@ $(BUILD_DIR)/tb_muldiv.vvp: rtl/core/roco_cpu_divider.sv rtl/core/roco_cpu_mul_p
 test_muldiv: $(BUILD_DIR)/tb_muldiv.vvp
 	$(VVP) $(BUILD_DIR)/tb_muldiv.vvp
 
-$(BUILD_DIR)/tb_sdram_ctrl.vvp: rtl/mem/sdram_ctrl.sv rtl/mem/sdram_cmd_decode.sv sim/sdram_model.sv sim/tb_sdram_ctrl.sv | build
-	$(IVERILOG) -g2012 -I$(RTL_DIR)/common -o $@ \
+$(BUILD_DIR)/tb_sdram_ctrl.vvp: rtl/mem/sdram_ctrl.sv rtl/mem/sdram_cmd_decode.sv sim/sdram_model.sv sim/tb_sdram_ctrl.sv sim/sdram_phy_model.svh | build
+	$(IVERILOG) -g2012 -I$(RTL_DIR)/common -Isim -o $@ \
 		sim/tb_sdram_ctrl.sv rtl/mem/sdram_ctrl.sv rtl/mem/sdram_cmd_decode.sv sim/sdram_model.sv
 
 $(BUILD_DIR)/tb_mem_arbiter.vvp: rtl/mem/mem_arbiter.sv sim/tb_mem_arbiter.sv | build
@@ -319,8 +319,16 @@ test_bus: $(BUILD_DIR)/vl_tb_axi4_xbar/Vtb_axi4_xbar $(BUILD_DIR)/vl_tb_axi4_sdr
 	$(BUILD_DIR)/vl_tb_axi4_apb_bridge/Vtb_axi4_apb_bridge
 	$(VVP) $(BUILD_DIR)/tb_roco_apb_peripherals.vvp
 
-test_sdram: $(BUILD_DIR)/tb_sdram_ctrl.vvp $(BUILD_DIR)/tb_mem_arbiter.vvp
+$(BUILD_DIR)/tb_sdram_io.vvp: rtl/mem/sdram_ctrl.sv rtl/mem/sdram_cmd_decode.sv sim/sdram_model.sv sim/tb_sdram_ctrl.sv sim/sdram_phy_model.svh | build
+	$(IVERILOG) -g2012 -I$(RTL_DIR)/common -Isim -s tb_sdram_ctrl -Ptb_sdram_ctrl.IO_REG=1 -o $@ $(filter %.sv,$^)
+
+$(BUILD_DIR)/tb_sdram_bringup.vvp: rtl/mem/sdram_ctrl.sv rtl/mem/sdram_cmd_decode.sv sim/sdram_model.sv sim/tb_sdram_ctrl.sv sim/sdram_phy_model.svh | build
+	$(IVERILOG) -g2012 -I$(RTL_DIR)/common -Isim -s tb_sdram_ctrl -Ptb_sdram_ctrl.IO_REG=1 -Ptb_sdram_ctrl.CLK_HZ=48000000 -o $@ $(filter %.sv,$^)
+
+test_sdram: $(BUILD_DIR)/tb_sdram_bringup.vvp $(BUILD_DIR)/tb_sdram_io.vvp $(BUILD_DIR)/tb_sdram_ctrl.vvp $(BUILD_DIR)/tb_mem_arbiter.vvp
 	$(VVP) $(BUILD_DIR)/tb_sdram_ctrl.vvp
+	$(VVP) $(BUILD_DIR)/tb_sdram_io.vvp
+	$(VVP) $(BUILD_DIR)/tb_sdram_bringup.vvp
 	$(VVP) $(BUILD_DIR)/tb_mem_arbiter.vvp
 
 $(BUILD_DIR)/tb_mmu.vvp: $(RTL_SV) sim/tb_mmu.sv | build
@@ -443,13 +451,22 @@ test_isa_soc: $(BUILD_DIR)/tb_soc.vvp
 	$(PYTHON) scripts/run_isa_tests.py --sim soc --riscv-prefix $(RISCV)- --suite rv32ua
 
 BOOT_SIM := $(BUILD_DIR)/vl_tb_soc_boot/Vtb_soc_boot
-BOOT_SIM_SRC := $(SIM_RTL) $(RTL_SVH) sim/tb_soc_boot.sv sim/sdram_model.sv sim/spi_nor_model.sv sim/uart_console.cpp
+BOOT_SIM_SRC := $(SIM_RTL) $(RTL_SVH) sim/sdram_phy_model.svh sim/tb_soc_boot.sv sim/sdram_model.sv sim/spi_nor_model.sv sim/uart_console.cpp
 $(BOOT_SIM): $(BOOT_SIM_SRC) | build
-	$(VERILATOR) $(VL_FLAGS) --top-module tb_soc_boot -Mdir $(BUILD_DIR)/vl_tb_soc_boot $(filter %.sv,$^) $(abspath $(filter %.cpp,$^))
+	$(VERILATOR) $(VL_FLAGS) -Isim --top-module tb_soc_boot -Mdir $(BUILD_DIR)/vl_tb_soc_boot $(filter %.sv,$^) $(abspath $(filter %.cpp,$^))
+
+BRINGUP_SIM := $(BUILD_DIR)/vl_tb_bringup/Vtb_soc_boot
+$(BRINGUP_SIM): $(BOOT_SIM_SRC) | build
+	$(VERILATOR) $(VL_FLAGS) -Isim --top-module tb_soc_boot -GCLK_HZ=48000000 -GIO_REG=1 -GFLASH_ENABLE=1 -Mdir $(BUILD_DIR)/vl_tb_bringup $(filter %.sv,$^) $(abspath $(filter %.cpp,$^))
+
+.PHONY: test_bringup
+test_bringup: $(BRINGUP_SIM) $(BUILD_DIR)/hello_boot.packet.hex
+	$(BRINGUP_SIM) +flash=$(BUILD_DIR)/hello_boot.packet.hex
+	$(BRINGUP_SIM) +packet=$(BUILD_DIR)/hello_boot.packet.hex
 
 FLASH_SIM := $(BUILD_DIR)/vl_tb_soc_flash/Vtb_soc_boot
 $(FLASH_SIM): $(BOOT_SIM_SRC) | build
-	$(VERILATOR) $(VL_FLAGS) --top-module tb_soc_boot -GFLASH_ENABLE=1 -Mdir $(BUILD_DIR)/vl_tb_soc_flash $(filter %.sv,$^) $(abspath $(filter %.cpp,$^))
+	$(VERILATOR) $(VL_FLAGS) -Isim --top-module tb_soc_boot -GFLASH_ENABLE=1 -Mdir $(BUILD_DIR)/vl_tb_soc_flash $(filter %.sv,$^) $(abspath $(filter %.cpp,$^))
 
 $(BUILD_DIR)/bad_crc.packet.hex: $(BUILD_DIR)/hello_boot.packet.hex
 	$(PYTHON) -c 'import pathlib, sys; data = pathlib.Path(sys.argv[1]).read_text().splitlines(); data[12] = f"{int(data[12], 16) ^ 1:02x}"; pathlib.Path(sys.argv[2]).write_text("\n".join(data) + "\n")' $< $@
@@ -563,7 +580,7 @@ synth_check:
 # Prerequisites keep a stale netlist from surviving edits to the list, this
 # Makefile or the RTL headers.
 $(BUILD_DIR)/roco.json: Makefile $(SYNTH_MANIFEST) $(RTL_SV) $(RTL_SVH) | synth_check build
-	$(YOSYS) -p "read_verilog -sv -I$(RTL_DIR)/common $(SYNTH_SV); synth_ecp5 -top roco_top -json $@"
+	$(YOSYS) -p "read_verilog -sv $(BOARD_DEFINES) -I$(RTL_DIR)/common $(SYNTH_SV); synth_ecp5 -top roco_top -json $@"
 
 # Share routing settings between timing measurements and the shipped bitstream.
 PNR_SEED ?= 98
@@ -595,15 +612,24 @@ timing_eval_test:
 
 bitstream: $(BUILD_DIR)/roco.bit
 
+# Keep the conservative board profile isolated from the 96 MHz timing build.
+.PHONY: bringup
+bringup:
+	mkdir -p $(BUILD_DIR)/bringup
+	sed 's/NET "clk_mem" 96 MHz/NET "clk_mem" 48 MHz/' constraints/roco.lpf > $(BUILD_DIR)/bringup/roco.lpf
+	$(MAKE) bitstream BUILD_DIR=$(BUILD_DIR)/bringup BOARD_DEFINES=-DROCO_BRINGUP BOARD_LPF=$(BUILD_DIR)/bringup/roco.lpf
+
+BOARD_LPF ?= constraints/roco.lpf
+
 # Re-route when a command-line seed or routing flag changes.
 .PHONY: force_pnr_options
 $(BUILD_DIR)/pnr_options: force_pnr_options | build
 	@printf '%s\n' "$(NEXTPNR)" "$(PNR_DEVICE)" "$(PNR_SEED)" "$(PNR_FLAGS)" "$(PNR_FLOORPLAN)" > $@.tmp
 	@cmp -s $@.tmp $@ || mv $@.tmp $@
 
-$(BUILD_DIR)/roco.config: $(BUILD_DIR)/roco.json constraints/roco.lpf Makefile $(BUILD_DIR)/pnr_options
+$(BUILD_DIR)/roco.config: $(BUILD_DIR)/roco.json $(BOARD_LPF) Makefile $(BUILD_DIR)/pnr_options
 	$(NEXTPNR) $(PNR_DEVICE) --package CABGA381 --speed 6 $(PNR_FLAGS) $(PNR_FLOORPLAN) \
-		--json $(BUILD_DIR)/roco.json --lpf constraints/roco.lpf \
+		--json $(BUILD_DIR)/roco.json --lpf $(BOARD_LPF) \
 		--seed $(PNR_SEED) --textcfg $@.tmp \
 		--report $(BUILD_DIR)/roco_timing.json --detailed-timing-report \
 		--log $(BUILD_DIR)/roco_route.log

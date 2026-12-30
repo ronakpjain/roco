@@ -205,6 +205,17 @@ module axi4_xbar (
   /// @{
   output logic f_ram_wphase,
   output logic [3:0] f_ram_wowner,
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+  output logic [1:0] f_w_entries,
+  output axi4_w_t f_w_tail,
+  output logic f_ram_rd_data,
+  output logic [1:0] f_ram_wr_phase,
+  output logic [1:0] f_ram_ar_count0,
+  output logic [1:0] f_ram_r_m0_count,
+  output logic [1:0] f_ram_r_m1_count,
+  output axi4_r_t f_ram_r_m0_head,
+  output axi4_r_t f_ram_r_m1_head,
+`endif
 `endif
 `ifdef ROCO_SOC_DC_CLIENT_FORMAL
   output logic f_ram_read_d,
@@ -252,6 +263,14 @@ module axi4_xbar (
   logic [$bits(m0_w)-1:0] mw[9], sw[2];
   logic [$bits(m0_r)-1:0] mr[9], sr[2];
   logic [$bits(m0_b)-1:0] mb[9], sb[2];
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+  logic [$bits(m0_r)-1:0] f_r_slot0[9];
+  logic [1:0] f_r_count[9];
+  assign f_ram_r_m0_count = f_r_count[0];
+  assign f_ram_r_m1_count = f_r_count[1];
+  assign f_ram_r_m0_head = f_r_slot0[0];
+  assign f_ram_r_m1_head = f_r_slot0[1];
+`endif
   logic [8:0] mrr;
   assign mrr = {
     m8_r_ready,
@@ -490,9 +509,17 @@ axi4_aw_t f_saw0;
     assign unused_response_fields = ^{r.id, r.data, r.resp, b.id, b.resp};
     // Slave-side slices register the 9:1 owner muxes (AR/AW/W); R/B are
     // sliced per master in g_return to keep beat->owner pairing.
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+    logic [1:0] aw_slice_count;
+    logic [1:0] ar_slice_count;
+`endif
     axi4_register_slice #(
         .WIDTH($bits(m0_ar))
     ) u_ar_slice (
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+        .f_entries(ar_slice_count),
+        .f_slot0(),
+`endif
         .clk(clk),
         .rst(rst),
         .s_data(ar),
@@ -503,6 +530,10 @@ axi4_aw_t f_saw0;
     axi4_register_slice #(
         .WIDTH($bits(m0_aw))
     ) u_aw_slice (
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+        .f_entries(aw_slice_count),
+        .f_tail(),
+`endif
         .clk(clk),
         .rst(rst),
         .s_data(aw),
@@ -514,12 +545,52 @@ axi4_aw_t f_saw0;
     // slave always observes AW before W. AR stays push-side: R has no such
     // ordering constraint and the earlier advance shortens miss latency.
     logic w_out_v, w_out_last;
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+    logic [1:0] slice_count;
+    axi4_w_t slice_tail;
+    if (s == 0) begin
+      assign f_w_entries = slice_count;
+      assign f_w_tail = slice_tail;
+      assign f_ram_rd_data = rd[0] == Data;
+      assign f_ram_wr_phase = wr[0];
+      assign f_ram_ar_count0 = ar_slice_count;
+    end
+`endif
     assign aw_out_v[s] = saw[s][$bits(m0_aw)-1];
     assign w_out_v = sw[s][$bits(m0_w)-1];
     assign w_out_last = sw[s][0];
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+    // Slice beats belong to the matching write phase.  The AW slice holds
+    // at most one address until its owner advances to Data; the terminal W
+    // beat cannot have a queued successor.
+    if (s == 0) begin : g_s0_wr_check
+      always_ff @(posedge clk) begin
+        if (!rst) begin
+          assert (aw_slice_count <= 2'd1);
+          if (aw_out_v[s]) assert (wr[s] == Address);
+          if (w_out_v) assert (wr[s] == Data);
+          if (w_out_v && w_out_last) assert (slice_count == 2'd1);
+        end
+      end
+    end
+    if (s == 0) begin : g_s0_ar_check
+      always_ff @(posedge clk) begin
+        if (!rst) begin
+          assert (ar_slice_count <= 2'd1);
+          if (sar[s][$bits(m0_ar)-1]) assert (rd[s] == Data);
+          if (rd[s] == Address || rd[s] == Idle) assert (ar_slice_count == 2'd0);
+          if (rd[s] == Data && r.valid) assert (ar_slice_count == 2'd0);
+        end
+      end
+    end
+`endif
     axi4_register_slice #(
         .WIDTH($bits(m0_w))
     ) u_w_slice (
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+        .f_entries(slice_count),
+        .f_tail(slice_tail),
+`endif
         .clk(clk),
         .rst(rst),
         .s_data(w),
@@ -574,6 +645,24 @@ axi4_aw_t f_saw0;
 
   for (genvar m = 0; m < 9; m++) begin : g_return
     localparam logic [3:0] Master = 4'(m);
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+    logic [1:0] response_count;
+    if (m == 2) begin : g_boot_response
+      always_ff @(posedge clk) begin
+        if (!rst) begin
+          // The boot master only targets SDRAM, and it cannot issue a
+          // second request before consuming the first response.
+          assert (wr[1] == Idle || wo[1] != Master);
+          assert (response_count <= 1);
+          if (response_count != 0) begin
+            assert (m2_b_ready);
+            assert (wr[0] == Idle || wo[0] != Master);
+          end
+          if (wr[0] == Response && wo[0] == Master) assert (m2_b_ready);
+        end
+      end
+    end
+`endif
     logic r0;
     assign r0 = ro[0] == Master;
     logic r1;
@@ -602,6 +691,10 @@ axi4_aw_t f_saw0;
         .f_count(f_r_count[m]),
         .f_head(f_r_head[m]),
 `endif
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+        .f_entries(f_r_count[m]),
+        .f_slot0(f_r_slot0[m]),
+`endif
         .m_ready(mrr[m])
     );
     axi4_register_slice #(
@@ -615,6 +708,9 @@ axi4_aw_t f_saw0;
 `ifdef ROCO_SOC_MMIO_FORMAL
         .f_count(f_b_count[m]),
         .f_head(f_b_head[m]),
+`endif
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+        .f_entries(response_count),
 `endif
         .m_ready(mbr[m])
     );

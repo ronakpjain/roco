@@ -36,11 +36,31 @@ module axi4_register_slice #(
   output logic [1:0] f_count,  ///< Formal FIFO occupancy.
   output logic [WIDTH-1:0] f_head,  ///< Formal head payload (valid when count != 0).
 `endif
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+  output logic [1:0] f_entries,  ///< Occupancy observed by the memory checker.
+  output logic [WIDTH-1:0] f_tail,  ///< Second payload when both slots are full.
+  output logic [WIDTH-1:0] f_slot0,  ///< Head payload of the FIFO.
+`endif
   input logic m_ready  ///< Downstream accepts the current beat.
 );
 
   logic [WIDTH-1:0] e0, e1;
   logic [1:0] count;
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+  assign f_entries = count;
+  assign f_tail = e1;
+  assign f_slot0 = e0;
+  // Local slice invariants: occupancy never exceeds the two entries and
+  // occupied slots hold valid beats.  These keep the memory composition's
+  // FIFO observations sound under induction.
+  always_ff @(posedge clk) begin
+    if (!rst) begin
+      assert (count <= 2'd2);
+      if (count != 0) assert (e0[WIDTH-1]);
+      if (count == 2) assert (e1[WIDTH-1]);
+    end
+  end
+`endif
   logic push, pop;
   logic valid_out;
 

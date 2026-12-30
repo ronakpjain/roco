@@ -89,20 +89,15 @@ checkers now sample `clk_mem`/`rst_mem` in integrated jobs, but SymbiYosys's
 `formalff -clk2ff` pass assumes one implicit global clock and collapses all
 clocked flip-flops onto it. The SoC model therefore still does not compose two
 independent clock domains: a minimal two-counter BMC test cannot distinguish
-`clk` from `clk_mem` under this flow. The remaining induction gap is the
-core/memory reset epoch. `checks/soc/sdram_memory.svh` relates the core-domain
-`f_ram_write_left`/`native_cell` state to memory-domain adapter and pin
-beats; a core-only reset makes those diverge. In the representative
-`soc-sdram-memory` induction witness, step 60 has `rst=1`, `rst_mem=0`,
-`f_ram_write_left=0`, `active=1`, `length=12`, `transferred=4`, with
-`native_cell` reset to `initial_cell` while `axi_cell` retains the accepted
-write. At step 90 both resets are low, but `f_ram_write_left=0` while the
-memory burst still has seven beats outstanding. `roco_top` asserts both
-resets from the same `app_reset_n`/PLL-lock source, but `roco_soc` exposes
-independent `rst`/`rst_mem` inputs, so the integrated proof does not assume
-they are merged. The cache data/coherence watchers are enabled only on hart 0;
-hart 1 CPU provenance uses the same watched-word signals but hart 1 writes are
-not tracked by the reference model. These jobs stay out of the automatic gate
+`clk` from `clk_mem` under this flow. The integrated SDRAM checker uses the
+single-clock `tb_soc` reset contract: `rst_mem == rst` on every step.
+Either input can initiate a new shared epoch at any time. This excludes
+the artificial core-only reset that cleared the native memory model while
+the pin model retained a previous write. The board's separate synchronizers
+and their relative release timing still need multi-clock verification.
+The cache data/coherence watchers are enabled only on hart 0. The backing
+model observes both harts' writebacks but does not track private dirty data
+inside hart 1. These jobs stay out of the automatic gate
 until those boundaries are modeled.
 
 ### Unbounded safety proofs
@@ -272,14 +267,20 @@ instruction when the response mux used the current request's region.
 ## Whole-SoC SDRAM memory coherence (unbounded)
 
 ```sh
+bash formal/run.sh axi-cdc-writes prove
+bash formal/run.sh axi-cdc-writes cover
 bash formal/run.sh soc-sdram-memory prove
 ```
 
-This runs the SDRAM memory checker on the actual default `roco_soc`, with
+`axi-cdc-writes` checks the actual bridge with independent address and data
+backpressure. It compares the accepted payloads with the request toggles and
+downstream outputs. The cover cases stall each channel while the other drains.
+
+`soc-sdram-memory` runs the SDRAM memory checker on the actual default `roco_soc`, with
 normal UART boot, every CPU/cache/page-walk master, and no internal cutpoints.
-Only initial reset and an ideal sparse BL2/CL3 memory device at the external
-SDRAM data pins are assumed. Subsequent resets and other external inputs are
-unconstrained. An arbitrary word tracks accepted AXI writes independently
+The two external resets start asserted and remain paired. The model uses
+an ideal sparse BL2/CL3 memory device at the external SDRAM data pins.
+An arbitrary word tracks accepted AXI writes independently
 from the actual WRITE pins and byte masks; AXI reads of that word must return
 the resulting value, and B cannot precede completion at the pins.
 
@@ -288,17 +289,19 @@ pin-cell model and induction assertions. The mem-side checkers sample
 `clk_mem`/`rst_mem` in this integrated job; the standalone harness keeps its
 single `clk`/`rst`. SymbiYosys still runs `formalff -clk2ff`, which assumes
 one implicit global clock, so the SoC job does not formally model two
-independent clock domains. Its remaining induction failure is the independent
-core/memory reset epoch described in the local-status section above, so
-`soc-sdram-memory` remains a local experiment. The standalone `sdram-link`
+independent clock domains. The paired reset contract is described above;
+`soc-sdram-memory` passed k-induction with the direct controller interface. The standalone `sdram-link`
 and `sdram-memory` jobs remain green. The adapter's upstream AXI contract
 (stability, WLAST and burst shape) is assumed at the CDC composition boundary,
 just as in the standalone job; `xbar` proves the core-side routing and payload
 preservation. The SoC job focuses on pin data, coherence and cache ownership.
 Independent native-port address counters follow accepted I-cache and D-cache
 bursts through routing and AXI response conversion. Every refill of the
-tracked word must match memory. Another word updates only from native D-cache
-and boot-loader writes, including byte enables, and must equal the AXI copy.
+tracked word must match memory at the time of the adapter response. The
+native model updates on D-cache and boot-loader writes, including byte
+enables. It must equal the AXI copy with up to three pending writes applied
+in order (two crossbar slots and one bridge slot). Each adapter write must
+match the oldest pending address, data and mask.
 Together these assertions connect native cache/boot traffic to the SDRAM pins;
 they do not assume the cache's backing-read data contract internally.
 Reset starts a new memory epoch. This proves native memory traffic through
@@ -316,7 +319,7 @@ On the actual default SoC, the job checks that each SDRAM lookup owns a live
 MEM packet until its ready-qualified commit, with the original word address.
 A new lookup may overlap the older packet only on its commit edge. The job
 retains the `soc-ram` ingress assertions. It uses `smtbmc bitwuzla` k-induction,
-not PDR, and its induction does not currently close. `soc-ram` does not define
+and passed induction with the current ownership assertions. `soc-ram` does not define
 `ROCO_SOC_DC_CLIENT_FORMAL`, so it does not include this ownership set.
 
 Beat counts, `LAST`, alignment and native-port stability are checked in the
@@ -332,7 +335,7 @@ checks ownership and transport; `soc-dcache-memory` below composes the data
 contract, flush exclusion and cancellation across restart. Inactive lookup
 inputs may change freely; the cache retains the accepted address and format.
 
-## Whole-SoC CPU data-port memory coherence (unbounded)
+## Whole-SoC CPU data-port memory coherence (bounded verification)
 
 ```sh
 bash formal/run.sh soc-dcache-memory prove
@@ -340,8 +343,8 @@ bash formal/run.sh soc-dcache-memory prove
 
 On the actual default SoC, the D-cache checker runs together with the real
 CPU, AXI fabric, SDRAM controller and sparse pin-level memory device. One
-arbitrary physical word has a reference updated only by CPU-port stores and
-native boot writes. Ready CPU reads must return that word on both the raw
+arbitrary physical word has a reference updated by hart 0 CPU stores, peer
+writebacks and native boot writes. Ready CPU reads must return that word on both the raw
 and formatted forwarding ports. The checker follows both physical cache
 copies through hits, byte stores, refills, conflicts and dirty writeback;
 flush completion requires the reference to equal backing memory.
@@ -351,9 +354,9 @@ with an explicit canceled-lookup state for CPU reset.
 Independent cache and fabric scoreboards agree on each beat and address;
 the backing shadow is related to the independent pin-level memory copy,
 including write halfwords still in flight.
-Only initial global reset and the ideal external BL2/CL3 device are assumed.
-The elaborated assumption set contains no D-cache, CPU or internal bus
-constraints. Other external inputs and subsequent resets are unconstrained.
+This job inherits the paired external reset, sparse BL2/CL3 device and AXI
+protocol assumptions described above. It does not check independent reset
+release between the core and memory domains.
 
 CPU reset can abandon a lookup while the cache finishes its outstanding
 work. The checker retains that lookup until the maintenance reset, prohibits
@@ -363,7 +366,8 @@ equal backing memory. Boot writes are admitted only with invalid cache lines
 and update the memory references with their actual byte enables. Global reset
 alone begins a fresh memory epoch.
 
-This proves the SDRAM data path from the CPU's physical memory port through
+The eight-step BMC passed. Induction remains open. The checker follows
+the SDRAM data path from the CPU's physical memory port through
 the cache and pins, including boot replacement. It does not compare the
 CPU's addresses, store values or instruction results against an ISA model,
 or prove Sv32 architectural permissions. The I-cache response is composed

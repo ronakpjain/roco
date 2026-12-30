@@ -51,6 +51,7 @@ module dcache #(
   input logic formal_global_reset,
   input logic formal_flush_clean,
   input logic formal_external_write,
+  input logic formal_external_boot,
   input logic [31:0] formal_external_data,
   input logic [3:0] formal_external_be,
   output logic [22:0] formal_beat_word,
@@ -62,6 +63,32 @@ module dcache #(
   output logic formal_abandoned,
   output logic [22:0] formal_cpu_word,
   output logic [31:0] formal_arch_data,
+  input logic [22:0] formal_probe_hub,
+  input logic [22:0] formal_probe_miss0,
+  input logic [22:0] formal_probe_miss1,
+  output logic [3:0] formal_probe_hit,
+  output logic [3:0] formal_probe_dirty,
+  output logic [3:0] formal_state,
+  output logic formal_flush_active,
+  output logic formal_probe_active,
+  output logic formal_probe_pending,
+  output logic formal_probe_entry,
+  output logic formal_full_entry,
+  output logic formal_resume_fill,
+  output logic formal_pending_miss,
+  output logic formal_lookup_valid,
+  output logic formal_lookup_hit,
+  output logic formal_replay_lookup,
+  output logic formal_snoop_q_valid,
+  output logic formal_snoop_q_match,
+  output logic formal_snoop_q_dirty,
+  output logic [22:0] formal_snoop_line,
+  output logic formal_snoop_drop,
+  output logic formal_snoop_probe_match,
+  output logic formal_filling,
+  output logic formal_flush_busy,
+  output logic [22:0] formal_write_line,
+  output logic [2:0] formal_beat,
 `endif
 `ifdef ROCO_SOC_FENCE_FORMAL
   output logic f_idle,
@@ -398,7 +425,8 @@ module dcache #(
       fill_lookup_q <= lu_valid && filling;
       fill_word_q <= (read_addr[24:IDX_LO] == miss_line_word[22:OFF_BITS]) &&
                      (read_addr[OFF_BITS+1:2] < beat);
-      if (lu_valid) replay_lookup <= filling;
+      if (full_flush_entry) replay_lookup <= 1'b0;
+      else if (lu_valid) replay_lookup <= filling;
       else if (start_miss || (cm_valid && cm_ready)) replay_lookup <= 1'b0;
       lookup_valid_q <= lu_valid && state == S_IDLE;
       if (lu_valid) lookup_hit_q <= state == S_IDLE && valid_ram[ex_idx] && ex_tag_match;
@@ -443,6 +471,45 @@ module dcache #(
   endfunction
   // The forwarding mirror is never used for writeback or flush reads.
   assign forward_raddr = read_addr[IDX_HI:2];
+`ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
+  logic [IDX_BITS-1:0] formal_idx[0:3];
+  logic [MEM_TAG_BITS-1:0] formal_tag[0:3];
+  assign formal_idx[0] = formal_memory_addr[OFF_BITS+:IDX_BITS];
+  assign formal_tag[0] = formal_memory_addr[22:OFF_BITS+IDX_BITS];
+  assign formal_idx[1] = formal_probe_hub[OFF_BITS+:IDX_BITS];
+  assign formal_tag[1] = formal_probe_hub[22:OFF_BITS+IDX_BITS];
+  assign formal_idx[2] = formal_probe_miss0[OFF_BITS+:IDX_BITS];
+  assign formal_tag[2] = formal_probe_miss0[22:OFF_BITS+IDX_BITS];
+  assign formal_idx[3] = formal_probe_miss1[OFF_BITS+:IDX_BITS];
+  assign formal_tag[3] = formal_probe_miss1[22:OFF_BITS+IDX_BITS];
+  for (genvar probe = 0; probe < 4; probe = probe + 1) begin : g_formal_probe
+    assign formal_probe_hit[probe] = valid_ram[formal_idx[probe]] &&
+        tag_ram[formal_idx[probe]] == formal_tag[probe];
+    assign formal_probe_dirty[probe] = formal_probe_hit[probe] && dirty_ram[formal_idx[probe]];
+  end
+  assign formal_state = state;
+  assign formal_flush_active = flush_active;
+  assign formal_probe_active = probe_writeback_active;
+  assign formal_probe_pending = probe_writeback_pending;
+  assign formal_probe_entry = probe_writeback_entry;
+  assign formal_full_entry = full_flush_entry;
+  assign formal_resume_fill = resume_fill;
+  assign formal_pending_miss = pending_miss;
+  assign formal_lookup_valid = lookup_valid_q;
+  assign formal_lookup_hit = lookup_hit_q;
+  assign formal_replay_lookup = replay_lookup;
+  assign formal_snoop_q_valid = snoop_q_valid;
+  assign formal_snoop_q_match = snoop_q_match;
+  assign formal_snoop_q_dirty = snoop_q_dirty;
+  assign formal_snoop_line = {snoop_q_line, {OFF_BITS{1'b0}}};
+  assign formal_snoop_drop = snoop_drop;
+  assign formal_snoop_probe_match = snoop_probe_match;
+  assign formal_filling = filling;
+  assign formal_flush_busy = flush_busy;
+  assign formal_write_line = (state == S_WB_REQ || state == S_WB_RD ||
+                              state == S_WB_WR) ? victim_word : flush_word;
+  assign formal_beat = 3'(beat);
+`endif
 `ifdef ROCO_DCACHE_MEMORY_FORMAL
   // These two nets are also consumed by the forwarding-RAM generate block,
   // so they live at module scope even when this instance's checker is off.
@@ -850,5 +917,12 @@ module dcache #(
       tag_ram[miss_idx] <= miss_tag;
     end
   end
+
+`ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
+  // Local structural invariants for both SoC caches. The single-cache data
+  // checker only watches one instance; composition needs both instances'
+  // metadata to stay mutually consistent with the coherence hub.
+  `include "checks/mem/dcache_structural.svh"
+`endif
 
 endmodule : dcache

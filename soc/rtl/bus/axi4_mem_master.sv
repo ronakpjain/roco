@@ -34,6 +34,7 @@ module axi4_mem_master (
   input logic [31:0] addr,  ///< Byte address.
   input logic [3:0] len,  ///< Number of beats minus one.
   output logic ready,  ///< Request accepted this cycle.
+  output logic busy,  ///< A transaction is active.
   input logic wvalid,  ///< Write beat is valid.
   output logic wready,  ///< Write beat accepted.
   input logic [31:0] wdata,  ///< Write data.
@@ -51,6 +52,10 @@ module axi4_mem_master (
   /// @{
   output logic [4:0] f_write_left,
   /// @}
+`endif
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+  output logic [1:0] f_state,  ///< Transaction FSM state.
+  output logic [3:0] f_remaining,  ///< Write beats remaining minus one.
 `endif
   /// @name AXI4 master ports
   /// @{
@@ -88,6 +93,7 @@ module axi4_mem_master (
   };
   assign w_payload = {state == Write && wvalid, wdata, wbe, remaining == 0};
   assign ready = state == Idle && (we ? aw_ready : ar_ready);
+  assign busy = state != Idle;
   assign wready = state == Write && w_ready;
   assign r_ready = state == Read;
   logic unused_response_fields;
@@ -100,6 +106,10 @@ module axi4_mem_master (
   assign write_done = state == Reply && b.valid;
 `ifdef ROCO_SOC_RAM_FORMAL
   assign f_write_left = state == Write ? 5'(remaining) + 5'd1 : 5'd0;
+`endif
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+  assign f_state = state;
+  assign f_remaining = remaining;
 `endif
 
   always_ff @(posedge clk or posedge rst) begin

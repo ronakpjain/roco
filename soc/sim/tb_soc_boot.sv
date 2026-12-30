@@ -10,6 +10,7 @@
 
 module tb_soc_boot #(
     parameter int CLK_HZ = 96_000_000,
+    parameter bit IO_REG = 1'b0,
     parameter bit FLASH_ENABLE = 1'b0
 );
   // Simulation-only rate: the UART pin is bit-banged here, so a high
@@ -17,7 +18,7 @@ module tb_soc_boot #(
   // simulator. DIV = 8 still leaves the receiver enough cycles to
   // resynchronise between back-to-back boot bytes. The board top keeps
   // its 115200 host rate.
-  localparam int BAUD = 12_000_000;
+  localparam int BAUD = CLK_HZ / 8;
   localparam int DIV  = CLK_HZ / BAUD;
 
   logic clk;
@@ -28,18 +29,18 @@ module tb_soc_boot #(
   logic uart_tx;
   logic flash_cs_n, flash_sck, flash_mosi, flash_miso;
 
-  logic [12:0] sdram_a;
-  logic [1:0] sdram_ba;
-  logic [1:0] sdram_dqm;
-  logic sdram_cs_n;
-  logic sdram_ras_n;
-  logic sdram_cas_n;
-  logic sdram_we_n;
+  logic [12:0] sd_a;
+  logic [1:0] sd_ba;
+  logic [1:0] sd_dqm;
+  logic sd_cs_n;
+  logic sd_ras_n;
+  logic sd_cas_n;
+  logic sd_we_n;
   logic sdram_cke;
   logic sdram_clk;
-  logic [15:0] sdram_dq_out;
-  logic sdram_dq_oe;
-  logic [15:0] sdram_dq_in;
+  logic [15:0] sd_dq_out;
+  logic sd_dq_oe;
+  logic [15:0] sd_dq_in;
   logic [15:0] model_dq_out;
   logic model_dq_oe;
   logic [15:0] dq_bus;
@@ -97,11 +98,12 @@ module tb_soc_boot #(
     end
   end
 
-  assign dq_bus = sdram_dq_oe ? sdram_dq_out : (model_dq_oe ? model_dq_out : 16'hzzzz);
-  assign sdram_dq_in = dq_bus;
+  `include "sdram_phy_model.svh"
 
-  roco_soc #(
+roco_soc #(
       .CLK_HZ(CLK_HZ),
+      .MEM_CLK_HZ(CLK_HZ),
+      .SDRAM_IO_REG(IO_REG),
       .BAUD(BAUD),
       .BOOT_OVERRIDE(1'b0),
       .FLASH_ENABLE(FLASH_ENABLE)
@@ -118,20 +120,30 @@ module tb_soc_boot #(
       .flash_cs_n(flash_cs_n),
       .flash_mosi(flash_mosi),
       .flash_miso(flash_miso),
-      .sdram_a(sdram_a),
-      .sdram_ba(sdram_ba),
-      .sdram_dqm(sdram_dqm),
-      .sdram_cs_n(sdram_cs_n),
-      .sdram_ras_n(sdram_ras_n),
-      .sdram_cas_n(sdram_cas_n),
-      .sdram_we_n(sdram_we_n),
+      .sdram_a(sd_a),
+      .sdram_ba(sd_ba),
+      .sdram_dqm(sd_dqm),
+      .sdram_cs_n(sd_cs_n),
+      .sdram_ras_n(sd_ras_n),
+      .sdram_cas_n(sd_cas_n),
+      .sdram_we_n(sd_we_n),
       .sdram_cke(sdram_cke),
       .sdram_clk(sdram_clk),
-      .sdram_dq_out(sdram_dq_out),
-      .sdram_dq_oe(sdram_dq_oe),
-      .sdram_dq_in(sdram_dq_in),
+      .sdram_dq_out(sd_dq_out),
+      .sdram_dq_oe(sd_dq_oe),
+      .sdram_dq_in(sd_dq_in),
       .halted(halted),
-      .exit_code(exit_code)
+      .exit_code(exit_code),
+      .trace0_valid(),
+      .trace0_pc(),
+      .trace0_instr(),
+      .trace0_rd(),
+      .trace0_wdata(),
+      .trace1_valid(),
+      .trace1_pc(),
+      .trace1_instr(),
+      .trace1_rd(),
+      .trace1_wdata()
   );
 
   spi_nor_model #(
@@ -149,15 +161,15 @@ module tb_soc_boot #(
       // The OS maps 8 MiB of SDRAM, including the filesystem at 0x10400000.
       .WORD_AW(21)
   ) u_sdram (
-      .clk(clk),
+      .clk(device_clk),
       .cke(sdram_cke),
-      .cs_n(sdram_cs_n),
-      .ras_n(sdram_ras_n),
-      .cas_n(sdram_cas_n),
-      .we_n(sdram_we_n),
-      .a(sdram_a),
-      .ba(sdram_ba),
-      .dqm(sdram_dqm),
+      .cs_n(pin_cs_n),
+      .ras_n(pin_ras_n),
+      .cas_n(pin_cas_n),
+      .we_n(pin_we_n),
+      .a(pin_a),
+      .ba(pin_ba),
+      .dqm(pin_dqm),
       .dq_in(dq_bus),
       .dq_out(model_dq_out),
       .dq_oe(model_dq_oe),

@@ -12,7 +12,7 @@ module axi_mem_master_contract (
   axi4_ar_t ar;
   axi4_aw_t aw;
   axi4_w_t w;
-  logic ready, wready, rvalid, rlast, write_done, r_ready, b_ready;
+  logic ready, busy, wready, rvalid, rlast, write_done, r_ready, b_ready;
   logic [31:0] rdata;
   axi4_mem_master dut (.*);
 
@@ -61,6 +61,7 @@ module axi_mem_master_contract (
       end
       assert (b_ready == draining);
       assert (write_done == (draining && b.valid));
+      assert (busy == (reading || sending || draining));
 
       if (req && ready) begin
         reading <= !we;

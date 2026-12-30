@@ -8,7 +8,8 @@
 `timescale 1ns / 1ps
 
 module tb_sdram_ctrl #(
-    parameter int CLK_HZ = 96_000_000
+    parameter int CLK_HZ = 96_000_000,
+    parameter bit IO_REG = 1'b0
 );
 
   localparam int CL = 3;
@@ -52,6 +53,7 @@ module tb_sdram_ctrl #(
 
   sdram_ctrl #(
       .CL(CL),
+      .IO_REG(IO_REG),
       .CLK_HZ(CLK_HZ)
   ) u_ctrl (
       .clk(clk),
@@ -81,27 +83,26 @@ module tb_sdram_ctrl #(
       .sd_dq_in(sd_dq_in)
   );
 
-  sdram_model #(
+  `include "sdram_phy_model.svh"
+
+sdram_model #(
       .CL(CL),
       .REFRESH_MAX(CLK_HZ / 130_000 + 400)
   ) u_model (
-      .clk(clk),
+      .clk(device_clk),
       .cke(1'b1),
-      .cs_n(sd_cs_n),
-      .ras_n(sd_ras_n),
-      .cas_n(sd_cas_n),
-      .we_n(sd_we_n),
-      .a(sd_a),
-      .ba(sd_ba),
-      .dqm(sd_dqm),
+      .cs_n(pin_cs_n),
+      .ras_n(pin_ras_n),
+      .cas_n(pin_cas_n),
+      .we_n(pin_we_n),
+      .a(pin_a),
+      .ba(pin_ba),
+      .dqm(pin_dqm),
       .dq_in(dq_bus),
       .dq_out(model_dq_out),
       .dq_oe(model_dq_oe),
       .errors(errors)
   );
-
-  assign dq_bus = sd_dq_oe ? sd_dq_out : (model_dq_oe ? model_dq_out : 16'hzzzz);
-  assign sd_dq_in = dq_bus;
 
   initial begin
     clk = 1'b0;
@@ -180,7 +181,7 @@ module tb_sdram_ctrl #(
         guard = guard + 1;
       end
       if (!init_done) begin
-        $display("tb_sdram_ctrl: TIMEOUT waiting for init_done");
+        $fatal(1, "tb_sdram_ctrl: TIMEOUT waiting for init_done");
         $finish;
       end
     end
@@ -259,7 +260,7 @@ module tb_sdram_ctrl #(
 
   initial begin
     repeat (200000) @(posedge clk);
-    $display("tb_sdram_ctrl: GLOBAL TIMEOUT");
+    $fatal(1, "tb_sdram_ctrl: GLOBAL TIMEOUT");
     $finish;
   end
 

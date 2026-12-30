@@ -36,6 +36,7 @@ module roco_soc_boot (
   input logic boot_cache_maintenance,  ///< Boot-image cache drain is active.
   input logic icache_flush,  ///< I-cache invalidate pulse.
   input logic boot_axi_ready,  ///< Boot loader's AXI write was accepted.
+  input logic boot_axi_busy,  ///< Boot loader's AXI master is still active.
   output logic boot_done_eff,  ///< Effective boot completion.
   output logic boot_release,  ///< Registered core release.
   output logic core0_rst,  ///< Hart0 reset.
@@ -53,7 +54,7 @@ module roco_soc_boot (
   end
 
   logic core0_rst_raw, core1_rst_raw, cache_rst_raw;
-  assign boot_done_eff = warm_active ? 1'b1 : (boot_override ? 1'b1 : boot_done);
+  assign boot_done_eff = !boot_axi_busy && (warm_active || boot_override || boot_done);
   assign core0_rst_raw = rst || !boot_release || boot_cache_maintenance;
   assign core1_rst_raw = rst || !boot_release || !hart1_release || boot_cache_maintenance;
   assign cache_rst_raw = rst || (boot_cache_maintenance && icache_flush);

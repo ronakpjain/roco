@@ -1,6 +1,6 @@
 # FPGA timing and validation
 
-The board runs the SDRAM at 96 MHz and the dual-core SoC fabric at
+The performance profile runs SDRAM at 96 MHz and the dual-core SoC fabric at
 48 MHz, both generated from the 24 MHz input. Routing targets the
 LFE5U-85F, CABGA381 package, speed grade 6, and the pin and clock
 constraints in `constraints/roco.lpf`, whose balls follow
@@ -19,10 +19,17 @@ Defaults are seed 98 and
 To reproduce explicitly, use
 `make bitstream PNR_SEED=98 PNR_FLAGS="--router router2 --placer-heap-timingweight 50 --placer-heap-critexp 3"`.
 
-With the revised SDRAM pinout, seed 96 missed the memory target at 92.33 MHz.
-Seed 98 reached 113.49 MHz for memory and 53.53 MHz for the core using
-OSS CAD Suite Yosys 0.71+230. These are FPGA timing estimates. They do
-not include board delays or SDRAM setup and hold margins.
+Use `make bringup` for first hardware. It builds `build/bringup/roco.bit`
+with both domains at 48 MHz. `make test_bringup` boots flash and UART
+images through a behavioral model of the two launch stages, forwarded
+clock and input register. `make test_sdram` also tests the 96 MHz interface
+and the direct controller. The registered path adds two cycles to FIRST_DQ.
+
+With OSS CAD Suite Yosys 0.71+230 and seed 98 the registered interface
+reached 100.27 MHz memory and 49.94 MHz core. The bring-up image reached
+109.65 and 51.93 MHz respectively. See the [external timing budget](../../pcb/docs/si.md)
+before using either image. The following historical evaluations predate
+the registered interface.
 
 ## Fixed-seed evaluation
 

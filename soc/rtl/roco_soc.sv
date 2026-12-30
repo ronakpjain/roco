@@ -58,6 +58,8 @@ module roco_soc #(
     parameter int CLK_HZ = 48_000_000,
     /// Memory clock for the SDRAM controller and adapter.
     parameter int MEM_CLK_HZ = 96_000_000,
+    /// Extra read latency from the registered board PHY.
+    parameter bit SDRAM_IO_REG = 1'b0,
     /// SDRAM power-up delay in memory-clock cycles.
     parameter int SDRAM_POWERUP = MEM_CLK_HZ / 5000,
     /// UART line rate in bits per second.
@@ -135,6 +137,22 @@ module roco_soc #(
   logic [3:0] f_ctrl_len;
   logic [4:0] f_ctrl_read_count, f_ctrl_write_count, f_ctrl_pins_written;
   logic [14:0] f_pin_row;
+  logic [1:0] f_w_entries;
+  axi4_w_t f_w_tail;
+  logic r_waiting;
+  axi4_r_t saved_r;
+  logic [22:0] saved_r_word;
+  logic b_waiting;
+  axi4_b_t saved_b;
+  logic [1:0] f_ram_r_m0_count, f_ram_r_m1_count;
+  axi4_r_t f_ram_r_m0_head, f_ram_r_m1_head;
+  logic [1:0] dc0_axi_state, dc1_axi_state, ic0_axi_state, ic1_axi_state;
+  logic f_ram_rd_data;
+  logic [1:0] f_ram_wr_phase, f_ram_ar_count0;
+  logic [22:0] dc0_write_line, dc1_write_line;
+  logic [2:0] dc0_beat, dc1_beat;
+  logic [3:0] dc0_axi_rem, dc1_axi_rem, boot_axi_rem;
+  logic [1:0] boot_axi_state;
 `endif
 `ifdef FORMAL
   logic imem0_req, imem1_req;
@@ -188,6 +206,27 @@ module roco_soc #(
   logic f_dc_checker_pending, f_dc_checker_abandoned;
   logic [22:0] f_dc_checker_cpu_word;
   logic [31:0] f_dc_arch_data;
+  logic [3:0] dc0_probe_hit, dc1_probe_hit;
+  logic [3:0] dc0_probe_dirty, dc1_probe_dirty;
+  logic [3:0] dc0_state, dc1_state;
+  logic dc0_flush_active, dc1_flush_active;
+  logic dc0_probe_active, dc1_probe_active;
+  logic dc0_probe_pending, dc1_probe_pending;
+  logic dc0_probe_entry, dc1_probe_entry;
+  logic dc0_full_entry, dc1_full_entry;
+  logic dc0_resume_fill, dc1_resume_fill;
+  logic dc0_pending_miss, dc1_pending_miss;
+  logic dc0_lookup_valid, dc1_lookup_valid;
+  logic dc0_lookup_hit, dc1_lookup_hit;
+  logic dc0_replay_lookup, dc1_replay_lookup;
+  logic dc0_snoop_q_valid, dc1_snoop_q_valid;
+  logic dc0_snoop_q_match, dc1_snoop_q_match;
+  logic dc0_snoop_q_dirty, dc1_snoop_q_dirty;
+  logic [22:0] dc0_snoop_line, dc1_snoop_line;
+  logic dc0_snoop_drop, dc1_snoop_drop;
+  logic dc0_snoop_probe_match, dc1_snoop_probe_match;
+  logic dc0_filling, dc1_filling;
+  logic dc0_flush_busy, dc1_flush_busy;
 `endif
 `ifdef ROCO_SOC_ICACHE_MEMORY_FORMAL
   logic f_instruction_coherent;
@@ -272,7 +311,7 @@ module roco_soc #(
   logic boot_cache_maintenance;
 
   // Bootloader and warm-boot signals.
-  logic boot_axi_ready;
+  logic boot_axi_ready, boot_axi_busy;
   logic boot_rx_ready;
   logic [7:0] boot_tx_data;
   logic boot_tx_valid, boot_tx_ready, loader_tx_valid;
@@ -376,6 +415,7 @@ module roco_soc #(
       .boot_cache_maintenance(boot_cache_maintenance),
       .icache_flush(icache_flush),
       .boot_axi_ready(boot_axi_ready),
+      .boot_axi_busy(boot_axi_busy),
       .boot_done_eff(boot_done_eff),
       .boot_release(boot_release),
       .core0_rst(core0_rst),
@@ -494,10 +534,15 @@ module roco_soc #(
       .f_dc_cancel(core0_rst),
       .f_dc_boot_loading(core0_rst && !boot_cache_maintenance),
       .f_dc_global_reset(rst),
-      .f_dc_flush_clean(fence_state == F_DRAIN || fence_state == F_ICACHE),
-      .f_dc_external_write(boot_write_fire && boot_write_word == cell_addr),
-      .f_dc_external_data(boot_mem_wdata),
-      .f_dc_external_be(boot_mem_wbe),
+      .f_dc_flush_clean((fence_state == F_DRAIN || fence_state == F_ICACHE) &&
+                        (boot_cache_maintenance || fence_owner == 1'b0)),
+      .f_dc_external_write((boot_write_fire || dc1_write_fire) && incoming.addr == cell_addr),
+      .f_dc_external_boot(boot_write_fire),
+      .f_dc_external_data(incoming.data),
+      .f_dc_external_be(incoming.mask),
+      .f_dc_probe_hub(hub_addr),
+      .f_dc_probe_miss0(dc0_miss_line),
+      .f_dc_probe_miss1(dc1_miss_line),
       .f_dc_beat_word(f_dc_beat_word),
       .f_dc_memory_active(f_dc_memory_active),
       .f_dc_memory_write(f_dc_memory_write),
@@ -507,6 +552,34 @@ module roco_soc #(
       .f_dc_abandoned(f_dc_checker_abandoned),
       .f_dc_cpu_word(f_dc_checker_cpu_word),
       .f_dc_arch_data(f_dc_arch_data),
+      .f_dc_probe_hit(dc0_probe_hit),
+      .f_dc_probe_dirty(dc0_probe_dirty),
+      .f_dc_state(dc0_state),
+      .f_dc_flush_active(dc0_flush_active),
+      .f_dc_probe_active(dc0_probe_active),
+      .f_dc_probe_pending(dc0_probe_pending),
+      .f_dc_probe_entry(dc0_probe_entry),
+      .f_dc_full_entry(dc0_full_entry),
+      .f_dc_resume_fill(dc0_resume_fill),
+      .f_dc_pending_miss(dc0_pending_miss),
+      .f_dc_lookup_valid(dc0_lookup_valid),
+      .f_dc_lookup_hit(dc0_lookup_hit),
+      .f_dc_replay_lookup(dc0_replay_lookup),
+      .f_dc_snoop_q_valid(dc0_snoop_q_valid),
+      .f_dc_snoop_q_match(dc0_snoop_q_match),
+      .f_dc_snoop_q_dirty(dc0_snoop_q_dirty),
+      .f_dc_snoop_line(dc0_snoop_line),
+      .f_dc_snoop_drop(dc0_snoop_drop),
+      .f_dc_snoop_probe_match(dc0_snoop_probe_match),
+      .f_dc_filling(dc0_filling),
+      .f_dc_flush_busy(dc0_flush_busy),
+      .f_dc_write_line(dc0_write_line),
+      .f_dc_beat(dc0_beat),
+`endif
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+      .f_d_axi_state(dc0_axi_state),
+      .f_i_axi_state(ic0_axi_state),
+      .f_d_axi_rem(dc0_axi_rem),
 `endif
 `ifdef ROCO_SOC_FENCE_FORMAL
       .f_dc_idle(f_dc_idle),
@@ -662,7 +735,7 @@ module roco_soc #(
       .f_ic_read_left('0),
 `endif
 `ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
-      .f_dc_memory_addr('0),
+      .f_dc_memory_addr(cell_addr),
       .f_dc_initial_word('0),
       .f_dc_backing_word('0),
       .f_dc_cancel(1'b0),
@@ -670,8 +743,12 @@ module roco_soc #(
       .f_dc_global_reset(1'b0),
       .f_dc_flush_clean(1'b0),
       .f_dc_external_write(1'b0),
+      .f_dc_external_boot(1'b0),
       .f_dc_external_data('0),
       .f_dc_external_be('0),
+      .f_dc_probe_hub(hub_addr),
+      .f_dc_probe_miss0(dc0_miss_line),
+      .f_dc_probe_miss1(dc1_miss_line),
       .f_dc_beat_word(),
       .f_dc_memory_active(),
       .f_dc_memory_write(),
@@ -681,6 +758,34 @@ module roco_soc #(
       .f_dc_abandoned(),
       .f_dc_cpu_word(),
       .f_dc_arch_data(),
+      .f_dc_probe_hit(dc1_probe_hit),
+      .f_dc_probe_dirty(dc1_probe_dirty),
+      .f_dc_state(dc1_state),
+      .f_dc_flush_active(dc1_flush_active),
+      .f_dc_probe_active(dc1_probe_active),
+      .f_dc_probe_pending(dc1_probe_pending),
+      .f_dc_probe_entry(dc1_probe_entry),
+      .f_dc_full_entry(dc1_full_entry),
+      .f_dc_resume_fill(dc1_resume_fill),
+      .f_dc_pending_miss(dc1_pending_miss),
+      .f_dc_lookup_valid(dc1_lookup_valid),
+      .f_dc_lookup_hit(dc1_lookup_hit),
+      .f_dc_replay_lookup(dc1_replay_lookup),
+      .f_dc_snoop_q_valid(dc1_snoop_q_valid),
+      .f_dc_snoop_q_match(dc1_snoop_q_match),
+      .f_dc_snoop_q_dirty(dc1_snoop_q_dirty),
+      .f_dc_snoop_line(dc1_snoop_line),
+      .f_dc_snoop_drop(dc1_snoop_drop),
+      .f_dc_snoop_probe_match(dc1_snoop_probe_match),
+      .f_dc_filling(dc1_filling),
+      .f_dc_flush_busy(dc1_flush_busy),
+      .f_dc_write_line(dc1_write_line),
+      .f_dc_beat(dc1_beat),
+`endif
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+      .f_d_axi_state(dc1_axi_state),
+      .f_i_axi_state(ic1_axi_state),
+      .f_d_axi_rem(dc1_axi_rem),
 `endif
 `ifdef ROCO_SOC_FENCE_FORMAL
       .f_dc_idle(),
@@ -777,6 +882,7 @@ module roco_soc #(
       .addr({7'd8, boot_mem_word_addr, 2'b00}),
       .len(4'd0),
       .ready(boot_axi_ready),
+      .busy(boot_axi_busy),
       .wvalid(boot_mem_wvalid),
       .wready(boot_mem_wready),
       .wdata(boot_mem_wdata),
@@ -787,6 +893,10 @@ module roco_soc #(
       .write_done(unused_boot_done),
 `ifdef ROCO_SOC_RAM_FORMAL
       .f_write_left(f_boot_write_left),
+`endif
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+      .f_state(boot_axi_state),
+      .f_remaining(boot_axi_rem),
 `endif
       .ar(boot_ar),
       .ar_ready(boot_arready),
@@ -920,6 +1030,17 @@ module roco_soc #(
 `ifdef ROCO_SOC_RAM_FORMAL
       .f_ram_wphase(f_ram_wphase),
       .f_ram_wowner(f_ram_wowner),
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+      .f_w_entries(f_w_entries),
+      .f_w_tail(f_w_tail),
+      .f_ram_rd_data(f_ram_rd_data),
+      .f_ram_wr_phase(f_ram_wr_phase),
+      .f_ram_ar_count0(f_ram_ar_count0),
+      .f_ram_r_m0_count(f_ram_r_m0_count),
+      .f_ram_r_m1_count(f_ram_r_m1_count),
+      .f_ram_r_m0_head(f_ram_r_m0_head),
+      .f_ram_r_m1_head(f_ram_r_m1_head),
+`endif
 `endif
       .s0_aw(ram_aw),
       .s0_aw_ready(ram_awready),
@@ -942,6 +1063,18 @@ module roco_soc #(
   // ----------------------------------------- Memory clock domain & SDRAM
   // Single-outstanding per direction matches the crossbar's slave model.
   axi_cdc_bridge u_mem_cdc (
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+      .f_aw_waiting(aw_waiting),
+      .f_ar_waiting(ar_waiting),
+      .f_w_waiting(w_waiting),
+      .f_r_waiting(r_waiting),
+      .f_b_waiting(b_waiting),
+      .f_saved_aw(saved_aw),
+      .f_saved_ar(saved_ar),
+      .f_saved_w(saved_w),
+      .f_saved_r(saved_r),
+      .f_saved_b(saved_b),
+`endif
       .clk_s(clk),
       .rst_s(rst),
       .s_ar(ram_ar),
@@ -1029,6 +1162,7 @@ module roco_soc #(
   sdram_ctrl #(
       .CLK_HZ(MEM_CLK_HZ),
       .T_POWERUP(SDRAM_POWERUP),
+      .IO_REG(SDRAM_IO_REG),
       .CL(3)
   ) u_sdram (
 `ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
@@ -1289,6 +1423,9 @@ module roco_soc #(
 `endif
 `ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
   `include "checks/soc/sdram_memory.svh"
+`endif
+`ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
+  `include "checks/soc/dcache_coherence.svh"
 `endif
 
 endmodule : roco_soc

@@ -25,6 +25,18 @@
 `default_nettype none
 
 module axi_cdc_bridge (
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+  input logic f_aw_waiting,  ///< Address accepted upstream but not downstream.
+  input logic f_ar_waiting,  ///< Read address accepted upstream but not downstream.
+  input logic f_w_waiting,  ///< Write beat accepted upstream but not downstream.
+  input logic f_r_waiting,  ///< Read beat accepted upstream but not downstream.
+  input logic f_b_waiting,  ///< Write response accepted upstream but not downstream.
+  input axi4_aw_t f_saved_aw,  ///< Address sampled by the external checker.
+  input axi4_ar_t f_saved_ar,  ///< Read address sampled by the external checker.
+  input axi4_w_t f_saved_w,  ///< Write data sampled by the external checker.
+  input axi4_r_t f_saved_r,  ///< Read response sampled by the external checker.
+  input axi4_b_t f_saved_b,  ///< Write response sampled by the external checker.
+`endif
   /// @name Slow (core) side: slave facing the crossbar
   /// @{
   input logic clk_s,  ///< Core clock.
@@ -324,4 +336,84 @@ module axi_cdc_bridge (
     end
   end
 
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+  // Compare the external handshake history with the toggle positions.
+  // Busy also includes the return trip of ACK, after the payload drained.
+  always_ff @(posedge clk_s) begin
+    if (!rst_s) begin
+      assert (f_aw_waiting == (aw_s_req != aw_f_seen));
+      assert (f_ar_waiting == (ar_s_req != ar_f_seen));
+      assert (f_w_waiting == (w_s_req != w_f_seen));
+      assert (f_aw_waiting || (aw_s_req == aw_f_seen));
+      assert (f_ar_waiting || (ar_s_req == ar_f_seen));
+      assert (f_w_waiting || (w_s_req == w_f_seen));
+      if (aw_s_busy) begin
+        assert (aw_s_req != aw_s_ack_q);
+      end else begin
+        assert (aw_s_req == aw_s_ack_q && aw_s_ack_sync0 == aw_s_ack_q &&
+                aw_s_ack_sync1 == aw_s_ack_q);
+      end
+      if (ar_s_busy) begin
+        assert (ar_s_req != ar_s_ack_q);
+      end else begin
+        assert (ar_s_req == ar_s_ack_q && ar_s_ack_sync0 == ar_s_ack_q &&
+                ar_s_ack_sync1 == ar_s_ack_q);
+      end
+      if (!w_s_busy) assert (w_s_req == w_s_ack_sync0 && w_s_req == w_s_ack_sync1);
+      if (f_aw_waiting) assert (aw_s_busy && aw_s_payload == f_saved_aw);
+      if (f_ar_waiting) assert (ar_s_busy && ar_s_payload == f_saved_ar);
+      if (f_w_waiting) assert (w_s_busy && w_s_payload == f_saved_w);
+      // Read response slot: one beat crosses from the fast to the slow side.
+      assert (r_s_ack == r_s_seen);
+      assert (f_r_waiting == (r_f_req != r_s_seen));
+      if (f_r_waiting) assert (r_f_busy && r_f_payload.valid && r_f_payload == f_saved_r);
+      if (r_s_valid)
+        assert (f_r_waiting && r_s_payload.valid && r_s_payload == f_saved_r &&
+                r_s_req_sync1 != r_s_seen);
+      assert (b_s_ack == b_s_seen);
+      assert (f_b_waiting == (b_f_req != b_s_seen));
+      if (f_b_waiting) assert (b_f_busy && b_f_payload.valid && b_f_payload == f_saved_b);
+      if (b_s_valid)
+        assert (f_b_waiting && b_s_payload.valid && b_s_payload == f_saved_b &&
+                b_s_req_sync1 != b_s_seen);
+      assert (aw_f_ack == aw_f_seen && w_f_ack == w_f_seen && ar_f_ack == ar_f_seen);
+      // At most one toggle is in flight along either round trip.
+      assert ($onehot0(
+          {
+            aw_s_req ^ aw_f_req_sync0,
+            aw_f_req_sync0 ^ aw_f_req_sync1,
+            aw_f_req_sync1 ^ aw_f_seen,
+            aw_f_ack ^ aw_s_ack_sync0,
+            aw_s_ack_sync0 ^ aw_s_ack_sync1,
+            aw_s_ack_sync1 ^ aw_s_ack_q
+          }
+      ));
+      assert ($onehot0(
+          {
+            w_s_req ^ w_f_req_sync0,
+            w_f_req_sync0 ^ w_f_req_sync1,
+            w_f_req_sync1 ^ w_f_seen,
+            w_f_ack ^ w_s_ack_sync0,
+            w_s_ack_sync0 ^ w_s_ack_sync1
+          }
+      ));
+      assert (aw_s_busy == (aw_s_req != aw_s_ack_q));
+      if (!w_s_busy) assert (w_s_req == w_s_ack_sync1);
+      if (f_aw_waiting) assert (f_saved_aw.valid);
+      if (f_w_waiting) assert (f_saved_w.valid);
+      if (aw_f_valid) begin
+        assert (aw_f_req_sync1 == aw_s_req && aw_s_req != aw_f_seen);
+        assert (aw_f_payload == aw_s_payload);
+      end
+      if (ar_f_valid) begin
+        assert (ar_f_req_sync1 == ar_s_req && ar_s_req != ar_f_seen);
+        assert (ar_f_payload == ar_s_payload);
+      end
+      if (w_f_valid) begin
+        assert (w_f_req_sync1 == w_s_req && w_s_req != w_f_seen);
+        assert (w_f_payload == w_s_payload);
+      end
+    end
+  end
+`endif
 endmodule : axi_cdc_bridge

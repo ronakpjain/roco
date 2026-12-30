@@ -1,3 +1,9 @@
+// Probe writebacks reuse the flush machinery without a full flush.
+`ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
+wire f_probe_flush = probe_writeback_active;
+`else
+wire f_probe_flush = 1'b0;
+`endif
 // One arbitrary word in the coherent backing store. The CPU copy updates
 // only on stores to that address; the memory copy updates only on bus beats.
 `ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
@@ -166,8 +172,25 @@ if (FORMAL_CHECK) begin : g_dcache_memory_check
         assert (!f_mem_active && !f_pending && !f_abandoned_q && !valid_ram[f_index]);
       end
       if (formal_external_write) begin
+`ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
+        if (formal_external_boot) begin
+          // Boot writes happen while both harts are held and both caches
+          // have been drained/invalidated; keep the full quiescence check.
+          assert (!f_data_valid && !lu_valid && !cm_valid);
+          assert (!(mem_wvalid && mem_wready));
+        end else begin
+          // A peer writeback belongs to the coherence protocol. Hart0 may
+          // have unrelated lookups/commits and may be waiting in S_FILL_REQ
+          // for the very line being relinquished, but it must not hold or be
+          // filling the watched line while the peer owns it.
+          assert (!f_data_valid);
+          assert (!(state == S_FILL && miss_line_word == (f_watch_addr & LINE_MASK)));
+          assert (!(mem_wvalid && mem_wready && f_beat_addr == f_watch_addr));
+        end
+`else
         assert (!f_data_valid && !lu_valid && !cm_valid);
         assert (!(mem_wvalid && mem_wready));
+`endif
         f_mem_word <= f_merge(f_mem_word, formal_external_data, formal_external_be);
         f_arch_word <= f_merge(f_arch_word, formal_external_data, formal_external_be);
       end
@@ -212,6 +235,14 @@ if (FORMAL_CHECK) begin : g_dcache_memory_check
       end
       if (lookup_valid_q) assert (f_pending && !pending_miss && state == S_IDLE);
       if (replay_lookup) assert (f_pending && !pending_miss);
+`ifdef ROCO_SOC_DCACHE_MEMORY_FORMAL
+      // A probe writeback that paused a pending fetch must preserve the
+      // request line until the fill resumes.
+      if (probe_writeback_active && resume_fill) begin
+        assert (pending_miss);
+        assert (miss_line_word == (f_cpu_addr & LINE_MASK));
+      end
+`endif
       if (f_miss_active) begin
         assert (!flush_active && !flush_done);
         // The original CPU request can retire before the last beat.
@@ -238,9 +269,14 @@ if (FORMAL_CHECK) begin : g_dcache_memory_check
       if (state == S_FILL || state == S_FILL_REQ) begin
         if (miss_idx == f_index) assert (!dirty_ram[f_index]);
       end
-      if (pending_miss) assert (f_pending);
+      if (pending_miss) begin
+        assert (f_pending);
+        assert (miss_line_word == (f_cpu_addr & LINE_MASK));
+      end
       if (recovery_ready) assert (pending_miss && (state == S_IDLE || f_abandoned));
-      if (f_pending && !f_abandoned && !pending_miss && !filling &&
+      if (state == S_IDLE && !flush_busy && !flush && !probe_writeback_pending &&
+          !(snoop_valid && (snoop_invalidate || cm_amo_read)) &&
+          f_pending && !f_abandoned && !pending_miss && !filling &&
           (!replay_lookup || read_valid_q) && f_cpu_addr[IDX_HI:IDX_LO] == f_index) begin
         assert (cm_ready == (valid_ram[f_index] && tag_ram[f_index] == f_cpu_addr[24:IDX_HI+1]));
       end
@@ -249,7 +285,7 @@ if (FORMAL_CHECK) begin : g_dcache_memory_check
         assert (state == S_IDLE && valid_ram[f_index]);
         assert (tag_ram[f_index] == f_cpu_addr[24:IDX_HI+1]);
       end
-      if (state == S_FLUSH || state == S_FLUSH_REQ || f_flushing) begin
+      if ((state == S_FLUSH || state == S_FLUSH_REQ || f_flushing) && !f_probe_flush) begin
         assert (flush_active && flush && !flush_done && (!f_pending || f_abandoned));
         if (f_index < flush_idx) assert (!dirty_ram[f_index]);
       end

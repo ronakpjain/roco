@@ -2,7 +2,7 @@
 /// @brief ECP5 board top level for the roco SoC.
 ///
 /// @details
-/// A 24 MHz reference on ball A4 drives an EHXPLLL that produces a 96 MHz
+/// In the performance build a 24 MHz reference on ball A4 drives an EHXPLLL that produces a 96 MHz
 /// SDRAM clock (CLKOP) and a phase-aligned 48 MHz core clock (CLKOS with
 /// `CLKOS_DIV = 2 * CLKOP_DIV`). The SoC drives the 16-bit SDRAM, the
 /// FT2232H UART, SPI flash, and four user LEDs, and samples two user buttons.
@@ -11,9 +11,8 @@
 /// is filtered in each clock domain by a three-flop synchronizer, and the
 /// PLL lock is required before either domain leaves reset.
 ///
-/// @note The SDRAM clock is the 96 MHz output routed to ball C13. Its
-/// clock-to-pin delay and board skew must be checked against the
-/// IS42S16160J timing at 96 MHz; the clock is not phase shifted. This file
+/// @note CLKOS2 drives a phase-shifted clock to C13 via ODDRX1F.
+/// The W9825G6KH captures registered command and write data. This file
 /// contains the ECP5 PLL primitive and is excluded from simulation.
 ///
 /// @see roco_soc
@@ -55,12 +54,27 @@ module roco_top (
 );
 
   localparam int CORE_CLK_HZ = 48_000_000;
-  localparam int MEM_CLK_HZ  = 96_000_000;
+`ifdef ROCO_BRINGUP
+  localparam int MEM_CLK_HZ = 48_000_000;
+  localparam int MEM_DIV = 12;
+  localparam int FEEDBACK_DIV = 2;
+  localparam int CORE_PHASE = 0;
+  // Four VCO periods (6.94 ns) after launch, leaving 13.89 ns for reads.
+  localparam int FORWARD_PHASE = 4;
+  localparam int FORWARD_FINE = 0;
+`else
+  localparam int MEM_CLK_HZ = 96_000_000;
+  localparam int MEM_DIV = 6;
+  localparam int FEEDBACK_DIV = 4;
+  localparam int CORE_PHASE = 6;
+  localparam int FORWARD_PHASE = 1;
+  localparam int FORWARD_FINE = 4;
+`endif
 
   logic clk_core;
   logic clk_mem;
   logic pll_locked;
-  logic unused_clk_os2;
+  logic clk_forward;
   logic unused_clk_os3;
   logic unused_pll_intlock;
   logic unused_pll_refclk;
@@ -68,8 +82,8 @@ module roco_top (
 
   EHXPLLL #(
       .CLKI_DIV(1),
-      .CLKFB_DIV(4),
-      .CLKOP_DIV(6),
+      .CLKFB_DIV(FEEDBACK_DIV),
+      .CLKOP_DIV(MEM_DIV),
       .CLKOP_ENABLE("ENABLED"),
       .CLKOP_CPHASE(0),
       .CLKOP_FPHASE(0),
@@ -78,8 +92,13 @@ module roco_top (
       // Shift CLKOS by one CLKOP period (six VCO cycles). The active
       // edges remain coincident, but Diamond relates the coincident
       // edges instead of imposing a full CLKOP cycle of hold skew.
-      .CLKOS_CPHASE(6),
+      .CLKOS_CPHASE(CORE_PHASE),
       .CLKOS_FPHASE(0),
+      // Delay the forwarded clock by 1.5 VCO cycles (90 degrees at 96 MHz).
+      .CLKOS2_DIV(MEM_DIV),
+      .CLKOS2_ENABLE("ENABLED"),
+      .CLKOS2_CPHASE(FORWARD_PHASE),
+      .CLKOS2_FPHASE(FORWARD_FINE),
       .FEEDBK_PATH("INT_OP"),
       .OUTDIVIDER_MUXA("DIVA"),
       .OUTDIVIDER_MUXB("DIVB"),
@@ -106,11 +125,11 @@ module roco_top (
       .PLLWAKESYNC(1'b0),
       .ENCLKOP(1'b1),
       .ENCLKOS(1'b1),
-      .ENCLKOS2(1'b0),
+      .ENCLKOS2(1'b1),
       .ENCLKOS3(1'b0),
       .CLKOP(clk_mem),
       .CLKOS(clk_core),
-      .CLKOS2(unused_clk_os2),
+      .CLKOS2(clk_forward),
       .CLKOS3(unused_clk_os3),
       .LOCK(pll_locked),
       .INTLOCK(unused_pll_intlock),
@@ -173,6 +192,9 @@ module roco_top (
   logic [31:0] unused_trace1_instr;
   logic [4:0] unused_trace1_rd;
   logic [31:0] unused_trace1_wdata;
+  logic [12:0] cmd_a;
+  logic [1:0] cmd_ba, cmd_dqm;
+  logic cmd_cs_n, cmd_ras_n, cmd_cas_n, cmd_we_n, unused_sdram_clk;
   logic [15:0] sdram_dq_out;
   logic sdram_dq_oe;
   logic [15:0] sdram_dq_in;
@@ -188,6 +210,7 @@ module roco_top (
   roco_soc #(
       .CLK_HZ(CORE_CLK_HZ),
       .MEM_CLK_HZ(MEM_CLK_HZ),
+      .SDRAM_IO_REG(1'b1),
       .BAUD(115200),
       .BOOT_OVERRIDE(1'b0),
       .FLASH_ENABLE(1'b1),
@@ -209,15 +232,15 @@ module roco_top (
       .flash_cs_n(flash_cs_n),
       .flash_mosi(flash_mosi),
       .flash_miso(flash_miso),
-      .sdram_a(sdram_a),
-      .sdram_ba(sdram_ba),
-      .sdram_dqm(sdram_dqm),
-      .sdram_cs_n(sdram_cs_n),
-      .sdram_ras_n(sdram_ras_n),
-      .sdram_cas_n(sdram_cas_n),
-      .sdram_we_n(sdram_we_n),
+      .sdram_a(cmd_a),
+      .sdram_ba(cmd_ba),
+      .sdram_dqm(cmd_dqm),
+      .sdram_cs_n(cmd_cs_n),
+      .sdram_ras_n(cmd_ras_n),
+      .sdram_cas_n(cmd_cas_n),
+      .sdram_we_n(cmd_we_n),
       .sdram_cke(sdram_cke),
-      .sdram_clk(sdram_clk),
+      .sdram_clk(unused_sdram_clk),
       .sdram_dq_out(sdram_dq_out),
       .sdram_dq_oe(sdram_dq_oe),
       .sdram_dq_in(sdram_dq_in),
@@ -235,8 +258,66 @@ module roco_top (
       .trace1_wdata(unused_trace1_wdata)
   );
 
-  assign sdram_dq = sdram_dq_oe ? sdram_dq_out : 16'hzzzz;
-  assign sdram_dq_in = sdram_dq;
+  // Use the pad registers for both directions and for each tristate.
+  // The shifted clock samples the command launched on this memory edge.
+  ODDRX1F u_clock (
+      .SCLK(clk_forward),
+      .RST(1'b0),
+      .D0(1'b1),
+      .D1(1'b0),
+      .Q(sdram_clk)
+  );
+  wire [20:0] cmd = {cmd_a, cmd_ba, cmd_dqm, cmd_cs_n, cmd_ras_n, cmd_cas_n, cmd_we_n};
+  // Isolate the command decoder from fanout to the entire I/O bank.
+  logic [20:0] launch_cmd;
+  logic [15:0] launch_data;
+  logic launch_disable;
+  always_ff @(posedge clk_mem) begin
+    launch_cmd <= rst_mem ? '1 : cmd;
+    launch_data <= sdram_dq_out;
+    launch_disable <= rst_mem || !sdram_dq_oe;
+  end
+  wire [20:0] pins;
+  assign {sdram_a, sdram_ba, sdram_dqm, sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = pins;
+  for (genvar i = 0; i < 21; i++) begin : g_cmd
+    OFS1P3BX u_cmd (
+        .SCLK(clk_mem),
+        .PD(rst_mem),
+        .SP(1'b1),
+        .D(launch_cmd[i]),
+        .Q(pins[i])
+    );
+  end
+  for (genvar i = 0; i < 16; i++) begin : g_dq
+    wire tx, rx, disable_tx;
+    OFS1P3DX u_tx (
+        .SCLK(clk_mem),
+        .CD(rst_mem),
+        .SP(1'b1),
+        .D(launch_data[i]),
+        .Q(tx)
+    );
+    (* keep *) OFS1P3BX u_oe (
+        .SCLK(clk_mem),
+        .PD(rst_mem),
+        .SP(1'b1),
+        .D(launch_disable),
+        .Q(disable_tx)
+    );
+    IFS1P3DX u_rx (
+        .SCLK(clk_mem),
+        .CD(rst_mem),
+        .SP(1'b1),
+        .D(rx),
+        .Q(sdram_dq_in[i])
+    );
+    BB u_pad (
+        .I(tx),
+        .T(disable_tx),
+        .O(rx),
+        .B(sdram_dq[i])
+    );
+  end
 
   // A halted program shows 1xxx on the LEDs: the high bit marks halt and
   // the low three bits are the exit code (001 for the usual PASS value).

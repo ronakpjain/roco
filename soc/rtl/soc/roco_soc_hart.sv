@@ -111,8 +111,12 @@ module roco_soc_hart #(
   input logic f_dc_global_reset,
   input logic f_dc_flush_clean,
   input logic f_dc_external_write,
+  input logic f_dc_external_boot,
   input logic [31:0] f_dc_external_data,
   input logic [3:0] f_dc_external_be,
+  input logic [22:0] f_dc_probe_hub,
+  input logic [22:0] f_dc_probe_miss0,
+  input logic [22:0] f_dc_probe_miss1,
   output logic [22:0] f_dc_beat_word,
   output logic f_dc_memory_active,
   output logic f_dc_memory_write,
@@ -122,6 +126,34 @@ module roco_soc_hart #(
   output logic f_dc_abandoned,
   output logic [22:0] f_dc_cpu_word,
   output logic [31:0] f_dc_arch_data,
+  output logic [3:0] f_dc_probe_hit,
+  output logic [3:0] f_dc_probe_dirty,
+  output logic [3:0] f_dc_state,
+  output logic f_dc_flush_active,
+  output logic f_dc_probe_active,
+  output logic f_dc_probe_pending,
+  output logic f_dc_probe_entry,
+  output logic f_dc_full_entry,
+  output logic f_dc_resume_fill,
+  output logic f_dc_pending_miss,
+  output logic f_dc_lookup_valid,
+  output logic f_dc_lookup_hit,
+  output logic f_dc_replay_lookup,
+  output logic f_dc_snoop_q_valid,
+  output logic f_dc_snoop_q_match,
+  output logic f_dc_snoop_q_dirty,
+  output logic [22:0] f_dc_snoop_line,
+  output logic f_dc_snoop_drop,
+  output logic f_dc_snoop_probe_match,
+  output logic f_dc_filling,
+  output logic f_dc_flush_busy,
+  output logic [22:0] f_dc_write_line,
+  output logic [2:0] f_dc_beat,
+`endif
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+  output logic [1:0] f_d_axi_state,
+  output logic [1:0] f_i_axi_state,
+  output logic [3:0] f_d_axi_rem,
 `endif
 `ifdef ROCO_SOC_FENCE_FORMAL
   output logic f_dc_idle,
@@ -494,8 +526,12 @@ module roco_soc_hart #(
       .formal_global_reset(f_dc_global_reset),
       .formal_flush_clean(f_dc_flush_clean),
       .formal_external_write(f_dc_external_write),
+      .formal_external_boot(f_dc_external_boot),
       .formal_external_data(f_dc_external_data),
       .formal_external_be(f_dc_external_be),
+      .formal_probe_hub(f_dc_probe_hub),
+      .formal_probe_miss0(f_dc_probe_miss0),
+      .formal_probe_miss1(f_dc_probe_miss1),
       .formal_beat_word(f_dc_beat_word),
       .formal_memory_active(f_dc_memory_active),
       .formal_memory_write(f_dc_memory_write),
@@ -505,6 +541,29 @@ module roco_soc_hart #(
       .formal_abandoned(f_dc_abandoned),
       .formal_cpu_word(f_dc_cpu_word),
       .formal_arch_data(f_dc_arch_data),
+      .formal_probe_hit(f_dc_probe_hit),
+      .formal_probe_dirty(f_dc_probe_dirty),
+      .formal_state(f_dc_state),
+      .formal_flush_active(f_dc_flush_active),
+      .formal_probe_active(f_dc_probe_active),
+      .formal_probe_pending(f_dc_probe_pending),
+      .formal_probe_entry(f_dc_probe_entry),
+      .formal_full_entry(f_dc_full_entry),
+      .formal_resume_fill(f_dc_resume_fill),
+      .formal_pending_miss(f_dc_pending_miss),
+      .formal_lookup_valid(f_dc_lookup_valid),
+      .formal_lookup_hit(f_dc_lookup_hit),
+      .formal_replay_lookup(f_dc_replay_lookup),
+      .formal_snoop_q_valid(f_dc_snoop_q_valid),
+      .formal_snoop_q_match(f_dc_snoop_q_match),
+      .formal_snoop_q_dirty(f_dc_snoop_q_dirty),
+      .formal_snoop_line(f_dc_snoop_line),
+      .formal_snoop_drop(f_dc_snoop_drop),
+      .formal_snoop_probe_match(f_dc_snoop_probe_match),
+      .formal_filling(f_dc_filling),
+      .formal_flush_busy(f_dc_flush_busy),
+      .formal_write_line(f_dc_write_line),
+      .formal_beat(f_dc_beat),
 `endif
 `ifdef ROCO_SOC_FENCE_FORMAL
       .f_idle(f_dc_idle),
@@ -556,9 +615,14 @@ module roco_soc_hart #(
   );
 
   // --------------------------------------------------------- AXI4 masters
+  logic unused_i_busy, unused_d_busy, unused_mmio_busy;
   axi4_mem_master u_i_axi (
+      .busy(unused_i_busy),
       .clk(clk),
       .rst(rst),
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+      .f_state(f_i_axi_state),
+`endif
       .req(ic_mem_req),
       .we(1'b0),
       .addr({7'd8, ic_mem_word_addr, 2'b00}),
@@ -588,6 +652,7 @@ module roco_soc_hart #(
   );
 
   axi4_mem_master u_d_axi (
+      .busy(unused_d_busy),
       .clk(clk),
       .rst(rst),
       .req(mdc_req),
@@ -606,6 +671,10 @@ module roco_soc_hart #(
 `ifdef ROCO_SOC_RAM_FORMAL
       .f_write_left(f_d_write_left),
 `endif
+`ifdef ROCO_SOC_SDRAM_MEMORY_FORMAL
+      .f_state(f_d_axi_state),
+      .f_remaining(f_d_axi_rem),
+`endif
       .ar(d_ar),
       .ar_ready(d_ar_ready),
       .r(d_r),
@@ -619,6 +688,7 @@ module roco_soc_hart #(
   );
 
   axi4_mem_master u_mmio_axi (
+      .busy(unused_mmio_busy),
       .clk(clk),
       .rst(rst),
       // An uncached atomic reads its old value here; the cached path is

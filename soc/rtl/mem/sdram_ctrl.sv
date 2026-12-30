@@ -1,5 +1,5 @@
 /// @file sdram_ctrl.sv
-/// @brief 16-bit SDR SDRAM controller for the IS42S16160J.
+/// @brief 16-bit SDR SDRAM controller for the W9825G6KH.
 ///
 /// @details
 /// The device is 32 MiB with 4 banks, 8192 rows, and 512 halfword
@@ -36,6 +36,8 @@ module sdram_ctrl #(
     parameter int CLK_HZ = 96_000_000,
     /// CAS latency in controller cycles.
     parameter int CL = 3,
+    /// Board launch stage and DQ input register each add one cycle.
+    parameter bit IO_REG = 1'b0,
     /// Power-up delay in cycles.
     parameter int T_POWERUP = CLK_HZ / 5000,
     /// Refresh interval in cycles.
@@ -152,6 +154,7 @@ module sdram_ctrl #(
 
   // Read burst pipeline.
   // Six bits cover CL plus all 32 halfwords of a maximum-length read.
+  localparam logic [5:0] FIRST_DQ = 6'(CL + (IO_REG ? 3 : 1));
   logic [5:0] rd_t;
   logic [4:0] rd_issue;
   logic [15:0] rd_lo;
@@ -376,14 +379,14 @@ module sdram_ctrl #(
           if ((rd_t[0] == 1'b0) && (rd_issue <= {1'b0, cmd_len})) begin
             rd_issue <= rd_issue + 5'd1;
           end
-          if (rd_t >= 6'(CL) + 6'd1) begin
-            if (((rd_t - 6'(CL) - 6'd1) & 6'd1) == 6'd0) begin
+          if (rd_t >= FIRST_DQ) begin
+            if (((rd_t - FIRST_DQ) & 6'd1) == 6'd0) begin
               rd_lo <= sd_dq_in;
             end else begin
               rdata <= {sd_dq_in, rd_lo};
               rvalid <= 1'b1;
-              rlast <= ((rd_t - 6'(CL) - 6'd1) >> 1) == {2'b0, cmd_len};
-              if (((rd_t - 6'(CL) - 6'd1) >> 1) == {2'b0, cmd_len}) begin
+              rlast <= ((rd_t - FIRST_DQ) >> 1) == {2'b0, cmd_len};
+              if (((rd_t - FIRST_DQ) >> 1) == {2'b0, cmd_len}) begin
                 rd_t <= 6'd0;
                 rd_issue <= 5'd0;
                 state <= S_IDLE;

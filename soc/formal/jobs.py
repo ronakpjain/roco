@@ -691,6 +691,17 @@ _add(
 )
 _add(
     _job(
+        "axi-cdc-writes",
+        "axi_cdc_contract",
+        ("rtl/bus/axi_cdc_bridge.sv", "formal/harness/bus/axi_cdc_contract.sv"),
+        defines=("ROCO_SOC_SDRAM_MEMORY_FORMAL",),
+        depth=16,
+        engine="smtbmc bitwuzla",
+        description="single-clock AXI CDC write slot accounting under backpressure",
+    )
+)
+_add(
+    _job(
         "axi-mem-master",
         "axi_mem_master_contract",
         ("rtl/bus/axi4_mem_master.sv", "formal/harness/bus/axi_mem_master_contract.sv"),

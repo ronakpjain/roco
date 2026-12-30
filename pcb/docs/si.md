@@ -102,12 +102,6 @@ point. The reported values use the full mesh and include the outer layers.
 At 1.5 A, L1 to the worst U1 ball falls from 32.36 to 21.39 mV. The
 corresponding loss from the R50 feedback tap falls by 42%.
 
-Physical-simulation stills (Baku, `scripts/board_video.js`):
-[board with core relief](sim-board.png) ·
-[In3 return planes](sim-in3.png) ·
-[board-edge waveforms](sim-wave.png) ·
-[USB pair + stackup cutaway](sim-usb.png).
-
 To reproduce in `pcb/`, run `make dc` first. Extract the old
 geometry into a separate build directory using the same solver. Use a
 fresh Baku session name; the script resets its scene.
@@ -122,9 +116,6 @@ ba --session roco-drop script --root "$PWD/build" --params '{"before":"before/bu
 ba --session roco-drop session.save --path "$PWD/build/core-drop.blend"
 ba --session roco-drop render.frame --path "$PWD/build/core-drop.png" --samples 32
 ba --session roco-drop session.shutdown
-uv run --with numpy --with scipy --with matplotlib scripts/sim_charts.py
-ba --session roco-boards script --root "$PWD/build" \
-  --params '{"before":"before/build/si"}' scripts/board_video.js
 ```
 
 ## Electrical screen

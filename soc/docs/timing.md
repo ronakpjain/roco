@@ -22,12 +22,16 @@ To reproduce explicitly, use
 Use `make bringup` for first hardware. It builds `build/bringup/roco.bit`
 with both domains at 48 MHz. `make test_bringup` boots flash and UART
 images through a behavioral model of the two launch stages, forwarded
-clock and input register. `make test_sdram` also tests the 96 MHz interface
-and the direct controller. The registered path adds two cycles to FIRST_DQ.
+clock and DQ capture register. `make test_sdram` also tests the 96 MHz
+interface and the direct controller. The registered path adds two cycles
+to FIRST_DQ. DQ capture registers sit in fabric on the forwarded clock
+(nextpnr will not pack a second clock into the output IOLOGICs), pinned
+beside their pads by `scripts/place_dq_capture.py`; the same placement
+script runs for both profiles.
 
 With OSS CAD Suite Yosys 0.71+230 and seed 98 the registered interface
-reached 100.27 MHz memory and 49.94 MHz core. The bring-up image reached
-109.65 and 51.93 MHz respectively. See the [external timing budget](../../pcb/docs/si.md)
+reached 108.03 MHz memory and 51.38 MHz core. The bring-up image reached
+107.61 and 55.62 MHz respectively. See the [external timing budget](../../pcb/docs/si.md)
 before using either image. The following historical evaluations predate
 the registered interface.
 

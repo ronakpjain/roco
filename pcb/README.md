@@ -11,9 +11,11 @@ and in [net rules](docs/net_rules.md). See the
 [PCB layout notes](docs/layout.md) for the floorplan, back-side usage,
 silkscreen and mechanical notes.
 
-**Hold fabrication.** The [electrical review](docs/si.md) identifies a
-96 MHz SDRAM setup shortfall and lists outstanding prototype checks. See
-the [3D core voltage-drop comparison](docs/core-drop.png),
+**Hold fabrication.** The [electrical review](docs/si.md) passes both
+SDRAM timing profiles in the model; pad clock-to-output differences,
+DRAM read excursions, rail transients and vendor CAM remain to confirm.
+See the [3D core voltage-drop comparison](docs/core-drop.png) (also as
+[video](docs/core-drop.mp4)),
 [clock return path](docs/clock-comparison.png) and
 [schematic cleanup](docs/schematic-comparison.png).
 

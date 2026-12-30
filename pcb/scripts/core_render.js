@@ -126,5 +126,23 @@ label("Height and color: drop from L1", -37.2,-20.25,1.15)
 label("Panel values include vias to the worst U1 ball. Ground return excluded.", -37.2,-22.1,.86,muted)
 for(let i=0;i<=100;i++) bar(5+i*.318,-20.6,.32,.68,palette[i])
 for(let i=0;i<=5;i++) label(String(7*i)+(i===5?" mV":""),5+i*6.36,-21.94,.95,muted,"CENTER")
+// Animation for the video take: panels grow from flat to full relief
+// over frames 1-72 while the ortho camera pushes in, then hold.
+// Render frames 1-120 for the 5 s video; frame 120 is the still.
+scene.frame_start = 1
+scene.frame_end = 120
+for (const title of ["BEFORE    /    NARROW FEED", "AFTER    /    WIDER FEED"]) {
+  const ob = D.objects.get(title)
+  ob.scale = [1, 1, 0.02]
+  ob.keyframe_insert("scale", {index: 2, frame: 1})
+  ob.scale = [1, 1, 1]
+  ob.keyframe_insert("scale", {index: 2, frame: 72})
+  ob.keyframe_insert("scale", {index: 2, frame: 120})
+}
+cam.data.ortho_scale = 88
+cam.data.keyframe_insert("ortho_scale", {frame: 1})
+cam.data.ortho_scale = 80
+cam.data.keyframe_insert("ortho_scale", {frame: 120})
+scene.frame_set(120)
 C.view_layer.update()
 return {old,now}

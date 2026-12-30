@@ -32,6 +32,7 @@ electrical: si
 	$(KICAD_PYTHON) scripts/dc_extract.py
 	uv run --with scipy --with shapely scripts/dc.py
 	uv run --with scipy scripts/usb_cross_section.py
+	$(PYTHON) scripts/power_corners.py
 
 build:
 	mkdir -p $@

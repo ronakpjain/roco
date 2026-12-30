@@ -64,9 +64,9 @@ drop and startup transients are excluded.
 
 | Core sensitivity case | Regulated load with peripherals | J2 current | USB-C only current | Estimated R50-to-U1 drop |
 | --- | ---: | ---: | ---: | ---: |
-| 0.5 A | 7.995 W | 2.06 A | 1.16 A | 8.7 mV |
-| 1.0 A | 8.545 W | 2.22 A | 1.30 A | 17.4 mV |
-| 1.5 A | 9.095 W | 2.37 A | 1.45 A | 26.2 mV |
+| 0.5 A | 7.995 W | 2.06 A | 1.16 A | 5.1 mV |
+| 1.0 A | 8.545 W | 2.22 A | 1.30 A | 10.1 mV |
+| 1.5 A | 9.095 W | 2.37 A | 1.45 A | 15.2 mV |
 
 The following protection checks deliberately stress the regulator at
 its 3 A rating (10.745 W regulated with peripherals, 2.86 A at J2).
@@ -155,10 +155,11 @@ load. Check for supervisor trips and chatter during slow input ramps too.
   be at least 0.8–1.2 mm wide; validate DC drop and thermal rise on the
   fabricated board.
 
-Widening In3 reduced the modeled R50-to-worst-ball drop at 1.5 A
-from 39.84 to 28.83 mV at 50 µm resolution. The revised board gives
-26.15 mV at 30 µm and 27.73 mV at 75 µm. Use the larger result for
-planning; the table above scales the 30 µm result linearly.
+Removing the In3 neck just west of U1 reduced the modeled R50-to-worst-ball
+drop at 1.5 A from 26.16 to 15.19 mV at 30 µm resolution. A 75 µm grid
+gives 16.56 mV. Use the larger result for planning; the table above
+scales the 30 µm result linearly. At 3 A, the lower PWM corner leaves
+about 14 mV after the larger drop, before ground and dynamic effects.
 
 R50/R51 are 3.92 kΩ/10 kΩ ±0.1%, nominal 1.1136 V. R60/R61 are
 21 kΩ/10 kΩ ±0.1%, nominal 2.480 V. Each divider draws 80 µA.

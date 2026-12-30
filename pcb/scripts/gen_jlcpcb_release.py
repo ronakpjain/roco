@@ -462,8 +462,8 @@ difference leaves at least 1.8 × 2.2 mm land overlap at each end.
 
     hold = (
         "**HOLD FABRICATION.** Review `pcb/docs/si.md` before ordering. "
-        "The 96 MHz SDRAM profile fails the external timing screen. "
-        "Confirm the 48 MHz interface and supply margins, vendor CAM and sourcing."
+        "Confirm pad clock-to-output differences, DRAM read excursions, "
+        "rail transients, vendor CAM and sourcing."
     )
     order_notes = f"""# roco PCB — JLCPCB order package
 

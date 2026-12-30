@@ -242,10 +242,12 @@ for profile, block in zip(
         latest = max(b for _, a, b in cases)
         if read:
             # Stress case: add the full edge response to CL3 tAC, which
-            # already includes the device's test load. Never credit extra
-            # flight time on minimum tOH.
-            setup = period - phase - clk_max - 5 - clk_extra / 2 - latest - 0.85
-            hold = phase + clk_min + 3 - 0.98
+            # already includes the device's test load. DQ is captured by
+            # the forwarded clock, so setup is measured from that edge at
+            # U10 (clk_max into the window) to the next forwarded edge.
+            # Never credit extra flight time on minimum tOH.
+            setup = period - clk_max - 5 - clk_extra / 2 - latest - 0.85
+            hold = clk_min + 3 - 0.98 - clk_extra / 2
         else:
             extra = max(0, max(b - a for _, a, b in cases) - 1, clk_extra)
             setup = phase + clk_min - latest - 1.5 - extra
@@ -397,7 +399,9 @@ if unexpected:
     raise ValueError(f"Review GND gaps outside launch clearances: {unexpected}")
 
 # Check that the expected pad registers survived mapping. Routing delay to
-# these endpoints excludes the analog pad-to-device part of the path.
+# these endpoints excludes the analog pad-to-device part of the path. DQ
+# capture registers sit in fabric on clk_forward: nextpnr will not pack a
+# second clock into the IOLOGIC holding the clk_mem output registers.
 for profile, directory in [("bringup", "bringup"), ("performance", "")]:
     report = out.parents[2] / "soc/build" / directory / "roco_timing.json"
     result = out / f"{profile}-io.csv"
@@ -405,18 +409,21 @@ for profile, directory in [("bringup", "bringup"), ("performance", "")]:
     if not report.exists():
         continue
     timing = json.loads(report.read_text())
-    endpoints = []
+    endpoints, captures = [], []
     for net in timing["detailed_net_timings"]:
         for pin in net["endpoints"]:
             if pin["cell"].endswith("$IOL") and pin["port"] in ("TXDATA0", "TSDATA0"):
                 endpoints.append(
                     [pin["cell"], pin["port"], round(max(pin["delay"]), 3)]
                 )
-            if net["driver"].endswith("$IOL") and net["port"] == "INFF":
-                endpoints.append(
-                    [net["driver"], net["port"], round(max(pin["delay"]), 3)]
+        if re.fullmatch(r"g_dq\[\d+\]\.rx_TRELLIS_FF_DI", net["driver"]):
+            if not net["event"].endswith("clk_forward"):
+                raise ValueError(f"{report}: DQ capture not on clk_forward: {net}")
+            for pin in net["endpoints"]:
+                captures.append(
+                    [net["driver"], "DQCAP", round(max(pin["delay"]), 3)]
                 )
-    for port, expected in [("TXDATA0", 37), ("TSDATA0", 16), ("INFF", 16)]:
+    for port, expected in [("TXDATA0", 37), ("TSDATA0", 16)]:
         paths = [row for row in endpoints if row[1] == port]
         assert len({row[0] for row in paths}) == expected, (
             report,
@@ -424,4 +431,10 @@ for profile, directory in [("bringup", "bringup"), ("performance", "")]:
             "check pad packing",
         )
         print(profile, port, "max internal delay ns", max(row[2] for row in paths))
-    write(result.name, "pad port reported_ns", sorted(endpoints, key=lambda r: -r[2]))
+    assert len({row[0] for row in captures}) == 16, (report, "DQ capture packing")
+    print(profile, "DQCAP", "max internal delay ns", max(row[2] for row in captures))
+    write(
+        result.name,
+        "pad port reported_ns",
+        sorted(endpoints + captures, key=lambda r: -r[2]),
+    )

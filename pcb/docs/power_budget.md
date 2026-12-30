@@ -128,7 +128,7 @@ load. Check for supervisor trips and chatter during slow input ramps too.
   TPS3808 fixed **20 ms** reset delay; `MR` has an internal 90 kΩ pull-up to
   `VDD`. `U52`'s `FPGA_RAILS_OK`/`MR` node is pulled up by `R83` (10 kΩ) to
   **`AON_3V0`**, the same always-on domain as `U52`/`U9`, with `R371` (100 kΩ)
-  as the gate pulldown; `R25` (66.5 kΩ to `+3V3`) is the `SUP_SENSE1` divider
+  as the gate pulldown; `R25` (64.9 kΩ to `+3V3`) is the `SUP_SENSE1` divider
   top, not `MR`. Thus `MR` stays within the `AON_3V0` input range. At cold
   start, low `SENSE`/`MR` holds `REG_EN` and `PROGRAMN` asserted; a brownout
   below the threshold asserts the open-drain outputs immediately and holds
@@ -136,11 +136,18 @@ load. Check for supervisor trips and chatter during slow input ramps too.
   brownout recovery on first hardware.
 - **Buck-boost mode and setpoints:** `R72`/`R82` pull `PS/SYNC` to **GND**,
   selecting forced PWM (±1% feedback accuracy instead of PFM's −1%/+3%).
-  `R70/R71 = 309 kΩ/100 kΩ` sets the 3.3 V rail to **3.27 V** nominal
-  (3.19–3.36 V including ±1% feedback and ±1% resistors), below the ECP5
-  VCCIO 3.465 V maximum. `R80/R81 = 523 kΩ/100 kΩ` sets the 5 V host rail to
-  **4.98 V** nominal (4.85–5.12 V), inside the USB-A 5 V window and the
-  FT232H VREGIN rating. Verify ripple and load-step behavior on hardware.
+  `R70/R71 = 31.6 kΩ/10 kΩ` sets **3.328 V** nominal (3.287–3.370 V);
+  `R80/R81 = 52.3 kΩ/10 kΩ` sets **4.984 V** (4.921–5.048 V).
+  These limits include ±1% feedback, ±0.1% resistors and 100 nA leakage
+  in either direction. Include both copper sections and U22's 135 mΩ
+  maximum at 506 mA when checking J20. Verify connector drop and ripple.
+- **U52 release:** TPS3808G01 has ±2% falling threshold accuracy, up to
+  3% hysteresis and ±25 nA sense current. The old divider could require
+  3.314 V to release reset with just 3.152 V available. R25/R26 are now
+  64.9 kΩ/10 kΩ ±0.1%, making the maximum rising threshold 3.194 V.
+  The nominal falling threshold drops from 3.098 V to 3.033 V. Brownout
+  can still put the I/O outside its 3.135 V operating range before reset;
+  do not rely on PROGRAMN to protect writes during loss of power.
 - **Input power copper:** `SYS_5V`, `VBUS`, `EXT_5V_IN`/`RAW`/`PROT`,
   `USB_5V_PROT`, `+5V_HOST` and the buck switching nodes are routed as
   multi-layer copper pours with added 0.45 mm/0.20 mm via arrays instead of
@@ -153,15 +160,14 @@ from 39.84 to 28.83 mV at 50 µm resolution. The revised board gives
 26.15 mV at 30 µm and 27.73 mV at 75 µm. Use the larger result for
 planning; the table above scales the 30 µm result linearly.
 
-R50 is now 38.3 kΩ ±0.1% (C860860); R51 remains 100 kΩ ±1%.
-Nominal feedback regulation is 0.8 × 1.383 = 1.1064 V. Combining divider
-limits with the TPS62130 initial PWM reference range (785.6–814.4 mV)
-gives 1.0832–1.1298 V. The power-save specification at 22 µF gives
-1.0777–1.1409 V. Verify applicability to the fitted output network.
-At 1.5 A the low PWM corner leaves only 9.4 mV above 1.045 V after
-28.83 mV copper loss, before ground rise, drift, ripple or load steps.
-At 3 A the same corner misses the minimum. Require a workload power report
-and verify rail excursions against 1.045–1.155 V at U1. See [model](si.md).
+R50/R51 are 3.92 kΩ/10 kΩ ±0.1%, nominal 1.1136 V. R60/R61 are
+21 kΩ/10 kΩ ±0.1%, nominal 2.480 V. Each divider draws 80 µA.
+Combining divider limits with the TPS62130 initial PWM reference range
+(785.6–814.4 mV) and ±100 nA leakage gives 1.0925–1.1347 V at R50.
+The 22 µF power-save limits are proxies for the fitted networks. Budget
+50 mΩ for FB1 as an assumption. Verify ground rise, drift, line/load
+regulation, ripple, loop response and transients separately. Require a
+workload power report and verify 1.045–1.155 V at U1. See [model](si.md).
 
 ## FPGA core evidence
 

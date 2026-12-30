@@ -5766,7 +5766,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "523k 1%"
+		(property "Value" "52.3k 0.1%"
 			(at 485.14 269.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5788,7 +5788,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C861462"
 			(at 482.6 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -5799,7 +5799,7 @@
 				)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 482.6 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -5810,7 +5810,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-07523KL"
+		(property "MPN" "RT0603BRD0752K3L"
 			(at 482.6 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -5821,7 +5821,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C185324"
+		(property "LCSC Part #" "C861462"
 			(at 482.6 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -6346,7 +6346,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "10k 0.1%"
 			(at 203.2 276.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6368,7 +6368,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C95204"
 			(at 200.66 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -6379,7 +6379,7 @@
 				)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 200.66 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -6390,7 +6390,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW0603100KFKEA"
+		(property "MPN" "RT0603BRD0710KL"
 			(at 200.66 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -6401,7 +6401,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C844916"
+		(property "LCSC Part #" "C95204"
 			(at 200.66 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -8012,7 +8012,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "10k 0.1%"
 			(at 485.14 276.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8034,7 +8034,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C95204"
 			(at 482.6 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -8045,7 +8045,7 @@
 				)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 482.6 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -8056,7 +8056,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW0603100KFKEA"
+		(property "MPN" "RT0603BRD0710KL"
 			(at 482.6 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -8067,7 +8067,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C844916"
+		(property "LCSC Part #" "C95204"
 			(at 482.6 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -9155,7 +9155,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "309k 1%"
+		(property "Value" "31.6k 0.1%"
 			(at 203.2 269.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9177,7 +9177,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C705766"
 			(at 200.66 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -9188,7 +9188,7 @@
 				)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 200.66 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -9199,7 +9199,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-07309KL"
+		(property "MPN" "RT0603BRD0731K6L"
 			(at 200.66 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -9210,7 +9210,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C273754"
+		(property "LCSC Part #" "C705766"
 			(at 200.66 267.97 0)
 			(hide yes)
 			(show_name no)
@@ -11207,7 +11207,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "38.3k 0.1%"
+		(property "Value" "3.92k 0.1%"
 			(at 207.01 100.33 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11229,7 +11229,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/C860860"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C728591"
 			(at 204.47 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -11251,7 +11251,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRC0738K3L"
+		(property "MPN" "RT0603BRD073K92L"
 			(at 204.47 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -11262,7 +11262,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C860860"
+		(property "LCSC Part #" "C728591"
 			(at 204.47 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -11593,7 +11593,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "10k 0.1%"
 			(at 207.01 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11615,7 +11615,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C95204"
 			(at 204.47 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -11626,7 +11626,7 @@
 				)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 204.47 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -11637,7 +11637,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW0603100KFKEA"
+		(property "MPN" "RT0603BRD0710KL"
 			(at 204.47 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -11648,7 +11648,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C844916"
+		(property "LCSC Part #" "C95204"
 			(at 204.47 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -11775,7 +11775,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "210k 1%"
+		(property "Value" "21k 0.1%"
 			(at 488.95 100.33 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11797,7 +11797,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C861228"
 			(at 486.41 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -11808,7 +11808,7 @@
 				)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 486.41 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -11819,7 +11819,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-07210KL"
+		(property "MPN" "RT0603BRD0721KL"
 			(at 486.41 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -11830,7 +11830,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C274356"
+		(property "LCSC Part #" "C861228"
 			(at 486.41 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -12460,7 +12460,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "10k 0.1%"
 			(at 488.95 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12482,7 +12482,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C95204"
 			(at 486.41 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -12493,7 +12493,7 @@
 				)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 486.41 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -12504,7 +12504,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW0603100KFKEA"
+		(property "MPN" "RT0603BRD0710KL"
 			(at 486.41 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -12515,7 +12515,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C844916"
+		(property "LCSC Part #" "C95204"
 			(at 486.41 106.68 0)
 			(hide yes)
 			(show_name no)

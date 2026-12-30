@@ -32997,7 +32997,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "10k 0.1%"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -33010,7 +33010,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C95204"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -33022,7 +33022,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -33047,7 +33047,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CRCW0603100KFKEA"
+		(property "MPN" "RT0603BRD0710KL"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -33059,7 +33059,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC Part #" "C844916"
+		(property "LCSC Part #" "C95204"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -36132,7 +36132,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "10k 1%"
+		(property "Value" "10k 0.1%"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -36145,7 +36145,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C95204"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -36157,7 +36157,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -36182,7 +36182,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CRCW060310K0FKEA"
+		(property "MPN" "RT0603BRD0710KL"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -36194,7 +36194,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC Part #" "C844918"
+		(property "LCSC Part #" "C95204"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -45747,7 +45747,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "38.3k 0.1%"
+		(property "Value" "3.92k 0.1%"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -45760,7 +45760,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/C860860"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C728591"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -45797,7 +45797,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "RT0603BRC0738K3L"
+		(property "MPN" "RT0603BRD073K92L"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -45809,7 +45809,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC Part #" "C860860"
+		(property "LCSC Part #" "C728591"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -52884,7 +52884,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "309k 1%"
+		(property "Value" "31.6k 0.1%"
 			(at 0 -1.43 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -52897,7 +52897,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C705766"
 			(at 0 0 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -52909,7 +52909,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 0 0 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -52934,7 +52934,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "RC0603FR-07309KL"
+		(property "MPN" "RT0603BRD0731K6L"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -52946,7 +52946,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC Part #" "C273754"
+		(property "LCSC Part #" "C705766"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -61123,7 +61123,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "523k 1%"
+		(property "Value" "52.3k 0.1%"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -61136,7 +61136,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C861462"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -61148,7 +61148,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -61173,7 +61173,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "RC0603FR-07523KL"
+		(property "MPN" "RT0603BRD0752K3L"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -61185,7 +61185,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC Part #" "C185324"
+		(property "LCSC Part #" "C861462"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -67131,7 +67131,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "66.5k 1%"
+		(property "Value" "64.9k 0.1%"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -67144,7 +67144,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C861510"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -67156,7 +67156,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -67181,7 +67181,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "RC0603FR-0766K5L"
+		(property "MPN" "RT0603BRD0764K9L"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -67193,7 +67193,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC Part #" "C137691"
+		(property "LCSC Part #" "C861510"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -67310,7 +67310,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "10k 0.1%"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -67323,7 +67323,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C95204"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -67335,7 +67335,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -67360,7 +67360,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CRCW0603100KFKEA"
+		(property "MPN" "RT0603BRD0710KL"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -67372,7 +67372,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC Part #" "C844916"
+		(property "LCSC Part #" "C95204"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -71038,7 +71038,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "10k 0.1%"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -71051,7 +71051,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C95204"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -71063,7 +71063,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -71088,7 +71088,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CRCW0603100KFKEA"
+		(property "MPN" "RT0603BRD0710KL"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -71100,7 +71100,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC Part #" "C844916"
+		(property "LCSC Part #" "C95204"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -73481,7 +73481,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "10k 0.1%"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -73494,7 +73494,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C95204"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -73506,7 +73506,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -73531,7 +73531,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CRCW0603100KFKEA"
+		(property "MPN" "RT0603BRD0710KL"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -73543,7 +73543,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC Part #" "C844916"
+		(property "LCSC Part #" "C95204"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -75271,7 +75271,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "210k 1%"
+		(property "Value" "21k 0.1%"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -75284,7 +75284,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/CRCW-resistors.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C861228"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -75296,7 +75296,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "CRCW0603 (Device:R)"
+		(property "Description" "Yageo RT0603 thin film (Device:R)"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -75321,7 +75321,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "RC0603FR-07210KL"
+		(property "MPN" "RT0603BRD0721KL"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -75333,7 +75333,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC Part #" "C274356"
+		(property "LCSC Part #" "C861228"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)

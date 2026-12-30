@@ -230,10 +230,12 @@ for profile, block in zip(
         * (int(settings["FORWARD_PHASE"]) + int(settings["FORWARD_FINE"]) / 8)
         / int(settings["MEM_DIV"])
     )
-    # Ideal 50% duty at launch. Only count time guaranteed above VIH or
+    # Ideal 50% duty at launch, derated by the ECP5 PLL duty-cycle spec
+    # (tDT 45-55%, DS p.72). Only count time guaranteed above VIH or
     # below VIL across the threshold windows, including §9 note 8.
-    high = period / 2 + fall_min - clk_max
-    low = period / 2 + clk_min - fall_max
+    duty = 0.05 * period
+    high = period / 2 - duty + fall_min - clk_max
+    low = period / 2 - duty + clk_min - fall_max
     print(profile, "minimum clock high/low ns:", round(high, 3), round(low, 3))
     if profile == selected and min(high, low) < 2 + width_extra:
         raise SystemExit(f"{profile}: SDRAM clock pulse too short")
@@ -250,8 +252,11 @@ for profile, block in zip(
             hold = clk_min + 3 - 0.98 - clk_extra / 2
         else:
             extra = max(0, max(b - a for _, a, b in cases) - 1, clk_extra)
-            setup = phase + clk_min - latest - 1.5 - extra
-            hold = period - phase + earliest - clk_max - 0.8 - extra
+            # PLL output phase accuracy (tPH4 ±5%): budget the full 5% of
+            # the memory period against both write setup and hold.
+            phase_err = 0.05 * period
+            setup = phase + clk_min - latest - 1.5 - extra - phase_err
+            hold = period - phase + earliest - clk_max - 0.8 - extra - phase_err
         timing_rows.append(
             [profile, net, "read" if read else "write", round(setup, 3), round(hold, 3)]
         )

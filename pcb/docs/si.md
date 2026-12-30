@@ -54,7 +54,7 @@ the assembled board.
 The Icarus monitor observes both output enables continuously during
 `tb_sdram_ctrl`. Six write-to-read and five read-to-write transitions
 per profile gave minimum gaps of 152.782 / 138.894 ns at 48 MHz and
-106.764 / 70.308 ns at 96 MHz, before up to 5 ns tHZ. This covers the
+108.934 / 68.138 ns at 96 MHz, before up to 5 ns tHZ. This covers the
 directed transactions only. Verify actual output-enable delays and
 shortest possible turnarounds separately.
 

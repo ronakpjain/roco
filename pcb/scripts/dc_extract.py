@@ -10,7 +10,7 @@ b = p.LoadBoard(str(root / "roco_pcb.kicad_pcb"))
 rails = {
     n: {"zones": [], "pads": [], "vias": [], "tracks": []}
     for n in [
-        "+1V1", "+2V5_REG", "+2V5", "+3V3", "+5V_HOST", "SYS_5V",
+        "+1V1", "+2V5_REG", "+2V5", "+3V3", "+5V_HOST", "SYS_5V", "GND",
         "/USB full-speed host/HOST_VBUS", "EXT_5V_IN", "EXT_5V_RAW",
         "EXT_5V_PROT", "VBUS", "USB_5V_PROT",
     ]
@@ -23,9 +23,16 @@ for z in b.Zones():
     for i in range(shape.OutlineCount()):
         ring = shape.Outline(i)
         assert not shape.HoleCount(i)
+        # In1/In4/In6 share the user-facing name "GND"; the solver needs
+        # them as separate sheets.
+        layer_names = {
+            p.In1_Cu: "In1.Cu",
+            p.In4_Cu: "In4.Cu",
+            p.In6_Cu: "In6.Cu",
+        }
         rails[z.GetNetname()]["zones"].append(
             [
-                b.GetLayerName(z.GetLayer()),
+                layer_names.get(z.GetLayer(), b.GetLayerName(z.GetLayer())),
                 [mm(ring.CPoint(j)) for j in range(ring.PointCount())],
             ]
         )

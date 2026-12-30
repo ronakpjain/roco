@@ -39,15 +39,22 @@ loads = {
     "EXT_5V_PROT": ("U6", {"U7": 1}),
     "VBUS": ("J1", {"U2": 1}),
     "USB_5V_PROT": ("U2", {"U7": 1}),
+    # Core return current through the ground planes, U1 balls to the
+    # TPS62130 ground pads. Other rails share the planes; their returns
+    # are smaller and spread over the whole board.
+    "GND": ("U53", {"U1": 1.5}),
 }
 sense = {"+1V1": ("R50",), "+2V5_REG": ("R60",), "+3V3": ("R70", "R25"),
          "+5V_HOST": ("R80",), "SYS_5V": ("R22",)}
 # Depth from front in mm and copper thickness in microns.
 layers = {
     "F.Cu": (0, 35),
+    "In1.Cu": (0.14, 15.2),
     "In2.Cu": (0.35, 15.2),
     "PWR": (0.47, 15.2),
+    "In4.Cu": (1.11, 15.2),
     "In5.Cu": (1.25, 15.2),
+    "In6.Cu": (1.47, 15.2),
     "B.Cu": (1.6, 35),
 }
 root = Path(__file__).resolve().parents[1] / "build/si"
@@ -150,7 +157,7 @@ copper = json.loads((root / "copper.json").read_text())
 results = {}
 for rail in sys.argv[2:] or loads:
     if len(sys.argv) == 1:
-        step = 0.075 if rail == "+3V3" else 0.03
+        step = 0.075 if rail == "+3V3" else 0.15 if rail == "GND" else 0.03
     results[rail] = solve(rail, copper[rail])
 if len(sys.argv) == 1:
     (root / "drops.json").write_text(json.dumps(results, indent=2))

@@ -12,15 +12,19 @@ assign {pin_a, pin_ba, pin_dqm, pin_cs_n, pin_ras_n, pin_cas_n, pin_we_n, pin_oe
       IO_REG ? launched : decoded;
 if (IO_REG) begin : g_phy
   // Model the pad FFs, forwarded clock offset and CL3 maximum tAC.
-  localparam realtime OFFSET = (CLK_HZ == 48_000_000 ? 1.0 / 3 : 0.25) * 1.0e9 / CLK_HZ;
+  // 48 MHz forwards at 4/12 of a cycle; 96 MHz at 2.75/6 of a cycle.
+  localparam realtime OFFSET = (CLK_HZ == 48_000_000 ? 1.0 / 3 : 11.0 / 24) * 1.0e9 / CLK_HZ;
   assign #(OFFSET) device_clk = clk;
   wire [15:0] delayed_rx;
   assign #5 delayed_rx = dq_bus;
   always @(posedge clk) begin
     launch_q <= rst ? {21'h1fffff, 17'b0} : decoded;
     launched <= rst ? {21'h1fffff, 17'b0} : launch_q;
-    sd_dq_in <= delayed_rx;
   end
+  // The DQ input registers are clocked by the forwarded clock, as in
+  // roco_top. They still present each beat to the controller on the
+  // same clk_mem cycle as the previous unshifted capture.
+  always @(posedge device_clk) sd_dq_in <= delayed_rx;
 end else begin : g_direct
   assign device_clk = clk;
   assign sd_dq_in = dq_bus;

@@ -67,8 +67,11 @@ module roco_top (
   localparam int MEM_DIV = 6;
   localparam int FEEDBACK_DIV = 4;
   localparam int CORE_PHASE = 6;
-  localparam int FORWARD_PHASE = 1;
-  localparam int FORWARD_FINE = 4;
+  // 2.75 VCO periods (4.78 ns) after launch. DQ capture below uses this
+  // same forwarded clock, so moving it later costs read setup only through
+  // the clock board delay already in the external budget.
+  localparam int FORWARD_PHASE = 2;
+  localparam int FORWARD_FINE = 6;
 `endif
 
   logic clk_core;
@@ -94,7 +97,7 @@ module roco_top (
       // edges instead of imposing a full CLKOP cycle of hold skew.
       .CLKOS_CPHASE(CORE_PHASE),
       .CLKOS_FPHASE(0),
-      // Delay the forwarded clock by 1.5 VCO cycles (90 degrees at 96 MHz).
+      // Delay the forwarded clock from CLKOP by FORWARD_PHASE/FINE cycles.
       .CLKOS2_DIV(MEM_DIV),
       .CLKOS2_ENABLE("ENABLED"),
       .CLKOS2_CPHASE(FORWARD_PHASE),
@@ -304,13 +307,20 @@ module roco_top (
         .D(launch_disable),
         .Q(disable_tx)
     );
-    IFS1P3DX u_rx (
-        .SCLK(clk_mem),
-        .CD(rst_mem),
-        .SP(1'b1),
-        .D(rx),
-        .Q(sdram_dq_in[i])
-    );
+    // Capture DQ on the forwarded SDRAM clock. The beats are launched by
+    // that clock at U10; sampling them here keeps read setup independent
+    // of the chosen forward phase except for board clock/data skew.
+    // A fabric register, not the IOLOGIC input FF: nextpnr will not pack
+    // a second clock into the same IOL as the clk_mem output registers.
+    // scripts/place_dq_capture.py pins these beside their pads; the
+    // pad-to-register route is otherwise untimed and ran to 5.4 ns.
+    always_ff @(posedge clk_forward or posedge rst_mem) begin
+      if (rst_mem) begin
+        sdram_dq_in[i] <= 1'b0;
+      end else begin
+        sdram_dq_in[i] <= rx;
+      end
+    end
     BB u_pad (
         .I(tx),
         .T(disable_tx),

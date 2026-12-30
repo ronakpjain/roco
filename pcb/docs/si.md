@@ -40,6 +40,33 @@ Changing width ±10 µm at fixed pitch gives 83.1–91.2 and 88.2–95.8 Ω.
 These uniform sections assume continuous planes and ideal rectangular copper.
 Confirm actual laminate, mask, etch, discontinuities and 90 Ω coupons with CAM.
 
+### Core plane before and after
+
+![3D plot of the In3 voltage drop from L1 before and after widening the supply at U1](core-drop.png)
+
+The heights show electrical loss in mV. The gray sides extend the plot
+down to zero; they do not represent copper thickness. Color and height
+use the same scales on both plots. The display samples every second mesh
+point. The reported values use the full mesh and include the outer layers.
+At 1.5 A, L1 to the worst U1 ball falls from 32.36 to 21.39 mV. The
+corresponding loss from the R50 feedback tap falls by 42%.
+
+To reproduce in `pcb/`, run `make electrical` first. Extract the old
+geometry into a separate build directory using the same solver. Use a
+fresh Baku session name; the script resets its scene.
+
+```sh
+mkdir -p build/before/scripts
+git show 34291ee:pcb/roco_pcb.kicad_pcb > build/before/roco_pcb.kicad_pcb
+cp scripts/dc.py scripts/dc_extract.py build/before/scripts/
+/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 build/before/scripts/dc_extract.py
+uv run --with scipy --with shapely build/before/scripts/dc.py
+ba --session roco-drop script --root "$PWD/build" --params '{"before":"before/build/si"}' scripts/core_render.js
+ba --session roco-drop session.save --path "$PWD/build/core-drop.blend"
+ba --session roco-drop render.frame --path "$PWD/build/core-drop.png" --samples 32
+ba --session roco-drop session.shutdown
+```
+
 ## Electrical screen
 
 - `inventory.csv` covers 244 nets: 40 SDRAM net sections (39 paths with R100

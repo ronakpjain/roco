@@ -19,19 +19,21 @@ enforced nextpnr runs for the -6 part gave:
 | Memory / core MHz | Achieved MHz | TX / tristate / capture internal maxima (ns) | Clock offset (ns) |
 |---|---|---|---|
 | 48 / 48 | 107.61 / 55.62 | 3.540 / 4.120 / 2.326 | 6.944 |
-| 96 / 48 | 108.03 / 51.38 | 4.361 / 4.535 / 2.223 | 4.775 |
+| 96 / 48 | 108.03 / 51.38 | 4.361 / 4.535 / 2.223 | 5.425 |
 
 `build/si/timing.csv` reports remaining time in ns **before** unknown
-IOLOGIC and ODDR delay differences, PLL uncertainty, simultaneous switching
-and crosstalk. These are estimates, not static timing sign-off. The
+IOLOGIC and ODDR delay differences, simultaneous switching and crosstalk.
+Write setup/hold carry a ±5%-of-period PLL phase-accuracy allowance
+(tPH4, worst-case reading) and pulse widths carry the 45–55% duty-cycle
+spec (tDT, DS p. 72). These are estimates, not static timing sign-off. The
 screen also subtracts each DQ net's measured pad-to-capture routing
 (0.51–1.15 ns at 96 MHz; `scripts/place_dq_capture.py` in `../soc`
 keeps the registers at their pads).
 
 | Image | Write setup / hold | Read setup / hold | Read setup after pad route |
 |---|---:|---:|---:|
-| `soc/build/bringup/roco.bit` (48 MHz) | 3.094 / 12.089 | 13.103 / 2.210 | 11.885 |
-| `soc/build/roco.bit` (96 MHz) | 0.924 / 3.842 | 2.687 / 2.210 | 1.603 |
+| `soc/build/bringup/roco.bit` (48 MHz) | 2.053 / 11.047 | 13.103 / 2.210 | 11.885 |
+| `soc/build/roco.bit` (96 MHz) | 1.055 / 2.670 | 2.687 / 2.210 | 1.603 |
 
 The timing screen reads the two PLL phase settings from `roco_top.sv`.
 It bounds clock and data crossings between 0.8 and 2.0 V, sweeping the
@@ -46,8 +48,9 @@ the forwarded clock, so moving the PLL phase later buys write setup
 without costing read setup (only the board clock delay, already in
 `clk_max`, moves read timing).
 
-With ideal 50% duty at launch, minimum high/low time after crossing
-uncertainty is 9.977/9.797 ns at 48 MHz and 4.768/4.588 ns at 96 MHz.
+With ideal 50% duty at launch derated by the 45–55% duty spec, minimum
+high/low time after crossing uncertainty is 8.935/8.755 ns at 48 MHz and
+4.248/4.068 ns at 96 MHz.
 Both exceed the 2 ns minimum. Check PLL duty distortion and jitter on
 the assembled board.
 
@@ -55,8 +58,13 @@ The Icarus monitor observes both output enables continuously during
 `tb_sdram_ctrl`. Six write-to-read and five read-to-write transitions
 per profile gave minimum gaps of 152.782 / 138.894 ns at 48 MHz and
 108.934 / 68.138 ns at 96 MHz, before up to 5 ns tHZ. This covers the
-directed transactions only. Verify actual output-enable delays and
-shortest possible turnarounds separately.
+directed transactions only. Counting FSM cycles gives the worst cases
+the monitor cannot reach: read→write cannot drive the pins until
+wr_phase 1 plus the launch and pad tristate registers — at least
+40 ns after the SDRAM's tHZ window closes at 96 MHz; write→read replays
+T_WR drain and ACT/READ sequencing, putting the first read beat at
+least 85 ns after the FPGA releases the bus. Both directions keep
+tHZ/tLZ margin by construction.
 
 ## Clock return and USB
 
@@ -134,10 +142,14 @@ ba --session roco-drop session.shutdown
   This is a linear approximation without clamps, not nonlinear IBIS playback.
   Winbond §9.3 maximum loads are 3.5 pF clock, 3.8 pF control and 6.5 pF DQ.
   Read drive of 25/50 Ω and 0.6 ns is assumed; no Winbond IBIS was verified.
-- The assumed 25 Ω read source gives up to 0.66 V excursion, beyond
-  the FPGA −0.5 to 3.63 V absolute limits if realized unclamped. The
-  50 Ω case gives 0.054 V. Verify with actual DRAM output and FPGA clamp
-  models. Lower clock frequency by itself cannot limit overshoot.
+- The assumed 25 Ω read source peaks at 3.96 V unclamped on a 60 Ω line
+  (3.80 V at 50 Ω), above the FPGA 3.63 V transient rating for under a
+  nanosecond per edge. The ECP5 VCCIO clamp diode begins near 4.0 V, so
+  clamp current at the modeled peak is essentially zero; the exposure is
+  the rating exceedance itself, not latchup current. No public Winbond
+  IBIS exists (vendor supplies it on contact; rechecked 2026-12-30), so
+  confirm the actual DRAM output impedance and peak on first hardware.
+  Lower clock frequency by itself cannot limit overshoot.
 - `sdram_dqm[1]` had the largest modeled excursion: 1.82 V above 3.3 V at
   fast 16 mA, 60 Ω. Slow 4 mA reduced worst excursion to 0.006 V or less
   but took up to 4.25 ns to settle within 10%. These are unclamped stress

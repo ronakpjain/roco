@@ -40,7 +40,7 @@ directory; nothing in the generated package is used as an input to the design.
   F.Sig / In1 GND / In2 Sig / In3 Power / In4 GND / In5 Sig / In6 GND / B.Sig.
 - Select surface finish, solder-mask and silkscreen colors on the order page.
 - Assembly requires the **Standard PCBA** tier for the controlled-impedance
-  stackup, with double-sided placement (72 active front and 266 active back
+  stackup, with double-sided placement (77 active front and 261 active back
   footprints, plus three fiducials on each side and two front tooling holes;
   346 total footprints, including back-side small passives and fifteen SOT-9X3
   `TPD2EUSB30DRTR` ESD arrays U21/U31/U57–U69) and mixed SMT/through-hole

@@ -3,8 +3,8 @@
 The schematic targets the [dual-hart RISC-V SoC](../soc/README.md) on a Lattice
 `LFE5U-85F-6BG381C` (CABGA381). The board is a routed **75 × 75 mm**
 eight-layer design (`JLC08161H-3313`, 1.6 mm) with 338 component footprints
-(72 active front, 266 active back) plus six fiducials and two tooling holes
-(346 total; 77 front and 269 back footprints including mechanical items).
+(77 active front, 261 active back) plus six fiducials and two tooling holes
+(346 total; 82 front and 264 back footprints including mechanical items).
 Every board net has explicit maximum-voltage/current and high-speed net
 classes/rules, documented on the [net ratings sheet](net_ratings.kicad_sch)
 and in [net rules](docs/net_rules.md). See the
@@ -137,8 +137,8 @@ sheet for the per-net table.
   references under signal layers; KiCad 10.0 does not implement the newer
   `return_path` custom constraint, so the reference-layer requirement remains a
   documented stackup/routing rule.
-- **Placement:** 75 × 75 mm rounded outline; 72 active footprints front (77
-  including `FID1–FID3`, `TH1–TH2`) and 266 active footprints back (269
+- **Placement:** 75 × 75 mm rounded outline; 77 active footprints front (82
+  including `FID1–FID3`, `TH1–TH2`) and 261 active footprints back (264
   including `FID4–FID6`). Power entry/regulators sit along the west corridor;
   `U1` ECP5 CABGA381 sits central `(38.5, 29.0)` with `U10` SDRAM directly
   north `(38.5, 10.0)` and `U11` SPI NOR directly south `(32.0, 44.0)`;

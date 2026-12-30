@@ -60,8 +60,9 @@ applicable, a functional and `HighSpeed` class defined by
 
 The board holds **346 footprints** (**338** schematic components + **6**
 fiducials `FID1–FID6` + **2** 1.152 mm NPTH tooling holes `TH1`, `TH2`):
-**77 front** (72 active + 3 fiducials + 2 tooling holes) and **269 back**
-(266 active + 3 fiducials).
+**82 front** (77 components + 3 fiducials + 2 tooling holes) and **264 back**
+(261 components + 3 fiducials). `R143`, `R145`, `R146` and `R151` occupy
+the top-side space below `U40`; `R205` sits beside the USB host labels.
 
 - **West edge (power entry & USB host):** `J2` external 5 V JST VH `(5.2, 8.8)`,
   `J1` USB-C `(2.6, 22.8)` (front shell overhanging the west board edge by
@@ -125,8 +126,8 @@ Verified with `make -C pcb drc`, `make -C pcb routing`,
 
 - **DRC & ERC:** `0` DRC violations, `0` unconnected items, `0` schematic parity
   issues, `0` ERC violations.
-- **Routing totals:** **244** real nets, **4,421** track segments, **1,491**
-  vias, **5,487.8 mm** total routed track length.
+- **Routing totals:** **244** real nets, **4,423** track segments, **1,491**
+  vias, **5,478.1 mm** total routed track length.
 - **High-speed groups (99 nets, all <= 2 vias, all passing `check_routing.py`):**
   - `usb` (10 nets): `16.66..52.26 mm` (max 2 vias, intra-pair skew <= 0.5 mm)
   - `sdram` (40 nets): `5.33..49.04 mm` (max 2 vias, DQ/DQM <= 52 mm, Addr/Ctrl <= 31 mm)

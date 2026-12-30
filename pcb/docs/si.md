@@ -37,6 +37,11 @@ delay twice. Hold gets no credit for the return trace. Changing the PLL
 phase alone trades write time for read time. At 96 MHz their combined
 estimated setup budget is already negative.
 
+With ideal 50% duty at launch, minimum high/low time after crossing
+uncertainty is 9.977/9.797 ns at 48 MHz and 4.768/4.588 ns at 96 MHz.
+Both exceed the 2 ns minimum. Check PLL duty distortion and jitter on
+the assembled board.
+
 The Icarus monitor observes both output enables continuously during
 `tb_sdram_ctrl`. Six write-to-read and five read-to-write transitions
 per profile gave minimum gaps of 152.782 / 138.894 ns at 48 MHz and
@@ -44,7 +49,18 @@ per profile gave minimum gaps of 152.782 / 138.894 ns at 48 MHz and
 directed transactions only. Verify actual output-enable delays and
 shortest possible turnarounds separately.
 
-## Copper and USB
+## Clock return and USB
+
+Between U1 and R100, in the revised layout
+the same copper rail lies underneath that entire In2 trace except at its
+two via clearances. The ground plane on its other side is In1.
+
+The 2-D odd-mode solve gives 87.0 Ω inner and 91.9 Ω outer at 165 µm gap.
+Changing width ±10 µm at fixed pitch gives 83.1–91.2 and 88.2–95.8 Ω.
+These uniform sections assume continuous planes and ideal rectangular copper.
+Confirm actual laminate, mask, etch, discontinuities and 90 Ω coupons with CAM.
+
+## Supply voltage
 
 The hot sheet model uses 21.6 nΩ·m copper, routed drill and land diameters,
 20 µm assumed barrel plating, solid via disks, filled polygons, tracks,
@@ -61,11 +77,6 @@ screened limits the core has 17 mV left at 3 A, U52 has 85 mV to release
 reset and J20 has 92 mV at 500 mA. Ground rise, regulation under dynamic
 load, temperature drift and connector resistance consume that headroom.
 The 3 A case sizes the converter; it is not a measured FPGA load.
-
-The 2-D odd-mode solve gives 87.0 Ω inner and 91.9 Ω outer at 165 µm gap.
-Changing width ±10 µm at fixed pitch gives 83.1–91.2 and 88.2–95.8 Ω.
-These uniform sections assume continuous planes and ideal rectangular copper.
-Confirm actual laminate, mask, etch, discontinuities and 90 Ω coupons with CAM.
 
 ## Electrical screen
 
@@ -110,6 +121,14 @@ Confirm actual laminate, mask, etch, discontinuities and 90 Ω coupons with CAM.
   DQ2, DQ4, DQ8 and flash CCLK. Review them in a coupled field solver
   with the fabricator's stackup. Projection alone cannot quantify return
   currents or prove a failure.
+- `returns.csv` projects all 99 high-speed nets onto In1, In4 and In6
+  ground fills, checking both sides of In5. Outside 0.45 mm of each net's
+  own vias, the only centerline gaps are inside the J20 data pin clearances
+  (0.94 mm radius allowance). The screen rejects gaps exceeding 10 µm
+  elsewhere and any new In3 split under the In2 SDRAM clock. The four
+  clock vias have a ground via within 1.14 mm; the longest nearest-ground
+  distance across all high-speed vias is 2.88 mm on `FT_FIFO_D7`. These
+  are geometric checks; they do not bound return inductance.
 - `bypass.csv` sweeps 22 capacitor banks from 100 kHz to 1 GHz at nominal
   and half capacitance, assuming 20 mΩ ESR and 0.8 nH ESL per capacitor.
   Verify actual bias derating, regulator stability, load steps, sequencing,

@@ -99,7 +99,8 @@ fiducials `FID1–FID6` + **2** 1.152 mm NPTH tooling holes `TH1`, `TH2`):
     `J40` JTAG (`G/G/G/G/IN/3V` and `CK/MS/DI/DO/PG/OE`), and `J41` UART
     (`GND`, `TX`, `RX`, `FTX`).
 - **Back (`B.SilkS`):** Unframed board signature (`roco` / `By Ronak`) in open
-  space plus retained footprint silkscreen.
+  space, mirrored PMOD, GPIO, JTAG and UART pin legends, and retained
+  footprint silkscreen.
 
 ## Mechanical and connector verification
 
@@ -124,7 +125,7 @@ Verified with `make -C pcb drc`, `make -C pcb routing`,
 
 - **DRC & ERC:** `0` DRC violations, `0` unconnected items, `0` schematic parity
   issues, `0` ERC violations.
-- **Routing totals:** **244** real nets, **5,097** track segments, **1,478**
+- **Routing totals:** **244** real nets, **5,097** track segments, **1,491**
   vias, **5,504.5 mm** total routed track length.
 - **High-speed groups (99 nets, all <= 2 vias, all passing `check_routing.py`):**
   - `usb` (10 nets): `16.66..52.26 mm` (max 2 vias, intra-pair skew <= 0.5 mm)

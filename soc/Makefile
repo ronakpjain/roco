@@ -585,7 +585,7 @@ $(BUILD_DIR)/roco.json: Makefile $(SYNTH_MANIFEST) $(RTL_SV) $(RTL_SVH) | synth_
 # Share routing settings between timing measurements and the shipped bitstream.
 PNR_SEED ?= 98
 PNR_FLAGS ?= --router router2 --placer-heap-timingweight 50 --placer-heap-critexp 3
-PNR_FLOORPLAN ?=
+PNR_FLOORPLAN ?= --pre-place scripts/place_dq_capture.py
 PNR_DEVICE ?= --85k
 # Diagnostic route: report timing even when the system clock target fails.
 TIMING_SEED ?= $(PNR_SEED)

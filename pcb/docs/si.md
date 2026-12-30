@@ -129,10 +129,14 @@ ba --session roco-drop session.shutdown
 - `in2.csv` intersects high-speed centerlines with actual filled In3 copper.
   In3 lies 0.0994 mm from In2; solid In1 is 0.20 mm away. UART USB D− went
   from 5.653 mm above +5V_HOST to zero. Both legs now project only onto +3V3
-  and voids. 25 other high-speed nets project onto multiple rails, including
-  the SDRAM clock. Review these in a coupled field solver with the fabricator's
-  stackup, especially the +2V5 crossing. The projection alone cannot quantify
-  return currents or prove a failure.
+  and voids. Removing an unused +2V5 branch and its six vias cleared the
+  split under SDRAM CLK, CAS, A6, A7, A9 and A12 without moving the signals.
+  CLK now projects onto +3V3 for 8.709 of 9.318 mm; the rest is clearance
+  around its two vias. The +2V5 drop changed by less than 0.001 mV.
+  Nineteen high-speed nets still project onto multiple rails, including
+  DQ2, DQ4, DQ8 and flash CCLK. Review them in a coupled field solver
+  with the fabricator's stackup. Projection alone cannot quantify return
+  currents or prove a failure.
 - `bypass.csv` sweeps 22 capacitor banks from 100 kHz to 1 GHz at nominal
   and half capacitance, assuming 20 mΩ ESR and 0.8 nH ESL per capacitor.
   Verify actual bias derating, regulator stability, load steps, sequencing,

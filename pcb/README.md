@@ -11,8 +11,9 @@ and in [net rules](docs/net_rules.md). See the
 [PCB layout notes](docs/layout.md) for the floorplan, back-side usage,
 silkscreen and mechanical notes.
 
-**Hold fabrication.** The [electrical review](docs/si.md) identifies a
-96 MHz SDRAM setup shortfall and lists outstanding prototype checks.
+**Hold fabrication.** The [electrical review](docs/si.md) passes both
+SDRAM timing profiles in the model; pad clock-to-output differences,
+DRAM read excursions, rail transients and vendor CAM remain to confirm.
 
 ## Open and check the project
 

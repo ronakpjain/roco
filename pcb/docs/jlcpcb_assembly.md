@@ -1,5 +1,9 @@
 # JLCPCB fabrication and assembly package
 
+**Hold fabrication** pending the [electrical review](si.md), vendor CAM
+and part sourcing. The package is for review. The release command checks
+geometry and file generation; run `make -C pcb electrical` separately.
+
 The release package is generated reproducibly from the routed board with:
 
 ```sh
@@ -73,9 +77,12 @@ equivalent orientations for non-polar two-pad passives.
 - `U1` has no public EasyEDA footprint. The release checks the top-side CPL
   position and rotation against all 381 positions in the Lattice pinout.
   Confirm the A1 corner at upper left in top view; A1 itself has no ball.
-- `Q32` uses the EasyEDA SOIC-8 origin. The release checks the bottom-side
+- `Q32` uses the EasyEDA SOIC-8 origin. C154919 was checked on 2026-12-30;
+  all eight pad centers match the previous part. The release checks the bottom-side
   mirror and all eight pin positions within 0.05 mm.
-- `R8`, `R18` and `R22` use 1% Yageo 0603 parts. `U11` uses `C401671`
+- Keep the 0.1% tolerance on R25/R26, R50/R51, R60/R61, R70/R71 and
+  R80/R81. A 1% substitution changes the [DC limits](power_budget.md).
+- `R8`, `R14`, `R18` and `R22` use 1% Yageo 0603 parts. `U11` uses `C401671`
   for the same `W25Q128JVSIM` with programmable QE defaulting to zero.
 - `D3`/`D4` (`SMBJ6.0CA-E3/52`) match the generic SMB EasyEDA footprint with a
   0.44 mm pad-centre difference and are flagged in `cpl_corrections.md`.
@@ -90,8 +97,8 @@ The canonical stock snapshot is [lcsc_stock_notes.csv](lcsc_stock_notes.csv)
 (JLCPCB parts lookup 2026-12-26). The release script validates each noted designator's
 LCSC/MPN against the board before copying it into the package.
 
-- **`U1` `LFE5U-85F-6BG381C` / `C1551697`** — LCSC stock **0**; no in-stock
-  stocked JLCPCB speed grade was found. For consignment, check
+- **`U1` `LFE5U-85F-6BG381C` / `C1551697`** — LCSC stock **0**; no compatible
+  speed grade was in stock at JLCPCB. For consignment, check
   [Mouser's grade 8 listing](https://www.mouser.com/en/ProductDetail/Lattice/LFE5U-85F-8BG381C).
   The [Lattice ordering tables](ECP5-ECP5-5G-Family-Data-Sheet-FPGA-DS-02012-v3.4.pdf)
   on pp. 100–101 list both grades as commercial ECP5U-85F CABGA381.

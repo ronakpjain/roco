@@ -460,7 +460,14 @@ difference leaves at least 1.8 × 2.2 mm land overlap at each end.
         "availability and A1 orientation with the assembler before payment."
     )
 
+    hold = (
+        "**HOLD FABRICATION.** Review `pcb/docs/si.md` before ordering. "
+        "The 96 MHz SDRAM profile fails the external timing screen. "
+        "Confirm the 48 MHz interface and supply margins, vendor CAM and sourcing."
+    )
     order_notes = f"""# roco PCB — JLCPCB order package
+
+{hold}
 
 Source board: `pcb/roco_pcb.kicad_pcb` at commit `{commit}`.
 Exported with KiCad {version} on {today}.
@@ -468,7 +475,7 @@ Exported with KiCad {version} on {today}.
 Regenerate this package with `make -C pcb release`. Tracked assembly and stock
 notes live in `pcb/docs/jlcpcb_assembly.md` and `pcb/docs/lcsc_stock_notes.csv`.
 
-## Bare PCB fabrication — ready to upload
+## Bare PCB fabrication settings
 
 Upload `roco_pcb_jlcpcb_gerbers.zip` to the JLCPCB PCB order page.
 
@@ -532,6 +539,8 @@ Assembly details:
 
     release_notes = f"""JLCPCB order files for the {metrics['layers']}-layer roco PCB, generated from `{commit}` with KiCad {version}.
 
+{hold}
+
 ## Upload files
 
 1. **PCB fabrication:** `roco_pcb_jlcpcb_gerbers.zip`
@@ -559,6 +568,7 @@ Use Standard PCBA for the special stackup and double-sided placement. Check the 
 See `roco_pcb_jlcpcb_order_notes.md` for the full order checklist and CPL notes.
 """
     (outdir / "release-notes.md").write_text(release_notes, encoding="utf-8")
+    print(hold)
 
     build_info = f"""roco PCB JLCPCB release package
 Source board: pcb/roco_pcb.kicad_pcb

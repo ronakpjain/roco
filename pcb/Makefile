@@ -7,7 +7,7 @@ KICAD_PYTHON ?= $(shell test -x /Applications/KiCad/KiCad.app/Contents/Framework
 eeprom:
 	$(PYTHON) scripts/gen_ftdi_eeprom.py
 
-# Fabrication/assembly package; gates on the design checks and DRC first.
+# Fabrication/assembly review package; electrical sign-off remains separate.
 release: check drc | build
 	$(KICAD_PYTHON) scripts/gen_jlcpcb_release.py
 
@@ -28,11 +28,13 @@ si: | build
 	$(KICAD_PYTHON) scripts/si_extract.py
 	uv run --with numpy --with shapely scripts/si.py "$(SDRAM_PROFILE)"
 
-.PHONY: electrical turnaround
-electrical: si turnaround
+.PHONY: electrical turnaround dc
+electrical: si turnaround dc
+	uv run --with scipy scripts/usb_cross_section.py
+
+dc: | build
 	$(KICAD_PYTHON) scripts/dc_extract.py
 	uv run --with scipy --with shapely scripts/dc.py
-	uv run --with scipy scripts/usb_cross_section.py
 	$(PYTHON) scripts/power_corners.py
 
 turnaround: | build
@@ -49,6 +51,10 @@ turnaround: | build
 
 build:
 	mkdir -p $@
+
+.PHONY: schematic
+schematic: | build
+	$(KICAD_CLI) sch export pdf -o build/roco-schematic.pdf roco_pcb.kicad_sch
 
 previews: | build
 	mkdir -p build/symbols build/footprints

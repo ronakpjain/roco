@@ -80,7 +80,8 @@ contacts are harness items. Rows without a part number still need selection.
 | Murata GRM21BR61A106KE19L | As needed | 10 µF local bulk. |
 | Samsung CL32A226KOJNNNE | As needed | 22 µF regulator/local reservoirs; check effective capacitance. |
 | Yageo CC0603JRNPO9BN160 | 6 | Initial 16 pF crystal load capacitors; tune on hardware. |
-| Vishay TNPW0603 series | As needed | Precision feedback/divider and current-programming resistors. |
+| Yageo RT0603 series | 10 | 0.1% feedback dividers for U53–U56 and reset divider for U52. |
+| Yageo RC0603 series | 4 | 1% input current limits R8/R14, mux priority R18 and supervisor R22. |
 | Vishay CRCW0603 series | As needed | General pulls, LED resistors and series terminations. |
 
 ## Sourcing and stock

@@ -12859,7 +12859,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 127 271.78 0)
+			(at 132.08 266.7 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12947,7 +12947,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 408.94 271.78 0)
+			(at 414.02 266.7 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

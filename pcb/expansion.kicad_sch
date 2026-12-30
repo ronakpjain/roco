@@ -1925,7 +1925,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "roco_parts:TPD2EUSB30DRTR" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+		(symbol "roco_parts:TPD2EUSB30DRTR" (pin_names hide) (in_bom yes) (on_board yes)
 		(property "Reference" "U" (at 0 5.715 0) (effects (font (size 1.27 1.27)) ))
 		(property "Value" "TPD2EUSB30DRTR" (at 0 -6.35 0) (effects (font (size 1.27 1.27)) ))
 		(property "Footprint" "roco:SOT-9X3" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -1933,6 +1933,7 @@
 		(property "Datasheet" "${KIPRJMOD}/docs/datasheets/TechPublic-TPD2EUSB30.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Description" "TPD2EUSB30DRTR (Power_Protection:TPD2EUSB30)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(symbol "TPD2EUSB30DRTR_1_1"
+		(text "ESD" (at 0 0 0) (effects (font (size 1.016 1.016))))
 		(rectangle (start -2.54 3.81) (end 2.54 -3.81) (stroke (width 0.254) (type default)) (fill (type background)))
 		(pin passive line (at -5.08 0 0) (length 2.54) (name "D+" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))
 		(pin passive line (at 5.08 0 180) (length 2.54) (name "D-" (effects (font (size 1.016 1.016)))) (number "2" (effects (font (size 1.016 1.016)))))
@@ -3188,7 +3189,7 @@
 			)
 		)
 		(property "Value" "EXP_3V3"
-			(at 234.95 114.3 90)
+			(at 238.125 114.3 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3445,7 +3446,7 @@
 			)
 		)
 		(property "Value" "EXP_3V3"
-			(at 210.82 54.61 90)
+			(at 213.995 54.61 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3511,7 +3512,7 @@
 		(dnp no)
 		(uuid "6c444d5c-8f4b-4c95-a4f1-536c5755f292")
 		(property "Reference" "C241"
-			(at 79.375 142.24 0)
+			(at 83.82 143.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3521,7 +3522,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 79.375 147.32 0)
+			(at 83.82 146.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3711,7 +3712,7 @@
 		(dnp no)
 		(uuid "8dc7b599-42e6-488e-bdc3-858bf1b9867d")
 		(property "Reference" "C242"
-			(at 122.555 142.24 0)
+			(at 127 143.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3721,7 +3722,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 122.555 147.32 0)
+			(at 127 146.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4246,7 +4247,7 @@
 			)
 		)
 		(property "Value" "EXP_3V3"
-			(at 114.3 57.15 90)
+			(at 117.475 57.15 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4421,7 +4422,7 @@
 		(dnp no)
 		(uuid "bfb2b182-00fc-44ec-b4fc-cc13b00e9cbd")
 		(property "Reference" "C240"
-			(at 222.885 142.24 0)
+			(at 227.33 143.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4431,7 +4432,7 @@
 			)
 		)
 		(property "Value" "10u"
-			(at 222.885 147.32 0)
+			(at 227.33 146.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5538,7 +5539,7 @@
 			)
 		)
 		(property "Value" "EXP_3V3"
-			(at 114.3 49.53 90)
+			(at 117.475 49.53 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

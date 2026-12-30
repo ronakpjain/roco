@@ -126,7 +126,7 @@ Verified with `make -C pcb drc`, `make -C pcb routing`,
 
 - **DRC & ERC:** `0` DRC violations, `0` unconnected items, `0` schematic parity
   issues, `0` ERC violations.
-- **Routing totals:** **244** real nets, **4,423** track segments, **1,491**
+- **Routing totals:** **244** real nets, **4,423** track segments, **1,485**
   vias, **5,478.1 mm** total routed track length.
 - **High-speed groups (99 nets, all <= 2 vias, all passing `check_routing.py`):**
   - `usb` (10 nets): `16.66..52.26 mm` (max 2 vias, intra-pair skew <= 0.5 mm)

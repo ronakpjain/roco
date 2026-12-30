@@ -26,12 +26,12 @@ Planning estimates, not measured consumption or guaranteed maximums. FPGA usage 
 
 | Supply | Total current | Power | Planned regulator |
 |---|---:|---:|---|
-| 1.1 V | `Icore` (A) | `1.1 × Icore` W | TPS62130 (3 A rating) |
-| 2.5 V | 100 mA | 0.250 W | TPS62130 |
-| 3.3 V | 1,115 mA | 3.680 W | TPS63070 |
-| 4.98 V | 706 mA | 3.516 W | TPS63070 |
+| 1.1136 V | `Icore` (A) | `1.1136 × Icore` W | TPS62130 (3 A rating) |
+| 2.480 V | 100 mA | 0.248 W | TPS62130 |
+| 3.328 V | 1,115 mA | 3.711 W | TPS63070 |
+| 4.984 V | 706 mA | 3.519 W | TPS63070 |
 | Raw 5 V control | 10 mA | 0.050 W | TPS7A1601 to ~2.98 V |
-| **Total load power** | — | **7.495 + 1.1 × Icore W** | |
+| **Total load power** | — | **7.527 + 1.1136 × Icore W** | |
 
 ## Routed estimate
 
@@ -64,17 +64,17 @@ drop and startup transients are excluded.
 
 | Core sensitivity case | Regulated load with peripherals | J2 current | USB-C only current | Estimated R50-to-U1 drop |
 | --- | ---: | ---: | ---: | ---: |
-| 0.5 A | 7.995 W | 2.06 A | 1.16 A | 5.1 mV |
-| 1.0 A | 8.545 W | 2.22 A | 1.30 A | 10.1 mV |
-| 1.5 A | 9.095 W | 2.37 A | 1.45 A | 15.2 mV |
+| 0.5 A | 8.034 W | 2.07 A | 1.16 A | 5.1 mV |
+| 1.0 A | 8.591 W | 2.23 A | 1.31 A | 10.1 mV |
+| 1.5 A | 9.148 W | 2.39 A | 1.46 A | 15.2 mV |
 
 The following protection checks deliberately stress the regulator at
-its 3 A rating (10.745 W regulated with peripherals, 2.86 A at J2).
+its 3 A rating (10.818 W regulated with peripherals, 2.89 A at J2).
 
 The schematic keeps USB-A VBUS and expansion power off on USB-C alone.
-Removing those loads and the VBUS discharge resistor leaves 7.40 W
-of regulated load in the 3 A core sizing case, or about 1.89 A at the
-connector (2.42 A with 25% margin). From [TPS25947](datasheets/TPS25947.pdf)
+Removing those loads and the VBUS discharge resistor leaves 7.46 W
+of regulated load in the 3 A core sizing case, or about 1.91 A at the
+connector (2.44 A with 25% margin). From [TPS25947](datasheets/TPS25947.pdf)
 Eq. 5, `Ilim = 3334 / Rilm` (A, Ω). Including ±10% device and ±1% resistor
 tolerance, U2's `R8 = 1.24 kΩ` gives **2.69 A** nominal (2.396–2.987 A).
 The 25% case can reach current limit. Lower USB-C advertisements leave
@@ -83,11 +83,11 @@ the USB power path off.
 Both peripheral power switches require the priority external 5 V input.
 U6 (TPS259470LRPWR) uses `R14 = 931 Ω`, giving **3.58 A** nominal
 (3.191–3.979 A including both tolerances). The control branch bypasses U6.
-At 4.75 V on J2, the 3 A core case draws 3.054 A through U6 and 3.064 A
-at J2, leaving 137 mA to the low limit. The high limit plus 10 mA control
+At 4.75 V on J2, the 3 A core case draws 3.079 A through U6 and 3.089 A
+at J2, leaving 112 mA to the low limit. The high limit plus 10 mA control
 leaves only 11 mA to the 4 A adapter rating. Verify startup and overload
 behavior with the actual adapter. The 25% case exceeds the nominal limit
-at 5 V and draws 4.01 A at 4.75 V. USB-A and expansion loads are estimates.
+at 5 V and draws 4.04 A at 4.75 V. USB-A and expansion loads are estimates.
 
 U6 retains adjustable OVLO and AUXOFF (device comparison table, p. 4).
 After a latched fault, remove the fault and cycle J2. U2 retains auto-retry.

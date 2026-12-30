@@ -60,12 +60,18 @@ for t in b.GetTracks():
         )
 lpf = (root.parent / "soc/constraints/roco.lpf").read_text()
 ports = re.findall(r'^LOCATE COMP "(.*?)" SITE "(.*?)";', lpf, re.MULTILINE)
-print(
-    "LPF pin comparisons:",
-    len(ports),
-    "differences:",
-    [(p, k, pins.get(k)) for p, k in ports if pins.get(k) != p],
-)
+errors = [(p, k, pins.get(k)) for p, k in ports if pins.get(k) != p]
+if errors or len(ports) != 54:
+    raise ValueError(f"LPF: {len(ports)} locations; pad mismatches {errors}")
+for port, _ in ports:
+    if port.startswith("sdram_"):
+        drive = 8 if port == "sdram_clk" else 4
+        if (
+            f'IOBUF PORT "{port}" IO_TYPE=LVCMOS33 DRIVE={drive} SLEWRATE=SLOW;'
+            not in lpf
+        ):
+            raise ValueError(f"{port}: update the SI driver model")
+print("LPF pin comparisons:", len(ports), "differences:", errors)
 out = root / "build" / "si"
 out.mkdir(parents=True, exist_ok=True)
 (out / "board.json").write_text(json.dumps(nets))

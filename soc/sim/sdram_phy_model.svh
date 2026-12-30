@@ -1,5 +1,5 @@
 // Shared SDRAM testbench interconnect. Time unit: ns.
-wire device_clk;
+logic device_clk;
 wire [12:0] pin_a;
 wire [1:0] pin_ba, pin_dqm;
 wire pin_cs_n, pin_ras_n, pin_cas_n, pin_we_n, pin_oe;
@@ -12,9 +12,25 @@ assign {pin_a, pin_ba, pin_dqm, pin_cs_n, pin_ras_n, pin_cas_n, pin_we_n, pin_oe
       IO_REG ? launched : decoded;
 if (IO_REG) begin : g_phy
   // Model the pad FFs, forwarded clock offset and CL3 maximum tAC.
-  // 48 MHz forwards at 4/12 of a cycle; 96 MHz at 2.75/6 of a cycle.
-  localparam realtime OFFSET = (CLK_HZ == 48_000_000 ? 1.0 / 3 : 11.0 / 24) * 1.0e9 / CLK_HZ;
-  assign #(OFFSET) device_clk = clk;
+  // 48 MHz forwards at 4/12 of a cycle; 96 MHz at 3.125/6 of a cycle.
+  localparam realtime OFFSET = (CLK_HZ == 48_000_000 ? 1.0 / 3 : 25.0 / 48) * 1.0e9 / CLK_HZ;
+  // Explicit generator, not a delayed assign: at 96 MHz OFFSET exceeds
+  // the half period, and inertial delay would swallow clock edges.
+  // Set and clear run in independent processes so neither can skip a
+  // clock edge while waiting out OFFSET.
+  initial begin
+    device_clk = 1'b0;
+    forever begin
+      @(posedge clk);
+      #(OFFSET) device_clk = 1'b1;
+    end
+  end
+  initial begin
+    forever begin
+      @(negedge clk);
+      #(OFFSET) device_clk = 1'b0;
+    end
+  end
   wire [15:0] delayed_rx;
   assign #5 delayed_rx = dq_bus;
   always @(posedge clk) begin

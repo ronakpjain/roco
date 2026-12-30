@@ -125,16 +125,16 @@ Verified with `make -C pcb drc`, `make -C pcb routing`,
 
 - **DRC & ERC:** `0` DRC violations, `0` unconnected items, `0` schematic parity
   issues, `0` ERC violations.
-- **Routing totals:** **244** real nets, **5,097** track segments, **1,491**
-  vias, **5,504.5 mm** total routed track length.
+- **Routing totals:** **244** real nets, **4,421** track segments, **1,491**
+  vias, **5,487.8 mm** total routed track length.
 - **High-speed groups (99 nets, all <= 2 vias, all passing `check_routing.py`):**
   - `usb` (10 nets): `16.66..52.26 mm` (max 2 vias, intra-pair skew <= 0.5 mm)
-  - `sdram` (40 nets): `5.33..49.21 mm` (max 2 vias, DQ/DQM <= 52 mm, Addr/Ctrl <= 31 mm)
-  - `osc` (7 nets): `2.63..8.26 mm` (max 2 vias)
-  - `clock` (3 nets): `7.46..16.28 mm` (max 2 vias)
-  - `fifo` (28 nets): `4.31..26.92 mm` (max 2 vias)
-  - `spi` (5 nets): `14.10..65.99 mm` (max 2 vias)
-  - `other` (6 nets): `24.29..70.60 mm` (max 2 vias)
+  - `sdram` (40 nets): `5.33..49.04 mm` (max 2 vias, DQ/DQM <= 52 mm, Addr/Ctrl <= 31 mm)
+  - `osc` (7 nets): `2.53..8.26 mm` (max 2 vias)
+  - `clock` (3 nets): `7.35..16.26 mm` (max 2 vias)
+  - `fifo` (28 nets): `4.29..26.92 mm` (max 2 vias)
+  - `spi` (5 nets): `13.98..65.97 mm` (max 2 vias)
+  - `other` (6 nets): `24.20..70.27 mm` (max 2 vias)
 - **JLCPCB release package:** 79 BOM lines / 338 placed designators (skipping
   `FID1–FID6`, `TH1`, `TH2`), 8-layer Gerber + drill archive in
   `pcb/build/jlcpcb/`.
